@@ -1,0 +1,78 @@
+name: Build trail regions
+# Builds every region in GitHub's cloud and puts the files on the "trails" release, where the app downloads them from.
+on:
+  workflow_dispatch:
+    inputs:
+      regions:
+        description: 'Regions, separated by spaces: ontario, utah, canada, usa, mexico or all'
+        default: all
+  schedule:
+    - cron: '23 7 4 * *'   # monthly refresh
+permissions:
+  contents: write
+concurrency: trails
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      regions: ${{ steps.p.outputs.regions }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        env:
+          WANT: ${{ inputs.regions || 'all' }}
+        run: |
+          read -ra W <<< "$WANT"
+          echo "regions=$(python3 packer/regions.py "${W[@]}")" >> "$GITHUB_OUTPUT"
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release view trails -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create trails -R "$GITHUB_REPOSITORY" --title "Trail regions" --notes "Files for the app's Trail regions screen. Map data © OpenStreetMap contributors (ODbL) and others, see DATA.md." --prerelease --latest=false
+  build:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 4   # polite to the free map servers
+      matrix:
+        region: ${{ fromJSON(needs.plan.outputs.regions) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install osmium numpy
+      - env:
+          REGION: ${{ matrix.region }}
+          BL_OUT: out
+        run: python packer/build_pack.py work "$REGION"
+      - env:
+          REGION: ${{ matrix.region }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          F=$(python3 -c "import json,os;print(json.load(open('out/'+os.environ['REGION']+'.json'))['file'])")
+          mv "out/$REGION.blp" "out/$F"
+          gh release upload trails "out/$F" -R "$GITHUB_REPOSITORY" --clobber
+      - uses: actions/upload-artifact@v4
+        with:
+          name: info-${{ matrix.region }}
+          path: out/${{ matrix.region }}.json
+  publish:
+    needs: build
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: info
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download trails -R "$GITHUB_REPOSITORY" -p catalog.json -O old.json || true
+          python3 packer/catalog.py info old.json catalog.json
+          gh release upload trails catalog.json -R "$GITHUB_REPOSITORY" --clobber
+          # Old files go only after the new list is up
+          gh release view trails -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' > have.txt
+          python3 -c "import json;keep={r['file'] for r in json.load(open('catalog.json'))['regions']}|{'catalog.json'};print('\n'.join(n for n in open('have.txt').read().split() if n not in keep))" > drop.txt
+          while read -r n; do [ -z "$n" ] || gh release delete-asset trails "$n" -R "$GITHUB_REPOSITORY" -y; done < drop.txt
