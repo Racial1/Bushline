@@ -2,7 +2,7 @@
 
 The code licence (GPL-3.0) does not cover map data. If you share a built app, keep these credits.
 
-No trail data is AI-generated, and none is taken from videos, onX or other trail apps. The only thing Bushline adds is an estimated difficulty, worked out from OpenStreetMap tags by `grade()` in `assets/www/core.js`. Government trails are left unrated.
+No trail data is AI-generated, and none is taken from onX or other trail apps. The only thing Bushline adds is an estimated difficulty, worked out from OpenStreetMap tags by `grade()` in `assets/www/core.js`. Government trails are left unrated.
 
 | What | Source | Terms |
 |---|---|---|

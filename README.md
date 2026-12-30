@@ -49,7 +49,7 @@ Corrections reach the app after the next region rebuild and an Update on your ph
 ## Questions people ask
 **Where do the maps and trails come from?** OpenStreetMap and government open data, listed in [DATA.md](DATA.md). The code that collects it is in `packer/`, so you can check. Tap any trail to see its source and the date it was copied.
 
-**Was the data made by AI, or taken from YouTube?** No. No trail, place or rating in Bushline was made by AI, and nothing is taken from videos. The *code* was written with AI help. It has automated tests, but no professional review.
+**Was the data made by AI?** No. No trail, place or rating in Bushline was made by AI. The *code* was written with AI help. It has automated tests, but no professional review.
 
 **Can I trust it with my life?** No, and don't trust any single map that way. OpenStreetMap is edited by volunteers, government data can be years old, and nobody has driven these trails to check them for Bushline. Difficulty is a guess from map tags. Use it to plan, compare it with an official map, and carry a backup.
 
