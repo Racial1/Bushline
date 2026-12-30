@@ -19,7 +19,7 @@ def fetch(url,out,tries=12):
     for n in range(tries):
         try:
             have=os.path.getsize(part) if os.path.exists(part) else 0
-            r=urllib.request.Request(url,headers={'User-Agent':'Bushline trail pack builder (personal use)',**({'Range':f'bytes={have}-'} if have else {})})
+            r=urllib.request.Request(url,headers={'User-Agent':'Bushline trail pack builder (+https://github.com/Racial1/Bushline)',**({'Range':f'bytes={have}-'} if have else {})})
             with urllib.request.urlopen(r,timeout=90) as i:
                 if have and i.status!=206: have=0
                 total=have+int(i.headers.get('Content-Length') or 0); t=0

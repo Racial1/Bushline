@@ -58,7 +58,7 @@ final class Net {
     else if(s.equals("dem")) t="https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
     else if(s.equals("sat")) t="https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg";
     else if(s.equals("lidar")){ double w=40075016.68557849/(1<<z),l=-20037508.342789244+x*w,u=20037508.342789244-y*w;
-      byte[] b=get(String.format(java.util.Locale.US,"https://datacube.services.geo.ca/ows/elevation?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=dtm-hillshade&STYLES=&CRS=EPSG:3857&BBOX=%.3f,%.3f,%.3f,%.3f&WIDTH=256&HEIGHT=256&FORMAT=image/png&TRANSPARENT=TRUE",l,u-w,l+w,u),40000,4<<20);
+      byte[] b=get(String.format(java.util.Locale.US,"https://datacube.services.geo.ca/ows/elevation?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=dtm-hillshade&STYLES=&CRS=EPSG:3857&BBOX=%.3f,%.3f,%.3f,%.3f&WIDTH=256&HEIGHT=256&FORMAT=image/png&TRANSPARENT=TRUE",l,u-w,l+w,u),20000,4<<20);
       if(b.length<8||(b[0]&255)!=0x89||b[1]!='P') throw new Http(502,"Not a picture"); return b; } // the server reports its errors as text with status 200
     else throw new Http(404,"Unknown map");
     try{ return get(t.replace("{z}",""+z).replace("{x}",""+x).replace("{y}",""+y),20000,8<<20); }

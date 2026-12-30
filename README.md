@@ -4,6 +4,8 @@ A free, open source Android map for off-roading, camping and hiking in places wi
 
 ![Bushline on Android in Haliburton Forest, Ontario: trails, 3D, camping, offline maps and satellite](docs/screens.jpg)
 
+![Map layers: night, steepness in 3D, lidar ground detail and satellite](docs/layers.jpg)
+
 > **Don't rely on this app alone.** Trails can be wrong, closed, washed out or on private land, and difficulty is estimated from map tags. Crown land shading includes private lots that aren't marked. Signs and gates on the ground always win. Carry another way to navigate and call for help. The software comes with no warranty.
 
 ## What it does
@@ -11,7 +13,8 @@ A free, open source Android map for off-roading, camping and hiking in places wi
 - **Camping and outdoors:** campgrounds, backcountry sites, fishing, swimming, paddling, climbing, waterfalls, hot springs, caves, trailheads, viewpoints, fuel and water
 - **Navigation:** routes that snap to trails, spoken turns, off-route alerts, and Backtrack
 - **Offline map:** topo, hills, contours, steepness shading, 3D terrain, 10 m satellite and Canadian lidar, with a live size estimate before you download
-- **Also:** track recording with the screen off, photo waypoints, trail reports, weather, SOS screen, GPX import and export, Ontario Crown land and US public land
+- **Also:** track recording with the screen off, photo waypoints, trail reports, weather, SOS screen, Ontario Crown land and US public land
+- **Your files:** GPX import and export of tracks, routes and waypoints, saved on the phone. No account or subscription, and it works with no signal
 
 There are no accounts, ads or tracking. Your tracks, waypoints and reports stay on your phone unless you export or share them, or Android's own backup copies them. The map, trail and weather servers see the areas you ask for.
 
@@ -37,7 +40,30 @@ To build regions on a Windows PC instead, open `packer` and double-click **BUILD
 Raise `versionCode` and `versionName` in `AndroidManifest.xml`, build with the same signing key, then make a GitHub release tagged with the version (for example `v3.3`), mark it as the latest, and attach the file as `Bushline.apk`. Phones find it by themselves. Leave the `trails` release as a pre-release.
 
 ## Fixing a trail
-Trail errors are best fixed at the source, on [OpenStreetMap](https://www.openstreetmap.org), so every map benefits.
+Tap the trail, then **Something wrong here?** It shows who the data came from and what to do:
+- **OpenStreetMap:** opens that exact trail on [openstreetmap.org](https://www.openstreetmap.org), where anyone with a free account can edit it. With no signal, share the link to yourself for later. Go by what you saw, never by copying another map.
+- **Government data:** only the agency that owns it can change it. The app names the agency and shares the trail's name and position so you can send it to them.
+
+Corrections reach the app after the next region rebuild and an Update on your phone. Until then, **Report conditions** marks the trail on your own phone, and routes avoid it if you mark it closed.
+
+## Questions people ask
+**Where do the maps and trails come from?** OpenStreetMap and government open data, listed in [DATA.md](DATA.md). The code that collects it is in `packer/`, so you can check. Tap any trail to see its source and the date it was copied.
+
+**Was the data made by AI, or taken from YouTube?** No. No trail, place or rating in Bushline was made by AI, and nothing is taken from videos. The *code* was written with AI help. It has automated tests, but no professional review.
+
+**Can I trust it with my life?** No, and don't trust any single map that way. OpenStreetMap is edited by volunteers, government data can be years old, and nobody has driven these trails to check them for Bushline. Difficulty is a guess from map tags. Use it to plan, compare it with an official map, and carry a backup.
+
+**How does it stay up to date?** The region files are set to rebuild monthly from the sources. Your phone doesn't replace them by itself: open **Offline > Trail regions** and tap **Update**. Each region shows its date, with a note once it is over three months old. A new copy date doesn't mean someone rechecked the trail.
+
+**Who does the upkeep?** OpenStreetMap volunteers and the agencies look after the trail data. The app itself is a small open project with no guaranteed schedule, and anyone can help. Report app problems under [Issues](https://github.com/Racial1/Bushline/issues).
+
+**Who pays, and will it stay free?** Bushline runs no server and has no logins, so there is little to pay for. Your saved things live on your phone. It does rely on free services run by others: GitHub for the app and regions, OpenFreeMap, terrain tiles on AWS, EOX, Natural Resources Canada and Open-Meteo. Any of them could change or stop. Maps already on your phone would keep working. The released code is GPL-3.0, which can't be taken back, so anyone may copy it, rebuild the regions and carry on. Open-Meteo's free service is for non-commercial use, so a paid version would need another weather source.
+
+**Is this allowed? Did you copy onX?** Nothing comes from onX or any other trail app. The sources publish their data for reuse, and [DATA.md](DATA.md) lists the terms and credits.
+
+**Do you use PAD-US, USGS or NOAA?** USGS and NOAA only indirectly: the terrain tiles include USGS elevation and NOAA sea floor data. PAD-US, the US protected areas database, is not used. US public land shading comes from the Bureau of Land Management's national map, which also covers other agencies' land.
+
+**Can I see my group's Meshtastic radios?** Not today.
 
 ## Licence
 Code: [GPL-3.0](LICENSE). Map data has its own terms: see [DATA.md](DATA.md).

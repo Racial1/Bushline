@@ -4,7 +4,7 @@ LIO=os.environ.get('BL_LIO','https://ws.lioservices.lrc.gov.on.ca')+'/arcgis2/re
 def get(u):
     for n in range(8):
         try:
-            with urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Bushline trail pack builder (personal use)'}),timeout=180) as r: j=json.load(r)
+            with urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Bushline trail pack builder (+https://github.com/Racial1/Bushline)'}),timeout=180) as r: j=json.load(r)
             if 'error' in j: raise IOError(j['error'].get('message','server error'))
             return j
         except (OSError,ValueError,http.client.HTTPException) as e:   # HTTPException covers downloads cut off part-way

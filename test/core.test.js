@@ -33,4 +33,5 @@ t('climb',()=>{A.equal(C.climb([0,2,1,3,2,1]).up,0);A.equal(C.climb([0,10,0]).up
 t('merge squares',()=>{const w=(i,x)=>({i,t:{},g:[100,200,x,1]}),A2={v:2,w:[w(1,5),w(2,5)],p:[{i:'n1'}],g:[{i:'g1',who:'ON',g:[1,1,1,1]}]},B={v:2,w:[w(2,5),w(3,7)],p:[{i:'n1'},{i:'n2'}],g:[{i:'g2',who:'ON',g:[1,1,1,1]}]},m=C.mergeCells([{id:'a',c:A2},{id:'b',c:B}]);
  A.deepEqual(m.w.map(x=>x.i),[1,2,3]);A.deepEqual(m.w[2].g,[100,200,107,201]);A.equal(m.p.length,2);A.equal(m.g.length,2);
  const saved={v:1,w:[],p:[],g:[{i:'z',who:'ON',g:[]}],l:[1]},m2=C.mergeCells([{id:'',c:saved},{id:'b',c:{v:2,w:[w(9,1)],p:[],g:[{i:'g2',who:'ON',g:[1,1]},{i:'g3',who:'BC',g:[1,1]}],l:[]}}]);A.equal(m2.l.length,1);A.equal(m2.w.length,1);A.deepEqual(m2.g.map(g=>g.i),['z','g3'])});
+t('each item keeps the date of its own copy',()=>{const m=C.mergeCells([{id:'',c:{v:1,t:5,w:[],p:[],g:[{i:'a',who:'ON',g:[]},{i:'b',who:'BC',g:[],at:2}],l:[]}},{id:'u',c:{v:2,t:9,w:[{i:1,t:{},g:[1,1,1,1]}],p:[{i:'n1'}],g:[],l:[]}}]);A.deepEqual(m.g.map(g=>g.at),[5,2]);A.equal(m.w[0].at,9);A.equal(m.p[0].at,9)});
 console.log(n+' tests passed');

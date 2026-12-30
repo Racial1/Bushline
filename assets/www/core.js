@@ -63,8 +63,9 @@ function parseOverpass(j){if(j.remark&&/error|timed out|out of memory/i.test(j.r
     if(e.type==='way'&&t.highway&&e.geometry){const g=[];for(const c of e.geometry)if(c)g.push(Math.round(c.lon*Q),Math.round(c.lat*Q));if(g.length>3)w.push({i:e.id,t:pick(t,KEEP),g})}
     else{const k=poiKind(t),c=e.center||e;if(k&&c.lon!=null)p.push({i:e.type[0]+e.id,k,x:Math.round(c.lon*Q),y:Math.round(c.lat*Q),t:pick(t,PKEEP)})}}
   return{w,p}}
-/* One square can come from the person's saved copy (id '') and several regions. Same thing twice is kept once. A saved copy already holds its own government lines, so a region adds only sources it lacks. */
-function mergeCells(ps){for(const{c}of ps)if(c.v===2)for(const k of['w','g'])for(const w of c[k])for(let i=2;i<w.g.length;i++)w.g[i]+=w.g[i-2];
+/* One square can come from the person's saved copy (id '') and several regions. Same thing twice is kept once. A saved copy already holds its own government lines, so a region adds only sources it lacks. Each item keeps the date its copy was made. */
+function mergeCells(ps){for(const{c}of ps)for(const k of['w','p','g'])for(const x of c[k])if(!x.at)x.at=c.t;
+  for(const{c}of ps)if(c.v===2)for(const k of['w','g'])for(const w of c[k])for(let i=2;i<w.g.length;i++)w.g[i]+=w.g[i-2];
   if(ps.length<2)return ps[0].c;const o={...ps[0].c,w:ps[0].c.w.slice(),p:ps[0].c.p.slice(),g:ps[0].c.g.slice()},own=ps[0].id===''?new Set(o.g.map(g=>g.who)):new Set,S={w:new Set(o.w.map(w=>w.i)),p:new Set(o.p.map(w=>w.i)),g:new Set(o.g.map(w=>w.i))};
   for(const{c}of ps.slice(1))for(const k of['w','p','g'])for(const x of c[k])if(!S[k].has(x.i)&&!(k==='g'&&own.has(x.who))){S[k].add(x.i);o[k].push(x)}
   return o}

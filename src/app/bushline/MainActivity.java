@@ -37,16 +37,28 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     return new WebResourceResponse(mime,mime.startsWith("text")||mime.contains("json")||mime.contains("javascript")?"utf-8":null,code,code==200?"OK":"Unavailable",h,in); }
   static WebResourceResponse resp(int code,String mime,byte[] b){ return resp(code,mime,new ByteArrayInputStream(b)); }
 
+  static final ExecutorService tiles=Executors.newFixedThreadPool(6), slow=Executors.newFixedThreadPool(2);
+  /** A tile still on its way from the internet. The page's requests share a few threads, so waiting inside serve() would also hold up trails and maps that are already on the phone. */
+  static class Coming extends InputStream { final Future<byte[]> f; InputStream i;
+    Coming(Future<byte[]> f){ this.f=f; }
+    InputStream in() throws IOException { if(i==null) try{ i=new ByteArrayInputStream(f.get(45,TimeUnit.SECONDS)); }catch(Exception e){ f.cancel(false); throw new IOException("Tile not loaded"); } return i; }
+    public int read() throws IOException { return in().read(); }
+    public int read(byte[] b,int o,int n) throws IOException { return in().read(b,o,n); }
+    public int available(){ return 0; }
+    public void close(){ f.cancel(false); } }
+
   WebResourceResponse serve(Uri u) throws Exception {
     if("blob".equals(u.getScheme())||"data".equals(u.getScheme())) return null;
     if(!"bushline.local".equals(u.getHost())) return resp(403,"text/plain",new byte[0]);
     List<String> p=u.getPathSegments(); String a=p.isEmpty()?"index.html":p.get(0);
     if(a.equals("tile")){
-      String s=p.get(1); int z=Integer.parseInt(p.get(2)),x=Integer.parseInt(p.get(3)),y=Integer.parseInt(p.get(4));
-      byte[] b=db.tile(s,z,x,y);
-      if(b==null){ if(!Net.online(this)) return resp(404,"text/plain",new byte[0]); b=Net.tile(this,s,z,x,y); db.putTile(s,z,x,y,b,false); }
-      if(b.length==0&&!s.equals("base")) return resp(404,"text/plain",b);
-      return resp(200,s.equals("base")?"application/x-protobuf":s.equals("dem")?"image/png":"image/jpeg",b); }
+      final String s=p.get(1); final int z=Integer.parseInt(p.get(2)),x=Integer.parseInt(p.get(3)),y=Integer.parseInt(p.get(4)); final boolean base=s.equals("base");
+      String type=base?"application/x-protobuf":s.equals("dem")?"image/png":"image/jpeg"; byte[] b=db.tile(s,z,x,y);
+      if(b==null){ if(!Net.online(this)) return resp(404,"text/plain",new byte[0]);
+        return resp(200,type,new Coming((s.equals("lidar")?slow:tiles).submit(new Callable<byte[]>(){ public byte[] call() throws Exception {
+          byte[] n=Net.tile(MainActivity.this,s,z,x,y); db.putTile(s,z,x,y,n,false); if(n.length==0&&!base) throw new IOException("No tile here"); return n; }}))); }
+      if(b.length==0&&!base) return resp(404,"text/plain",b);
+      return resp(200,type,b); }
     if(a.equals("kv")){ InputStream i=db.kv(u.getQueryParameter("k")); return i==null?resp(404,"text/plain",new byte[0]):resp(200,"application/json",Pack.all(i)); }
     if(a.equals("cell")){ byte[] b=Pack.get(this).cell(p.get(1),db.kv("cell/"+p.get(1))); return b==null?resp(404,"text/plain",new byte[0]):resp(200,"application/json",b); }
     if(a.equals("packs")) return resp(200,"application/json",Pack.get(this).headers());
