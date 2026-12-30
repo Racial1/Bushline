@@ -99,6 +99,16 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
         Net.file(url,part,(long)size,sha,new Net.Tick(){ public boolean at(long d){ long n=SystemClock.elapsedRealtime(); if(n-last[0]>250){ last[0]=n; js("nat.pk("+job+",'p',"+d+")"); } return !cancelled.contains(job); }});
         Pack.get(MainActivity.this).install(part); js("nat.pk("+job+",'ok')");
       }catch(Exception e){ js("nat.pk("+job+",'err',"+org.json.JSONObject.quote(e.getMessage()==null?"Download failed":e.getMessage())+")"); } }}); }
+    @JavascriptInterface public String version(){ try{ return getPackageManager().getPackageInfo(getPackageName(),0).versionName; }catch(Exception e){ return "?"; } }
+    /** Fetches a new version of the app. It is checked here, and Android itself refuses anything not signed with the same key. */
+    @JavascriptInterface public void appGet(final int job,final String url,final double size,final String sha){ net.execute(new Runnable(){ public void run(){ final long[] last={0};
+      try{ File part=new File(getCacheDir(),"update.part"); part.delete();
+        Net.file(url,part,(long)size,sha,new Net.Tick(){ public boolean at(long d){ long n=SystemClock.elapsedRealtime(); if(n-last[0]>120){ last[0]=n; js("nat.ap("+job+",'p',"+d+")"); } return !cancelled.contains(job); }});
+        PackageManager m=getPackageManager(); android.content.pm.PackageInfo p=m.getPackageArchiveInfo(part.getPath(),0);
+        if(p==null||!getPackageName().equals(p.packageName)) throw new IOException("That file isn't a Bushline update"); if(p.versionCode<=m.getPackageInfo(getPackageName(),0).versionCode) throw new IOException("You already have this version");
+        File f=new File(getCacheDir(),"update.apk"); f.delete(); if(!part.renameTo(f)) throw new IOException("Could not save the update"); js("nat.ap("+job+",'ok')");
+      }catch(Exception e){ js("nat.ap("+job+",'err',"+org.json.JSONObject.quote(e.getMessage()==null?"Download failed":e.getMessage())+")"); } }}); }
+    @JavascriptInterface public void appInstall(){ runOnUiThread(new Runnable(){ public void run(){ install(); }}); }
     @JavascriptInterface public void packDel(String id){ try{ Pack.get(MainActivity.this).remove(id); }catch(IOException e){} }
     @JavascriptInterface public void packOpen(){ runOnUiThread(new Runnable(){ public void run(){ try{ startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true),5); }catch(Exception e){ js("toast('No file app found')"); } }}); }
     @JavascriptInterface public void dial(String n){ open(new Intent(Intent.ACTION_DIAL,Uri.fromParts("tel",n,null))); }
@@ -112,6 +122,20 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     @JavascriptInterface public String gps(){ return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)!=PackageManager.PERMISSION_GRANTED?"denied":lm.isProviderEnabled(LocationManager.GPS_PROVIDER)?"ok":"off"; }
     @JavascriptInterface public void exit(){ runOnUiThread(new Runnable(){ public void run(){ moveTaskToBack(true); }}); }
   }
+  BroadcastReceiver installed;
+  void install(){
+    if(!getPackageManager().canRequestPackageInstalls()){ js("nat.ap(0,'allow')"); try{ startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+getPackageName()))); }catch(Exception e){} return; }
+    final String done="app.bushline.INSTALL";
+    if(installed==null){ installed=new BroadcastReceiver(){ public void onReceive(Context c,Intent i){ int s=i.getIntExtra(android.content.pm.PackageInstaller.EXTRA_STATUS,-99);
+        if(s==android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION){ Intent ask=i.getParcelableExtra(Intent.EXTRA_INTENT); if(ask!=null) try{ startActivity(ask); }catch(Exception e){ js("nat.ap(0,'fail','Android could not open the installer')"); } }
+        else if(s!=android.content.pm.PackageInstaller.STATUS_SUCCESS) js("nat.ap(0,'fail',"+org.json.JSONObject.quote(s==android.content.pm.PackageInstaller.STATUS_FAILURE_ABORTED?"Update cancelled":s==android.content.pm.PackageInstaller.STATUS_FAILURE_CONFLICT||s==android.content.pm.PackageInstaller.STATUS_FAILURE_INCOMPATIBLE?"This update was made by someone else, so Android refused it":"Android couldn't install it")+")"); }};
+      if(Build.VERSION.SDK_INT>=33) registerReceiver(installed,new IntentFilter(done),Context.RECEIVER_NOT_EXPORTED); else registerReceiver(installed,new IntentFilter(done)); }
+    net.execute(new Runnable(){ public void run(){ android.content.pm.PackageInstaller.Session s=null;
+      try{ File f=new File(getCacheDir(),"update.apk"); android.content.pm.PackageInstaller pi=getPackageManager().getPackageInstaller(); android.content.pm.PackageInstaller.SessionParams q=new android.content.pm.PackageInstaller.SessionParams(android.content.pm.PackageInstaller.SessionParams.MODE_FULL_INSTALL); q.setAppPackageName(getPackageName());
+        s=pi.openSession(pi.createSession(q)); OutputStream o=s.openWrite("app",0,f.length()); InputStream i=new FileInputStream(f); try{ byte[] b=new byte[65536]; int n; while((n=i.read(b))>0) o.write(b,0,n); s.fsync(o); }finally{ i.close(); o.close(); }
+        PendingIntent p=PendingIntent.getBroadcast(MainActivity.this,7,new Intent(done).setPackage(getPackageName()),PendingIntent.FLAG_UPDATE_CURRENT|(Build.VERSION.SDK_INT>=31?PendingIntent.FLAG_MUTABLE:0)); // Android fills in the result, so this one has to be mutable
+        s.commit(p.getIntentSender());
+      }catch(Exception e){ if(s!=null) s.abandon(); js("nat.ap(0,'fail','The update could not be started. Download it again.')"); }finally{ if(s!=null) s.close(); } }}); }
   void startRec(){
     if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)!=PackageManager.PERMISSION_GRANTED){ wantRec=true; requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION},1); return; }
     if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED) requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},4);
@@ -135,7 +159,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     if(RecService.prefs(this).getLong("rec",0)!=0) try{ startForegroundService(new Intent(this,RecService.class)); }catch(Exception e){}
     js("window.nat&&nat.resume()"); }
   protected void onPause(){ super.onPause(); sm.unregisterListener(this); lm.removeUpdates(this); }
-  protected void onDestroy(){ if(tts!=null) tts.shutdown(); net.shutdownNow(); dl.shutdownNow(); find.shutdownNow(); pk.shutdownNow(); WebView v=w; w=null; v.destroy(); super.onDestroy(); }
+  protected void onDestroy(){ if(installed!=null) unregisterReceiver(installed); if(tts!=null) tts.shutdown(); net.shutdownNow(); dl.shutdownNow(); find.shutdownNow(); pk.shutdownNow(); WebView v=w; w=null; v.destroy(); super.onDestroy(); }
   void loc(Location l,boolean old){ decl=new GeomagneticField((float)l.getLatitude(),(float)l.getLongitude(),(float)l.getAltitude(),System.currentTimeMillis()).getDeclination(); js("window.nat&&nat.loc("+l.getLongitude()+","+l.getLatitude()+","+(l.hasAltitude()?l.getAltitude():"null")+","+l.getSpeed()+","+(l.hasBearing()?l.getBearing():"null")+","+l.getAccuracy()+","+l.getTime()+","+old+")"); }
   public void onLocationChanged(Location l){ loc(l,false); }
   public void onProviderEnabled(String p){} public void onProviderDisabled(String p){} public void onStatusChanged(String p,int s,Bundle b){}

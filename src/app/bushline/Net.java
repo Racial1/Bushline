@@ -5,7 +5,7 @@ import android.content.*; import android.net.*; import java.io.*; import java.ne
 final class Net {
   static final String UA="Bushline/1.0 (personal offline trail map; Android)";
   private static final java.util.List<String> HOSTS=java.util.Arrays.asList("tiles.openfreemap.org","s3.amazonaws.com","tiles.maps.eox.at",
-    "overpass-api.de","overpass.private.coffee","ws.lioservices.lrc.gov.on.ca","apps.fs.usda.gov","gis.blm.gov","api.open-meteo.com","datacube.services.geo.ca","github.com","objects.githubusercontent.com","release-assets.githubusercontent.com");
+    "overpass-api.de","overpass.private.coffee","ws.lioservices.lrc.gov.on.ca","apps.fs.usda.gov","gis.blm.gov","api.open-meteo.com","api.github.com","datacube.services.geo.ca","github.com","objects.githubusercontent.com","release-assets.githubusercontent.com");
   private static String base; private static long baseAt;
   static class Http extends IOException { final int code; Http(int c,String m){ super(m); code=c; } }
 
@@ -44,7 +44,7 @@ final class Net {
     }catch(Http e){ if(e.code!=499) part.delete(); throw e; }catch(IOException e){ last=e; }
     if(part.length()!=size) throw last!=null?last:new IOException("Download incomplete");
     java.security.MessageDigest m=java.security.MessageDigest.getInstance("SHA-256"); InputStream i=new FileInputStream(part); try{ byte[] b=new byte[65536]; int k; while((k=i.read(b))>0) m.update(b,0,k); }finally{ i.close(); }
-    StringBuilder h=new StringBuilder(); for(byte x:m.digest()) h.append(String.format("%02x",x)); if(!h.toString().equals(sha)){ part.delete(); throw new IOException("The file arrived damaged. Try again."); } }
+    StringBuilder h=new StringBuilder(); for(byte x:m.digest()) h.append(String.format("%02x",x)); if(sha.length()>0&&!h.toString().equals(sha)){ part.delete(); throw new IOException("The file arrived damaged. Try again."); } }
   /** OpenFreeMap puts a weekly version in its tile address, so the current template is looked up and remembered. */
   private static synchronized String base(Context c) throws IOException {
     SharedPreferences p=c.getSharedPreferences("s",0); long now=System.currentTimeMillis();

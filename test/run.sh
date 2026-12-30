@@ -7,5 +7,5 @@ python3 -c "import osmium,os;p='tmp/testland.osm.pbf';os.path.exists(p) and os.r
 rm -f tmp/testland.v2.pbf; cp tmp/testland.osm.pbf tmp/utah.osm.pbf
 rm -rf tmp/out tmp/utah.v2.pbf; BL_OUT=tmp/out python3 ../packer/build_pack.py tmp testland --keep --nogov --test; BL_OUT=tmp/out python3 ../packer/build_pack.py tmp utah --keep --nogov
 python3 ../packer/catalog.py tmp/out - tmp/catalog.json
-for t in regions pack feat e2e motion; do node $t.js || echo "ERR $t.js crashed"; done | tee tmp/log.txt
+for t in update regions pack feat e2e motion; do node $t.js || echo "ERR $t.js crashed"; done | tee tmp/log.txt
 ! grep -E '^(FAIL|ERR)' tmp/log.txt

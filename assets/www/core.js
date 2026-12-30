@@ -53,7 +53,7 @@ function poiKind(t){const u=t.tourism,a=t.amenity;
   if(a==='toilets')return'wc';if(a==='sanitary_dump_station')return'dump';if(a==='ranger_station'||/^(office|visitor_centre)$/.test(t.information))return'info';
   if(t.leisure==='fishing')return'fish';if(t.leisure==='swimming_area'||t.natural==='beach')return'swim';if(/^(put_in|put_in;egress|egress)$/.test(t.canoe||t.whitewater))return'paddle';
   if(/climbing/.test(t.sport)&&t.leisure!=='sports_centre'&&!t.building)return'climb';if(/motocross|\batv\b|4wd|4x4|off.?road|karting.dirt/.test(t.sport))return'ohv';
-  if(/^(camp_site|camp_pitch|caravan_site)$/.test(u))return t.backcountry==='yes'?'camp_wild':'camp';if(u==='wilderness_hut'||t.amenity==='shelter')return'shelter';
+  if(/^(camp_site|camp_pitch|caravan_site)$/.test(u))return t.backcountry==='yes'?'camp_wild':'camp';if(a==='shelter'&&/public_transport|bus/.test(t.shelter_type))return'';if(u==='wilderness_hut'||t.amenity==='shelter')return'shelter';
   if(u==='viewpoint')return'view';if(u==='picnic_site')return'picnic';if(t.amenity==='fuel')return'fuel';if(t.amenity==='drinking_water'||t.natural==='spring')return'water';
   if(t.leisure==='slipway')return'launch';if(t.ford)return'ford';if(t.barrier)return'gate';if(t.natural==='peak')return'peak';
   if(t.place)return'place';if(t.natural==='water')return'lake';if(t.leisure)return'park';return''}

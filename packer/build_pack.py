@@ -12,7 +12,7 @@ KEEP='highway name ref surface tracktype smoothness 4wd_only access vehicle moto
 PKEEP='name fee reservation capacity drinking_water toilets power_supply tents caravans backcountry access operator phone website opening_hours description ele openfire shower seasonal sport climbing:grade:yds_class wheelchair'.split()
 def say(*a): print(time.strftime('%H:%M:%S'),*a,flush=True)
 
-def fetch(url,out,tries=8):
+def fetch(url,out,tries=12):
     """Resumes a partial download instead of starting again."""
     if os.path.exists(out): return
     part=out+'.part'
@@ -33,9 +33,9 @@ def fetch(url,out,tries=8):
             os.replace(part,out); return
         except urllib.error.HTTPError as e:
             if e.code==416: os.remove(part)
-            elif e.code in(403,404): raise
-            say('  retrying:',e); time.sleep(5*(n+1))
-        except OSError as e: say('  retrying:',e); time.sleep(5*(n+1))
+            elif e.code==404: raise
+            say('  retrying:',e); time.sleep(min(300,20*2**n))   # the free map server limits busy addresses, so wait longer each time
+        except OSError as e: say('  retrying:',e); time.sleep(min(300,10*2**n))
     raise SystemExit('Could not download '+url)
 
 def get_province(p,src):
@@ -63,6 +63,7 @@ def poi_kind(t):
     if 'climbing' in sp and l!='sports_centre' and 'building' not in t: return 'climb'
     if re.search(r'motocross|\batv\b|4wd|4x4|off.?road',sp): return 'ohv'
     if u in('camp_site','camp_pitch','caravan_site'): return 'camp_wild' if t.get('backcountry')=='yes' else 'camp'
+    if a=='shelter' and t.get('shelter_type') in('public_transport','bus_stop'): return ''
     if u=='wilderness_hut' or t.get('amenity')=='shelter': return 'shelter'
     if u=='viewpoint': return 'view'
     if u=='picnic_site': return 'picnic'
