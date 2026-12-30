@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       regions:
-        description: 'Regions, separated by spaces: ontario, utah, canada, usa, mexico or all'
+        description: 'Regions, separated by spaces: ontario, utah, canada, usa, mexico, oceania or all'
         default: all
   schedule:
     - cron: '23 7 4 * *'   # monthly refresh

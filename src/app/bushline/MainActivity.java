@@ -123,6 +123,8 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     @JavascriptInterface public void appInstall(){ runOnUiThread(new Runnable(){ public void run(){ install(); }}); }
     @JavascriptInterface public void packDel(String id){ try{ Pack.get(MainActivity.this).remove(id); }catch(IOException e){} }
     @JavascriptInterface public void packOpen(){ runOnUiThread(new Runnable(){ public void run(){ try{ startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true),5); }catch(Exception e){ js("toast('No file app found')"); } }}); }
+    /** Which country's phone network this is, or the SIM's when there's no signal. Needs no permission. */
+    @JavascriptInterface public String country(){ try{ android.telephony.TelephonyManager t=(android.telephony.TelephonyManager)getSystemService(TELEPHONY_SERVICE); String c=t.getNetworkCountryIso(); return c==null||c.isEmpty()?"sim:"+t.getSimCountryIso():c; }catch(Exception e){ return ""; } }
     @JavascriptInterface public void dial(String n){ open(new Intent(Intent.ACTION_DIAL,Uri.fromParts("tel",n,null))); }
     @JavascriptInterface public void sms(String t){ open(new Intent(Intent.ACTION_SENDTO,Uri.parse("smsto:")).putExtra("sms_body",t)); }
     private void open(Intent i){ try{ startActivity(i); }catch(Exception e){ js("toast('No app on this phone can do that')"); } }

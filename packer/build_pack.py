@@ -39,7 +39,7 @@ def fetch(url,out,tries=12):
     raise SystemExit('Could not download '+url)
 
 def get_province(p,src):
-    b=os.environ.get('BL_GEO','https://download.geofabrik.de')+'/north-america/'; path=regions.ALL[p][2] if p in regions.ALL else p
+    path=regions.ALL[p][2] if p in regions.ALL else p; b=os.environ.get('BL_GEO','https://download.geofabrik.de')+('/' if path[0]=='/' else '/north-america/'); path=path.strip('/')
     try: fetch(f'{b}{path}/{path.split("/")[-1]}-latest.osm.pbf',src)
     except urllib.error.HTTPError: fetch(f'{b}{path}-latest.osm.pbf',src)   # the older address
 
@@ -156,7 +156,7 @@ def build(rid):
     P={}
     for i,(k,a,b,t) in pois.items(): P.setdefault((a//S+100000)*1000000+(b//S+1000),[]).append({'i':i,'k':k,'x':a,'y':b,'t':t})
     G={}; gn=[]; gp=[]; who=set(); mine=set(np.unique(pr[:,0]).tolist())
-    ll=[(c//1000000-100000)/CELL for c in mine]; la=[(c%1000000-1000)/CELL for c in mine]; west=[v for v in ll if v<0] or ll   # Alaska's far islands cross the date line
+    ll=[(c//1000000-100000)/CELL for c in mine]; la=[(c%1000000-1000)/CELL for c in mine]; neg=[v for v in ll if v<0]; west=neg if 2*len(neg)>len(ll) else [v for v in ll if v>=0]   # Alaska and New Zealand have islands across the date line
     box=[min(west),min(la),max(west)+1/CELL,max(la)+1/CELL]
     files,bad=([],[]) if '--nogov' in sys.argv else gov.run(f'{W}/gov',rid,country,box,say)
     for f in files:

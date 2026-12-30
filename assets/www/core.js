@@ -144,5 +144,12 @@ function gpx({wps=[],routes=[],tracks=[]}){const P=(n,p)=>`<${n} lat="${p[1].toF
 function parseCoord(s){const m=s.trim().toUpperCase().replace(/[°º'′"″,;]/g,' ').match(/^([NS])?\s*(-?[\d.]+)(?:\s+([\d.]+))?(?:\s+([\d.]+))?\s*([NS])?\s+([EW])?\s*(-?[\d.]+)(?:\s+([\d.]+))?(?:\s+([\d.]+))?\s*([EW])?$/);if(!m)return null;
   if((m[3]===undefined)!==(m[8]===undefined))return null;
   const f=(d,a,b,neg)=>{const v=Math.abs(+d)+(+a||0)/60+(+b||0)/3600;return+d<0||neg?-v:v},y=f(m[2],m[3],m[4],(m[1]||m[5])==='S'),x=f(m[7],m[8],m[9],(m[6]||m[10])==='W');return Math.abs(y)<=85&&Math.abs(x)<=180?[x,y]:null}
-G.Core={hav,bearing,length,cellsFor,cellBox,tilesFor,countTiles,can,kind,grade,tagAccess,overpassQL,parseOverpass,mergeCells,lineCoords,clipPolys,buildGraph,route,join,turns,label,along,cumul,climb,gpx,parseCoord,Q};
+/* The number for the SOS screen. The network says which country it is; without one, a rough box around the GPS position does, then the SIM. 112 works from mobile phones in most of the world. */
+const SOS={us:911,ca:911,mx:911,pr:911,vi:911,gu:911,mp:911,as:911,au:'000',nz:111};
+function sosNumber(net,p){let c=/^[a-z]{2}$/i.test(net)?net.toLowerCase():'';const s=/^sim:([a-z]{2})$/i.exec(net);
+  if(!c&&p){const[x,y]=p,b=(w,s,e,n)=>x>=w&&x<=e&&y>=s&&y<=n;c=b(-170,14.5,-50,84)?'us':b(112,-44,154,-10.5)?'au':b(166,-48,180,-34)||b(-180,-45,-175,-43)?'nz':'-'}
+  if(!c&&s)c=s[1].toLowerCase();return String(SOS[c]||112)}
+/* Crown and public land shading comes from Ontario and US servers only. */
+const landHere=b=>(b[2]>-95.2&&b[0]<-74.3&&b[3]>41.6&&b[1]<56.9)||(b[2]>-125&&b[0]<-66.8&&b[3]>24&&b[1]<49.6);
+G.Core={sosNumber,landHere,hav,bearing,length,cellsFor,cellBox,tilesFor,countTiles,can,kind,grade,tagAccess,overpassQL,parseOverpass,mergeCells,lineCoords,clipPolys,buildGraph,route,join,turns,label,along,cumul,climb,gpx,parseCoord,Q};
 if(typeof module!=='undefined')module.exports=G.Core})(typeof window!=='undefined'?window:globalThis);
