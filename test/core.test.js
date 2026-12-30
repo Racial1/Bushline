@@ -1,0 +1,36 @@
+const C=require('../assets/www/core.js'),A=require('assert');let n=0;const t=(s,f)=>{f();n++};
+const W=(i,tags,pts)=>({i,t:{highway:'track',...tags},g:pts.flat().map(v=>Math.round(v*1e5))});
+// grid:  A(0,0)-B(.01,0)-C(.02,0) paved;  A-D(0,.01)-E(.02,.01)-C track; private shortcut
+const o=[-79,45],p=(x,y)=>[o[0]+x,o[1]+y];
+const net=[W(1,{highway:'secondary',name:'Highway 1'},[p(0,0),p(.01,0),p(.02,0)]),W(2,{name:'Bear Trail',tracktype:'grade4'},[p(0,0),p(0,.01),p(.01,.01),p(.02,.01),p(.02,0)]),
+ W(3,{access:'private'},[p(.01,0),p(.01,.01)]),W(4,{highway:'path',foot:'yes'},[p(.02,.01),p(.02,.02)]),W(5,{highway:'path',atv:'yes'},[p(.01,.01),p(.01,.03)])];
+t('access',()=>{A(C.can({highway:'track'},'truck'));A(!C.can({highway:'track',access:'private'},'truck'));A(C.can({highway:'track',access:'private',motorcar:'yes'},'truck'));
+ A(!C.can({highway:'track',motor_vehicle:'no'},'atv'));A(C.can({highway:'track',motor_vehicle:'no',atv:'designated'},'atv'));A(!C.can({highway:'path'},'truck'));A(C.can({highway:'path'},'hike'));
+ A(!C.can({highway:'track',maxwidth:'1.5'},'truck'));A(C.can({highway:'track',maxwidth:'1.5'},'atv'));A(!C.can({highway:'motorway'},'hike'))
+ A(!C.can({highway:'path',access:'yes'},'truck'))});
+t('kind',()=>{A.equal(C.kind({highway:'path',snowmobile:'designated'}),'snow');A.equal(C.kind({highway:'path',atv:'yes'}),'atv');A.equal(C.kind({highway:'path'}),'hike');A.equal(C.kind({highway:'unclassified',surface:'gravel'}),'gravel');A.equal(C.kind({highway:'path',motor_vehicle:'yes'}),'track')});
+t('grade',()=>{A.equal(C.grade({}),0);A.equal(C.grade({tracktype:'grade1'}),1);A.equal(C.grade({tracktype:'grade2',smoothness:'very_horrible'}),4)});
+const g=C.buildGraph(net,'truck');
+t('trail pref takes the track',()=>{const r=C.route(g,p(.0005,.0001),p(.0199,.0001),'trail');A(r);const l=C.length(C.join(r.legs));A(l>3500&&l<4000,'dist '+l)});
+t('to far side of trail',()=>{const r=C.route(g,p(.012,0),p(.011,.0101),'short');const nm=r.legs.map(l=>l.w.i);A(!nm.includes(3),'must avoid private');A(nm.includes(2))});
+t('road detour is taken only when cheap',()=>{const r=C.route(g,p(0,.005),p(.02,.005),'trail');A(r.legs.every(l=>l.w.i===2));const s=C.route(g,p(0,.002),p(.02,.002),'fast');A(s.legs.some(l=>l.w.i===1))});
+t('path not reachable by truck but by foot',()=>{const h=C.buildGraph(net,'hike'),r=C.route(h,p(0,0),p(.02,.02),'short');const c=C.join(r.legs);A(C.hav(c[c.length-1],p(.02,.02))<3);A(r.legs.some(l=>l.w.i===4))});
+t('same edge',()=>{const r=C.route(g,p(.012,0),p(.018,0),'short'),c=C.join(r.legs);A(Math.abs(C.length(c)-C.hav(c[0],c[c.length-1]))<1);const b=C.join(C.route(g,p(.018,0),p(.012,0),'short').legs);A(b[0][0]>b[b.length-1][0])});
+t('oneway',()=>{const h=C.buildGraph([W(1,{oneway:'yes'},[p(0,0),p(.01,0)]),W(2,{},[p(.01,0),p(.01,.01),p(0,.01),p(0,0)])],'truck'),r=C.route(h,p(.009,0),p(.001,0),'short');A(C.length(C.join(r.legs))>2500)});
+t('contiguous + unique optimum vs brute force',()=>{ // random grids: A* must equal Bellman-Ford
+ let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+ for(let k=0;k<40;k++){const ws=[];let id=1;const N=6,q=(x,y)=>p(x*.005+((x*7+y*3)%5)*.0004,y*.005);for(let x=0;x<N;x++)for(let y=0;y<N;y++){if(x<N-1&&rnd()>.25)ws.push(W(id++,{highway:rnd()>.5?'track':'tertiary',oneway:rnd()>.85?'yes':undefined},[q(x,y),q(x+1,y)]));if(y<N-1&&rnd()>.25)ws.push(W(id++,{highway:rnd()>.5?'track':'tertiary'},[q(x,y),q(x,y+1)]))}
+  const G=C.buildGraph(ws,'truck'),a=q(0,0),b=q(5,5),r=C.route(G,a,b,'short');const D=G.pos.map(()=>1/0),ni=z=>G.pos.findIndex(v=>C.hav(v,z)<2);const S=ni(a),T=ni(b);if(S<0||T<0)continue;D[S]=0;for(let i=0;i<G.pos.length;i++)for(const e of G.edges){if(e.ow!==-1&&D[e.a]+e.len<D[e.b])D[e.b]=D[e.a]+e.len;if(e.ow!==1&&D[e.b]+e.len<D[e.a])D[e.a]=D[e.b]+e.len}
+  if(D[T]===1/0)continue;const L=C.length(C.join(r.legs));A(Math.abs(L-D[T])<2,`k${k} ${L} vs ${D[T]}`)}});
+t('turns',()=>{const r=C.route(g,p(0,.004),p(.012,0),'fast'),x=C.turns(r.legs);A.equal(x.length,1);A.match(x[0].say,/left onto Highway 1/)});
+t('along',()=>{const c=[p(0,0),p(.01,0),p(.01,.01)],u=C.cumul(c),a=C.along(c,u,p(.005,.0002));A(Math.abs(a.d-22)<2);A(Math.abs(a.at-u[1]/2)<5)});
+t('coords',()=>{A.deepEqual(C.parseCoord('45.5, -79.25'),[-79.25,45.5]);A.deepEqual(C.parseCoord('45.5 N 79.25 W'),[-79.25,45.5]);const d=C.parseCoord(`45°30'00"N 79°15'00"W`);A(Math.abs(d[0]+79.25)<1e-9&&d[1]===45.5);A.equal(C.parseCoord('Bear Lake'),null);A.equal(C.parseCoord('99 200'),null)});
+t('clip',()=>{const r=C.clipPolys({type:'Polygon',coordinates:[[[-1,-1],[2,-1],[2,2],[-1,2],[-1,-1]]]},[0,0,1,1]);const xs=r[0][0].flat();A(Math.min(...xs)===0&&Math.max(...xs)===1);A.equal(C.clipPolys({type:'Polygon',coordinates:[[[5,5],[6,5],[6,6],[5,5]]]},[0,0,1,1]).length,0)});
+t('cells+tiles',()=>{A.equal(C.cellsFor([-79.3,45.1,-78.9,45.3]).length,6);const b=[-79.3,45.1,-78.9,45.3];A.equal(C.tilesFor(b,0,14).length,C.countTiles(b,0,14))});
+t('overpass',()=>{const r=C.parseOverpass({elements:[{type:'way',id:9,tags:{highway:'track',foo:'x'},geometry:[{lat:45,lon:-79},{lat:45.1,lon:-79}]},{type:'relation',id:3,tags:{tourism:'camp_site',name:'X'},center:{lat:45,lon:-79}}]});A.equal(r.w.length,1);A(!r.w[0].t.foo);A.equal(r.p[0].k,'camp');A.throws(()=>C.parseOverpass({elements:[],remark:'runtime error: Query timed out'}))});
+t('gpx',()=>{A.match(C.gpx({wps:[{x:1,y:2,name:'A&B<',type:'camp'}]}),/A&amp;B&lt;/)});
+t('climb',()=>{A.equal(C.climb([0,2,1,3,2,1]).up,0);A.equal(C.climb([0,10,0]).up,10)});
+t('merge squares',()=>{const w=(i,x)=>({i,t:{},g:[100,200,x,1]}),A2={v:2,w:[w(1,5),w(2,5)],p:[{i:'n1'}],g:[{i:'g1',who:'ON',g:[1,1,1,1]}]},B={v:2,w:[w(2,5),w(3,7)],p:[{i:'n1'},{i:'n2'}],g:[{i:'g2',who:'ON',g:[1,1,1,1]}]},m=C.mergeCells([{id:'a',c:A2},{id:'b',c:B}]);
+ A.deepEqual(m.w.map(x=>x.i),[1,2,3]);A.deepEqual(m.w[2].g,[100,200,107,201]);A.equal(m.p.length,2);A.equal(m.g.length,2);
+ const saved={v:1,w:[],p:[],g:[{i:'z',who:'ON',g:[]}],l:[1]},m2=C.mergeCells([{id:'',c:saved},{id:'b',c:{v:2,w:[w(9,1)],p:[],g:[{i:'g2',who:'ON',g:[1,1]},{i:'g3',who:'BC',g:[1,1]}],l:[]}}]);A.equal(m2.l.length,1);A.equal(m2.w.length,1);A.deepEqual(m2.g.map(g=>g.i),['z','g3'])});
+console.log(n+' tests passed');

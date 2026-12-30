@@ -1,0 +1,1 @@
+<data-extraction-rules><cloud-backup><include domain="database" path="user.db"/><include domain="database" path="user.db-wal"/></cloud-backup><device-transfer><include domain="database" path="user.db"/><include domain="database" path="user.db-wal"/></device-transfer></data-extraction-rules>

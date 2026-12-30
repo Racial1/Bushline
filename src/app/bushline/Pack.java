@@ -1,0 +1,44 @@
+package app.bushline;
+import android.content.Context;
+import java.io.*; import java.nio.ByteBuffer; import java.nio.channels.FileChannel; import java.util.*; import java.util.concurrent.ConcurrentSkipListMap; import java.util.zip.GZIPInputStream;
+
+/** Trail regions the person has downloaded: one .blp file each. Squares are read straight from the file, so nothing is unpacked. */
+final class Pack {
+  private static Pack me; final File dir; private final ConcurrentSkipListMap<String,R> regs=new ConcurrentSkipListMap<>(); private volatile int turn;
+  static synchronized Pack get(Context c){ if(me==null) me=new Pack(c.getApplicationContext()); return me; }
+  private Pack(Context c){ dir=new File(c.getFilesDir(),"trails"); dir.mkdirs(); File[] l=dir.listFiles();
+    if(l!=null) for(File f:l) if(f.getName().endsWith(".blp")) try{ R r=new R(f); regs.put(r.id,r); }catch(Exception e){} }
+
+  static final class R { final String id,head; final File f; final FileChannel ch; final long base,no; final int nl; final org.json.JSONObject cells;
+    R(File f) throws Exception { this.f=f; ch=new FileInputStream(f).getChannel();
+      try{ ByteBuffer b=read(0,8); if(b.getInt()!=0x424C5033) throw new IOException("not a trail region"); int n=b.getInt(); if(n<=0||n>50000000||n>ch.size()) throw new IOException("damaged");
+        head=new String(all(new GZIPInputStream(new ByteArrayInputStream(read(8,n).array()))),"UTF-8"); org.json.JSONObject h=new org.json.JSONObject(head); id=h.getString("id"); if(!id.matches("[a-z0-9-]{1,40}")) throw new IOException("bad name");
+        cells=h.getJSONObject("cells"); base=8+n; no=base+h.getJSONArray("names").getLong(0); nl=h.getJSONArray("names").getInt(1); if(no+nl!=ch.size()) throw new IOException("incomplete"); }
+      catch(Exception e){ ch.close(); throw e; } }
+    ByteBuffer read(long at,int n) throws IOException { ByteBuffer b=ByteBuffer.allocate(n); while(b.hasRemaining()){ int k=ch.read(b,at+b.position()); if(k<0) throw new EOFException(); } b.flip(); return b; } }
+
+  static byte[] all(InputStream i) throws IOException { ByteArrayOutputStream o=new ByteArrayOutputStream(); byte[] b=new byte[16384]; int n; while((n=i.read(b))>0) o.write(b,0,n); return o.toByteArray(); }
+  byte[] headers() throws IOException { StringBuilder s=new StringBuilder("["); for(R r:regs.values()){ if(s.length()>1) s.append(','); s.append("{\"bytes\":").append(r.f.length()).append(',').append(r.head.substring(1)); } return s.append(']').toString().getBytes("UTF-8"); }
+  /** Everything known about one square: the person's own saved copy first, then each region that touches it. */
+  byte[] cell(String id,InputStream saved) throws Exception { ByteArrayOutputStream o=new ByteArrayOutputStream(); o.write('['); boolean any=false;
+    if(saved!=null){ o.write("{\"id\":\"\",\"c\":".getBytes()); o.write(all(saved)); o.write('}'); any=true; }
+    for(R r:regs.values()){ org.json.JSONArray a=r.cells.optJSONArray(id); if(a==null) continue; if(any) o.write(','); any=true;
+      o.write(("{\"id\":\""+r.id+"\",\"c\":").getBytes()); o.write(all(new GZIPInputStream(new ByteArrayInputStream(r.read(r.base+a.getLong(0),a.getInt(1)).array())))); o.write('}'); }
+    if(!any) return null; o.write(']'); return o.toByteArray(); }
+  /** Checks a finished file before it replaces the old one, so a bad download never costs a working region. */
+  synchronized String install(File part) throws Exception { R t=new R(part); String id=t.id; t.ch.close(); File f=new File(dir,id+".blp"); R old=regs.remove(id); if(old!=null) old.ch.close();
+    if(!part.renameTo(f)) throw new IOException("could not save"); regs.put(id,new R(f)); return id; }
+  synchronized void remove(String id) throws IOException { R r=regs.remove(id); if(r!=null){ r.ch.close(); r.f.delete(); } }
+  /** Reads through every name in the downloaded regions. A newer search stops an older one. */
+  String find(String q,double lon,double lat){ final int t=++turn; List<Object[]> hits=new ArrayList<>(); double k=Math.cos(Math.toRadians(lat));
+    Comparator<Object[]> by=new Comparator<Object[]>(){ public int compare(Object[] a,Object[] b){ return Double.compare((Double)a[0],(Double)b[0]); }};
+    for(R g:regs.values()) try{ BufferedReader r=new BufferedReader(new InputStreamReader(new GZIPInputStream(new ByteArrayInputStream(g.read(g.no,g.nl).array()),65536),"UTF-8"),65536); String l; int n=0;
+      while((l=r.readLine())!=null){ if((++n&4095)==0&&t!=turn) return "[]";
+        int e=l.indexOf('\t'),i=l.indexOf(q); if(i<0||i+q.length()>e) continue;
+        String[] p=l.split("\t"); double x=Integer.parseInt(p[3])/1e5,y=Integer.parseInt(p[4])/1e5,d=Math.hypot((x-lon)*k,y-lat);
+        hits.add(new Object[]{d+(i==0?0:200),p}); if(hits.size()>2000){ Collections.sort(hits,by); hits.subList(80,hits.size()).clear(); } }
+    }catch(IOException e){}
+    Collections.sort(hits,by); org.json.JSONArray o=new org.json.JSONArray();
+    for(Object[] h:hits.subList(0,Math.min(80,hits.size()))){ String[] p=(String[])h[1]; o.put(new org.json.JSONArray().put(p[1]).put(p[2]).put(Integer.parseInt(p[3])).put(Integer.parseInt(p[4]))); }
+    return o.toString(); }
+}
