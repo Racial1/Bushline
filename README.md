@@ -2,7 +2,7 @@
 
 A free, open source Android map for off-roading, camping and hiking in places with no signal.
 
-![Bushline screens, shown with made-up test data](docs/screens.png)
+![Bushline on Android in Haliburton Forest, Ontario: trails, 3D, camping, offline maps and satellite](docs/screens.jpg)
 
 > **Don't rely on this app alone.** Trails can be wrong, closed, washed out or on private land, and difficulty is estimated from map tags. Crown land shading includes private lots that aren't marked. Signs and gates on the ground always win. Carry another way to navigate and call for help. The software comes with no warranty.
 

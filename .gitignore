@@ -1,0 +1,19 @@
+# Signing keys: never commit these
+*.pem
+*.keystore
+*.jks
+*.p12
+# Built or downloaded
+out/
+Bushline.apk
+*.idsig
+pack.bin
+names.bin
+packer/work/
+packer/env/
+__pycache__/
+node_modules/
+test/package-lock.json
+test/tmp/
+assets/www/repo.txt
+packer/regions/
