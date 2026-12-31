@@ -44,7 +44,7 @@
 
 **Can parts of the map be hidden?** Yes. The layers button has a switch for each part, including roads and road names, plus **Show all** and **Hide all**. Closed and private markings disappear with the trails they belong to, so an orange dot on the button shows when trails, roads, water, waypoints or hazards are hidden.
 
-**Can it use miles?** Yes. **Settings > Units** switches distances, heights, contour lines, speeds, weather and spoken directions to miles, feet, mph and °F. Settings also has the coordinate format, text size, left-handed buttons, keeping the screen on, where the map opens and which way it points on a route.
+**Can it use miles?** Yes. **Settings > Units** switches distances, heights, contour lines, speeds, weather and spoken directions to miles, feet, mph and °F. **Custom** sets distance, height and temperature separately. Settings also has the coordinate format, text size, left-handed buttons, keeping the screen on, where the map opens and which way it points on a route.
 
 **What does it depend on?** Free outside services: GitHub, OpenFreeMap, Overpass, terrain tiles on AWS, EOX, Natural Resources Canada, Open-Meteo, and Ontario, Quebec and US government servers. Any of them could change or stop. Maps already saved on the phone would keep working.
 

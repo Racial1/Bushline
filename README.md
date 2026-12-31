@@ -15,7 +15,7 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 - Offline topo, satellite, 3D terrain, steepness and light pollution shading
 - Snap-to-trail routes, spoken directions and Backtrack
 - Track recording, waypoints, GPX import and export
-- Metric or imperial units, three coordinate formats, larger text and left-handed buttons
+- Metric, imperial or mixed units, three coordinate formats, larger text and left-handed buttons
 
 **Coverage:** Canada, the US, Mexico, Australia and New Zealand, downloaded by region.
 

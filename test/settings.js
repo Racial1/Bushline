@@ -18,6 +18,13 @@ await ev(()=>weather(me.p));await zz(800);const w=await txt('#sb');ok('weather i
 await ev(()=>{Object.assign(finder.o,{from:'me',w:'trail',r:'50'});finder.show()});await zz(1200);ok('finder in miles',/Within 30 mi/.test(await txt('#ff'))&&/ mi/.test(await txt('#fl'))&&!/ km/.test(await txt('#sb')),await txt('#sb'));
 await clk('[data-s=offline]');await zz(600);ok('save area in miles',/\d × \d+ mi/.test(await txt('#est')),await txt('#est'));
 ok('tags without a unit get one',await ev(()=>/1312 ft/.test(rows({ele:'400'}))&&/8\.2 ft/.test(rows({width:'2.5'}))&&/31 mph/.test(rows({maxspeed:'50'}))&&/30 mph/.test(rows({maxspeed:'30 mph'}))));
+/* each unit on its own */
+await set('units','mix');ok('custom starts from the units in use',await ev(()=>km(1609.344)==='1.0 mi'&&hgt(100)==='328 ft'&&deg(0)===32&&document.querySelectorAll('#ux .seg').length===3));await shot('custom');
+await set('uD','met');await zz(600);ok('distance alone',await ev(()=>km(1500)==='1.5 km'&&spdU()==='km/h'&&short(6)==='6 m'&&hgt(100)==='328 ft'&&degU()==='°F'));
+await set('uD','imp');await set('uH','met');await zz(900);ok('height alone, contour labels too',await ev(()=>hgt(100)==='100 m'&&km(1609.344)==='1.0 mi'&&short(6)==='20 ft'&&!JSON.stringify(map.getLayoutProperty('contt','text-field')).includes('ft')));
+await set('uT','met');await ev(()=>weather(me.p));await zz(800);const w2=await txt('#sb');ok('temperature alone',/-6°C/.test(w2)&&/mph wind/.test(w2)&&/4 cm snow/.test(w2),w2);
+await ev(()=>{close();T.said=[];nav.start([[-77.9,45.05],[-77.9,45.06],[-77.89,45.06]],[{d:1112,p:[-77.9,45.06],say:'Turn right'}],'x')});await gps([-77.9,45.0575]);await zz(300);ok('directions follow the distance unit',/In 900 feet/.test(await ev(()=>T.said.join())),await ev(()=>T.said.join()));await ev(()=>{nav.stop();me.follow('')});
+await set('units','imp');ok('back to one choice',await ev(()=>!document.querySelector('#ux .seg')&&hgt(100)==='328 ft'&&deg(0)===32));
 /* a drive: spoken distance, HUD, screen, vibration */
 await ev(()=>{close();T.said=[];T.buzzed=0});const c=[[-77.9,45.05],[-77.9,45.06],[-77.89,45.06]];await ev(c=>nav.start(c,[{d:1112,p:c[1],say:'Turn right onto Ridge Road'}],'x'),c);await gps([-77.9,45.0575],{s:10});await zz(1500);ok('speaks feet',/In 900 feet, turn right/.test(await ev(()=>T.said.join()))&&!/metres/.test(await ev(()=>T.said.join())),await ev(()=>T.said.join()));
 await gps([-77.9,45.0575],{s:10});await zz(300);ok('speed in mph',/22\s*mph/.test(await txt('#hud'))&&/±20 ft/.test(await txt('#hud')),await txt('#hud'));await shot('drive');
