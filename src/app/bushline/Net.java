@@ -5,7 +5,7 @@ import android.content.*; import android.net.*; import java.io.*; import java.ne
 final class Net {
   static final String UA="Bushline/1.0 (personal offline trail map; Android)";
   private static final java.util.List<String> HOSTS=java.util.Arrays.asList("tiles.openfreemap.org","s3.amazonaws.com","tiles.maps.eox.at",
-    "overpass-api.de","overpass.private.coffee","ws.lioservices.lrc.gov.on.ca","basemap.nationalmap.gov","servicesmatriciels.mern.gouv.qc.ca","apps.fs.usda.gov","gis.blm.gov","geonb.snb.ca","maps.six.nsw.gov.au","data.geopf.fr","www.ign.es","service.pdok.nl","mapsneu.wien.gv.at","wmts.geo.admin.ch","mapservices.gov.yk.ca","gis.saskatchewan.ca","spatial-img.information.qld.gov.au","services.thelist.tas.gov.au","gibs.earthdata.nasa.gov","api.open-meteo.com","air-quality-api.open-meteo.com","services3.arcgis.com","services6.arcgis.com","geospatial.alberta.ca","firms.modaps.eosdis.nasa.gov","satepsanone.nesdis.noaa.gov","api.github.com","raw.githubusercontent.com","nominatim.openstreetmap.org","datacube.services.geo.ca","github.com","objects.githubusercontent.com","release-assets.githubusercontent.com",
+    "overpass-api.de","overpass.private.coffee","ws.lioservices.lrc.gov.on.ca","basemap.nationalmap.gov","imagery.geoplatform.gov","cteco.uconn.edu","imagery.firstmap.delaware.gov","di-ingov.img.arcgis.com","kygisserver.ky.gov","tiles.arcgis.com","mdgeodata.md.gov","services.nconemap.gov","maps.nj.gov","maps.ohio.gov","imagery.oregonexplorer.info","maps.vcgi.vermont.gov","servicesmatriciels.mern.gouv.qc.ca","apps.fs.usda.gov","gis.blm.gov","geonb.snb.ca","maps.six.nsw.gov.au","data.geopf.fr","www.ign.es","service.pdok.nl","mapsneu.wien.gv.at","wmts.geo.admin.ch","mapservices.gov.yk.ca","gis.saskatchewan.ca","spatial-img.information.qld.gov.au","services.thelist.tas.gov.au","gibs.earthdata.nasa.gov","api.open-meteo.com","air-quality-api.open-meteo.com","services3.arcgis.com","services6.arcgis.com","geospatial.alberta.ca","firms.modaps.eosdis.nasa.gov","satepsanone.nesdis.noaa.gov","api.github.com","raw.githubusercontent.com","nominatim.openstreetmap.org","datacube.services.geo.ca","github.com","objects.githubusercontent.com","release-assets.githubusercontent.com",
     "canelevation-dem.s3.ca-central-1.amazonaws.com","elevation.nationalmap.gov","api.avalanche.ca","api.avalanche.org","aws.slf.ch","api01.nve.no","avalanche.report","regions.avalanches.org");
   private static String base; private static long baseAt;
   static class Http extends IOException { final int code; Http(int c,String m){ super(m); code=c; } }
@@ -92,10 +92,11 @@ final class Net {
     if(s.equals("hca")||s.equals("hus")) return DEM.tile(s,z,x,y);
     String t; if(s.equals("base")) t=base(c);
     else if(s.equals("dem")) t="https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
-    else if(s.equals("sat")) t="https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg";
+    else if(s.equals("sat")) t="https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/{z}/{y}/{x}.jpg";
     else if(s.equals("weld")) t="https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual/default/2000-12-01/GoogleMapsCompatible_Level12/{z}/{y}/{x}.jpg";
     else if(s.equals("on")) t="https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/LIO_Imagery/Ontario_Imagery_Web_Map_Service/MapServer/tile/{z}/{y}/{x}";
     else if(s.equals("us")) t="https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}";
+    else if(s.equals("naip")) t="https://imagery.geoplatform.gov/iipp/rest/services/NAIP/NAIP_plus/ImageServer/exportImage?bbox="+box(z,x,y)+"&bboxSR=3857&imageSR=3857&size=512,512&format=jpgpng&f=image";
     else if(s.equals("ustopo")) t="https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}";
     else if(s.equals("qc")) t="https://servicesmatriciels.mern.gouv.qc.ca/erdas-iws/ogc/wmts/Inventaire_Ecoforestier?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=Inventaire_Ecoforestier&STYLE=default&FORMAT=image/jpeg&TILEMATRIXSET=GoogleMapsCompatibleExt2:epsg:3857&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}";
     else if(s.equals("nsw")) t="https://maps.six.nsw.gov.au/arcgis/rest/services/public/NSW_Imagery/MapServer/tile/{z}/{y}/{x}";
@@ -104,6 +105,17 @@ final class Net {
     else if(s.equals("nl")) t="https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_orthoHR/EPSG:3857/{z}/{x}/{y}.jpeg";
     else if(s.equals("at")) t="https://mapsneu.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/{z}/{y}/{x}.jpeg";
     else if(s.equals("ch")) t="https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/{z}/{x}/{y}.jpeg";
+    else if(s.equals("us_ct")) t="https://cteco.uconn.edu/ctraster/rest/services/images/Ortho_2023/ImageServer/exportImage?bbox="+box(z,x,y)+"&bboxSR=3857&imageSR=3857&size=512,512&format=jpgpng&f=image";
+    else if(s.equals("us_de")) t="https://imagery.firstmap.delaware.gov/imagery/rest/services/DE_Imagery/DE_Imagery_2022/ImageServer/tile/{z}/{y}/{x}";
+    else if(s.equals("us_in")) t="https://di-ingov.img.arcgis.com/arcgis/rest/services/DynamicWebMercator/Indiana_Current_Imagery/ImageServer/exportImage?bbox="+box(z,x,y)+"&bboxSR=3857&imageSR=3857&size=512,512&format=jpgpng&f=image";
+    else if(s.equals("us_ky")) t="https://kygisserver.ky.gov/arcgis/rest/services/WGS84WM_Services/Ky_Imagery_Phase3_3IN_WGS84WM/MapServer/tile/{z}/{y}/{x}";
+    else if(s.equals("us_ma")) t="https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2021/MapServer/tile/{z}/{y}/{x}";
+    else if(s.equals("us_md")) t="https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer/exportImage?bbox="+box(z,x,y)+"&bboxSR=3857&imageSR=3857&size=512,512&format=jpgpng&f=image";
+    else if(s.equals("us_nc")) t="https://services.nconemap.gov/secure/rest/services/Imagery/Orthoimagery_Latest/ImageServer/exportImage?bbox="+box(z,x,y)+"&bboxSR=3857&imageSR=3857&size=512,512&format=jpgpng&f=image";
+    else if(s.equals("us_nj")) t="https://maps.nj.gov/arcgis/rest/services/Basemap/Orthos_Natural_2020_NJ_WM/MapServer/tile/{z}/{y}/{x}";
+    else if(s.equals("us_oh")) t="https://maps.ohio.gov/image/rest/services/osip_most_current/ImageServer/exportImage?bbox="+box(z,x,y)+"&bboxSR=3857&imageSR=3857&size=512,512&format=jpgpng&f=image";
+    else if(s.equals("us_or")) t="https://imagery.oregonexplorer.info/arcgis/rest/services/OSIP_2022/OSIP_2022_WM/ImageServer/tile/{z}/{y}/{x}";
+    else if(s.equals("us_vt")) t="https://maps.vcgi.vermont.gov/arcgis/rest/services/EGC_services/IMG_VCGI_CLR_WM_CACHE/ImageServer/tile/{z}/{y}/{x}";
     else if(s.equals("nb")) t="https://geonb.snb.ca/arcgis/rest/services/GeoNB_Basemap_Imagery/MapServer/export?bbox="+box(z,x,y)+"&bboxSR=3857&imageSR=3857&size=256,256&format=jpg&f=image";
     else if(s.equals("yk")) t="https://mapservices.gov.yk.ca/imagery/rest/services/Satellites/Yukon_Composite_150cm_WebMercator/ImageServer/exportImage?bbox="+box(z,x,y)+"&bboxSR=3857&imageSR=3857&size=256,256&format=jpgpng&f=image";
     // Only the colour photos of 1 m or finer: Category=1 AND LowPS<=1. The rest are coarser than the satellite photos under them, and some are nearly white.
