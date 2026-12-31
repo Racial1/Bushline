@@ -4,7 +4,7 @@ const lineup={max:12,wait:[],busy:{},n:0,
   /* MapLibre hands over everything the screen needs. The coarse photos go first because a few cover it all, then what is nearest the middle. The worldwide photos come last where a sharper government photo will lie on top. */
   under(z,x,y){const b=stand.box(z,x,y);return Object.keys(C.PHOTOS).some(k=>k!=='ustopo'&&z>=C.PHOTOS[k].z0&&map.getSource(k)&&C.photoHere(k,b))},
   score(e,c,zoom){const n=2**e.z,k=2**zoom*2,dx=Math.abs((e.x+.5)/n-c.x),dy=Math.abs((e.y+.5)/n-c.y);return(e.under?50:e.z<Math.round(zoom)?-100:0)+Math.hypot(Math.max(0,Math.min(dx,1-dx)-.5/n),Math.max(0,dy-.5/n))*k},
-  /* Resolves to a function that gives the place back. No server gets every place, so that one that hangs can't stop the rest. Servers that draw each picture on request take seconds, so they get the fewest. */
+  /* Resolves to a function that gives the place back. No server gets every place, so that one that hangs can't stop the rest. Servers that draw each picture on request take seconds, so they get the fewest (the same ones as in MainActivity.java). */
   turn(k,signal){const[s,z,x,y]=k.split('/'),e={s,z:+z,x:+x,y:+y};return new Promise((ok,no)=>{if(signal.aborted)return no(new DOMException('Not needed','AbortError'));
     try{e.under=s==='sat'&&lineup.under(e.z,e.x,e.y)}catch(x){}
     e.go=()=>{signal.removeEventListener('abort',e.off);lineup.n++;lineup.busy[s]=(lineup.busy[s]||0)+1;let done;ok(()=>{if(done)return;done=1;lineup.n--;lineup.busy[s]--;lineup.next()})};
@@ -12,7 +12,7 @@ const lineup={max:12,wait:[],busy:{},n:0,
     /* Pictures of one view arrive together, so they are put in order first. */if(!lineup.soon){lineup.soon=1;queueMicrotask(()=>{lineup.soon=0;lineup.next()})}})},
   next(){if(!lineup.wait.length||lineup.n>=lineup.max)return;const m=map&&map.getCenter?maplibregl.MercatorCoordinate.fromLngLat(map.getCenter().wrap()):{x:.5,y:.5},zoom=map&&map.getZoom?map.getZoom():0,each=Math.ceil(lineup.max*.75);
     for(const e of lineup.wait)e.at=lineup.score(e,m,zoom);lineup.wait.sort((a,b)=>a.at-b.at);
-    for(let i=0;i<lineup.wait.length&&lineup.n<lineup.max;){const e=lineup.wait[i];if((lineup.busy[e.s]||0)>=(/^(lidar|yk|naip)/.test(e.s)?Math.max(4,lineup.max/4):each)){i++;continue}lineup.wait.splice(i,1);e.go()}}};
+    for(let i=0;i<lineup.wait.length&&lineup.n<lineup.max;){const e=lineup.wait[i];if((lineup.busy[e.s]||0)>=(/^(lidar|yka?|naip|us_(ct|in|md|nc|oh))$/.test(e.s)?Math.max(4,lineup.max/4):each)){i++;continue}lineup.wait.splice(i,1);e.go()}}};
 /* When the map rests, the photos for one step closer are fetched for the middle of the screen. Only photos that may be kept: OpenStreetMap doesn't allow asking for what isn't looked at. Never on mobile data, and it stops as soon as the map moves. */
 const ahead={MAX:16,REST:700,seen:new Set,not:0,c:null,t:0,
   ok:()=>S.theme==='sat'&&!S.recent&&N.online()&&!N.metered()&&!(typeof saver!=='undefined'&&saver.on())&&!document.hidden&&!stand.on&&!stand.weak&&!stand.hold()&&!offline.busy&&!nav.on&&!lineup.n&&!lineup.wait.length&&Date.now()>ahead.not,
