@@ -15,7 +15,7 @@ window.mapStyle=function({theme,contours,slope,lidar,sky}){const sat=theme==='sa
     L.push({id:'hills',type:'hillshade',source:'dem',paint:{'hillshade-exaggeration':.38,'hillshade-shadow-color':c.hs,'hillshade-highlight-color':theme==='night'?'#3a4a42':'#ffffff','hillshade-accent-color':c.hs}})}
   if(lidar)L.push({id:'lidar',type:'raster',source:'lidar',minzoom:10,paint:{'raster-opacity':sat?.55:theme==='night'?.45:.6,'raster-contrast':.15}});
   if(slope)L.push({id:'slope',type:'raster',source:'slope',minzoom:9,paint:{'raster-opacity':.5,'raster-resampling':'nearest'}});
-  if(sky)L.push({id:'sky',type:'raster',source:'sky',paint:{'raster-fade-duration':0}});
+  if(sky)L.push({id:'sky',type:'raster',source:'sky',paint:{'raster-fade-duration':0,'raster-opacity':['interpolate',['linear'],['zoom'],8,1,12,sat?.5:theme==='night'?.4:.55]}});
   if(contours)L.push({id:'cont',type:'line',source:'cont','source-layer':'contours',minzoom:10,paint:{'line-color':sat?'#ffd9a0':c.cont,'line-opacity':['match',['get','level'],1,.75,.4],'line-width':['match',['get','level'],1,1.2,.6]}});
   base('parkl','line','park',{'line-color':c.park,'line-width':1.6,'line-dasharray':[4,2]});
   L.push({id:'land',type:'fill',source:'land',paint:{'fill-color':['get','c'],'fill-opacity':sat?.28:.24}},{id:'landl',type:'line',source:'land',paint:{'line-color':['get','c'],'line-width':1.4,'line-opacity':.8}});
