@@ -111,5 +111,7 @@ const AQI=[[50,'Good','#00e400','Fine for being outside.'],[100,'Moderate','#fff
 const airAt=(h,t)=>{let b=null;h.time.forEach((s,i)=>{const d=Math.abs(s*1e3-t);if(h.us_aqi[i]!=null&&d<=54e5&&(!b||d<b.d))b={d,v:h.us_aqi[i]}});return b?b.v:null};
 /* The US, Canada and a little around them, which is all these sources cover. */
 const here=p=>!!p&&p[0]>-170&&p[0]<-50&&p[1]>24&&p[1]<84||!!p&&p[0]>-161&&p[0]<-154&&p[1]>18&&p[1]<=24;
-G.Fires={AGENCY,HEAT,AREAS,SMOKE,ask,keysOf,read,keep,heat,smoke,lately,smokeAt,place,cover,dist,reach,along,walk,aqi,airAt,here,polys,stage,inPoly,WIDE,HOT,AC};
+/* Whether enough of a line is off every list to say so: 2 km, or half of a short one. */
+const bare=(c,none)=>none>Math.min(2e3,C.length(c)*.5);
+G.Fires={bare,AGENCY,HEAT,AREAS,SMOKE,ask,keysOf,read,keep,heat,smoke,lately,smokeAt,place,cover,dist,reach,along,walk,aqi,airAt,here,polys,stage,inPoly,WIDE,HOT,AC};
 if(typeof module!=='undefined')module.exports=G.Fires})(typeof window!=='undefined'?window:globalThis);

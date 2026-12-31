@@ -40,7 +40,7 @@ update.quiet=async()=>{};
 /* Squares that failed to load are asked for again on the next move, but only after this round has drawn the rest. */
 {const f=cells.view;cells.view=async()=>{await f();if(Native.missed){Native.missed=false;cells.key=''}}}
 /* A website links its map credit to the licence. */
-{const f=credit;window.credit=()=>{f();const a=$('#attr');if(!a.querySelector('a'))a.innerHTML=E(a.textContent).replace('© OpenStreetMap contributors','<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">$&</a>')}}
+{const f=credit;window.credit=(...x)=>{f(...x);const a=$('#attr');if(!a.querySelector('a'))a.innerHTML=E(a.textContent).replace('© OpenStreetMap contributors','<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">$&</a>')}}
 /* Runs after each screen is put together. */
 const extra={saved:b=>b.append(el('<p class="dim">These are kept in this browser, on this computer only. Clearing its data deletes them, and Safari can delete them after a week without a visit, so export a copy now and then. To have them on a phone, send yourself the exported file and import it in the app under Saved.</p>')),
   region:b=>{const h=[...cells.regs].find(r=>r.name===$('#sh h2').textContent);if(h&&!Native.own(h.id))$('#dr').hidden=true},
