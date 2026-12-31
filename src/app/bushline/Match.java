@@ -7,7 +7,7 @@ final class Match {
   final String[] q; final boolean[] plain; final int rare;
   Match(String s){ List<String> l=words(s); q=l.toArray(new String[0]); plain=new boolean[q.length]; int n=0; for(int i=0;i<q.length;i++){ plain[i]=PLAIN.contains(q[i]); if(!plain[i]) n++; } rare=n; }
   static List<String> words(String s){ List<String> o=new ArrayList<>(); StringBuilder b=new StringBuilder();
-    for(int i=0;i<=s.length();i++){ char c=i<s.length()?s.charAt(i):' '; if(Character.isLetterOrDigit(c)) b.append(c); else if(c!='\''&&c!='\u2019'&&c!='.'&&b.length()>0){ o.add(b.toString()); b.setLength(0); } } return o; }
+    for(int i=0;i<=s.length();i++){ char c=i<s.length()?s.charAt(i):' '; if(Character.isLetterOrDigit(c)&&c!='\u02bb'&&c!='\u02bc') b.append(c); else if(c!='\''&&c!='\u2019'&&c!='\u02bb'&&c!='\u02bc'&&c!='.'&&b.length()>0){ o.add(b.toString()); b.setLength(0); } } return o; }
   /** Single-letter slips between two words, counting a swapped pair as one. Anything over k comes back as k+1. */
   static int slips(String a,String b,int k){ int n=a.length(),m=b.length(); if(Math.abs(n-m)>k) return k+1; int[] p2=new int[m+1],p=new int[m+1],c=new int[m+1]; for(int j=0;j<=m;j++) p[j]=j;
     for(int i=1;i<=n;i++){ c[0]=i; int lo=i; for(int j=1;j<=m;j++){ int d=a.charAt(i-1)==b.charAt(j-1)?0:1; c[j]=Math.min(Math.min(p[j],c[j-1])+1,p[j-1]+d); if(i>1&&j>1&&a.charAt(i-1)==b.charAt(j-2)&&a.charAt(i-2)==b.charAt(j-1)) c[j]=Math.min(c[j],p2[j-2]+1); lo=Math.min(lo,c[j]); }

@@ -141,6 +141,8 @@ function along(c,cum,p,last){const kx=Math.cos(p[1]*rad),m=111195;const scan=(lo
   if(last!=null){const b=scan(last-150,last+600);if(b.d<50)return b}return scan(-1,Infinity)}
 /* Closest point of a stored line (whole numbers, as in the squares) to a place. */
 function nearest(g,p){const kx=Math.cos(p[1]*rad),X=p[0]*Q,Y=p[1]*Q;let b=Infinity,x=g[0],y=g[1];for(let i=2;i<g.length;i+=2){const ax=(g[i-2]-X)*kx,ay=g[i-1]-Y,dx=(g[i]-g[i-2])*kx,dy=g[i+1]-g[i-1],l=dx*dx+dy*dy,f=l?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l)):0,e=(ax+f*dx)**2+(ay+f*dy)**2;if(e<b){b=e;x=g[i-2]+f*(g[i]-g[i-2]);y=g[i-1]+f*dy}}const q=[x/Q,y/Q];return{d:hav(p,q),q}}
+/* Shortest distance from a place to a box of latitudes and longitudes, 0 inside it. Along a side, the closest point is a little poleward of the place itself. */
+function boxDist(p,b){let x=p[0];const mid=(b[0]+b[2])/2;if(x-mid>180)x-=360;if(mid-x>180)x+=360;const lon=Math.max(b[0],Math.min(b[2],x)),d=Math.abs(lon-x),y=d>=90?(p[1]>=0?90:-90):Math.atan(Math.tan(p[1]*rad)/Math.cos(d*rad))/rad;return hav([x,p[1]],[lon,Math.max(b[1],Math.min(b[3],y))])}
 const cumul=c=>{const o=[0];for(let i=1;i<c.length;i++)o.push(o[i-1]+hav(c[i-1],c[i]));return o};
 /* Climb with a 5 m threshold so sensor noise is not counted as hills. */
 function climb(e){let up=0,dn=0,r=e[0];for(const v of e){if(v-r>=5){up+=v-r;r=v}else if(r-v>=5){dn+=r-v;r=v}}return{up,dn}}
@@ -197,13 +199,13 @@ const cutTile=(cut,z,x,y)=>{const n=2**z*256,p=[];for(let i=0;i<cut.length;i+=2)
   return{p,at:inOutline(p,0,0,256,256)}};
 const photoHere=(s,b)=>{const{b:p,cut}=PHOTOS[s];if(!(b[2]>p[0]&&b[0]<p[2]&&b[3]>p[1]&&b[1]<p[3]))return false;if(!cut)return true;const o=[];for(let i=0;i<cut.length;i+=2)o.push([cut[i],cut[i+1]]);return inOutline(o,...b)>0};
 /* ---- matching names to what was typed ---- */
-const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),words=s=>s.replace(/['\u2019.]/g,'').split(/[^\p{L}\p{Nd}]+/u).filter(Boolean);
+const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),words=s=>s.replace(/['\u2019\u02bb\u02bc.]/g,'').split(/[^\p{L}\p{Nd}]+/u).filter(Boolean);
 /* Words that say what a place is rather than which one, so a wrong one costs little. */
 const PLAIN=new Set('park parc national provincial regional state county conservation reserve preserve area lake lac river road trail forest place the of and de du la'.split(' '));
 /* Single-letter slips between two words, counting a swapped pair as one. Anything over k comes back as k+1. */
 const slips=(a,b,k)=>{const n=a.length,m=b.length;if(Math.abs(n-m)>k)return k+1;let p2=[],p=Array.from({length:m+1},(_,j)=>j);for(let i=1;i<=n;i++){const c=[i];let lo=i;for(let j=1;j<=m;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],p2[j-2]+1);lo=Math.min(lo,c[j])}if(lo>k)return k+1;p2=p;p=c}return Math.min(p[m],k+1)};
 /* How well a folded name fits the typed words: cost 0 is perfect, null is no match, miss counts typed words that were not found. Match.java holds the same rules for names in region files: change both together. */
-const match=(q,name)=>{if(!q.length)return null;const w=words(name),used=[],rare=q.filter(t=>!PLAIN.has(t)).length;let cost=0,miss=0;
+const match=(q,name)=>{if(!q.length)return null;const w=typeof name==='string'?words(name):name,used=[],rare=q.filter(t=>!PLAIN.has(t)).length;let cost=0,miss=0;
   for(let i=0;i<q.length;i++){const t=q[i],n=t.length,last=i===q.length-1,k=n<4||/^\p{Nd}/u.test(t)?0:n<6?1:2;let best=999,at=-1;
     for(let j=0;j<w.length&&best>0;j++){const x=w[j];let c=999,d;if(x===t)c=0;else if(x.startsWith(t)&&(last||n>2))c=last?5:10;else if(n>2&&x.includes(t))c=30;
       else if(k&&x[0]===t[0]){d=slips(t,x,k);if(d<=k)c=35*d;else if(last&&n>4&&x.length>n&&(d=slips(t,x.slice(0,n),k))<=k)c=35*d+10}
@@ -214,5 +216,5 @@ const far=m=>Math.min(30,m/5e4);
 /* Takes "dark sky", "stargazing" and the like out of a search. Returns null if there was nothing like that, else the words left over. */
 const darkWords=q=>{const o=[];let hit=false;for(let i=0;i<q.length;i++){const t=q[i],n=q[i+1]||'';if(/^(dark|night)?sk(y|ys|ies|yes)$/.test(n)&&(slips(t,'dark',1)<2||t==='night')||t==='star'&&/^gaz(e|ing)$/.test(n)){hit=true;i++}else if(/^(darksk(y|ies)|stargaz(e|ing)|astronomy)$/.test(t))hit=true;else o.push(t)}
   return hit?o.filter(t=>!PLAIN.has(t)&&!/^(sanctuary|community|places?|spots?|near|me|in|international|preserves|parks|reserves)$/.test(t)):null};
-G.Core={fold,words,slips,match,far,darkWords,sosNumber,landHere,PHOTOS,photoHere,cutTile,hav,bearing,length,cellsFor,cellBox,tilesFor,countTiles,boxesAlong,tilesAlong,cellsAlong,thin,can,kind,grade,tagAccess,overpassQL,parseOverpass,mergeCells,lineCoords,clipPolys,buildGraph,route,join,turns,label,along,nearest,cumul,climb,trip,sum,parts,gpx,parseCoord,Q};
+G.Core={plain:t=>PLAIN.has(t),fold,words,slips,match,far,darkWords,sosNumber,landHere,PHOTOS,photoHere,cutTile,hav,bearing,length,cellsFor,cellBox,tilesFor,countTiles,boxesAlong,tilesAlong,cellsAlong,thin,can,kind,grade,tagAccess,overpassQL,parseOverpass,mergeCells,lineCoords,clipPolys,buildGraph,route,join,turns,label,along,nearest,boxDist,cumul,climb,trip,sum,parts,gpx,parseCoord,Q};
 if(typeof module!=='undefined')module.exports=G.Core})(typeof window!=='undefined'?window:globalThis);
