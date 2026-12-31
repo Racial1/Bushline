@@ -75,7 +75,7 @@ jobs:
           path: out/${{ matrix.region }}.json
   publish:
     needs: build
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.build.result != 'skipped' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -85,7 +85,9 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download maps -R "$GITHUB_REPOSITORY" -p catalog.json -O old.json || true
+          # Only a list that was never there counts as empty. A failed download stops here, or every other region would be deleted below.
+          gh release view maps -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' > have.txt
+          if grep -qx catalog.json have.txt; then for n in 1 2 3 4 5; do gh release download maps -R "$GITHUB_REPOSITORY" -p catalog.json -O old.json --clobber && break; sleep $((n*10)); done; python3 -c "import json;assert json.load(open('old.json'))['regions']"; fi
           python3 packer/catalog.py info old.json catalog.json
           gh release upload maps catalog.json -R "$GITHUB_REPOSITORY" --clobber
           # Old files go only after the new list is up

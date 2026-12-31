@@ -39,6 +39,16 @@ def inside(rs):
         if got and 0<=y<2**Z: rows[y]=got
     return rows
 
+def cut_lakes(osm):
+    """Names of lakes and rivers that miss part of their outline. Planetiler leaves those out, and the app would show land there. Geofabrik keeps them complete; many other extracts cut them at the border."""
+    from osmium import FileProcessor, filter as F, osm as O
+    lakes={r.id:(r.tags.get('name') or f'relation {r.id}',[m.ref for m in r.members if m.type=='w']) for r in FileProcessor(osm,O.RELATION)
+           if r.tags.get('type')=='multipolygon' and (r.tags.get('natural')=='water' or 'water' in r.tags or r.tags.get('waterway')=='riverbank' or r.tags.get('landuse') in('reservoir','basin'))}
+    want={w for _,l in lakes.values() for w in l}
+    if not want: return []
+    have={w.id for w in FileProcessor(osm,O.WAY).with_filter(F.IdFilter(want))}
+    return sorted(n for n,l in lakes.values() if any(w in have for w in l) and any(w not in have for w in l))
+
 def stamp(path,info):
     """Adds the region's details to the notes inside the file. They go at the end and the header points there, so the tiles don't move."""
     with open(path,'r+b') as f:
@@ -54,7 +64,9 @@ def build(rid):
     name,country,_=regions.ALL.get(rid,(rid.title(),'Canada',rid)); raw,poly,osm=(f'{W}/{rid}{e}' for e in('.raw.pmtiles','.poly','.osm.pbf'))
     get_province(rid,poly,'.poly')
     if not os.path.exists(raw):
-        say(rid,'downloading'); get_province(rid,osm); say(rid,'drawing tiles')
+        say(rid,'downloading'); get_province(rid,osm); bad=cut_lakes(osm)
+        if bad: raise RuntimeError(f'{len(bad)} lakes or rivers are cut off in the download, so they would be missing from the map: '+', '.join(bad[:12]))
+        say(rid,'drawing tiles')
         subprocess.run(['java',os.environ.get('BL_MEM','-Xmx6g'),'-jar',os.path.abspath(os.environ['PLANETILER']),'--download','--osm-path='+osm,'--polygon='+poly,'--output='+raw,'--only-layers='+LAYERS,'--maxzoom=14','--force'],cwd=W,check=True)
     rows=inside(rings(poly))
     if not rows: raise RuntimeError('the outline of the region is empty')
@@ -64,9 +76,10 @@ def build(rid):
     if stamp(part,{**info,'rows':rows})!=14: raise RuntimeError('the app needs zoom 14')
     size=os.path.getsize(part)
     if size>LIMIT: raise RuntimeError(f'{size/1e9:.2f} GB is over the 2 GiB GitHub allows for one file')
-    file=f'{rid}-{info["date"]}.pmtiles'; os.replace(part,f'{OUT}/{file}'); sha=hashlib.sha256()
-    with open(f'{OUT}/{file}','rb') as f:
+    sha=hashlib.sha256()
+    with open(part,'rb') as f:
         for b in iter(lambda:f.read(1<<20),b''): sha.update(b)
+    file=f'{rid}-{info["date"]}-{sha.hexdigest()[:8]}.pmtiles'; os.replace(part,f'{OUT}/{file}')   # the fingerprint keeps a rebuild on the same day from replacing a file people are downloading
     json.dump({**info,'size':size,'sha256':sha.hexdigest(),'file':file},open(f'{OUT}/{rid}.json','w',encoding='utf8'),ensure_ascii=False)
     say(f'{name} background map READY, {size/1e6:.1f} MB')
 

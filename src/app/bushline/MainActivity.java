@@ -6,7 +6,9 @@ import java.io.*; import java.util.*; import java.util.concurrent.*; import java
 public class MainActivity extends Activity implements LocationListener, SensorEventListener {
   static final String ORIGIN="https://bushline.local";
   WebView w; Store db; LocationManager lm; SensorManager sm; TextToSpeech tts;
-  final ExecutorService net=Executors.newFixedThreadPool(2), dl=Executors.newFixedThreadPool(4), find=Executors.newFixedThreadPool(2), pk=Executors.newSingleThreadExecutor(), mk=Executors.newSingleThreadExecutor();
+  final ExecutorService net=Executors.newFixedThreadPool(2), dl=Executors.newFixedThreadPool(4), find=Executors.newFixedThreadPool(2), pk=Executors.newSingleThreadExecutor();
+  static final ExecutorService mk=Executors.newSingleThreadExecutor(); // one for the whole app, so two screens never write the same map file
+  volatile boolean gone;
   final ConcurrentHashMap<Integer,byte[]> results=new ConcurrentHashMap<>(); final Set<Integer> cancelled=Collections.newSetFromMap(new ConcurrentHashMap<Integer,Boolean>());
   ValueCallback<Uri[]> picker; String exportText; long lastHead; float decl; boolean wantRec;
 
@@ -117,9 +119,9 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
       }catch(Exception e){ js("nat.pk("+job+",'err',"+org.json.JSONObject.quote(e.getMessage()==null?"Download failed":e.getMessage())+")"); } }}); }
     /** Background maps have their own thread, so trail regions don't wait behind a big one. */
     @JavascriptInterface public void mapGet(final int job,final String id,final String url,final double size,final String sha){ mk.execute(new Runnable(){ public void run(){ final long[] last={0};
-      try{ if(cancelled.contains(job)) throw new IOException("Stopped"); if(!Maps.ok(id)||!sha.matches("[0-9a-f]{64}")) throw new IOException("Bad catalogue"); Maps m=Maps.get(MainActivity.this); File part=m.part(id,sha);
+      try{ if(gone||cancelled.contains(job)) throw new IOException("Stopped"); if(!Maps.ok(id)||!sha.matches("[0-9a-f]{64}")) throw new IOException("Bad catalogue"); Maps m=Maps.get(MainActivity.this); File part=m.part(id,sha);
         if(getFilesDir().getUsableSpace()<size-part.length()+100e6) throw new IOException("Not enough free space on this phone");
-        Net.file(url,part,(long)size,sha,new Net.Tick(){ public boolean at(long d){ long n=SystemClock.elapsedRealtime(); if(n-last[0]>250){ last[0]=n; js("nat.mp("+job+",'p',"+d+")"); } return !cancelled.contains(job); }});
+        Net.file(url,part,(long)size,sha,new Net.Tick(){ public boolean at(long d){ long n=SystemClock.elapsedRealtime(); if(n-last[0]>250){ last[0]=n; js("nat.mp("+job+",'p',"+d+")"); } return !gone&&!cancelled.contains(job); }});
         m.install(part,id); js("nat.mp("+job+",'ok')");
       }catch(Exception e){ js("nat.mp("+job+",'err',"+org.json.JSONObject.quote(e.getMessage()==null?"Download failed":e.getMessage())+")"); } }}); }
     @JavascriptInterface public void mapDel(String id){ try{ Maps.get(MainActivity.this).remove(id); }catch(IOException e){} }
@@ -185,7 +187,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     if(RecService.prefs(this).getLong("rec",0)!=0) try{ startForegroundService(new Intent(this,RecService.class)); }catch(Exception e){}
     js("window.nat&&nat.resume()"); }
   protected void onPause(){ super.onPause(); sm.unregisterListener(this); lm.removeUpdates(this); }
-  protected void onDestroy(){ if(installed!=null) unregisterReceiver(installed); if(tts!=null) tts.shutdown(); net.shutdownNow(); dl.shutdownNow(); find.shutdownNow(); pk.shutdownNow(); mk.shutdownNow(); WebView v=w; w=null; v.destroy(); super.onDestroy(); }
+  protected void onDestroy(){ gone=true; if(installed!=null) unregisterReceiver(installed); if(tts!=null) tts.shutdown(); net.shutdownNow(); dl.shutdownNow(); find.shutdownNow(); pk.shutdownNow(); WebView v=w; w=null; v.destroy(); super.onDestroy(); }
   void loc(Location l,boolean old){ decl=new GeomagneticField((float)l.getLatitude(),(float)l.getLongitude(),(float)l.getAltitude(),System.currentTimeMillis()).getDeclination(); js("window.nat&&nat.loc("+l.getLongitude()+","+l.getLatitude()+","+(l.hasAltitude()?l.getAltitude():"null")+","+l.getSpeed()+","+(l.hasBearing()?l.getBearing():"null")+","+l.getAccuracy()+","+l.getTime()+","+old+")"); }
   public void onLocationChanged(Location l){ loc(l,false); }
   public void onProviderEnabled(String p){} public void onProviderDisabled(String p){} public void onStatusChanged(String p,int s,Bundle b){}
