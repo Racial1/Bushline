@@ -11,7 +11,7 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 ## Features
 - 4x4, ATV, dirt bike, hiking, cycling and snowmobile trails
 - Campsites, fuel, water, viewpoints and other stops
-- Offline topo, satellite, 3D terrain and steepness shading
+- Offline topo, satellite, 3D terrain, steepness and light pollution shading
 - Snap-to-trail routes, spoken directions and Backtrack
 - Track recording, waypoints, GPX import and export
 
