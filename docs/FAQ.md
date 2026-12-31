@@ -14,6 +14,8 @@
 
 **How is difficulty worked out?** It is estimated from OpenStreetMap tags, not surveyed. Government trails are not rated.
 
+**Where do the trail facts come from?** The phone works them out from the saved map and terrain, with no signal needed once the hills are saved. Nobody has driven the trail to check. Pieces with the same name and no more than 500 m apart count as one trail. Steepness is averaged over at least 100 m, so short ledges don't show, and a road along a cliff can read wrong. Water crossings are only the ones on the map, and distances to camping and fuel are straight lines, not driving distances.
+
 **Does Crown land shading mean camping is allowed?** Not by itself. The shading includes private lots that are not marked, and posted signs or local policy can restrict camping. Crown land shading covers Ontario only, and US public land shading covers the lower 48 states only.
 
 **What does the SOS button do?** It shows the GPS position and opens the dialer with the local emergency number, or 112 where that is unknown. The number is picked from the mobile network, GPS position or SIM and could be wrong, so it is worth checking before a trip. It cannot call without a cell or satellite connection.

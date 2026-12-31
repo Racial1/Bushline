@@ -1,7 +1,7 @@
 #!/bin/sh
 # Needs Node, a JDK (javac), Chrome (set CHROME to its path) and: pip install osmium numpy cryptography
 set -e; cd "$(dirname "$0")"; npm install --no-audit --no-fund --silent; mkdir -p tmp
-node core.test.js; node measure.test.js; node rules.test.js
+node core.test.js; node measure.test.js; node rules.test.js; node facts.test.js
 node match.js | tee tmp/match.txt; ! grep -E '^FAIL' tmp/match.txt
 node mkosm.js tmp/testland.osm
 python3 -c "import osmium,os;p='tmp/testland.osm.pbf';os.path.exists(p) and os.remove(p);w=osmium.SimpleWriter(p);[w.add(o) for o in osmium.FileProcessor('tmp/testland.osm')];w.close()"
@@ -10,5 +10,5 @@ rm -rf tmp/out tmp/utah.v2.pbf; BL_OUT=tmp/out python3 ../packer/build_pack.py t
 python3 ../packer/catalog.py tmp/out - tmp/catalog.json
 rm -rf tmp/maps; node mkmap.js; BL_OUT=tmp/maps python3 ../packer/build_map.py tmp testland --keep --test; python3 ../packer/catalog.py tmp/maps - tmp/maps.json
 if command -v javac >/dev/null; then javac -d tmp/java ../src/app/bushline/Pm.java MapCheck.java; java -cp tmp/java app.bushline.MapCheck tmp/maps/testland-*.pmtiles tmp/tiles.txt; fi
-for t in update regions pack feat layers settings search towns near osmstyle measure strip e2e motion reroute combo site; do node $t.js || echo "ERR $t.js crashed"; done | tee tmp/log.txt
+for t in update regions pack feat layers settings search towns near osmstyle measure facts strip e2e motion reroute combo site; do node $t.js || echo "ERR $t.js crashed"; done | tee tmp/log.txt
 ! grep -E '^(FAIL|ERR)' tmp/log.txt
