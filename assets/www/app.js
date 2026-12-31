@@ -126,7 +126,7 @@ async function fetchCell(id,land,say,fresh){const prev=cells.have.has(id)?await 
   c.miss=miss;put('cell/'+id,c);
   const ix=new Map,add=(n,k,x,y)=>{const s=n+'|'+k;if(n&&!ix.has(s))ix.set(s,[n,k,x,y])};
   c.p.forEach(p=>add(p.t.name,p.k,p.x,p.y));c.w.forEach(w=>{const k=C.kind(w.t),m=w.g.length>>2<<1;if(k!=='road')add(w.t.name,k,w.g[m],w.g[m+1])});c.g.forEach(w=>{const m=w.g.length>>2<<1;add(w.n,'gov',w.g[m],w.g[m+1])});
-  put('idx/'+id,[...ix.values()]);cells.have.add(id);cells.mem.delete(id);search.ix=null;return miss}
+  put('idx/'+id,[...ix.values()]);cells.have.add(id);cells.mem.delete(id);search.stale=true;return miss}
 
 /* ---- sheets ---- */
 /* Screens slide the way you're moving: tabs left or right by position, details in from the right, back out to the left. */
@@ -242,7 +242,7 @@ const offline={opt:{base:1,trails:1,land:1,dem:1,sat:0,on:0,qc:0,us:0,lidar:0},r
       const rest=(await Promise.all(keys('area/').filter(k=>k!=='area/'+a.id).map(kv))).filter(Boolean);
       for(const s in RES)if(a.opt[s]){const keep=new Set(rest.filter(r=>r.opt[s]).flatMap(r=>offline.list(r,s))),t=offline.list(a,s).filter(x=>!keep.has(x)&&+x.split('/')[0]>6);if(t.length)N.free(s,t.join())}
       const kc=new Set(rest.flatMap(offline.cells));for(const c of offline.cells(a))if(!kc.has(c)){N.del('cell/'+c);N.del('idx/'+c);if(!cells.pack.has(c))cells.have.delete(c);cells.mem.delete(c)}
-      N.del('area/'+a.id);search.ix=null;cells.key='';toast('Deleted');offline.show()}},
+      N.del('area/'+a.id);search.stale=true;cells.key='';toast('Deleted');offline.show()}},
   progress(){const b=open('offline','Downloading',`<p id="ps">${E(offline.msg||'Starting')}</p><div class="bar"><i id="pb" style="width:${offline.pc||0}%"></i></div><p class="dim">Keep the app open. The screen stays on by itself.</p><button class="btn r" id="st">Stop</button>`);$('#st').onclick=()=>{offline.stop=true;if(offline.job)N.cancel(offline.job);say('Stopping')};const say=m=>{const p=$('#ps');if(p)p.textContent=m}},
   tell(m,pc){offline.msg=m;offline.pc=pc;const p=$('#ps'),b=$('#pb');if(p&&b){p.textContent=m;b.style.width=pc+'%'}},
   tiles(s,list,name,p0,p1,max,fresh){return new Promise(ok=>{const j=offline.job=jid++;jobs[j]=(d,n,by,f)=>{offline.tell(`${name}: ${d} of ${n} (${(by/1e6).toFixed(1)} MB)`,p0+(p1-p0)*d/n);if(d===n){delete jobs[j];ok({fail:f,by})}};N.dl(j,s,list.join(),max,!!fresh)})},
@@ -544,7 +544,7 @@ const live={KEEP:24,busy:'',
     if(own){live.say(h);const b=$('#lv button');if(b)b.onclick=()=>live.go(x)}else toast(some?`Trails around ${x.n} are loaded`:`Trails around ${x.n} couldn't be loaded`)},
   /* Drops the oldest ones, but never a square that a saved offline area uses. */
   async tidy(){const o=await kv('sys/live')||{},k=Object.keys(o).sort((a,b)=>o[b]-o[a]);if(k.length<=live.KEEP)return;const used=new Set((await Promise.all(keys('area/').map(kv))).filter(Boolean).flatMap(offline.cells));
-    for(const c of k.slice(live.KEEP)){delete o[c];if(!used.has(c)){N.del('cell/'+c);N.del('idx/'+c);if(!cells.pack.has(c))cells.have.delete(c);cells.mem.delete(c)}}put('sys/live',o);search.ix=null}};
+    for(const c of k.slice(live.KEEP)){delete o[c];if(!used.has(c)){N.del('cell/'+c);N.del('idx/'+c);if(!cells.pack.has(c))cells.have.delete(c);cells.mem.delete(c)}}put('sys/live',o);search.stale=true}};
 const search={ix:null,dark:null,parks:null,states:[],areas:[],at:{},
   /* Which trail region a place is in, from the province or state its description ends with. Null when that isn't clear. */
   region(t){const w=' '+C.words(C.fold(t)).join(' ')+' ';let b=null;for(const[n,id]of search.states){const i=w.lastIndexOf(' '+n+' ');if(i>=0&&(!b||i+n.length>b.e||i+n.length===b.e&&n.length>b.n))b={id,e:i+n.length,n:n.length}}return b?b.id:null},
@@ -570,7 +570,8 @@ const search={ix:null,dark:null,parks:null,states:[],areas:[],at:{},
   towns(q){const T=search.T,o=[],rare=q.filter(t=>!C.plain(t)),h=rare.map(t=>' '+t[0]);if(!T||!rare.length)return o;
     for(let i=0;i<T.s.length;i++){const s=T.s[i],p=' '+s;if(rare.some((t,j)=>s.includes(t)||t.length>3&&p.includes(h[j]))&&C.match(q,s))o.push(search.town(i))}return o},
   async load(){await search.loadDark();await search.loadTowns();
-    if(!search.ix){const o=[];for(const k of keys('idx/')){const l=await kv(k);if(l)for(const x of l)o.push(x)}search.ix=o.map(search.mk)}},
+    /* The old list stays usable until the new one is read: squares can arrive while someone is searching. */
+    if(!search.ix||search.stale){search.stale=false;const o=[];for(const k of keys('idx/')){const l=await kv(k);if(l)for(const x of l)o.push(x)}search.ix=o.map(search.mk)}},
   mk:x=>({n:x[0],k:x[1],p:[x[2]/Q,x[3]/Q],s:C.fold(x[0])}),
   async pick(x){me.follow('');close();map.jumpTo({center:x.p,zoom:14});const near=x.ap?'<p class="dim">The pin is near the place, not exactly on it.</p>':'';
       if(x.k==='Coordinates')return detail(x.p,[]);const get=search.away(x.reg)?`<p>${E(search.name(x.reg))} isn't one of your downloaded regions. Get it to have all its trails and camps, also with no signal.</p><button class="btn" data-d="reg" data-r="${E(search.name(x.reg))}">Get the ${E(search.name(x.reg))} region</button>`:'';
@@ -623,7 +624,7 @@ const search={ix:null,dark:null,parks:null,states:[],areas:[],at:{},
         head:cap+' '+where+(t.near||!h.length?'':', nearest first'),note:[top,w.re||w.dark||w.k[0]==='place'?'':'Only places with a name are listed.'].filter(Boolean).join(' ')}};
     /* Looks on the phone. Returns true if something fits well. */
     const go=async()=>{const v=$('#sq').value,q=C.words(C.fold(v)),r=$('#sr'),xy=C.parseCoord(v),turn=++seq,on=()=>turn===seq&&r.isConnected,typed=q.join('').length>1&&!xy;let o={h:xy?[{n:pos(xy),k:'Coordinates',p:xy}]:[],good:true};$('#sw').innerHTML='';says('sy','');go.lost='';
-      if(typed){if(cells.pack.size){r.innerHTML='<p class="dim">Searching</p>';await sleep(250);if(!on())return null}
+      if(typed){if(search.stale){await search.load();if(!on())return null}if(cells.pack.size){r.innerHTML='<p class="dim">Searching</p>';await sleep(250);if(!on())return null}
         const t=C.ask(q,search.areas),dark=C.darkWords(q),ctx=t&&!(dark&&!t.near);let n=null;if(ctx&&dark&&!t.want)t.soft=false;
         if(!ctx||t.soft){n=await byName(q,c0,on);if(!on())return null}
         if(ctx&&!(n&&n.good)){const k=await asked(v,t,on);if(!on())return null;if(k)o=k;else o=n||await byName(q,c0,on);if(!on())return null;
