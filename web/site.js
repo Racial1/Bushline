@@ -46,6 +46,8 @@ update.quiet=async()=>{};
 {const f=cells.view;cells.view=async()=>{await f();if(Native.missed){Native.missed=false;cells.key=''}}}
 /* A website links its map credit to the licence. */
 {const f=credit;window.credit=(...x)=>{f(...x);const a=$('#attr');if(!a.querySelector('a'))a.innerHTML=E(a.textContent).replace('© OpenStreetMap contributors','<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">$&</a>')}}
+/* The website's own privacy words: a browser and a web host are involved here. */
+window.privacy=()=>'<p>Bushline has no accounts, ads, cookies or tracking. Its makers get no information about you or where you go.</p><p>Your waypoints and routes stay in this browser unless you share or export them.</p>'+SEES+'<p>GitHub hosts this website and sees your internet address when you open it. If you use My location, your browser works out where you are, and many browsers ask a Google service to do that. You can type a place instead. A position you share includes a Google Maps link, which contacts Google if it is opened.</p>';
 /* Runs after each screen is put together. */
 const extra={saved:b=>b.append(el('<p class="dim">These are kept in this browser, on this computer only. Clearing its data deletes them, and Safari can delete them after a week without a visit, so export a copy now and then. To have them on a phone, send yourself the exported file and import it in the app under My Places.</p>')),
   region:b=>{const h=[...cells.regs].find(r=>r.name===$('#sh h2').textContent);if(h&&!Native.own(h.id))$('#dr').hidden=true},
