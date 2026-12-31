@@ -19,7 +19,7 @@ const saveS=()=>put('set/ui',S),awake=()=>N.keepOn(!!(S.awake||nav.on||offline.b
 
 /* ---- native callbacks ---- */
 const wait={},jobs={};let jid=1;
-const nat=window.nat={got(id,c){const w=wait[id];delete wait[id];if(w)w(c)},prog(j,...a){jobs[j]&&jobs[j](...a)},recOn(){rec.sync()},resume(){rec.sync()},
+const nat=window.nat={got(id,c){const w=wait[id];delete wait[id];if(w)w(c)},prog(j,...a){jobs[j]&&jobs[j](...a)},recOn(){rec.sync()},resume(){rec.sync();if(update.on)update.quiet()},
   back(){if(!$('#pop').hidden)update.hide();else if(sheet.id)close();else N.exit()},head(h){me.head=h;me.draw()},
   loc(x,y,ele,spd,brg,acc,t,old){me.p=[x,y];me.ele=ele;me.spd=spd;me.brg=brg;me.acc=acc;me.t=t;me.old=old;me.draw();me.begin();if(!old)nav.at()}};
 const get=u=>new Promise((ok,no)=>{const id=jid++;wait[id]=async c=>{if(c!==200)return no(Object.assign(Error('HTTP '+c),{code:c}));try{ok(await(await fetch('/result/'+id)).json())}catch(e){no(e)}};N.fetch(id,u)});
@@ -188,7 +188,7 @@ const tune=()=>{const h=document.documentElement;h.style.setProperty('--tx',S.te
 function settings(){const b=open('settings','Settings','<h3>Display</h3>'+pick('units','Units',[['met','Metric'],['imp','Imperial'],['mix','Custom']],'Custom sets each one separately')+'<div id="ux"></div>'+pick('coord','Coordinates',[['dec','45.12000'],['dm','45° 07.200\''],['dms','45° 07\' 12"']],'Search understands all three')+pick('text','Text size',[['1','Normal'],['1.15','Large'],['1.3','Largest']],'Screens and map labels')+tog('left','Left-handed buttons',S.left,'Moves the map buttons to the left side')+
   '<h3>Map and navigation</h3>'+pick('start','Open the map at',[['last','Last place viewed'],['me','My position']])+pick('dir','While following a route',[['north','North up'],['head','Turn with me']])+tog('voice','Speak directions',S.voice)+tog('rr','New route after a missed turn',S.rr,'Worked out on the phone from your saved trails, with no signal needed')+tog('buzz','Vibrate when off route',S.buzz)+tog('awake','Keep the screen on',S.awake,'While Bushline is open. Uses more battery. Routes and downloads always keep it on.')+
   tog('web','Search online too',S.web,'When nothing on this phone fits, pressing Search sends what you typed, and roughly where the map is, to OpenStreetMap. Picking a place outside your regions loads the trails around it.')+
-  '<h3>App and data</h3><button class="li" id="au" type="button"><div>App updates<small>You have Bushline '+E(N.version())+'. Tap to check for a new version.</small></div>›</button>'+pick('upd','Check for updates',[['day','Daily'],['week','Weekly'],['ask','Only when I tap']])+'<button class="li" id="bk" type="button"><div>Back up and import<small>Waypoints, routes and tracks, under Saved</small></div>›</button><button class="btn" id="rst" type="button">Reset these settings</button>'+
+  '<h3>App and data</h3><button class="li" id="au" type="button"><div>App updates<small>You have Bushline '+E(N.version())+'. Tap to check for a new version.</small></div>›</button>'+pick('upd','Check for updates',[['day','When I open it'],['week','Weekly'],['ask','Only when I tap']])+'<button class="li" id="bk" type="button"><div>Back up and import<small>Waypoints, routes and tracks, under Saved</small></div>›</button><button class="btn" id="rst" type="button">Reset these settings</button>'+
   '<h3>About</h3><button class="li" id="ab" type="button"><div>About Bushline<small>Safety, where the data comes from, credits and licence</small></div>›</button>');
   /* Custom starts from the units in use, so switching to it changes nothing by itself. */
   const own=()=>{const x=$('#ux');x.innerHTML=S.units==='mix'?pick('uD','Distance and speed',[['met','km, m'],['imp','miles, ft']])+pick('uH','Height and contour lines',[['met','m'],['imp','ft']])+pick('uT','Temperature, rain and snow',[['met','°C, mm'],['imp','°F, in']]):'';segs(x,set)};
@@ -307,18 +307,22 @@ nat.pk=(j,s,x)=>{if(j!==regions.job)return;if(s==='p'){regions.got=x;const r=reg
 nat.pkLoaded=async(ok,n)=>{await cells.sync();cells.view();toast(ok===n?`${ok} region${ok>1?'s':''} loaded`:`${n-ok} of ${n} files weren't Bushline trail regions`);if(sheet.id==='regions')regions.list()};
 
 /* ---- updating the app itself from the GitHub release this copy came from ---- */
-const update={repo:'',r:null,job:0,st:'',got:0,err:'',msg:'',seen:false,
+const update={repo:'',r:null,job:0,st:'',got:0,err:'',msg:'',on:false,busy:false,later:null,tm:0,
   newer(a,b){const p=v=>String(v).replace(/^v/i,'').split('.').map(x=>parseInt(x)||0),x=p(a),y=p(b);for(let i=0;i<Math.max(x.length,y.length);i++)if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0);return false},
-  async check(){if(!update.repo||!N.online())return;update.err='';try{const j=await get(`https://api.github.com/repos/${update.repo}/releases/latest`),a=(j.assets||[]).find(x=>/\.apk$/i.test(x.name)&&x.browser_download_url.startsWith('https://github.com/')&&x.size>0);put('sys/upd',{t:Date.now()});
-      update.r=a?{v:String(j.tag_name).replace(/^v/i,''),url:a.browser_download_url,size:a.size,sha:/^sha256:[0-9a-f]{64}$/.test(a.digest||'')?a.digest.slice(7):'',notes:String(j.body||'').slice(0,2000)}:null;if(!a)update.err='No app has been published yet.'}catch(e){update.err=e.code===404?'No app has been published yet.':'GitHub couldn\'t be reached. Try again in a few minutes.'}},
+  async check(){if(!update.repo||!N.online())return;update.err='';try{const j=await get(`https://api.github.com/repos/${update.repo}/releases/latest`),a=(j.assets||[]).find(x=>/\.apk$/i.test(x.name)&&x.browser_download_url.startsWith('https://github.com/')&&x.size>0);put('sys/upd',{t:Date.now()});const had=update.r&&update.r.v;
+      update.r=a?{v:String(j.tag_name).replace(/^v/i,''),url:a.browser_download_url,size:a.size,sha:/^sha256:[0-9a-f]{64}$/.test(a.digest||'')?a.digest.slice(7):'',notes:String(j.body||'').slice(0,2000)}:null;if(update.st==='ok'&&(!a||update.r.v!==had))update.st='';if(!a)update.err='No app has been published yet.'}catch(e){update.err=e.code===404?'No app has been published yet.':'GitHub couldn\'t be reached. Try again in a few minutes.'}},
   has:()=>update.r&&update.newer(update.r.v,N.version()),
-  /* As often as Settings says. A time of 0 means an install was interrupted, so that one is always offered again. It waits for a free moment: not over a route, a recording, a map download, an open screen or the first safety note. */
-  async quiet(){const l=await kv('sys/upd');const days={day:1,week:7}[S.upd];if(l&&!l.t?0:!days||l&&Date.now()-l.t<days*864e5)return;await update.check();if(!update.has())return;
-    const offer=()=>{if(update.seen)return;if(nav.on||rec.id||sheet.id||offline.busy||regions.q.length||!$('#safe').hidden||document.hidden)return void setTimeout(offer,3000);update.show()};offer()},
+  /* Looks each time the app is opened (cold) or come back to, but not again within 15 minutes of the last look. Weekly and "Only when I tap" are kept to.
+     A time of 0 means an install was interrupted, so that one is always offered again. "Later" is about one version: a newer one is offered at once, the same one after a day or a week. */
+  async quiet(cold){if(update.busy||update.st==='get'||!$('#pop').hidden)return;update.busy=true;try{const l=await kv('sys/upd'),gap={day:cold?0:9e5,week:7*864e5}[S.upd];if(l&&!l.t?0:gap==null||l&&Math.abs(Date.now()-l.t)<gap)return;
+    update.later=await kv('sys/later');await update.check();update.offer()}finally{update.busy=false}},
+  held:()=>{const l=update.later;return l&&l.v===update.r.v&&Math.abs(Date.now()-l.t)<(S.upd==='week'?7:1)*864e5},
+  /* Waits for a free moment: not over a route, a recording, a map download, an open screen or the first safety note. */
+  offer(){clearTimeout(update.tm);if(update.err||!update.has()||update.held()||update.st==='get'||!$('#pop').hidden)return;if(nav.on||rec.id||sheet.id||offline.busy||regions.q.length||!$('#safe').hidden||document.hidden){update.tm=setTimeout(update.offer,3000);return}update.show()},
   /* GitHub release notes are Markdown. Only bullets are laid out, the rest is shown as plain text. */
   notes(t){let h='',ul=false;for(const x of t.split(/\r?\n/)){const l=x.trim(),b=/^[-*+]\s+/.test(l);if(b!==ul&&(b||l)){h+=b?'<ul>':'</ul>';ul=b}if(l)h+=(b?'<li>':'<p>')+E(l.replace(/^([-*+]|#+)\s+/,'').replace(/\*\*(.+?)\*\*/g,'$1'))+(b?'</li>':'</p>')}return h+(ul?'</ul>':'')},
-  async show(look){look=look&&update.st!=='get';update.seen=true;update.msg='';$('#pop').hidden=false;update.draw(look?'Checking for a new version':'');$('#pt').focus();if(look){await update.check();if(!$('#pop').hidden)update.draw()}},
-  hide(){$('#pop').hidden=true;if(update.st==='get')toast('Still downloading. Progress is under Settings, App updates.')},
+  async show(look){look=look&&update.st!=='get';update.msg='';$('#pop').hidden=false;update.draw(look?'Checking for a new version':'');$('#pt').focus();if(look){await update.check();if(!$('#pop').hidden)update.draw()}},
+  hide(){$('#pop').hidden=true;if(update.has())put('sys/later',update.later={v:update.r.v,t:Date.now()});if(update.st==='get')toast('Still downloading. Progress is under Settings, App updates.')},
   say(m){update.msg=m;if($('#pop').hidden)toast(m);else update.draw()},
   draw(wait){const r=update.r,s=update.st,pc=r?Math.min(100,Math.round(100*update.got/r.size)):0,offer=!wait&&!update.err&&update.has(),
       why=wait||(!update.repo?'This copy wasn\'t made for a GitHub repo, so it can\'t update itself.':update.err||(!N.online()&&!r?'Connect to the internet to check for updates.':'You\'re up to date.'));
@@ -334,7 +338,7 @@ nat.ap=(j,s,x)=>{if(j&&j!==update.job)return;
   if(s==='p'){update.got=x;const b=$('#ub'),pc=Math.min(100,Math.round(100*x/update.r.size));if(b){b.style.width=pc+'%';$('#ut').textContent=`Downloading: ${pc}%`}}
   else if(s==='ok'){update.st='ok';if($('#pop').hidden&&(nav.on||rec.id))return;$('#pop').hidden=false;update.install()} // hidden during a drive: it stays ready under Settings instead of interrupting
   else if(s==='err'){update.st='';if(x==='Stopped')update.draw();else update.say(x)}
-  else if(s==='allow'){put('sys/upd',{t:0});update.say('Turn on "Allow from this source", come back, then tap Install.')} // some phones restart the app on that switch, so the next start offers the update again
+  else if(s==='allow'){put('sys/upd',{t:0});N.del('sys/later');update.later=null;update.say('Turn on "Allow from this source", come back, then tap Install.')} // some phones restart the app on that switch, so the next start offers the update again
   else if(s==='fail'){if(/again/.test(x))update.st='';update.say(x)}};
 
 /* ---- elevation from saved terrain: phone GPS height is about 35 m off in Ontario ---- */
@@ -660,7 +664,7 @@ const search={ix:null,dark:null,parks:null,states:[],areas:[],at:{},
   $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset.s;if(sheet.id===s)return close();$('#hud').hidden=true;({offline:offline.show,route:route.show,rec:rec.show,mark:()=>mark(),saved})[s]()};
   const lift=()=>{const s=$('#splash');if(s&&!s.className){s.className='go';setTimeout(()=>s.remove(),650)}};map.once('load',()=>setTimeout(lift,calm?0:700));setTimeout(lift,2600);
   if(!keys('set/safe').length){const s=$('#safe');s.innerHTML=`<b>Before you go</b><p>${SAFE} Difficulty is only an estimate.</p><div class="row"><button class="btn" id="sw">Data sources</button><button class="btn a" id="sk">Got it</button></div>`;s.hidden=false;$('#sk').onclick=()=>{s.hidden=true;put('set/safe',1)};$('#sw').onclick=about}
-  setTimeout(()=>update.quiet(),6000);rec.sync();const n=await kv('set/nav');if(S.start==='me'&&!n&&!sheet.id){me.start=1;me.begin()}if(n)map.once('load',()=>nav.start(n.c,n.tn,n.n,n.o));
+  setTimeout(()=>{update.on=true;update.quiet(true);addEventListener('online',()=>update.quiet())},6000);rec.sync();const n=await kv('set/nav');if(S.start==='me'&&!n&&!sheet.id){me.start=1;me.begin()}if(n)map.once('load',()=>nav.start(n.c,n.tn,n.n,n.o));
   if(!keys('area/').length){const h=$('#hint');h.hidden=false;h.textContent=cells.pack.size?'Tap Offline to save the map, lakes and hills too.':'Start here: tap Offline, then choose your trail regions'}
 })().catch(e=>{$('#splash')&&$('#splash').remove();document.body.append(el(`<p style="position:fixed;inset:40% 20px auto">Bushline couldn't start: ${E(e.message)}</p>`))});
 let S_t;

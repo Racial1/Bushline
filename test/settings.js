@@ -46,8 +46,8 @@ await set('start','me');await zz(200);await ev(()=>{map.jumpTo({center:[-100,50]
 await gps(R.mid);await zz(1500);ok('opens at my position',await ev(q=>me.mode==='on'&&C.hav(map.getCenter().toArray(),q)<1500,R.mid));
 await p.reload();await zz(3500);await ev(()=>{settings();close()});await gps(R.mid);await zz(500);ok('but not once a screen was opened',await ev(()=>me.mode)==='');
 /* update checks */
-const due=(upd,t)=>ev(async(u,t)=>{S.upd=u;let n=0;const c=update.check;update.check=async()=>{n++;update.r=null};t==null?Native.del('sys/upd'):put('sys/upd',{t:t&&Date.now()-t*864e5});await update.quiet();update.check=c;return n},upd,t);
-ok('update checks',''+[await due('day',2),await due('day',.5),await due('week',2),await due('week',8),await due('ask',99),await due('ask',null),await due('day',null),await due('ask',0)]==='1,0,0,1,0,0,1,1');
+const due=(upd,t,cold)=>ev(async(u,t,cold)=>{S.upd=u;let n=0;const c=update.check;update.check=async()=>{n++;update.r=null};t==null?Native.del('sys/upd'):put('sys/upd',{t:t&&Date.now()-t*864e5});await update.quiet(cold);update.check=c;return n},upd,t,cold);
+ok('update checks',''+[await due('day',.02),await due('day',.001),await due('day',.001,true),await due('week',2,true),await due('week',2),await due('week',8),await due('ask',99),await due('ask',null),await due('day',null),await due('ask',0)]==='1,0,1,0,0,1,0,0,1,1');
 await ev(()=>{S.theme='night';S.vis.rail=0;settings()});await clk('#rst');ok('reset asks first',await ev(()=>S.units)==='imp');await clk('#rst');await zz(900);ok('reset puts settings back and leaves the map choices',await ev(()=>S.units==='met'&&S.text==='1'&&!S.left&&!S.awake&&T.on!==true&&S.theme==='night'&&!S.vis.rail&&/on/.test(document.querySelector('[data-k=units] [data-v=met]').className)));
 /* someone coming from 3.7 */
 await ev(()=>{const u={theme:'sat',mode:'atv',voice:false,at:[-77.9,45.05,12]};sessionStorage.kv=JSON.stringify([['set/ui',JSON.stringify(u)],['set/safe','1']])});await p.reload();await zz(3500);ok('settings from 3.7 still work',await ev(()=>S.theme==='sat'&&S.mode==='atv'&&S.voice===false&&S.units==='met'&&S.buzz&&S.upd==='day'));
