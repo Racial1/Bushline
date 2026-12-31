@@ -1,0 +1,45 @@
+/* A second map for when the first one's server fails or stalls. Each style has a stand-in from a different server: NASA's Landsat photos for Satellite, OpenStreetMap's pictures for Topo and Night, and Topo for the two picture styles.
+   Shares S, N, C, map and the small helpers with app.js, whose tile() reports how each request went. */
+const stand={on:false,why:'',from:'',weak:false,trying:false,not:0,wait:3e4,ended:0,seen:[],pend:new Map,key:'',tick:0,last:0,since:0,ok:0,
+  FAILS:3,HUNG:8e3,SLOW:12e3,PROBE:5e3,
+  main:()=>({sat:'sat',osm:'osm',ustopo:'ustopo'}[S.theme]||'base'),
+  other:()=>({sat:'weld',base:'osm'}[stand.main()]||'base'),
+  /* The style that is drawn. The picture styles are replaced as a whole. The others keep their own look, with the stand-in under whatever still loads. */
+  full:()=>stand.on&&(S.theme==='osm'||S.theme==='ustopo'),look:()=>stand.full()?'topo':S.theme,
+  spare:()=>stand.on&&!stand.full()?stand.other():'',
+
+  /* ---- how the first map is doing ---- */
+  begin(k,c){if(k.split('/')[0]!==stand.main())return;const now=Date.now();if(!stand.pend.size)stand.since=now;stand.pend.set(c,{k,t:now});if(!stand.tick){stand.last=now;stand.tick=setTimeout(stand.beat,1e3)}},
+  /* how: 'ok', 'fail', or nothing when the map no longer wanted it or the server has no such picture. */
+  end(k,c,how){stand.pend.delete(c);const[s,z,x,y]=k.split('/');if(!how||s!==stand.main())return;
+    if(how==='fail'){if(!N.online()||s==='ustopo'&&!C.photoHere('ustopo',stand.box(+z,+x,+y)))return;stand.key=k} // past the US there is nothing to load up close
+    const now=Date.now();if(how==='ok'){stand.ok=now;if(stand.weak){stand.weak=false;stand.say()}}stand.seen.push([now,how]);stand.check()},
+  box(z,x,y){const n=2**z,lat=v=>Math.atan(Math.sinh(Math.PI*(1-2*v/n)))*180/Math.PI;return[x/n*360-180,lat(y+1),(x+1)/n*360-180,lat(y)]},
+  moved(){stand.since=Date.now()},
+  beat(){stand.tick=0;const now=Date.now();/* The page was asleep, so the clocks mean nothing. */if(now-stand.last>4e3){stand.since=stand.ok=now;for(const p of stand.pend.values())p.t=now}
+    stand.last=now;stand.check();if(stand.pend.size)stand.tick=setTimeout(stand.beat,1e3)},
+  check(){if(stand.on||stand.trying)return;const now=Date.now();stand.seen=stand.seen.filter(e=>now-e[0]<1e4);const bad=stand.seen.filter(e=>e[1]==='fail').length,p=[...stand.pend.values()],old=p.length?Math.min(...p.map(e=>e.t)):now;
+    const why=bad>=stand.FAILS&&bad*2>stand.seen.length?'down':now-old>stand.HUNG&&now-stand.ok>stand.HUNG||p.length&&now-stand.since>stand.SLOW?'slow':'';if(why&&now>stand.not)stand.start(why)},
+
+  /* ---- switching over, and back ---- */
+  /* One request with a time limit. Resolves to whether a picture came. */
+  async ask(k){const c=new AbortController,t=setTimeout(()=>c.abort(),stand.PROBE);try{const r=await fetch('/tile/'+k,{signal:c.signal});return r.ok&&((await r.arrayBuffer()).byteLength>0||k.startsWith('base/'))}catch(e){return false}finally{clearTimeout(t)}},
+  /* The stand-in has to answer first. If it doesn't either, the connection is to blame and not the server. */
+  async start(why){if(!N.online()||offline.busy)return;stand.trying=true;const from=stand.main(),s=stand.other(),z=Math.max(0,Math.min({weld:12,base:14}[s]||19,Math.floor(map.getZoom())+(s==='base'?0:1))),c=map.getCenter().wrap(),n=2**z,y=Math.floor((1-Math.asinh(Math.tan(c.lat*Math.PI/180))/Math.PI)/2*n);
+    const ok=await stand.ask(`${s}/${z}/${Math.floor((c.lng+180)/360*n)}/${y}`);stand.trying=false;if(stand.main()!==from)return;
+    /* The first map may have come back while the stand-in was being asked. */
+    if(why==='slow'&&!stand.pend.size)return;if(!ok){stand.not=Date.now()+2e4;stand.weak=N.online();stand.from=from;return stand.say()}
+    if(Date.now()-stand.ended>12e4)stand.wait=3e4;const p=[...stand.pend.values()][0];if(why==='slow'&&p)stand.key=p.k;
+    Object.assign(stand,{on:true,why,from,weak:false});/* Requests that hang would keep the stand-in waiting in line behind them. */for(const c of[...stand.pend.keys()])c.abort();
+    if(stand.full())restyle();else{const y=dress(),i=y.layers.findIndex(l=>l.id==='spare');try{map.addSource('spare',y.sources.spare);map.addLayer(y.layers[i],y.layers[i+1].id)}catch(e){restyle()}document.body.classList.add('alt');credit()}
+    stand.say();gapNote();stand.later()},
+  /* The first map is tried again with one picture at a time, less and less often. */
+  later(){clearTimeout(stand.t);const at=Date.now()+stand.wait;stand.wait=Math.min(6e5,stand.wait*2);const f=async()=>{if(!stand.on)return;if(!N.online())return stand.stop();if(Date.now()<at)return stand.t=setTimeout(f,5e3);const ok=await stand.ask(stand.key);if(stand.on)ok?stand.stop():stand.later()};stand.t=setTimeout(f,5e3)},
+  clear(){clearTimeout(stand.t);Object.assign(stand,{on:false,weak:false,seen:[],ok:Date.now(),since:Date.now()});stand.say()},
+  stop(){stand.clear();stand.ended=Date.now();restyle()},
+  /* Called before each redraw: another style starts with its own server. Topo and Night share one. */
+  sync(){if((stand.on||stand.weak)&&stand.main()!==stand.from){stand.clear();stand.wait=3e4;stand.not=0}},
+
+  /* ---- words ---- */
+  say(){const e=$('#alt'),bad=stand.why==='slow'?' slow to load right now':'n\'t loading right now',t=stand.on?{sat:`The satellite photos are${bad}. Showing older, softer ones from NASA until they're back.`,base:`The map is${bad}. Showing OpenStreetMap's own map until it's back.`,osm:`OpenStreetMap is${bad}. Showing Topo until it's back.`,ustopo:`The US topo map is${bad}. Showing Topo until it's back.`}[stand.from]:
+      stand.weak&&!flat()?'The map isn\'t loading. Your connection may be weak.':'';if(e.textContent!==t)e.textContent=t;e.hidden=!t}};
