@@ -41,15 +41,21 @@ const cell=async id=>{const o=[],own=await kv('cell/'+id);if(own)o.push(`{"id":"
   return o.length?json('['+o.join()+']'):none()};
 
 /* ---- searching the names in region files, by the rules of Pack.java ---- */
-const lists=new Map;let turn=0;
-const listOf=p=>{if(!lists.has(p.id)){const l=(async()=>(await unzip(await p.read(...p.names))).split('\n').filter(Boolean).map(l=>l.split('\t')))();l.catch(()=>lists.delete(p.id));lists.set(p.id,l);while(lists.size>6)lists.delete(lists.keys().next().value)}return lists.get(p.id)};
+/* A list stays one long text, with where each line starts, its kind, and its letters for Core.sift. That is far smaller and quicker than a list of lists. */
+const lists=new Map;let turn=0,rest=0;
+/* Lets the page draw and hear typing in between. */
+const pause=async()=>{if(performance.now()-rest>25){await new Promise(r=>setTimeout(r));rest=performance.now()}};
+const index=async t=>{let n=0;for(let i=t.indexOf('\n');i>=0;i=t.indexOf('\n',i+1))n++;const o={t,n,at:new Uint32Array(n+1),k:new Uint8Array(n),a:new Int32Array(n),f:new Int32Array(n),kinds:[]},ids=new Map;
+  for(let i=0,p=0;i<n;i++){if(!(i&1023))await pause();o.at[i]=p;const a=t.indexOf('\t',p),b=t.indexOf('\t',a+1)+1,k=t.slice(b,t.indexOf('\t',b));if(!ids.has(k))ids.set(k,o.kinds.push(k)-1);o.k[i]=ids.get(k);Core.marks(t,o,i,p,a);p=t.indexOf('\n',b)+1;o.at[i+1]=p}return o};
+const listOf=p=>{let l=lists.get(p.id);if(l)lists.delete(p.id);else{l=p.read(...p.names).then(unzip).then(index);l.catch(()=>{if(lists.get(p.id)===l)lists.delete(p.id)})}lists.set(p.id,l);while(lists.size>6)lists.delete(lists.keys().next().value);return l};
 /* Kilometres from a place to the nearest square a region has. */
 const away=(p,x,y)=>{let b=1e9;const k=Math.cos(y*Math.PI/180);if(!p.at)p.at=Object.keys(p.cells).map(c=>c.split('_').map(v=>+v/4));for(const[a,c]of p.at){const d=Math.hypot(Math.max(a-x,0,x-a-.25)*k,Math.max(c-y,0,y-c-.25));if(d<b)b=d}return b*111.2};
 /* Every region's names together are tens of megabytes, so only the regions around the place are read, or the closest of those asked for. */
-const find=async(q,x,y,kinds,has,ids,max)=>{const t=++turn,C=Core,ks=kinds.split(',').filter(Boolean),gs=ids.split(',').filter(Boolean),re=has?RegExp(has):null,w=C.words(q),near=!w.length,h=[],k=Math.cos(y*Math.PI/180);let rest=performance.now();
+const find=async(q,x,y,kinds,has,ids,max)=>{const t=++turn,C=Core,ks=kinds.split(',').filter(Boolean),gs=ids.split(',').filter(Boolean),re=has?RegExp(has):null,w=C.words(q),near=!w.length,may=C.sift(w),h=[],k=Math.cos(y*Math.PI/180);
   const L=[...(await packs()).values()].filter(p=>!gs.length||gs.includes(p.id)).map(p=>({p,d:away(p,x,y)})).filter(e=>gs.length||e.d<120).sort((a,b)=>a.d-b.d).slice(0,4);
-  for(const{p}of L){let l;try{l=await listOf(p)}catch(e){continue}for(const n of l){if(performance.now()-rest>25){await new Promise(r=>setTimeout(r));if(t!==turn)return[];rest=performance.now()}
-      if(ks.length&&!ks.includes(n[2])||re&&!re.test(n[0]))continue;const d=Math.hypot((n[3]/1e5-x)*k,n[4]/1e5-y)*111.2;let r=d;if(!near){const m=C.match(w,n[0]);if(!m)continue;r=m.cost+C.far(d*1e3)}h.push([r,n])}}
+  for(const l of await Promise.all(L.map(e=>listOf(e.p).catch(()=>null)))){if(!l)continue;const want=l.kinds.map(k=>!ks.length||ks.includes(k));
+    for(let i=0;i<l.n;i++){if(!(i&1023)){await pause();if(t!==turn)return[]}if(!want[l.k[i]]||!near&&!may(l.a[i],l.f[i]))continue;const n=l.t.slice(l.at[i],l.at[i+1]-1).split('\t');
+      if(re&&!re.test(n[0]))continue;const d=Math.hypot((n[3]/1e5-x)*k,n[4]/1e5-y)*111.2;let r=d;if(!near){const m=C.match(w,n[0]);if(!m)continue;r=m.cost+C.far(d*1e3)}h.push([r,n])}}
   return h.sort((a,b)=>a[0]-b[0]).slice(0,Math.min(500,max)).map(([,n])=>[n[1],n[2],+n[3],+n[4]])};
 
 /* ---- map pictures, straight from the public servers named in Net.java ---- */
