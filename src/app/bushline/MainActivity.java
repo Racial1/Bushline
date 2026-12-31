@@ -7,6 +7,8 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
   static final String ORIGIN="https://bushline.local";
   WebView w; Store db; LocationManager lm; SensorManager sm; TextToSpeech tts;
   final ExecutorService net=Executors.newFixedThreadPool(2), dl=Executors.newFixedThreadPool(4), find=Executors.newFixedThreadPool(2), pk=Executors.newSingleThreadExecutor();
+  static final ExecutorService mk=Executors.newSingleThreadExecutor(); // one for the whole app, so two screens never write the same map file
+  volatile boolean gone;
   final ConcurrentHashMap<Integer,byte[]> results=new ConcurrentHashMap<>(); final Set<Integer> cancelled=Collections.newSetFromMap(new ConcurrentHashMap<Integer,Boolean>());
   ValueCallback<Uri[]> picker; String exportText; long lastHead; float decl; boolean wantRec;
 
@@ -39,9 +41,10 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
 
   static final ExecutorService tiles=Executors.newFixedThreadPool(6), slow=Executors.newFixedThreadPool(2);
   /** A tile still on its way from the internet. The page's requests share a few threads, so waiting inside serve() would also hold up trails and maps that are already on the phone. */
-  static class Coming extends InputStream { final Future<byte[]> f; InputStream i;
-    Coming(Future<byte[]> f){ this.f=f; }
-    InputStream in() throws IOException { if(i==null) try{ i=new ByteArrayInputStream(f.get(45,TimeUnit.SECONDS)); }catch(Exception e){ f.cancel(false); throw new IOException("Tile not loaded"); } return i; }
+  static class Coming extends InputStream { final Future<byte[]> f; final byte[] spare; InputStream i;
+    /** The spare is what a downloaded map has of a tile on its edge. It is shown if the internet can't deliver within a few seconds. */
+    Coming(Future<byte[]> f,byte[] spare){ this.f=f; this.spare=spare; }
+    InputStream in() throws IOException { if(i==null) try{ i=new ByteArrayInputStream(f.get(spare==null?45:4,TimeUnit.SECONDS)); }catch(Exception e){ if(spare!=null) return i=new ByteArrayInputStream(spare); f.cancel(false); throw new IOException("Tile not loaded"); } return i; }
     public int read() throws IOException { return in().read(); }
     public int read(byte[] b,int o,int n) throws IOException { return in().read(b,o,n); }
     public int available(){ return 0; }
@@ -53,16 +56,17 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     List<String> p=u.getPathSegments(); String a=p.isEmpty()?"index.html":p.get(0);
     if(a.equals("tile")){
       final String s=p.get(1); final int z=Integer.parseInt(p.get(2)),x=Integer.parseInt(p.get(3)),y=Integer.parseInt(p.get(4)); final boolean base=s.equals("base");
-      if(s.equals("osm")) return resp(200,"image/png",new Coming(tiles.submit(new Callable<byte[]>(){ public byte[] call() throws Exception { return Net.osm(MainActivity.this,z,x,y); }}))); // kept out of the map database, so it can't be saved for offline
-      String type=base?"application/x-protobuf":s.equals("dem")?"image/png":"image/jpeg"; byte[] b=db.tile(s,z,x,y);
-      if(b==null){ if(!Net.online(this)) return resp(404,"text/plain",new byte[0]);
+      if(s.equals("osm")) return resp(200,"image/png",new Coming(tiles.submit(new Callable<byte[]>(){ public byte[] call() throws Exception { return Net.osm(MainActivity.this,z,x,y); }}),null)); // kept out of the map database, so it can't be saved for offline
+      String type=base?"application/x-protobuf":s.equals("dem")?"image/png":"image/jpeg"; final Maps.Hit m=base?Maps.get(this).tile(z,x,y):null; if(m!=null&&m.whole) return resp(200,type,m.b); byte[] b=db.tile(s,z,x,y);
+      if(b==null){ if(!Net.online(this)) return m!=null?resp(200,type,m.b):resp(404,"text/plain",new byte[0]);
         return resp(200,type,new Coming((s.equals("lidar")?slow:tiles).submit(new Callable<byte[]>(){ public byte[] call() throws Exception {
-          byte[] n=Net.tile(MainActivity.this,s,z,x,y); if(!Net.blank(s,n)) db.putTile(s,z,x,y,n,false); if(n.length==0&&!base) throw new IOException("No tile here"); return n; }}))); }
+          byte[] n=Net.tile(MainActivity.this,s,z,x,y); if(!Net.blank(s,n)) db.putTile(s,z,x,y,n,false); if(n.length==0&&!base) throw new IOException("No tile here"); return n; }}),m==null?null:m.b)); }
       if(b.length==0&&!base) return resp(404,"text/plain",b);
       return resp(200,type,b); }
     if(a.equals("kv")){ InputStream i=db.kv(u.getQueryParameter("k")); return i==null?resp(404,"text/plain",new byte[0]):resp(200,"application/json",Pack.all(i)); }
     if(a.equals("cell")){ byte[] b=Pack.get(this).cell(p.get(1),db.kv("cell/"+p.get(1))); return b==null?resp(404,"text/plain",new byte[0]):resp(200,"application/json",b); }
     if(a.equals("packs")) return resp(200,"application/json",Pack.get(this).headers());
+    if(a.equals("maps")) return resp(200,"application/json",Maps.get(this).list().getBytes("UTF-8"));
     if(a.equals("result")){ byte[] b=results.remove(Integer.parseInt(p.get(1))); return b==null?resp(404,"text/plain",new byte[0]):resp(200,"text/plain",b); }
     if(a.equals("pts")) return resp(200,"application/json",db.pts(Long.parseLong(p.get(1)),Long.parseLong(p.get(2))).getBytes("UTF-8"));
     if(a.contains("..")) return resp(404,"text/plain",new byte[0]);
@@ -113,6 +117,14 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
         Net.file(url,part,(long)size,sha,new Net.Tick(){ public boolean at(long d){ long n=SystemClock.elapsedRealtime(); if(n-last[0]>250){ last[0]=n; js("nat.pk("+job+",'p',"+d+")"); } return !cancelled.contains(job); }});
         Pack.get(MainActivity.this).install(part); js("nat.pk("+job+",'ok')");
       }catch(Exception e){ js("nat.pk("+job+",'err',"+org.json.JSONObject.quote(e.getMessage()==null?"Download failed":e.getMessage())+")"); } }}); }
+    /** Background maps have their own thread, so trail regions don't wait behind a big one. */
+    @JavascriptInterface public void mapGet(final int job,final String id,final String url,final double size,final String sha){ mk.execute(new Runnable(){ public void run(){ final long[] last={0};
+      try{ if(gone||cancelled.contains(job)) throw new IOException("Stopped"); if(!Maps.ok(id)||!sha.matches("[0-9a-f]{64}")) throw new IOException("Bad catalogue"); Maps m=Maps.get(MainActivity.this); File part=m.part(id,sha);
+        if(getFilesDir().getUsableSpace()<size-part.length()+100e6) throw new IOException("Not enough free space on this phone");
+        Net.file(url,part,(long)size,sha,new Net.Tick(){ public boolean at(long d){ long n=SystemClock.elapsedRealtime(); if(n-last[0]>250){ last[0]=n; js("nat.mp("+job+",'p',"+d+")"); } return !gone&&!cancelled.contains(job); }});
+        m.install(part,id); js("nat.mp("+job+",'ok')");
+      }catch(Exception e){ js("nat.mp("+job+",'err',"+org.json.JSONObject.quote(e.getMessage()==null?"Download failed":e.getMessage())+")"); } }}); }
+    @JavascriptInterface public void mapDel(String id){ try{ Maps.get(MainActivity.this).remove(id); }catch(IOException e){} }
     @JavascriptInterface public String version(){ try{ return getPackageManager().getPackageInfo(getPackageName(),0).versionName; }catch(Exception e){ return "?"; } }
     /** Fetches a new version of the app. It is checked here, and Android itself refuses anything not signed with the same key. */
     @JavascriptInterface public void appGet(final int job,final String url,final double size,final String sha){ net.execute(new Runnable(){ public void run(){ final long[] last={0};
@@ -175,7 +187,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     if(RecService.prefs(this).getLong("rec",0)!=0) try{ startForegroundService(new Intent(this,RecService.class)); }catch(Exception e){}
     js("window.nat&&nat.resume()"); }
   protected void onPause(){ super.onPause(); sm.unregisterListener(this); lm.removeUpdates(this); }
-  protected void onDestroy(){ if(installed!=null) unregisterReceiver(installed); if(tts!=null) tts.shutdown(); net.shutdownNow(); dl.shutdownNow(); find.shutdownNow(); pk.shutdownNow(); WebView v=w; w=null; v.destroy(); super.onDestroy(); }
+  protected void onDestroy(){ gone=true; if(installed!=null) unregisterReceiver(installed); if(tts!=null) tts.shutdown(); net.shutdownNow(); dl.shutdownNow(); find.shutdownNow(); pk.shutdownNow(); WebView v=w; w=null; v.destroy(); super.onDestroy(); }
   void loc(Location l,boolean old){ decl=new GeomagneticField((float)l.getLatitude(),(float)l.getLongitude(),(float)l.getAltitude(),System.currentTimeMillis()).getDeclination(); js("window.nat&&nat.loc("+l.getLongitude()+","+l.getLatitude()+","+(l.hasAltitude()?l.getAltitude():"null")+","+l.getSpeed()+","+(l.hasBearing()?l.getBearing():"null")+","+l.getAccuracy()+","+l.getTime()+","+old+")"); }
   public void onLocationChanged(Location l){ loc(l,false); }
   public void onProviderEnabled(String p){} public void onProviderDisabled(String p){} public void onStatusChanged(String p,int s,Bundle b){}
