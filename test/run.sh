@@ -11,5 +11,7 @@ rm -rf tmp/out tmp/utah.v2.pbf; BL_OUT=tmp/out python3 ../packer/build_pack.py t
 python3 ../packer/catalog.py tmp/out - tmp/catalog.json
 # A US region with public land. Its government files are made up here, so nothing is downloaded.
 rm -f tmp/vermont.v2.pbf; cp tmp/testland.osm.pbf tmp/vermont.osm.pbf; python3 mkland.py tmp/gov vermont; BL_OUT=tmp/out python3 ../packer/build_pack.py tmp vermont --keep
-for t in update regions pack feat layers settings search towns near osmstyle measure strip e2e motion reroute combo land; do node $t.js || echo "ERR $t.js crashed"; done | tee tmp/log.txt
+rm -rf tmp/maps; node mkmap.js; BL_OUT=tmp/maps python3 ../packer/build_map.py tmp testland --keep --test; python3 ../packer/catalog.py tmp/maps - tmp/maps.json
+if command -v javac >/dev/null; then javac -d tmp/java ../src/app/bushline/Pm.java MapCheck.java; java -cp tmp/java app.bushline.MapCheck tmp/maps/testland-*.pmtiles tmp/tiles.txt; fi
+for t in update regions pack feat layers settings search towns near osmstyle measure strip e2e motion reroute combo land site; do node $t.js || echo "ERR $t.js crashed"; done | tee tmp/log.txt
 ! grep -E '^(FAIL|ERR)' tmp/log.txt

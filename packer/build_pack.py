@@ -3,7 +3,7 @@ Usage: python build_pack.py <work folder> <region ...>     Regions: ontario, uta
 import sys, os, hashlib, json, gzip, re, struct, time, zlib, unicodedata, urllib.request, urllib.error, shutil, gc
 from array import array
 import numpy as np, osmium
-import gov, land, regions
+import gov, regions
 from osmium.filter import KeyFilter
 OUT_ENV=os.environ.get('BL_OUT'); HERE=os.path.dirname(os.path.abspath(__file__)); W=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else os.path.join(HERE,'work'))
 OUT=OUT_ENV or os.path.join(HERE,'regions'); Q=100000; CELL=4
@@ -38,10 +38,10 @@ def fetch(url,out,tries=12):
         except OSError as e: say('  retrying:',e); time.sleep(min(300,10*2**n))
     raise SystemExit('Could not download '+url)
 
-def get_province(p,src):
+def get_province(p,src,ext='-latest.osm.pbf'):
     path=regions.ALL[p][2] if p in regions.ALL else p; b=os.environ.get('BL_GEO','https://download.geofabrik.de')+('/' if path[0]=='/' else '/north-america/'); path=path.strip('/')
-    try: fetch(f'{b}{path}/{path.split("/")[-1]}-latest.osm.pbf',src)
-    except urllib.error.HTTPError: fetch(f'{b}{path}-latest.osm.pbf',src)   # the older address
+    try: fetch(f'{b}{path}/{path.split("/")[-1]}{ext}',src)
+    except urllib.error.HTTPError: fetch(f'{b}{path}{ext}',src)   # the older address
 
 def keep_way(t):
     h=t.get('highway')
@@ -180,6 +180,7 @@ def build(rid):
             if j['n']: gn.append((j['n'],'gov',int(gx[len(gx)//2]),int(gy[len(gy)//2])))
     L=None   # stays None where there is no land data, which tells the app it can still fetch some
     if country=='United States' and '--nogov' not in sys.argv:
+        import land   # only here, so that building map pictures doesn't need shapely
         f=f'{W}/gov/land_{rid}.jsonl'
         try:
             if not os.path.exists(f): say(land.WHO,'downloading'); land.fetch(f,rid,box,say)
