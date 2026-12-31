@@ -7,7 +7,7 @@ read=lambda p:open(p,encoding='utf8').read()
 
 def sources():
     """The map servers, read from the Android code so that both use the same list."""
-    j=read(f'{R}/src/app/bushline/Net.java'); hosts=re.search(r'HOSTS=java\.util\.Arrays\.asList\((.*?)\);',j,re.S)
+    j=read(f'{R}/src/app/bushline/Net.java').replace('"+box(z,x,y)+"','{box}'); hosts=re.search(r'HOSTS=java\.util\.Arrays\.asList\((.*?)\);',j,re.S)
     tiles=dict(re.findall(r's\.equals\("(\w+)"\)\)\s*t="(https://[^"]+)"',j))
     if not hosts or not {'dem','sat'}<=set(tiles): sys.exit('web/build.py could not read the map servers from Net.java. Its layout has changed.')
     return tiles,sorted(set(re.findall(r'"([\w.-]+)"',hosts[1]))|{'tile.openstreetmap.org'})

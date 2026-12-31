@@ -85,7 +85,9 @@ You can also ask for a dark or very dark sky. Being on the list doesn't make a s
 
 **Will it stay free?** The released code is GPL-3.0, which cannot be taken back, so anyone may copy it and carry on. Open-Meteo's free weather service is for non-commercial use, so a paid version would need another source.
 
-**Why is satellite sharp in some places and blurry in others?** Ontario, southern Quebec and the lower 48 US states have government aerial photos, which take over when zoomed in. All of them can be saved under **Offline**. Ontario's far north and every other region only have satellite images with 10 m detail.
+**Why is satellite sharp in some places and blurry in others?** Some governments share sharp aerial photos, which take over when zoomed in: Ontario, southern Quebec, New Brunswick, the lower 48 US states, New South Wales, France, Spain, the Netherlands, Austria and Switzerland. All but Switzerland's can be saved under **Offline**. Ontario's far north and everywhere else only have satellite images with 10 m detail.
+
+**How recent is the satellite picture?** The normal one is from 2016 and 2017, and the aerial photos are often a few years old. For something newer, turn on **Recent images from NASA** under **Map layers** with Satellite selected, and pick a day from the last three weeks. They are usually 2 to 4 days behind and show about 30 m detail: enough for snow, floods and burned areas, not for trails. Clouds often hide the ground.
 
 **Can parts of the map be hidden?** Yes. The layers button has a switch for each part, including roads and road names (buildings start off), plus **Show all** and **Hide all**. Closed and private markings disappear with the trails they belong to, so an orange dot on the button shows when trails, roads, water, waypoints or hazards are hidden.
 

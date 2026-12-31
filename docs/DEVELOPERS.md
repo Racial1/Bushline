@@ -2,11 +2,12 @@
 
 ## Layout
 - `src/`: Android side (storage, downloads, GPS, background recording)
-- `assets/www/`: the app. `core.js` handles routing, access rules and GPX, `rules.js` who may use a trail on which day and the road network built from that, `near.js` the distance slider and the Near me list, `camp.js` campsite prices and public land for the Camping list, `access.js` how that is shown and new routes after a missed turn, `style.js` the map look, `app.js` the screens, `measure.js` the measuring tool, `facts.js` the Trail facts page.
+- `assets/www/`: the app. `core.js` handles routing, access rules and GPX, `rules.js` who may use a trail on which day and the road network built from that, `near.js` the distance slider and the Near me list, `camp.js` campsite prices and public land for the Camping list, `access.js` how that is shown and new routes after a missed turn, `style.js` the map look, `app.js` the screens, `measure.js` the measuring tool, `facts.js` the Trail facts page, `photos.js` where the government aerial photos are, `nasa.js` the recent NASA images.
 - `packer/`: turns OpenStreetMap and government data into one `.blp` file per region. `regions.py` lists the regions, `gov.py` the government sources.
 - `packer/sky.py`: makes the light pollution layer, `assets/www/sky.bin`. It only needs running again to use newer satellite images.
 - `packer/towns.py`: makes the built-in towns list, `assets/www/towns.json`.
 - `packer/parks.py`: makes the built-in parks list, `assets/www/parks.json`.
+- `packer/outlines.py`: makes the outlines that aerial photos are cropped to.
 - `web/`: the website. `build.py` puts it together from `assets/www/` and these files: `native.js` stands in for `src/` (storage, map servers, region files), `site.js` and `site.css` change what only fits a phone, `print.js` prints maps, `regions.txt` says which regions get a place first.
 - `test/`: automated tests, using made-up data
 

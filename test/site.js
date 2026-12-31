@@ -10,6 +10,7 @@ const ok=(n,v,x='')=>console.log((v?'PASS ':'FAIL ')+n+(v?'':' '+x)),wait=ms=>ne
   execFileSync('python3',[root+'/web/build.py',O,'--regions',D,'--repo','example-org/bushline']);
   const conf=JSON.parse(fs.readFileSync(O+'/config.js','utf8').slice(12).replace(/;\s*$/,'')),names=[...new Set([...js.matchAll(/'(?:bl|keyed|cut):\/\/(\w+)\/|photo\('(\w+)'/g)].map(m=>m[1]||m[2]))];
   ok('every map layer has an address',names.length>5&&names.every(n=>conf.tiles[n]||['base','osm','lidar'].includes(n)),names.join());
+  const more=Object.keys(require(www+'photos.js'));ok('every aerial photo has an address and a credit',more.every(n=>/\{(z|box)\}/.test(conf.tiles[n]||'')&&require(www+'photos.js')[n].c),more.filter(n=>!conf.tiles[n]).join());
   const page=fs.readFileSync(O+'/index.html','utf8');ok('page has no address outside its folder',!/(href|src)="\//.test(page));
 
   const srv=http.createServer((q,r)=>{const p=q.url.split('?')[0],f=p.startsWith('/Bushline/')&&O+'/'+(p.slice(10)||'index.html');if(!f||!fs.existsSync(f)){r.writeHead(404);return r.end()}
@@ -43,6 +44,7 @@ const ok=(n,v,x='')=>console.log((v?'PASS ':'FAIL ')+n+(v?'':' '+x)),wait=ms=>ne
   await E(async()=>{const f=cells.load;cells.mem.clear();cells.load=async()=>null;await print.go();cells.load=f});ok('no print with trails missing',await E(()=>__printed===1&&/Not printed: some trails/.test($('#toast').textContent)));
   await E(()=>{put('wp/n',{id:'n',name:'Spring',type:'water',note:'The tap is stiff, on your phone and tap twice',x:0,y:0,t:1})});await E(async()=>wps.show(await kv('wp/n')));await wait(300);ok('own notes are never reworded',/The tap is stiff, on your phone and tap twice/.test(await E(()=>$('#sb').innerText)));
   await E(()=>{close();map.jumpTo({center:[-100,60],zoom:12})});await wait(1200);ok('offers trails online where there is no region',/Click to load them/.test(await E(()=>$('#hint').innerText)));
+  out.length=0;await E(async()=>{await fetch('/tile/nasa-L-2026-12-24/10/200/394');await fetch('/tile/nb/14/5146/5786')});ok('NASA images and New Brunswick photos are asked for correctly',out.some(u=>u.includes('gibs.earthdata.nasa.gov')&&u.includes('HLS_L30')&&u.endsWith('/2026-12-24/GoogleMapsCompatible_Level12/10/394/200.png'))&&out.some(u=>/bbox=-7450\d+\.\d+,\d+\.\d+,-744\d+\.\d+,\d+\.\d+&/.test(u)),out.join(' '));
   ok('nothing is asked of trail servers unasked',!out.some(u=>/overpass|nominatim|api\.github/.test(u)));
   await E(()=>regions.show());await wait(500);ok('no map pictures are offered',await E(()=>!/map picture/i.test($('#sb').innerText)&&/marked Ready/.test($('#sb').innerText)),await E(()=>$('#sb').innerText.slice(0,300)));
   ok('no errors',!errs.length,errs.join(' | '));await rig.b.close();rig.srv.close();srv.close();process.exit()})().catch(e=>{console.log('FAIL site '+e.stack);process.exit(1)});
