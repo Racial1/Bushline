@@ -50,7 +50,7 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 | Australia | OpenStreetMap | Geoscience Australia |
 | New Zealand | OpenStreetMap | Land Information New Zealand |
 
-All regions also use OpenFreeMap (background map online) or map pictures made from OpenStreetMap (offline), Sentinel-2 satellite images by EOX, and Open-Meteo (weather and air quality). The US also has the government's own topo map as a style. Wildfires come from US, BC, Alberta and Ontario agencies and NASA satellites, smoke from NOAA. Ontario, southern Quebec, New Brunswick, Saskatchewan, Yukon, the lower 48 states, New South Wales, Queensland, Tasmania, France, Spain, the Netherlands, Austria and Switzerland also get sharper government aerial photos when zoomed in. Recent NASA satellite images can be shown on top. Every trail shows its source and date. [Full list and licences](DATA.md)
+All regions also use OpenFreeMap (background map online) or map pictures made from OpenStreetMap (offline), Sentinel-2 satellite images by EOX, and Open-Meteo (weather and air quality). The US also has the government's own topo map as a style. Wildfires come from US, BC, Alberta and Ontario agencies and NASA satellites, smoke from NOAA. Ontario, southern Quebec, New Brunswick, Saskatchewan, Yukon, most of the US, New South Wales, Queensland, Tasmania, France, Spain, the Netherlands, Austria and Switzerland also get sharper government aerial photos when zoomed in. Recent NASA satellite images can be shown on top. Every trail shows its source and date. [Full list and licences](DATA.md)
 
 The code was written with AI help. The trail data was not.
 
