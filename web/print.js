@@ -54,7 +54,7 @@ const print={o:{paper:'letter',turn:'land',scale:'fit',grid:true,key:true,list:t
     try{m=new maplibregl.Map({container:e,style:st,center:f.mid,zoom:Math.log2(W/(512*f.w)),interactive:false,attributionControl:false,fadeDuration:0,pixelRatio:2,maxCanvasSize:[8192,8192],minZoom:0,maxZoom:22,canvasContextAttributes:{preserveDrawingBuffer:true}});m.on('error',x=>{if(x.sourceId)gaps++});
       const pics=Promise.all(ICONS.map(k=>new Promise(ok=>{const i=new Image(60,60);i.onload=()=>{m.hasImage(k)||m.addImage(k,i);ok()};i.onerror=ok;i.src=iconURL(k,1)})));await pics;
       /* A missing tile doesn't make the map draw again, so its own "finished" signal may never come. It is asked instead. */
-      const end=Date.now()+45e3;let calm=0;while(calm<2&&Date.now()<end){await sleep(300);if(m.areTilesLoaded())m.triggerRepaint();await new Promise(ok=>requestAnimationFrame(ok));calm=m.loaded()&&m.areTilesLoaded()?calm+1:0}if(calm<2)gaps++;
+      const end=Date.now()+(S.theme==='sat'&&C.photoHere('cz',f.b)?12e4:45e3);/* Czechia's photos come four at a time */let calm=0;while(calm<2&&Date.now()<end){await sleep(300);if(m.areTilesLoaded())m.triggerRepaint();await new Promise(ok=>requestAnimationFrame(ok));calm=m.loaded()&&m.areTilesLoaded()?calm+1:0}if(calm<2)gaps++;
       const blob=await new Promise(ok=>m.getCanvas().toBlob(ok,S.theme==='sat'?'image/jpeg':'image/png',.93));if(!blob)throw Error('the picture is too big for this browser');if(print.url)URL.revokeObjectURL(print.url);print.url=URL.createObjectURL(blob);
       return{url:print.url,W,H,gaps,at:p=>{const q=print.xy(p),o=print.xy(f.mid);return[(q[0]-o[0])/f.w*W+W/2,(q[1]-o[1])/f.w*W+H/2]}}}finally{if(m)m.remove();e.remove()}},
 

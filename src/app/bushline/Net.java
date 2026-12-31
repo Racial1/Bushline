@@ -123,7 +123,7 @@ final class Net {
     else throw new Http(404,"Unknown map");
     boolean cz=s.equals("cz"); if(cz) CZ.acquireUninterruptibly();
     try{ byte[] b=get(t.replace("{z}",""+z).replace("{x}",""+x).replace("{y}",""+y),20000,8<<20);
-      if(t.endsWith("f=image")||s.equals("yka")||s.equals("pt")) picture(b); return b; }
+      if(t.endsWith("f=image")||s.equals("yka")||s.equals("pt")||s.equals("cz")||s.equals("ee")) picture(b); return b; }
     catch(Http e){ if(e.code==404||e.code==204) return new byte[0]; throw e; }
     finally{ if(cz) CZ.release(); }
   }
