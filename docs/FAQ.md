@@ -28,7 +28,9 @@
 
 **Which dark sky places are in the app?** About 170 designated preserves, parks, reserves, sanctuaries and communities in the countries Bushline covers. Search "dark sky", with a province or state if you like. They work with no region downloaded. The list was made in December 2026, so newer ones can be missing.
 
-**What does Search OpenStreetMap online send?** What you typed and roughly where the map is, to OpenStreetMap's search server, only when you tap that button. Normal search stays on your phone.
+**Which parks can I find without downloading a region?** About 10,400 national, provincial, state and territorial parks, forests, refuges and wilderness areas in Canada, the US, Mexico, Australia and New Zealand. Lakes, trails, towns and camps need the trail region they are in, and the app says so when that region isn't on your phone. The list is from Wikidata, December 2026.
+
+**What does online search send?** What you typed and roughly where the map is, to OpenStreetMap's search server. That happens when you tap Search OpenStreetMap online, or when you press Search on the keyboard and nothing on your phone fits. It never happens while you type. To turn it off, use Search online too in Settings. Answers are kept on your phone, so asking again sends nothing. If the server says it is busy, Bushline stops asking for at least 10 minutes. The limit is shared by everyone using the app, so please don't raise it in modified versions.
 
 **How is light pollution worked out?** Satellites photograph the lights on the ground. A published method then estimates how far that light spreads into the sky, out to 300 km, compared with a natural night sky. The colours start at 0.1, 1/3, 1, 3 and 10 times the natural brightness, averaged over the whole sky. It is an estimate for clear, moonless nights without snow, and it leaves out hills, clouds, smoke and northern lights. It is not the Bortle scale. It covers Canada, the US, Mexico, Australia and New Zealand. Above about 65° N the satellite has too few dark nights, so towns can be missing.
 
@@ -51,6 +53,8 @@
 **What does Pause do?** It turns GPS off until **Resume**, here or in the notification. The track shows a gap, and nothing across it is counted.
 
 **Where does the height come from?** The saved terrain map. Without it, the phone's GPS height is shown and marked rough, because it can be tens of metres off.
+
+**How far does Near me look?** From 1 km up to any distance, set with the slider. Trails, camping and activities come only from the trail regions on the phone, so a search of a whole country needs its regions downloaded. The list says which ones it covers. Dark sky places are built in and need no region.
 
 ## Fixing a trail
 
