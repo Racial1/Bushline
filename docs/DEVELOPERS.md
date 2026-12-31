@@ -8,6 +8,7 @@
 - `packer/sky.py`: makes the light pollution layer, `assets/www/sky.bin`. It only needs running again to use newer satellite images.
 - `packer/towns.py`: makes the built-in towns list, `assets/www/towns.json`.
 - `packer/parks.py`: makes the built-in parks list, `assets/www/parks.json`.
+- `web/`: the website. `build.py` puts it together from `assets/www/` and these files: `native.js` stands in for `src/` (storage, map servers, region files), `site.js` and `site.css` change what only fits a phone, `print.js` prints maps, `regions.txt` says which regions get a place first.
 - `test/`: automated tests, using made-up data
 
 ## Building the app
@@ -66,6 +67,19 @@ The workflow needs two repository secrets (**Settings > Secrets and variables > 
 To publish by hand instead, build with the same signing key and make a GitHub release tagged with the version, marked as latest, with the file attached as `Bushline.apk`.
 
 The app finds the new version by itself. The `trails` and `maps` releases stay pre-releases so that neither is ever picked as the latest.
+
+## The website
+The website is the app's own screens with `web/native.js` in place of the Android code, so a change to `assets/www/` reaches both. Map servers are read from `Net.java`. When you add an action to `MainActivity.java` that the screens use, answer it in `native.js`, or list it in `test/site.js` as having no use on the web.
+
+To try it, build it and serve the folder with any web server that supports range requests. Without `--regions` it has no trails of its own.
+
+```sh
+python3 web/build.py out/site --repo owner/repo --regions https://github.com/owner/repo/releases/download/trails
+```
+
+**Publishing:** turn on **Settings > Pages > Source: GitHub Actions** once, then run the **Publish website** workflow in the Actions tab. After that it also runs by itself after each new app version and each rebuild of the trail regions. Until that first run by hand has worked, those runs do nothing.
+
+**Limits:** GitHub allows a site 1 GB in size and about 100 GB of traffic a month. The build stops adding regions at 900 MB, in the order of `web/regions.txt`. For the rest, the site offers the region file, which people can open from their computer, and loads trails around a spot from OpenStreetMap when asked.
 
 ## Data terms
 Map data has its own licences, separate from the code. Shared builds must keep the credits in [DATA.md](../DATA.md).
