@@ -51,4 +51,8 @@ t('a pause is a gap, not a straight line',()=>{const r=play(log([[100,10],'off',
 t('still paused when the app reopens',()=>{const r=play(log([[100,10],'off']));A(r.paused>0)});
 t('one bad reading does not set the top speed',()=>{const l=log([[60,10]]);l[30][5]=60;near(play(l).top,10,.01)});
 t('tracks from older versions still add up',()=>{const old=[[0,0,300,1e12],[.001,0,300,1e12+2e4],[.001,.00001,300,1e12+1e6],[.002,0,300,1e12+102e4]],q=C.sum(old);A.equal(C.parts(old).length,1);near(q.d,223,2);near(q.mv,40,1);A.deepEqual(C.sum([[0,0,0,0],[1,0,0,0]]).mv,0)});
+t('tiles along a route',()=>{const c=[p(0,0),p(.6,.02),p(.6,.5)],bs=C.boxesAlong(c,5000),T=new Set(C.tilesAlong(bs,0,14)),cs=new Set(C.cellsAlong(bs));
+ for(let i=1;i<c.length;i++)for(let f=0;f<=1;f+=.01)for(let a=0;a<360;a+=30)for(const m of[0,2500,4800]){const q=[c[i-1][0]+(c[i][0]-c[i-1][0])*f+m*Math.sin(a/57.3)/(111195*Math.cos(45.3/57.3)),c[i-1][1]+(c[i][1]-c[i-1][1])*f+m*Math.cos(a/57.3)/111195];for(const z of[8,12,14])A(T.has(C.tilesFor([...q,...q],z,z)[0]),`z${z} ${q}`);A(cs.has(C.cellsFor([q[0],q[1],q[0]+1e-7,q[1]+1e-7])[0]))}
+ const box=C.countTiles([o[0],o[1],o[0]+.6,o[1]+.5],0,14);A(T.size<box*.8,T.size+' of '+box);A.equal(new Set(C.tilesAlong(bs,14,14)).size,C.tilesAlong(bs,14,14).length)});
+t('thinning keeps the ends',()=>{const c=[...Array(500)].map((_,i)=>p(i*1e-4,0)),r=C.thin(c,100);A(r.length<60&&r.length>30);A.deepEqual(r[r.length-1].map(v=>v.toFixed(4)),c[499].map(v=>v.toFixed(4)));for(let i=1;i<r.length;i++)A(C.hav(r[i-1],r[i])<120)});
 console.log(n+' tests passed');
