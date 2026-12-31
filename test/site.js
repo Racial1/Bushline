@@ -57,7 +57,7 @@ const ok=(n,v,x='')=>console.log((v?'PASS ':'FAIL ')+n+(v?'':' '+x)),wait=ms=>ne
   await E(()=>$('#loc').click());await wait(900);await pp.screenshot({path:T+'/h_site2.png'});const ht=await E(()=>$('#sb').innerText);ok('its screen has nothing about the phone',await E(()=>sheet.id==='here')&&!/phone|GPS|SOS|\btap\b/i.test(ht),ht);await open();ok('and stays after a reload',await E(()=>!!here.v&&!!document.querySelector('.mine')));await E(()=>here.clear());
   await E(()=>regions.show());await wait(500);ok('no map pictures are offered',await E(()=>!/map picture/i.test($('#sb').innerText)&&/marked Ready/.test($('#sb').innerText)),await E(()=>$('#sb').innerText.slice(0,300)));
   /* Photos that may be kept are, for a month; the rest aren't, and "is the server back?" always asks the server. */
-  const asks=async(u,f)=>{out.length=0;await E(async u=>{const r=await fetch(u);await r.arrayBuffer();await sleep(300)},u);return out.length};
+  const asks=async(u,f)=>{out.length=0;await E(async u=>{const r=await fetch(u);await r.arrayBuffer();await sleep(300)},u);return out.filter(x=>/140\D+180\D|180\D+140\D/.test(x)).length};
   await asks('/tile/dem/9/140/180');ok('a photo looked at before comes from the browser',await asks('/tile/dem/9/140/180')===0);ok('but not when asking if the server is back',await asks('/tile/dem/9/140/180?fresh')===1);
   await asks('/tile/osm/9/140/180');ok('OpenStreetMap and Swiss pictures aren\'t kept',await asks('/tile/osm/9/140/180')===1&&await E(()=>!N.shelf.may('osm')&&!N.shelf.may('ch')&&!N.shelf.may('base')&&!N.shelf.may('lidar')&&!N.shelf.may('nasa-L-2026-12-24')&&N.shelf.may('on')));
   await E(()=>N.shelf.DAYS=-1);ok('after a month it is asked for again',await asks('/tile/dem/9/140/180')===1);await E(()=>N.shelf.DAYS=30);
