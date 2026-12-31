@@ -22,7 +22,7 @@ const ok=(n,v,x='')=>console.log((v?'PASS ':'FAIL ')+n+(v?'':' '+x)),wait=ms=>ne
   await pp.evaluateOnNewDocument(()=>{window.__printed=0;window.print=()=>window.__printed++});
   const open=async()=>{await pp.goto(`http://127.0.0.1:${PORT}/Bushline/`);await pp.waitForFunction(()=>window.map&&map.isStyleLoaded(),{timeout:15000});await wait(800)},E=(f,...a)=>pp.evaluate(f,...a);
   await open();await E((x,y)=>{const s=$('#sk');if(s)s.click();map.jumpTo({center:[x,y+.06],zoom:12})},R.ox,R.oy);await wait(1500);
-  const drawn=()=>E(()=>map.getStyle().sources.trails.data.features.length);ok('trails come from the region files',await drawn()>2,await drawn());
+  const drawn=()=>E(()=>map.getStyle().sources.trails.data.features.length);for(let i=0;i<20&&await drawn()<3;i++)await wait(400);ok('trails come from the region files',await drawn()>2,await drawn());
   ok('phone-only buttons are hidden',await E(()=>['#sos','#tabs [data-s=rec]','#tabs [data-s=offline]'].every(q=>!document.querySelector(q).offsetParent)));
   ok('no update offer',await E(async()=>{await update.quiet(true);return $('#pop').hidden}));
   await E(()=>search.show());await wait(900);await pp.type('#sq','rock ledge');await wait(1500);ok('search finds a trail by name',/Rock Ledge Trail/.test(await E(()=>$('#sr').innerText)));

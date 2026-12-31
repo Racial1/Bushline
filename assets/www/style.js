@@ -23,7 +23,7 @@ window.mapStyle=function({unit='m',text=1,theme,contours,slope,lidar,sky,nasa}){
   /* The park or other area picked in search. The filter is set by area.draw() in app.js. The flat styles have no base map, so there these stay hidden, and load nothing, until a park is picked. */
   const hi=sat?'#ffe08a':theme==='night'?'#ffb35c':'#d9480f',no=['==',['get','name'],'\n'];for(const[id,type,paint]of[['areaf','fill',{'fill-color':hi,'fill-opacity':.16}],['areal','line',{'line-color':hi,'line-width':3}]])L.push({id,type,source:'base','source-layer':'park',filter:no,paint,layout:{visibility:flat?'none':'visible'}});
   L.push({id:'area2f',type:'fill',source:'area',paint:{'fill-color':hi,'fill-opacity':.16}},{id:'area2l',type:'line',source:'area',paint:{'line-color':hi,'line-width':3}});
-  L.push({id:'land',type:'fill',source:'land',paint:{'fill-color':['get','c'],'fill-opacity':sat?.28:.24}},{id:'landl',type:'line',source:'land',paint:{'line-color':['get','c'],'line-width':1.4,'line-opacity':.8}});
+  L.push({id:'land',type:'fill',source:'land',filter:['==','$type','Polygon'],paint:{'fill-antialias':false,'fill-color':['get','c'],'fill-opacity':sat?.28:.24}},{id:'landl',type:'line',source:'land',filter:['==','$type','LineString'],paint:{'line-color':['get','c'],'line-width':1.4,'line-opacity':.8}});
   /* Avalanche zones, coloured by avy.js. The outlines follow avalanche.org's guide: black, blue for "no rating given", thick red for extreme. A forecast that has run out keeps only a dashed outline. */
   const as=(...m)=>['match',['get','s'],...m],dk=theme==='night'||sat?'#e8e4d8':'#333';
   L.push({id:'avy',type:'fill',source:'avy',paint:{'fill-color':['get','c'],'fill-opacity':as('lv',theme==='night'?.34:.4,'info',.22,0)}},

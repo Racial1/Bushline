@@ -136,6 +136,7 @@ def thin(x,y,fixed,lim=1.6):
         keep=np.ones(len(idx),bool); keep[1:-1]=~drop; idx=idx[keep]
     return idx
 
+NOLAND=',"noland":true'
 def norm(s): return re.sub(r'[\u0300-\u036f]','',unicodedata.normalize('NFD',s)).lower()
 MOTOR=('motorcar','4wd','motor_vehicle','atv','ohv','motorcycle')
 def name_kind(t):
@@ -177,12 +178,20 @@ def build(rid):
             e={'i':j.get('i') or f'{f[:-6]}{m}','who':j['who'],'n':j['n'],'t':j['t'],'x':j.get('x',0),**({'m':j['m']} if j.get('m') else {}),'g':np.stack([np.diff(gx,prepend=0),np.diff(gy,prepend=0)],1).ravel().tolist()}
             for c in set(((gx//S+100000)*1000000+(gy//S+1000)).tolist()): G.setdefault(c,[]).append(e)
             if j['n']: gn.append((j['n'],'gov',int(gx[len(gx)//2]),int(gy[len(gy)//2])))
-    cells=sorted(set(np.unique(pr[:,0]).tolist())|set(P)|set(G)); st=np.searchsorted(pr[:,0],cells); en=np.searchsorted(pr[:,0],cells,'right')
+    L=None   # stays None where there is no land data, which tells the app it can still fetch some
+    if country=='United States' and '--nogov' not in sys.argv:
+        import land   # only here, so that building map pictures doesn't need shapely
+        f=f'{W}/gov/land_{rid}.jsonl'
+        try:
+            if not os.path.exists(f): say(land.WHO,'downloading'); land.fetch(f,rid,box,say)
+            L=land.cut(f,rid,mine,box,CELL); who.add(land.WHO)
+        except Exception as e: bad=sorted({*bad,land.WHO}); say('SKIPPED',land.WHO,'-',e)
+    cells=sorted(set(np.unique(pr[:,0]).tolist())|set(P)|set(G)|set(L or {})); st=np.searchsorted(pr[:,0],cells); en=np.searchsorted(pr[:,0],cells,'right')
     say(f'writing {len(cells):,} map squares'); body=f'{W}/body.tmp'; index={}; pos=0; now=int(time.time()*1000)
     with open(body,'wb') as fo:
         for c,a,b in zip(cells,st,en):
             ws=','.join(f'{{"i":{wid[w]},"t":{tags[w]},"g":[{",".join(map(str,D[o[w]:o[w+1]].ravel().tolist()))}]}}' for w in pr[a:b,1].tolist())
-            j=f'{{"v":2,"t":{now},"w":[{ws}],"p":{json.dumps(P.get(c,[]),ensure_ascii=False,separators=(",",":"))},"g":{json.dumps(G.get(c,[]),ensure_ascii=False,separators=(",",":"))},"l":[],"miss":[],"noland":true}}'
+            j=f'{{"v":2,"t":{now},"w":[{ws}],"p":{json.dumps(P.get(c,[]),ensure_ascii=False,separators=(",",":"))},"g":{json.dumps(G.get(c,[]),ensure_ascii=False,separators=(",",":"))},"l":{json.dumps(L.get(c,[]),ensure_ascii=False,separators=(",",":")) if L else "[]"},"miss":[]{"" if L is not None else NOLAND}}}'
             z=gzip.compress(j.encode(),9,mtime=0); fo.write(z); index[cid(c)]=[pos,len(z)]; pos+=len(z)
     say('writing search names'); names={}
     def add(nm,k,a,b):

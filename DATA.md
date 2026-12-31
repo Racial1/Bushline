@@ -12,7 +12,9 @@ No trail data is AI-generated, and none is taken from onX or other trail apps. B
 | BC trails, forest roads and recreation sites | Province of British Columbia | Contains information licensed under the [Open Government Licence – British Columbia](https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc) |
 | US motor routes and trails | US Forest Service, Bureau of Land Management | US government data |
 | US recreation sites | US Forest Service | US government data |
-| US public land, lower 48 states | Bureau of Land Management national map, which also covers other agencies' land | US government data |
+| US public land in downloaded regions | U.S. Geological Survey (USGS) Gap Analysis Project, 2025, [Protected Areas Database of the United States (PAD-US) 4.1](https://doi.org/10.5066/P96WBCHS). Changed by `packer/land.py`: private, non-profit and tribal land left out, easements, land with no known owner that a city or county looks after, and land Alaska has disposed of left out, city and county land under 40 acres left out, older duplicates of an area removed, outlines simplified to about 5 m (20 m in Alaska). | Public domain |
+| Camping links on US public land (`packer/camping.json`) | Links to each agency's own pages, collected in December 2026. Some state sites block automated checks, so not every link could be tested. | |
+| US public land outside downloaded regions, lower 48 states | Bureau of Land Management national map, which also covers other agencies' land | US government data |
 | Background map | OpenFreeMap, © OpenMapTiles, © OpenStreetMap contributors | At most 3,000 tiles and 50 MB per download, 4 at a time. The app enforces this, and modified versions should too. |
 | Background map of a whole region (`.pmtiles`) | © OpenMapTiles, © OpenStreetMap contributors via Geofabrik and osmdata.openstreetmap.de, Natural Earth | ODbL 1.0 for the data, CC BY for the OpenMapTiles layout. Made by `packer/build_map.py` with [Planetiler](https://github.com/onthegomap/planetiler) (Apache 2.0). Nothing is taken from OpenFreeMap's server. |
 | OpenStreetMap map style | Map pictures from OpenStreetMap's own servers, © OpenStreetMap contributors | [Tile usage policy](https://operations.osmfoundation.org/policies/tiles/). Online viewing only: the app never downloads these in bulk or saves them for offline use, and modified versions must not either. |
@@ -70,7 +72,14 @@ The app shows the day each piece was copied from its source. That is not the day
 
 Government lines and OpenStreetMap trails that run within 25 m of each other in the same direction are treated as the same trail, so a closure in one applies to both.
 
+## US public land
+- Acres are the source's own figure for the whole named area inside one state. For city and county land they are for that one piece.
+- Whether an area is open to the public is mostly the source's default for that agency, not a check of the place. The app says so.
+- Military and Department of Energy sites are shown as closed unless the source says they are open.
+- Each outline shows its year. Some state land dates from 2005 to 2013, and land may have been sold or swapped since.
+- Agencies' records overlap in places. The app then lists both and says it isn't certain.
+
 ## Not used
-PAD-US, USGS trail or topo maps, and NOAA forecasts or charts.
+USGS trail or topo maps, and NOAA forecasts or charts.
 
 State, county and most provincial trail systems are only there if someone mapped them in OpenStreetMap. Mexico, Australia, New Zealand, and Canada outside Ontario and BC have trails from OpenStreetMap only.
