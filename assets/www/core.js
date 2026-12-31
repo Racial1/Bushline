@@ -82,17 +82,18 @@ function clipPolys(geom,b){const ps=geom.type==='Polygon'?[geom.coordinates]:geo
 const key=(x,y)=>(x+18e6)*4e7+(y+9e6);
 const SPEED={motorway:95,trunk:85,primary:75,secondary:70,tertiary:60,unclassified:50,residential:35,living_street:15,service:20,road:40,track:22};
 function buildGraph(ways,mode){const use=new Map(),ok=[],seen=new Set();
-  for(const w of ways){if(seen.has(w.i)||!can(w.t,mode))continue;seen.add(w.i);ok.push(w);
+  for(const w of ways){const u=w.k||w.i;if(seen.has(u)||!w.ok&&!can(w.t,mode))continue;seen.add(u);ok.push(w); // k: one of several pieces of a way, ok: access already checked
+   
     for(let i=0;i<w.g.length;i+=2){const k=key(w.g[i],w.g[i+1]);use.set(k,(use.get(k)||0)+(i===0||i===w.g.length-2?2:1))}}
   const node=new Map(),pos=[],adj=[],edges=[],nid=(x,y)=>{const k=key(x,y);let n=node.get(k);if(n===undefined){n=pos.length;node.set(k,n);pos.push([x/Q,y/Q]);adj.push([])}return n};
   for(const w of ok){const c=lineCoords(w.g),ow=mode==='hike'?0:w.t.oneway==='yes'||w.t.junction==='roundabout'?1:w.t.oneway==='-1'?-1:0;let s=0;
     for(let i=1;i<c.length;i++)if(i===c.length-1||use.get(key(w.g[2*i],w.g[2*i+1]))>1){
       const seg=c.slice(s,i+1),a=nid(w.g[2*s],w.g[2*s+1]),b=nid(w.g[2*i],w.g[2*i+1]),e={a,b,w,c:seg,len:length(seg),ow},id=edges.push(e)-1;adj[a].push(id);if(a!==b)adj[b].push(id);s=i}}
   return{pos,adj,edges,mode}}
-function factor(w,mode,pref){const k=kind(w.t);
-  if(pref==='short')return 1;
-  if(pref==='trail')return k==='road'?4:k==='gravel'?1.4:1;
-  const v=mode==='hike'?4.5:(SPEED[(w.t.highway||'').replace('_link','')]||12)*(k==='gravel'?0.8:1)/(grade(w.t)>=3&&k!=='road'?2:1);return 95/v}
+function factor(w,mode,pref){const k=kind(w.t),x=w.pen||1; // pen: a stated restriction, so other ways come first
+  if(pref==='short')return x;
+  if(pref==='trail')return x*(k==='road'?4:k==='gravel'?1.4:1);
+  const v=mode==='hike'?4.5:(SPEED[(w.t.highway||'').replace('_link','')]||12)*(k==='gravel'?0.8:1)/(grade(w.t)>=3&&k!=='road'?2:1);return x*95/v}
 function near(g,p,max=2000){const kx=Math.cos(p[1]*rad),m=111195,out=[],lim=max/m;
   for(let id=0;id<g.edges.length;id++){const c=g.edges[id].c;let bd=Infinity,bi=0,bf=0;
     for(let i=1;i<c.length;i++){const ax=(c[i-1][0]-p[0])*kx,ay=c[i-1][1]-p[1],bx=(c[i][0]-p[0])*kx,by=c[i][1]-p[1];
@@ -103,7 +104,7 @@ function near(g,p,max=2000){const kx=Math.cos(p[1]*rad),m=111195,out=[],lim=max/
 class Heap{constructor(){this.a=[]}push(k,v){const a=this.a;let i=a.push([k,v])-1;while(i){const p=(i-1)>>1;if(a[p][0]<=a[i][0])break;[a[p],a[i]]=[a[i],a[p]];i=p}}
   pop(){const a=this.a,t=a[0],l=a.pop();if(a.length){a[0]=l;let i=0;for(;;){let c=2*i+1;if(c>=a.length)break;if(c+1<a.length&&a[c+1][0]<a[c][0])c++;if(a[i][0]<=a[c][0])break;[a[c],a[i]]=[a[i],a[c]];i=c}}return t}get size(){return this.a.length}}
 /* Returns {legs:[{w,c,len}]} or null. Off-line distance is penalised so the closest usable way wins. */
-function route(g,from,to,pref='trail'){const S=near(g,from),T=near(g,to);if(!S.length||!T.length)return null;
+function route(g,from,to,pref='trail',max=2000){const[ms,mt]=[].concat(max,max),S=near(g,from,ms),T=near(g,to,mt);if(!S.length||!T.length)return null;
   const head=(e,s)=>e.c.slice(0,s.i).concat([s.q]),tail=(e,s)=>[s.q].concat(e.c.slice(s.i)),rev=c=>c.slice().reverse(),F=e=>factor(e.w,g.mode,pref),PEN=6;
   let best=Infinity,end=null;const dist=new Map(),prev=new Map(),h=new Heap(),goal=new Map(),H=n=>hav(g.pos[n],to)*1;
   for(const s of S)for(const t of T)if(s.id===t.id){const e=g.edges[s.id],fwd=t.i>s.i||t.i===s.i&&hav(e.c[s.i-1],t.q)>=hav(e.c[s.i-1],s.q);
@@ -121,7 +122,8 @@ function route(g,from,to,pref='trail'){const S=near(g,from),T=near(g,to);if(!S.l
 const label=t=>t.name||t.ref||({track:'unnamed track',path:'unnamed path',service:'service road'}[t.highway]||'unnamed road');
 function join(legs){const c=[];for(const l of legs)for(const p of l.c){const q=c[c.length-1];if(!q||q[0]!==p[0]||q[1]!==p[1])c.push(p)}return c}
 /* Turn list: distance along the route and what to do there. */
-function turns(legs){const o=[];let d=0;const at=(c,m,fromEnd)=>{const r=fromEnd?c.slice().reverse():c;let s=0;for(let i=1;i<r.length;i++){s+=hav(r[i-1],r[i]);if(s>=m)return r[i]}return r[r.length-1]};
+function turns(legs){const o=[];let d=0;{const m=[];let pre=null;for(const l of legs){if(l.w&&l.w.link){pre=pre?{...pre,c:pre.c.concat(l.c),len:pre.len+l.len}:l;continue}m.push(pre?{...l,c:pre.c.concat(l.c),len:l.len+pre.len}:l);pre=null}legs=m} // a link of a few metres is part of the way it leads onto
+  const at=(c,m,fromEnd)=>{const r=fromEnd?c.slice().reverse():c;let s=0;for(let i=1;i<r.length;i++){s+=hav(r[i-1],r[i]);if(s>=m)return r[i]}return r[r.length-1]};
   for(let i=1;i<legs.length;i++){const a=legs[i-1],b=legs[i];d+=a.len;if(!a.w||!b.w)continue;const p=b.c[0],t=((bearing(p,at(b.c,25))-bearing(at(a.c,25,true),p)+540)%360)-180,m=Math.abs(t),ch=label(a.w.t)!==label(b.w.t);
     if(!(m>35&&(ch||a.j))&&!(ch&&b.w.t.name&&m>20))continue;const side=t<0?'left':'right';
     o.push({d,p,say:(m>150?'Make a U-turn':m>100?`Sharp ${side}`:m>45?`Turn ${side}`:`Bear ${side}`)+` onto ${label(b.w.t)}`,t})}

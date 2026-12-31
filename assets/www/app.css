@@ -86,3 +86,8 @@ td a,p a{color:var(--acc)}.li img{flex:none}
 #pb h2{margin:0;font-size:20px;font-weight:600;outline:0}#pb h3{margin:8px 0 4px}#pb>*{flex:none}#pb #pn{flex:0 1 auto;min-height:60px;overflow-y:auto}#pb #pn:empty{display:none}#pn ul{margin:4px 0;padding-left:20px}#pn li{margin:4px 0}
 header{display:flex;gap:8px}#q{flex:1;min-width:0;width:auto}#setB{flex:none;width:48px;height:48px;border-radius:10px;background:var(--bg);display:grid;place-items:center;box-shadow:0 2px 8px #0006;transition:transform .14s var(--ease)}#setB:active{transform:scale(.95)}
 body:has(#hud:not([hidden])) #hint{bottom:176px}
+/* Open, closed or not known. Shape and words carry it too, not only colour. */
+.st{display:flex;gap:10px;align-items:flex-start;border-radius:8px;padding:9px 12px;margin:8px 0;background:#3a3426}.st i,.stl i{font-style:normal;font-weight:700;flex:none;width:22px;height:22px;line-height:22px;border-radius:50%;text-align:center;background:#d9a02b;color:#111}.st small{display:block;font-size:14px;margin-top:2px}.st.open{background:#1d4028}.st.closed,.st.no{background:#5a1f1b}.st.open i,.stl .open i{background:#5fd07c}.st.closed i,.st.no i{background:#ff8d80}
+.stl{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0;font-size:14px}.stl span{display:flex;gap:6px;align-items:center}
+.nv{font-size:14px;margin-top:6px}.nv.bad{background:#7a1f1a;border-radius:6px;padding:6px 8px}#nav .nv.bad button{color:#fff;text-decoration:underline}
+input[type=date]{background:var(--fld,#0003);color:inherit;border:1px solid #8886;border-radius:8px;min-height:44px;padding:0 8px;font:inherit;color-scheme:dark}
