@@ -47,14 +47,27 @@ maplibregl.addProtocol('sky',async p=>{const s=await sky.load(),t=s.ix[p.url.sli
 let map;const src=(id,f)=>{const s=map.getSource(id);if(s)s.setData(FCol(f))};
 function dress(){return mapStyle({theme:S.theme,contours:S.contours&&contURL,slope:S.slope,lidar:S.lidar,sky:S.sky})}
 function restyle(){document.body.className=S.theme;map.setStyle(dress(),{diff:false});map.once('style.load',ready);
-  $('#attr').textContent=(S.theme==='sat'?'EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017) · ':'')+'OpenFreeMap © OpenMapTiles © OpenStreetMap contributors · Terrain: Mapzen, NRCan, USGS'}
+  credit()}
+/* OpenStreetMap asks for its credit in plain view on the map, linked to its licence, with a way to report map mistakes. */
+function credit(){const t='Terrain: Mapzen, NRCan, USGS';if(S.theme==='osm')return $('#attr').innerHTML=`<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://www.openstreetmap.org/fixthemap">Report a map issue</a> · ${t}`;
+  $('#attr').textContent=(S.theme==='sat'?'EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017) · ':'')+'OpenFreeMap © OpenMapTiles © OpenStreetMap contributors · '+t}
 function ready(){for(const k of ICONS){const i=new Image(60,60);i.onload=()=>map.hasImage(k)||map.addImage(k,i);i.src=iconURL(k,1)}
   $('#b3d').className=S.d3?'on':'';map.setTerrain(S.d3?{source:'dem3',exaggeration:1.4}:null);vis.apply();cells.key='';cells.view();route.draw();rec.draw();showTrack.cur&&src('track',[line(showTrack.cur)]);sheet.id==='offline'&&offline.box()}
 
 /* ---- saved trail data ---- */
 /* Unsaved map looks like empty land, so this warning wins over every other hint. */
-function gapNote(){const z=Math.min(14,Math.floor(map.getZoom())),b=map.getBounds();if(z<4)return;const g=C.tilesFor([b.getWest(),b.getSouth(),b.getEast(),b.getNorth()],z,z).some(t=>gaps.has('base/'+t)&&!under('base/'+t)),h=$('#hint');
+function gapNote(){if(S.theme==='osm')return osm.note();const z=Math.min(14,Math.floor(map.getZoom())),b=map.getBounds();if(z<4)return;const g=C.tilesFor([b.getWest(),b.getSouth(),b.getEast(),b.getNorth()],z,z).some(t=>gaps.has('base/'+t)&&!under('base/'+t)),h=$('#hint');
     if(g&&(!sheet.id||sheet.id==='route')&&!nav.on){h.hidden=false;h.dataset.g=1;h.textContent='Map not saved here. Lakes and roads may be missing.'}else if(h.dataset.g){delete h.dataset.g;h.hidden=true}}
+/* The OpenStreetMap style is online only: its servers don't allow saving areas. When its picture is missing, one tap goes back to Topo, and it is asked for again once there is signal. */
+const osm={wait:0,
+  note(){const h=$('#hint'),b=map.getBounds(),z=Math.max(0,Math.min(19,Math.round(map.getZoom()+1))),out=C.tilesFor([b.getWest(),b.getSouth(),b.getEast(),b.getNorth()],z,z).some(t=>gaps.has('osm/'+t));
+    if(!out){osm.wait=0;clearTimeout(osm.t);osm.t=0;if(h.dataset.g){delete h.dataset.g;h.hidden=true}return}
+    const on=N.online();if(!sheet.id||sheet.id==='route'){h.hidden=false;h.dataset.g='osm';h.textContent=(on?'The OpenStreetMap picture isn\'t loading.':'No signal. The OpenStreetMap style needs a connection.')+' Tap here for Topo.'}
+    if(!osm.t)osm.t=setTimeout(osm.again,on?osm.wait=Math.min(6e5,osm.wait*2||3e4):5e3)},
+  /* With no signal this only looks at the phone's own connection state. A server that isn't answering is asked less and less often. */
+  again(){osm.t=0;const s=S.theme==='osm'&&map.getSource('osm');if(!s)return;if(!N.online())return osm.note();for(const k of gaps)if(k.startsWith('osm/'))gaps.delete(k);s.setTiles(s.tiles)},
+  pick(){S.theme='topo';saveS();const h=$('#hint');delete h.dataset.g;h.hidden=true;restyle()}};
+$('#hint').onclick=()=>$('#hint').dataset.g==='osm'&&osm.pick();
 const cells={have:new Set,pack:new Set,regs:[],mem:new Map,key:'',
   async read(id){const r=await fetch('/cell/'+id);return r.ok?C.mergeCells(await r.json()):null},
   /* True for squares a region has, and for empty ones inside it such as open water: land of the same region lies on both sides, east-west and north-south. */
@@ -128,7 +141,7 @@ $('#x').onclick=close;
     if(e.type==='pointerup'&&a==='x'&&i>=0&&(Math.abs(dx)>90||Math.abs(dx)*v>450)&&TABS[i-Math.sign(dx)])return $(`#tabs [data-s=${TABS[i-Math.sign(dx)]}]`).click();if(bx)move(b,[{transform:bx},{transform:'none'}],280)};
   h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end)})();
 /* Changing the map look: the new colour wipes across, then fades once the map underneath is drawn. */
-function wipe(f){if(calm)return f();const w=$('#wipe'),r=$('#layersB').getBoundingClientRect(),o=`${r.left+24}px ${r.top+24}px`;w.style.background={topo:'#efe9d9',night:'#18211d',sat:'#26331f'}[S.theme];w.style.visibility='visible';
+function wipe(f){if(calm)return f();const w=$('#wipe'),r=$('#layersB').getBoundingClientRect(),o=`${r.left+24}px ${r.top+24}px`;w.style.background={topo:'#efe9d9',night:'#18211d',sat:'#26331f',osm:'#f2efe9'}[S.theme];w.style.visibility='visible';
   move(w,[{clipPath:`circle(0 at ${o})`},{clipPath:`circle(150vmax at ${o})`}],480,{easing:'cubic-bezier(.5,0,.3,1)'}).onfinish=()=>{f();let done=0;const out=()=>{if(done++)return;move(w,[{opacity:1},{opacity:0}],380).onfinish=()=>w.style.visibility='hidden'};map.once('idle',out);setTimeout(out,1500)}}
 /* Centre of the visible part of the map, above an open sheet. */
 const aim=()=>{const r=$('#cross').getBoundingClientRect(),p=map.unproject([r.left+18,r.top+18]);return[p.lng,p.lat]};
@@ -141,19 +154,21 @@ const MODES=[['truck','4x4'],['atv','ATV'],['moto','Dirt bike'],['hike','Hike']]
 const vis={rows:{roads:['Roads',['minc','majc','min','maj']],rname:['Road names',['rname']],paths:['Plain tracks and paths',['trk','pth'],'Brown dashed lines from the base map. They carry no difficulty or closed marking.'],tname:['Trail names',['tname']],rail:['Railways',['rail']],place:['Town and place names',['place']],wname:['Lake names',['wname']],pins:['My waypoints',[]],
     water:['Lakes and rivers',['water','stream'],'Topo and Night only'],cover:['Forest, wetland and town colours',['cover','town'],'Topo and Night only'],hills:['Hill shading',['hills'],'Topo and Night only'],park:['Park outlines',['parkl']],bld:['Buildings',['bld']],bnd:['Country and province borders',['bnd']]},
   html:(...k)=>k.map(k=>tog('vis.'+k,vis.rows[k][0],S.vis[k],vis.rows[k][2])).join(''),
-  apply(){for(const k in vis.rows)for(const id of vis.rows[k][1])if(map.getLayer(id))map.setLayoutProperty(id,'visibility',S.vis[k]?'visible':'none');$('#map').classList.toggle('nopins',!S.vis.pins);vis.note()},
+  apply(){for(const k in vis.rows)for(const id of vis.rows[k][1])if(map.getLayer(id))map.setLayoutProperty(id,'visibility',S.vis[k]?'visible':'none');$('#map').classList.toggle('nopins',!S.vis.pins);vis.note();vis.flat()},
+  /* The OpenStreetMap style is one flat picture, so the switches for its parts are greyed out there. They keep their setting for the other styles. */
+  flat(){const on=S.theme==='osm',n=$('#vo');if(n)n.hidden=!on;for(const k in vis.rows)if(k!=='tname'&&vis.rows[k][1].length){const i=$(`#sb [data-k="vis.${k}"]`);if(i){i.disabled=on;i.closest('label').classList.toggle('na',on)}}},
   /* Hidden trails take their closed markings with them, so a dot on the layers button and a line in the sheet say so. */
-  note(){const off=!S.pg.sup||!S.vis.pins||!S.vis.roads||!S.vis.paths||!S.vis.water||Object.values(S.show).includes(0),l=$('#layersB'),w=$('#vw');l.classList.toggle('off',off);l.setAttribute('aria-label','Map layers'+(off?', some hidden':''));if(w)w.hidden=!off},
+  note(){const off=!S.pg.sup||!S.vis.pins||S.theme!=='osm'&&(!S.vis.roads||!S.vis.paths||!S.vis.water)||Object.values(S.show).includes(0),l=$('#layersB'),w=$('#vw');l.classList.toggle('off',off);l.setAttribute('aria-label','Map layers'+(off?', some hidden':''));if(w)w.hidden=!off},
   /* Lidar, steepness and light pollution colour the whole map, so "Show all" leaves them as they are. "Hide all" clears them too. */
   all(on){for(const g of[S.show,S.pg,S.vis])for(const k in g)g[k]=on;S.land=S.contours=!!on;if(!on)S.slope=S.lidar=S.sky=false;saveS();restyle();layers()}};
-function layers(){const b=open('layers','Map layers',seg('theme',[['topo','Topo'],['sat','Satellite'],['night','Night']],S.theme)+
+function layers(){const b=open('layers','Map layers',seg('theme',[['topo','Topo'],['sat','Satellite'],['night','Night'],['osm','OpenStreetMap']],S.theme)+'<p class="dim" id="vo" hidden>The standard OpenStreetMap look. It needs a connection and can\'t be saved for offline. It is one flat picture, so its roads, names, water and buildings can\'t be hidden. Trails and overlays still work on top.</p>'+
   '<div class="key"><span><i style="background:#3fae5a"></i>Easy</span><span><i style="background:#3b8fe0"></i>Moderate</span><span><i style="background:#f0a020"></i>Hard</span><span><i style="background:#e23d3d"></i>Extreme</span><span><i style="background:#9a5b22"></i>Not rated</span><span><i style="background:repeating-linear-gradient(90deg,#111 0 3px,#ede6d3 3px 7px)"></i>Closed or private</span></div><p class="dim">Difficulty is estimated from map tags, not surveyed.</p><div class="row"><button class="btn" id="va">Show all</button><button class="btn" id="vn">Hide all</button></div><p class="dim">Show all leaves lidar, steepness shading and light pollution as they are.</p><div class="warn" id="vw" hidden>Some trails, roads, water, waypoints or hazards are hidden. Closed and private markings are hidden along with their trails.</div><h3>I\'m using</h3>'+seg('mode',MODES,S.mode)+
   tog('only','Hide what this can\'t use',S.only)+'<h3>Trails</h3>'+[['track','4x4 tracks'],['gravel','Unpaved roads'],['atv','ATV and dirt bike'],['hike','Hiking'],['bike','Cycling'],['snow','Snowmobile'],['gov','Government trails and forest roads']].map(x=>tog('show.'+x[0],x[1],S.show[x[0]])).join('')+
   '<h3>Roads and names</h3>'+vis.html('roads','rname','paths','tname','rail','place','wname','pins')+'<h3>Land and water</h3>'+vis.html('water','cover','hills','park','bld','bnd')+
   '<h3>Overlays</h3>'+tog('land','Crown and public land',S.land,'Ontario and the US only')+tog('pg.camp','Camping and picnic sites',S.pg.camp)+tog('pg.act','Outdoor activities',S.pg.act,'Fishing, swimming, paddling, climbing, waterfalls, hot springs, caves, viewpoints, trailheads, off-road parks')+tog('pg.sup','Supplies and hazards',S.pg.sup,'Fuel, water, info, crossings, closed gates')+tog('contours','Contour lines',S.contours)+tog('lidar','Lidar ground detail',S.lidar,'Shows the bare ground under the trees: old roads, ditches, ledges. Canada only, where it has been surveyed. Zoom in to see it.')+tog('slope','Steepness shading',S.slope,'Yellow 12°, orange 20°, red 30°, purple 40° and up. Averaged over about 30 m, so short steep bits are missed. Not an avalanche forecast.')+tog('sky','Light pollution',S.sky,'How much towns brighten the night sky on a clear, moonless night. An estimate from satellite images, 2023 to 2025. Canada, US, Mexico, Australia and New Zealand; above about 65° N it can miss towns. Works offline.')+
   `<div class="key" id="skyk" style="padding:10px 0" ${S.sky?'':'hidden'}>${sky.key.map(([c,n])=>`<span><i style="background:${c};${c==='transparent'?'box-shadow:inset 0 0 0 1px #888':''}"></i>${n}</span>`).join('')}<b id="skyh" style="width:100%"></b></div>`+tog('d3','3D terrain',S.d3,'Tilt with two fingers'));
-  sky.here();segs(b,(k,v)=>{S[k]=v;saveS();k==='theme'?wipe(restyle):cells.view()});
-  $('#va').onclick=()=>vis.all(1);$('#vn').onclick=()=>vis.all(0);vis.note();
+  sky.here();segs(b,(k,v)=>{S[k]=v;saveS();if(k!=='theme')return cells.view();vis.flat();vis.note();if(v==='osm'&&!N.online())toast('No signal. The OpenStreetMap style needs a connection.');wipe(restyle)});
+  $('#va').onclick=()=>vis.all(1);$('#vn').onclick=()=>vis.all(0);vis.note();vis.flat();
   b.onchange=e=>{const k=e.target.dataset.k,v=e.target.checked;if(k.startsWith('vis.')){S.vis[k.slice(4)]=v?1:0;saveS();return vis.apply()}if(k.startsWith('show.'))S.show[k.slice(5)]=v?1:0;else if(k.startsWith('pg.'))S.pg[k.slice(3)]=v?1:0;else S[k]=v;saveS();if(k==='sky'){$('#skyk').hidden=!v;sky.here()}if(k==='contours'||k==='slope'||k==='lidar'||k==='sky')restyle();else if(k==='d3')view3d(v);else{cells.view();vis.note()}}}
 
 const SAFE='Trails can be wrong, closed, washed out or on private land. Signs and gates on the ground always win. Carry another way to navigate and to call for help.';
@@ -193,6 +208,7 @@ const offline={opt:{base:1,trails:1,land:1,dem:1,sat:0,on:0,us:0,lidar:0},ratio:
      `<input class="f" id="an" maxlength="60" placeholder="Name, for example Bancroft weekend"><div class="foot"><p id="est"></p><button class="btn a" id="go">Download</button></div><h3>Saved areas (${mb(u)} used)</h3>`+(as.map(a=>`<button class="li" data-a="${a.id}"><div>${E(a.name)}<small>${date(a.t)}${a.miss&&a.miss.length?' · incomplete':''}</small></div>›</button>`).join('')||'<p class="dim">None yet. Move the map until the orange box covers where you\'re going, then tap Download.</p>'));
     b.onchange=e=>{if(e.target.dataset.k){o[e.target.dataset.k]=e.target.checked?1:0;offline.est()}};$('#rg').onclick=()=>regions.show();
     $('#go').onclick=()=>{const p=offline.p,opt={},z={};for(const k in o){opt[k]=o[k]&&p[k]&&!(RES[k]&&p[k].none)?1:0;if(RES[k]&&opt[k])z[k]=p[k].z}offline.run({id:uid(),name:$('#an').value.trim()||'Area '+date(Date.now()),b:offline.b,opt,z})};
+    if(S.theme==='osm')$('#rg').after(el('<p class="dim">The OpenStreetMap style can\'t be saved. What you save here shows in Topo, Night and Satellite.</p>'));
     b.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>offline.area(as.find(a=>a.id===x.dataset.a)));offline.box()},
   list(a,s){return C.tilesFor(a.b,RES[s].from||0,a.z&&a.z[s]||RES[s].z)},
   area(a){const b=open('area',a.name,`<p class="dim">Saved ${date(a.t)}</p>${a.miss&&a.miss.length?`<div class="warn">Didn't download: ${E(a.miss.join(', '))}. Tap Update to try again.</div>`:''}<div class="row"><button class="btn a" id="v">Show</button><button class="btn" id="u">Update</button></div><button class="btn r" id="d">Delete this area</button>`);
@@ -473,7 +489,7 @@ const search={ix:null,async show(){const b=open('search','Search','<input class=
 /* ---- start ---- */
 (async()=>{const u=await kv('set/ui');if(u)Object.assign(S,u,{show:{...S.show,...u.show},pg:{...S.pg,...u.pg},vis:{...S.vis,...u.vis}});await reps.load();await cells.sync();await regions.init();
   document.body.className=S.theme;map=window.map=new maplibregl.Map({container:'map',style:dress(),center:S.at.slice(0,2),zoom:S.at[2],attributionControl:false,maxPitch:75,maxZoom:18.5,minZoom:3,fadeDuration:100,pixelRatio:Math.min(devicePixelRatio||1,2.5)});
-  map.touchZoomRotate.enableRotation();map.once('style.load',()=>{ready();wps.draw()});restyle.attr=0;$('#attr').textContent='OpenFreeMap © OpenMapTiles © OpenStreetMap contributors · Terrain: Mapzen, NRCan, USGS';if(S.theme==='sat')$('#attr').textContent='EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017) · '+$('#attr').textContent;
+  map.touchZoomRotate.enableRotation();map.once('style.load',()=>{ready();wps.draw()});credit();
   map.on('moveend',()=>{cells.view();if(sheet.id==='layers')sky.here();if(sheet.id==='offline')offline.box();const c=map.getCenter();S.at=[+c.lng.toFixed(5),+c.lat.toFixed(5),+map.getZoom().toFixed(2)];clearTimeout(S_t);S_t=setTimeout(saveS,1500)});
   let mv=0;map.on('move',()=>{if(sheet.id==='offline'&&!offline.busy&&Date.now()-mv>70){mv=Date.now();offline.box()}});map.on('idle',gapNote);
   map.on('dragstart',()=>me.mode&&me.follow(''));map.on('rotate',()=>$('#compass svg').style.transform=`rotate(${-map.getBearing()}deg)`);map.on('error',e=>{if(!map.isStyleLoaded()&&!map._ok&&!e.sourceId&&!/Tile|fetch|abort/i.test(e.error&&e.error.message||''))toast('Map error: '+(e.error&&e.error.message))});

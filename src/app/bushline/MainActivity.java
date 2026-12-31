@@ -53,6 +53,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     List<String> p=u.getPathSegments(); String a=p.isEmpty()?"index.html":p.get(0);
     if(a.equals("tile")){
       final String s=p.get(1); final int z=Integer.parseInt(p.get(2)),x=Integer.parseInt(p.get(3)),y=Integer.parseInt(p.get(4)); final boolean base=s.equals("base");
+      if(s.equals("osm")) return resp(200,"image/png",new Coming(tiles.submit(new Callable<byte[]>(){ public byte[] call() throws Exception { return Net.osm(MainActivity.this,z,x,y); }}))); // kept out of the map database, so it can't be saved for offline
       String type=base?"application/x-protobuf":s.equals("dem")?"image/png":"image/jpeg"; byte[] b=db.tile(s,z,x,y);
       if(b==null){ if(!Net.online(this)) return resp(404,"text/plain",new byte[0]);
         return resp(200,type,new Coming((s.equals("lidar")?slow:tiles).submit(new Callable<byte[]>(){ public byte[] call() throws Exception {

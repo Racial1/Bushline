@@ -44,7 +44,9 @@
 
 **Can parts of the map be hidden?** Yes. The layers button has a switch for each part, including roads and road names, plus **Show all** and **Hide all**. Closed and private markings disappear with the trails they belong to, so an orange dot on the button shows when trails, roads, water, waypoints or hazards are hidden.
 
-**What does it depend on?** Free outside services: GitHub, OpenFreeMap, Overpass, terrain tiles on AWS, EOX, Natural Resources Canada, Open-Meteo, and Ontario, Quebec and US government servers. Any of them could change or stop. Maps already saved on the phone would keep working.
+**Why can't the OpenStreetMap style be saved or changed?** Its pictures come from OpenStreetMap's own servers, which are paid for by donations and don't allow saving areas for offline use. Each one is a flat picture with its roads and names already drawn in, so the switches for those parts are greyed out. Trails and overlays still work on top. With no signal, a message offers a switch to Topo.
+
+**What does it depend on?** Free outside services: GitHub, OpenStreetMap, OpenFreeMap, Overpass, terrain tiles on AWS, EOX, Natural Resources Canada, Open-Meteo, and Ontario, Quebec and US government servers. Any of them could change or stop. Maps already saved on the phone would keep working.
 
 **Who maintains it?** OpenStreetMap volunteers and government agencies look after the trail data. The app is a small open project with no guaranteed schedule. Problems can be reported under [Issues](https://github.com/Racial1/Bushline/issues).
 
