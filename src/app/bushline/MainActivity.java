@@ -27,11 +27,16 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
       public boolean onRenderProcessGone(WebView v,RenderProcessGoneDetail d){ recreate(); return true; }
       public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
         try{ return serve(r.getUrl()); }catch(Exception e){ return resp(504,"text/plain",new byte[0]); } }});
-    w.loadUrl(ORIGIN+"/index.html");
+    w.loadUrl(ORIGIN+"/index.html"); if(b==null&&(getIntent().getFlags()&Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)==0) back(getIntent());
     net.execute(new Runnable(){ public void run(){ try{ db.trim(); }catch(Exception e){} }});
     if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)!=PackageManager.PERMISSION_GRANTED)
       requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION},1);
   }
+  protected void onNewIntent(Intent i){ super.onNewIntent(i); back(i); }
+  /** Back from signing in to OpenStreetMap in the browser. */
+  void back(Intent i){ final Uri u=i==null?null:i.getData(); if(!Osm.mine(u)) return; net.execute(new Runnable(){ public void run(){
+    try{ Osm.finish(MainActivity.this,u); js("window.nat&&nat.osm&&nat.osm('ok')"); }
+    catch(Exception e){ js("window.nat&&nat.osm&&nat.osm('err',"+org.json.JSONObject.quote(e instanceof java.net.UnknownHostException||e.getMessage()==null?"No connection. Try signing in again.":e.getMessage())+")"); } }}); }
   static WebResourceResponse resp(int code,String mime,InputStream in){
     Map<String,String> h=new HashMap<>(); h.put("Cache-Control","no-store");
     return new WebResourceResponse(mime,mime.startsWith("text")||mime.contains("json")||mime.contains("javascript")?"utf-8":null,code,code==200?"OK":"Unavailable",h,in); }
@@ -123,6 +128,14 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     @JavascriptInterface public void appInstall(){ runOnUiThread(new Runnable(){ public void run(){ install(); }}); }
     @JavascriptInterface public void packDel(String id){ try{ Pack.get(MainActivity.this).remove(id); }catch(IOException e){} }
     @JavascriptInterface public void packOpen(){ runOnUiThread(new Runnable(){ public void run(){ try{ startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true),5); }catch(Exception e){ js("toast('No file app found')"); } }}); }
+    @JavascriptInterface public String osm(){ return Osm.state(MainActivity.this); }
+    /** Always the browser itself, as map apps can claim openstreetmap.org links. */
+    @JavascriptInterface public void osmIn(){ try{ Uri u=Osm.begin(MainActivity.this);
+        try{ startActivity(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN,Intent.CATEGORY_APP_BROWSER).setData(u)); }catch(ActivityNotFoundException e){ startActivity(new Intent(Intent.ACTION_VIEW,u)); }
+      }catch(Exception e){ js("toast('No browser found on this phone')"); } }
+    @JavascriptInterface public void osmOut(){ final String t=Osm.forget(MainActivity.this); net.execute(new Runnable(){ public void run(){ Osm.out(MainActivity.this,t); }}); }
+    @JavascriptInterface public void osmCall(final int id,final String method,final String path,final String body){ net.execute(new Runnable(){ public void run(){ byte[][] r={new byte[0]}; int c=0;
+      try{ c=Osm.call(MainActivity.this,method,path,body,r); }catch(Throwable e){} results.put(id,r[0]); js("nat.got("+id+","+c+")"); }}); }
     /** Which country's phone network this is, or the SIM's when there's no signal. Needs no permission. */
     @JavascriptInterface public String country(){ try{ android.telephony.TelephonyManager t=(android.telephony.TelephonyManager)getSystemService(TELEPHONY_SERVICE); String c=t.getNetworkCountryIso(); return c==null||c.isEmpty()?"sim:"+t.getSimCountryIso():c; }catch(Exception e){ return ""; } }
     @JavascriptInterface public void dial(String n){ open(new Intent(Intent.ACTION_DIAL,Uri.fromParts("tel",n,null))); }
