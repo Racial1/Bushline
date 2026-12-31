@@ -1,6 +1,6 @@
 # Bushline
 
-Free, open source, offline trail maps for Android. No account, no ads, no subscription.
+Free, open source, offline trail maps for Android. No account needed, no ads, no subscription.
 
 ![Trails, 3D, camping, offline maps and satellite](docs/screens.jpg)
 
@@ -19,6 +19,7 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 - One tap saves the map, hills and trails along a planned route, up to 25 km to each side
 - Track recording with pause, moving time, top speed and height
 - Waypoints, GPX import and export
+- Trail corrections sent to OpenStreetMap, with an optional account there
 - Metric, imperial or mixed units, three coordinate formats, larger text and left-handed buttons
 
 **Coverage:** Canada, the US, Mexico, Australia and New Zealand, downloaded by region.

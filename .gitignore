@@ -16,4 +16,5 @@ node_modules/
 test/package-lock.json
 test/tmp/
 assets/www/repo.txt
+assets/www/osm-dev.txt
 packer/regions/

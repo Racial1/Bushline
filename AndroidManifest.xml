@@ -16,6 +16,7 @@
   <application android:label="Bushline" android:icon="@mipmap/ic" android:theme="@style/T" android:allowBackup="true" android:fullBackupContent="@xml/backup" android:dataExtractionRules="@xml/extract" android:hardwareAccelerated="true" android:largeHeap="true">
     <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density" android:windowSoftInputMode="adjustResize">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+      <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="app.bushline" android:host="oauth"/></intent-filter>
     </activity>
     <service android:name=".RecService" android:exported="false" android:foregroundServiceType="location"/>
   </application>

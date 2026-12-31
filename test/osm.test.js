@@ -1,0 +1,16 @@
+const O=require('../assets/www/osm.js'),a=require('assert');
+const w={id:7,version:3,nodes:[5,6,5],tags:{highway:'track',name:'Tom & "Jerry" <1>',surface:'dirt',note:'line\nbreak','custom:tag':'kept'}};
+const x=O.way(w,{surface:'gravel',smoothness:'bad'},'99');
+a(x.startsWith('<osm><way id="7" version="3" changeset="99"><nd ref="5"/><nd ref="6"/><nd ref="5"/>'));
+a(x.includes('k="surface" v="gravel"')&&!x.includes('dirt')&&x.includes('k="custom:tag" v="kept"')&&x.includes('k="smoothness" v="bad"'));
+a(x.includes('Tom &#38; &#34;Jerry&#34; &#60;1&#62;')&&x.includes('line&#10;break'));
+a.equal(O.clean(' a\n\tb\u0000 c '),'a b c');a.equal([...O.clean('🏔'.repeat(300))].length,255);
+a(O.changeset('Fixed <it>','Bushline 9').includes('k="created_by" v="Bushline 9"')&&!O.changeset('<it>','b').includes('<it>'));
+const d={set:{surface:'gravel',name:'New'},was:{surface:'dirt',name:''}};
+a.deepEqual(O.diff({surface:'dirt'},d),[{k:'surface',now:'dirt',to:'gravel',moved:false},{k:'name',now:'',to:'New',moved:false}]);
+a.deepEqual(O.diff({surface:'gravel',name:'New'},d),[]);a(O.diff({surface:'sand',name:'New'},d)[0].moved);
+a.equal(O.comment(O.diff({surface:'dirt'},d),'Ridge Road'),'Corrected the surface and the name of Ridge Road from a visit');
+a.deepEqual(O.fields({highway:'path'}).map(f=>f[0]),['name','surface','smoothness']);a(O.fields({highway:'track'}).some(f=>f[0]==='tracktype'));
+a(/^notes\.json\?bbox=[-\d.,]+&closed=0&limit=20$/.test(O.notesAround([-77.9,45.05])));
+a(/refused this: Blocked/.test(O.why(403,'<p>Blocked</p>'))&&/connection/.test(O.why(0,'')));
+console.log('PASS osm.test');

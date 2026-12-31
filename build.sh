@@ -2,6 +2,7 @@
 # Needs: javac, aapt, dalvik-exchange, zipalign, apksigner and an android-34 android.jar (set JAR).
 set -e; cd "$(dirname "$0")"; J=${JAR:?Set JAR to the android-34 android.jar from the Android SDK}
 [ -z "$BUSHLINE_REPO" ] || printf %s "$BUSHLINE_REPO" > assets/www/repo.txt   # owner/name of the GitHub repo that hosts the trail regions
+rm -f assets/www/osm-dev.txt; [ -z "$BUSHLINE_OSM_DEV" ] || printf %s "$BUSHLINE_OSM_DEV" > assets/www/osm-dev.txt   # test builds only: sends corrections to OpenStreetMap's development server
 rm -rf out; mkdir -p out/gen out/cls
 aapt package -f -m -J out/gen -M AndroidManifest.xml -S res -A assets -I $J -0 arsc -F out/a.apk
 javac -nowarn -Xlint:-options --release 8 -cp $J -d out/cls out/gen/app/bushline/R.java src/app/bushline/*.java

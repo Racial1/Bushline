@@ -19,6 +19,18 @@ JAR=/path/to/android-34/android.jar BUSHLINE_PASS=signing-password BUSHLINE_REPO
 
 > **Keep the signing key private and backed up.** The first build creates it as `bushline.keystore`. Updates only install over an app signed with the same key.
 
+## OpenStreetMap corrections
+Sign-in is hidden until the app is registered, so a build without an id works as before. Each fork needs its own registration.
+
+1. Open [openstreetmap.org/oauth2/applications/new](https://www.openstreetmap.org/oauth2/applications/new) while signed in.
+2. Redirect URI: `app.bushline://oauth`. Untick **Confidential application**.
+3. Tick only these permissions: read user preferences, modify the map, modify notes.
+4. Put the **Client ID** in `CLIENT` in `src/app/bushline/Osm.java`. It is public. The client secret is not used and should never be committed.
+
+**Testing:** never test on the live map. OpenStreetMap's [development server](https://master.apis.dev.openstreetmap.org) has separate accounts and data. Register there the same way and build with `BUSHLINE_OSM_DEV=<its client id>`. That build can only reach the development server and says so on every review screen. Real trails don't exist there, so detail corrections stop at "no longer on OpenStreetMap", but sign-in and notes work.
+
+**Rules to keep:** a person reviews and confirms each correction, one at a time. Recorded tracks, government data and anything copied from another map are not uploaded. See the [automated edits](https://wiki.openstreetmap.org/wiki/Automated_Edits_code_of_conduct) and [import](https://wiki.openstreetmap.org/wiki/Import/Guidelines) rules.
+
 ## Tests
 Needs Node, Chrome (with `CHROME` set to its path) and Python.
 
