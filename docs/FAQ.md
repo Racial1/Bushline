@@ -10,7 +10,7 @@
 
 **Will it warn about a fire on a route?** Yes, when a route is planned, opened or started, and again out loud as the fire gets close. A big fire counts within 20 km, others within 10 km, and small ones or those under control within 2 km. It is not an emergency alert: new fires can take hours to appear, outlines can be days old, and evacuation orders are not included. Follow officials first. **Settings > Warn about wildfires** turns it off.
 
-**Does that work with no signal?** It uses the last copy saved on the phone and shows how old it is. Older than a day, it says so in a warning.
+**Does that work with no signal?** It uses the last copy saved on the phone and shows how old it is. Older than a day, it says so in a warning. With nothing saved, it says the route was not checked. It also says how much of a route lies where no fire list exists, such as Quebec, the Prairies east of Alberta or Mexico.
 
 **What about closures in Canada?** Ontario marks some forest roads as closed, private or restricted, and Bushline uses that. Neither Ontario nor BC publishes season dates with this data, so closures such as spring thaw do not show, and trails there say **Not known**.
 
@@ -76,7 +76,7 @@
 
 ## Privacy and cost
 
-**What leaves the phone?** There are no accounts, ads or tracking. Tracks, waypoints and reports stay on the phone unless exported, shared or copied by Android's own backup. The map, trail and weather servers see the areas requested. Wildfire, heat and smoke data is loaded for the whole US and Canada at once, so those servers learn nothing about the place. The air quality server gets a spot rounded to about 10 km: where Weather is opened, the middle of a saved area, and up to three points along a route that is shown.
+**What leaves the phone?** There are no accounts, ads or tracking. Tracks, waypoints and reports stay on the phone unless exported, shared or copied by Android's own backup. The map, trail and weather servers see the areas requested. Wildfire, heat and smoke data is loaded for the whole US and Canada at once, so those servers learn nothing about the place. The air quality server gets a spot rounded to about 10 km: where Weather is opened, the middle of a saved area, and up to three points along a route or track that is opened.
 
 **Will it stay free?** The released code is GPL-3.0, which cannot be taken back, so anyone may copy it and carry on. Open-Meteo's free weather service is for non-commercial use, so a paid version would need another source. The same goes for air quality.
 

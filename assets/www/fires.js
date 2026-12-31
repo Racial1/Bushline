@@ -29,10 +29,14 @@ const keysOf=(id,pts,now)=>pts.map(f=>AGENCY[id].fire(f.properties,now)).filter(
 /* Points and outlines from one agency, joined. Specks under an acre, or with no size, are dropped after a week: agencies seldom close those off. */
 function read(id,pts,lns,now){const A=AGENCY[id],by=new Map,out=[];
   for(const f of lns){const k=A.key(f.properties),p=polys(f.geometry);if(k&&p.length){const o=by.get(k)||{p:[],f};o.p.push(...p);by.set(k,o)}}
-  const add=(r,x,y,o)=>{if(!r)return;if(!o&&(r.ha==null||r.ha<AC)&&!(now-r.from<7*DAY))return;const{k,...v}=r;out.push({i:id+k,...v,n:v.n||'Unnamed fire',who:A.who,x,y,g:o?o.p:null,b:o?box(o.p):null})};
+  const add=(r,x,y,o,lone)=>{if(!r)return;if(!o&&(r.ha==null||r.ha<AC)&&r.from&&!(now-r.from<7*DAY))return;const{k,...v}=r;const f={i:id+k,...v,n:v.n||'Unnamed fire',who:A.who,x,y,g:o?o.p:null,b:o?box(o.p):null};if(o&&lone)f.lone=1;out.push(small(f))};
   for(const f of pts){const r=A.fire(f.properties,now),g=f.geometry;if(!r||!g||!g.coordinates)continue;const o=by.get(r.k);by.delete(r.k);add(r,g.coordinates[0],g.coordinates[1],o)}
-  if(A.own)for(const o of by.values()){const b=box(o.p);add(A.own(o.f.properties),(b[0]+b[2])/2,(b[1]+b[3])/2,o)}
+  if(A.own)for(const o of by.values()){const b=box(o.p);add(A.own(o.f.properties),(b[0]+b[2])/2,(b[1]+b[3])/2,o,1)}
   return out}
+/* An early outline can be far smaller than the reported size. Then c is set and the size, as a circle, counts too. */
+const small=f=>{delete f.c;if(!f.g||!f.ha)return f;let a=0;for(const g of f.g)g.forEach((r,n)=>{let s=0;for(let i=1;i<r.length;i++)s+=(r[i-1][0]*r[i][1]-r[i][0]*r[i-1][1]);a+=(n?-1:1)*Math.abs(s)/2*111.195**2*Math.cos(r[0][1]*rad)*100});if(f.ha>2*a)f.c=1;return f};
+/* When only the outline server failed: the new list with the outlines from the last copy. */
+const keep=(L,old)=>{const m=new Map((old||[]).map(f=>[f.i,f])),n=new Set(L.map(f=>f.i));return L.map(f=>{const o=m.get(f.i);return!f.g&&o&&o.g?small({...f,g:o.g,b:o.b}):f}).concat((old||[]).filter(f=>f.lone&&!n.has(f.i)))};
 
 /* ---- satellite heat ---- */
 const HEAT=(sat,r)=>`https://firms.modaps.eosdis.nasa.gov/data/active_fire/${sat==='J2'?'noaa-21':'noaa-20'}-viirs-c2/csv/${sat}_VIIRS_C2_${r}_24h.csv`,AREAS=['Canada','USA_contiguous_and_Hawaii','Alaska'];
@@ -53,23 +57,51 @@ const inRing=(r,x,y)=>{let k=false;for(let i=0,j=r.length-1;i<r.length;j=i++){co
 /* Inside the outer ring and in none of its holes. */
 const inPoly=(p,x,y)=>inRing(p[0],x,y)&&!p.slice(1).some(r=>inRing(r,x,y));
 const inBox=(b,x,y,px=0,py=0)=>x>=b[0]-px&&x<=b[2]+px&&y>=b[1]-py&&y<=b[3]+py;
-const smokeAt=(l,[x,y])=>l.reduce((a,s)=>s.d>a&&inBox(s.b,x,y)&&inPoly(s.p,x,y)?s.d:a,0);
+/* The thickest smoke over a place, the newest picture of it if there are several. */
+const smokeOf=(l,[x,y])=>l.reduce((a,s)=>(!a||s.d>a.d||s.d===a.d&&s.t>a.t)&&inBox(s.b,x,y)&&inPoly(s.p,x,y)?s:a,null),smokeAt=(l,p)=>(smokeOf(l,p)||{d:0}).d;
 
 /* ---- near a place or a route ---- */
 /* Metres from a place to a fire: 0 inside its outline. With no outline, its reported size is taken as a circle. */
-function dist(f,p){if(!f.g)return Math.max(0,C.hav(p,[f.x,f.y])-Math.sqrt((f.ha||0)*1e4/Math.PI));const kx=Math.cos(p[1]*rad);let m=1/0;for(const g of f.g){if(inPoly(g,p[0],p[1]))return 0;for(const r of g)for(let i=1;i<r.length;i++){const ax=(r[i-1][0]-p[0])*kx,ay=r[i-1][1]-p[1],dx=(r[i][0]-r[i-1][0])*kx,dy=r[i][1]-r[i-1][1],l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l)):0,d=(ax+t*dx)**2+(ay+t*dy)**2;if(d<m)m=d}}return Math.sqrt(m)*111195}
+const circle=(f,p)=>Math.max(0,C.hav(p,[f.x,f.y])-Math.sqrt((f.ha||0)*1e4/Math.PI));
+function dist(f,p){if(!f.g)return circle(f,p);const kx=Math.cos(p[1]*rad);let m=1/0;for(const g of f.g){if(inPoly(g,p[0],p[1]))return 0;for(const r of g)for(let i=1;i<r.length;i++){const ax=(r[i-1][0]-p[0])*kx,ay=r[i-1][1]-p[1],dx=(r[i][0]-r[i-1][0])*kx,dy=r[i][1]-r[i-1][1],l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l)):0,d=(ax+t*dx)**2+(ay+t*dy)**2;if(d<m)m=d}}m=Math.sqrt(m)*111195;return f.c?Math.min(m,circle(f,p)):m}
 /* How close is close enough to mention: 20 km for a big fire that isn't held, 2 km for a small one or one under control, else 10 km. */
 const WIDE=2e4,HOT=5e3,reach=f=>f.st==='ctrl'||f.pc>=100||f.ha!=null&&f.ha<1?2e3:f.ha>=1000&&f.st!=='held'?WIDE:1e4;
 /* Places along a line at an even step, however far apart its own points are. Each is [lon, lat, metres from the start]. */
 function walk(c,step){const o=[[...c[0].slice(0,2),0]];let at=0,next=step;for(let i=1;i<c.length;i++){const a=c[i-1],b=c[i],d=C.hav(a,b);while(d&&next<at+d){const f=(next-at)/d;o.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,next]);next+=step}at+=d}o.push([...c[c.length-1].slice(0,2),at]);return o}
-/* What a route passes: each fire with its shortest distance d, where that is (near) and where the route first comes within reach (at). Heat that belongs to a listed fire is not counted again. */
-function along(c,fires,hot=[],smk=[]){const out={fires:[],heat:null,smoke:0};if(!c||!c.length)return out;const L=C.length(c),P=walk(c,Math.max(200,L/3000)),B=box([[P]]),py=WIDE/111195,px=y=>py/Math.max(.1,Math.cos(Math.min(85,Math.abs(y)+.3)*rad)),bx=px(Math.max(Math.abs(B[1]),Math.abs(B[3]))),near=[];
-  for(const f of fires){const b=f.b||[f.x,f.y,f.x,f.y],r=f.g?0:Math.sqrt((f.ha||0)*1e4/Math.PI)/111195;if(b[0]-r*3>B[2]+bx||b[2]+r*3<B[0]-bx||b[1]-r>B[3]+py||b[3]+r<B[1]-py)continue;const lim=reach(f);let d=1/0,at=null,where=0;
-    for(const p of P){if(!inBox(b,p[0],p[1],px(p[1])+r*3,py+r))continue;const v=dist(f,p);if(v<=lim&&at==null)at=p[2];if(v<d){d=v;where=p[2]}}
-    if(d<=WIDE)near.push(f);if(at!=null)out.fires.push({f,d,at,near:where})}
+/* What a route passes. fires: each with its shortest distance d, where that is (near), and the stretches [from, to] within reach (on) and inside it (in). at is where the first begins.
+   heat: how many spots, the closest d, the first at, the newest t, every one as [metres along, distance] (L), and the listed fire the closest one lies beside, if any (by). Heat that a mentioned fire already accounts for is left out, but never heat that is closer to the route than that fire.
+   smoke: the thickest, and st when that was seen. */
+function along(c,fires,hot=[],smk=[]){const out={fires:[],heat:null,smoke:0,st:0};if(!c||!c.length)return out;const L=C.length(c),step=Math.max(200,L/3000),P=walk(c,step),B=box([[P]]),py=WIDE/111195,px=y=>py/Math.max(.1,Math.cos(Math.min(85,Math.abs(y)+.3)*rad)),bx=px(Math.max(Math.abs(B[1]),Math.abs(B[3]))),near=[];
+  for(const f of fires){const rr=f.g&&!f.c?0:Math.sqrt((f.ha||0)*1e4/Math.PI)/111195,b=f.b?[Math.min(f.b[0],f.x),Math.min(f.b[1],f.y),Math.max(f.b[2],f.x),Math.max(f.b[3],f.y)]:[f.x,f.y,f.x,f.y];if(b[0]-rr*3>B[2]+bx||b[2]+rr*3<B[0]-bx||b[1]-rr>B[3]+py||b[3]+rr<B[1]-py)continue;
+    const lim=reach(f),on=[],inn=[];let d=1/0,where=0,v0=null,w0=0,any=false;
+    const add=(l,w)=>{const e=l[l.length-1];if(e&&w-e[1]<=Math.max(500,step*1.5))e[1]=w;else l.push([w,w])},see=(v,w)=>{if(v<d){d=v;where=w}if(v<=lim)add(on,w);if(v===0)add(inn,w)};
+    for(let i=0;i<P.length;i++){const p=P[i];if(!inBox(b,p[0],p[1],px(p[1])+rr*3,py+rr)){v0=null;continue}any=true;/* Too far off since the last look to have come within reach yet. */if(v0!=null&&v0-(p[2]-w0)*1.02>lim)continue;const v=dist(f,p);
+      /* The edge is close: look every 25 m, so that a small fire between two steps is not missed. */
+      const q=P[i-1];if(q&&!(v===0&&v0===0)&&Math.min(v,v0==null?1/0:v0)<=step*1.02){const n=Math.ceil((p[2]-q[2])/25);for(let k=1;k<n;k++){const w=k/n;see(dist(f,[q[0]+(p[0]-q[0])*w,q[1]+(p[1]-q[1])*w]),q[2]+(p[2]-q[2])*w)}}
+      see(v,p[2]);v0=v;w0=p[2]}
+    if(any)near.push(f);if(on.length)out.fires.push({f,d,at:on[0][0],near:where,on,in:inn})}
   out.fires.sort((a,b)=>a.d-b.d||(b.f.ha||0)-(a.f.ha||0));
-  const hy=HOT/111195;let n=0,d=1/0,at=1/0,t=0;for(const h of hot){if(!inBox(B,h[0],h[1],bx/4,hy))continue;const kx=Math.cos(h[1]*rad);let m=1/0,w=0;for(const p of P){const y=p[1]-h[1];if(y>hy||y<-hy)continue;const x=(p[0]-h[0])*kx,q=x*x+y*y;if(q<m){m=q;w=p[2]}}m=Math.sqrt(m)*111195;if(m>HOT||near.some(f=>dist(f,h)<3e3))continue;n++;if(m<d)d=m;if(w<at)at=w;if(h[2]>t)t=h[2]}
-  if(n)out.heat={n,d,at,t};const k=Math.max(1,Math.floor(P.length/60));for(let i=0;i<P.length;i+=k)out.smoke=Math.max(out.smoke,smokeAt(smk,P[i]));return out}
+  /* Heat: route points are sorted into squares a little wider than HOT, so each spot only meets those around it. */
+  const R=HOT*1.05/111195+step/111195,row=y=>Math.floor(y/R),col=(x,j)=>Math.floor(x*Math.cos((j+.5)*R*rad)/R),G=new Map;P.forEach((p,i)=>{const j=row(p[1]),k=j+'_'+col(p[0],j),l=G.get(k);l?l.push(i):G.set(k,[i])});
+  const H=[];for(const h of hot){const j=row(h[1]),kx=Math.cos(h[1]*rad);if(h[0]<B[0]-.3||h[0]>B[2]+.3||h[1]<B[1]-.1||h[1]>B[3]+.1)continue;let m=1/0,w=0;for(let a=j-1;a<=j+1;a++)for(let e=col(h[0],a)-1,z=e+2;e<=z;e++)for(const i of G.get(a+'_'+e)||[])for(const k of[i,i+1]){const p=P[Math.max(0,k-1)],q=P[Math.min(k,P.length-1)],ax=(p[0]-h[0])*kx,ay=p[1]-h[1],dx=(q[0]-p[0])*kx,dy=q[1]-p[1],l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l)):0,v=(ax+t*dx)**2+(ay+t*dy)**2;if(v<m){m=v;w=p[2]+t*(q[2]-p[2])}}
+    m=Math.sqrt(m)*111195;if(m>HOT)continue;const beside=f=>{const b=f.b||[f.x,f.y,f.x,f.y],s=.03+(f.g&&!f.c?0:Math.sqrt((f.ha||0)*1e4/Math.PI)/111195);return inBox(b,h[0],h[1],s/kx,s)&&dist(f,h)<3e3};if(out.fires.some(x=>m>=x.d&&beside(x.f)))continue;H.push([w,m,h[2],h])}
+  if(H.length){const b=H.reduce((a,x)=>x[1]<a[1]?x:a);H.sort((a,b)=>a[0]-b[0]);const by=near.filter(f=>dist(f,b[3])<3e3)[0];out.heat={n:H.length,d:b[1],at:H[0][0],t:H.reduce((a,x)=>Math.max(a,x[2]),0),L:H.map(x=>[x[0],x[1]]),by:by||null,byIn:!!by&&dist(by,b[3])===0}}
+  const k=Math.max(1,Math.floor(P.length/100));for(let i=0;i<P.length;i+=k){const s=smokeOf(smk,P[i]);if(s&&(s.d>out.smoke||s.d===out.smoke&&s.t>out.st)){out.smoke=s.d;out.st=s.t}}return out}
+
+/* ---- which list covers a place ---- */
+/* Rough borders, good to some 10 km. */
+const edge=(E,x)=>{for(let i=1;i<E.length;i++)if(x<=E[i][0]){const[a,b]=[E[i-1],E[i]];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]||1)}return null};
+const NORTH=[[-125,49],[-95.16,49],[-95.15,49.38],[-94.6,48.72],[-93,48.6],[-92,48.3],[-90.8,48.2],[-89.6,48],[-88.4,48.3],[-84.9,46.9],[-84.6,46.45],[-83.95,46.05],[-83.5,45.8],[-82.5,45.3],[-82.42,43],[-82.41,41.68],[-78.9,42.85],[-79.05+.16,43.27],[-76.8,43.63],[-76.3,44.2],[-75,44.95],[-74.7,45],[-71.5,45],[-71.1,45.3],[-70.4,45.8],[-70.3,46.2],[-70,46.7],[-69.23,47.46],[-68.33,47.36],[-67.8,47.07],[-67.78,45.6],[-67.43,45.5],[-66.9,44.8]],
+SOUTH=[[-125,32.53],[-117.12,32.53],[-114.72,32.72],[-114.7,32.5],[-111.07,31.33],[-108.21,31.33],[-108.2,31.78],[-106.5,31.78],[-105,30.65],[-104.5,29.6],[-103.2,28.98],[-102.4,29.77],[-101.4,29.77],[-100.3,28.3],[-99.5,27.5],[-99.1,26.4],[-97.14,25.9],[-97.1,24],[-66.9,24]],
+COAST=[[54.7,-130.6],[55.3,-130],[56.1,-130.1],[57,-132],[58.4,-133.4],[59.2,-134.9],[59.7,-135.5],[60,-139.1],[60.3,-141]],DIVIDE=[[48.2,-114.07],[49,-114.07],[50,-114.7],[51,-115.9],[51.7,-116.8],[52.9,-118.4],[53.8,-120],[60,-120]];
+let qc;const inQc=(x,y)=>{if(!qc){const c=C.PHOTOS.qc.cut;qc=[];for(let i=0;i<c.length;i+=2)qc.push([c[i],c[i+1]]);qc.push(qc[0])}return inRing(qc,x,y)};
+/* us, bc, ab, on, or null where no open list exists. */
+function place([x,y]){if(y<24)return x<-150&&y>18?'us':null;if(x<=-141)return y>51?'us':null;if(y>=54.7&&y<=60.3&&x<edge(COAST,y))return'us';
+  if(x<-123.2&&y>48.4&&y<60)return'bc';if(x>-83.15&&x<-82.3&&y>41.6&&y<42.25+(x+83.1)*.6)return'on';
+  if(x>=-125&&x<=-66.9&&y<edge(NORTH,x))return y>edge(SOUTH,x)?'us':null;if(y>60||y<41.6)return null;if(x<-110)return x<edge(DIVIDE,y)?'bc':'ab';
+  if(x<-95.15||x>-74.3||y>52.84+(x+95.15)*.651||x>-79.52&&y>50.4||inQc(x,y))return null;return'on'}
+/* The lists that matter along a line, 20 km to each side, and how many metres of it no list covers. */
+function cover(c){const ids=new Set,st=Math.max(2e3,C.length(c)/1500),P=walk(c,st);let none=0;P.forEach((p,i)=>{const[x,y]=p;for(const[a,b]of[[0,0],[.25,0],[-.25,0],[0,.18],[0,-.18]]){const q=place([x+a,y+b]);if(q)ids.add(q)}if(i&&!place(p))none+=p[2]-P[i-1][2]});return{ids:[...ids],none}}
 
 /* ---- air quality ---- */
 /* The US index and its official colours. */
@@ -78,5 +110,5 @@ const AQI=[[50,'Good','#00e400','Fine for being outside.'],[100,'Moderate','#fff
 const airAt=(h,t)=>{let b=null;h.time.forEach((s,i)=>{const d=Math.abs(s*1e3-t);if(h.us_aqi[i]!=null&&d<=54e5&&(!b||d<b.d))b={d,v:h.us_aqi[i]}});return b?b.v:null};
 /* The US, Canada and a little around them, which is all these sources cover. */
 const here=p=>!!p&&p[0]>-170&&p[0]<-50&&p[1]>24&&p[1]<84||!!p&&p[0]>-161&&p[0]<-154&&p[1]>18&&p[1]<=24;
-G.Fires={AGENCY,HEAT,AREAS,SMOKE,ask,keysOf,read,heat,smoke,lately,smokeAt,dist,reach,along,walk,aqi,airAt,here,polys,stage,inPoly,WIDE,HOT,AC};
+G.Fires={AGENCY,HEAT,AREAS,SMOKE,ask,keysOf,read,keep,heat,smoke,lately,smokeAt,place,cover,dist,reach,along,walk,aqi,airAt,here,polys,stage,inPoly,WIDE,HOT,AC};
 if(typeof module!=='undefined')module.exports=G.Fires})(typeof window!=='undefined'?window:globalThis);
