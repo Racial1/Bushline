@@ -14,7 +14,7 @@ const camp={
     return'unk'},
   /* What kind of land this is for a camper: ok where camping is usually free, park where a park's own rules apply, no where camping is barred or has rules of its own, or nothing certain. */
   land(l){const d=l.d||'';if(l.s==='on')return/^(general use|enhanced management)/i.test(d)?'ok':/^provincial park/i.test(d)?'park':/reserve|wilderness|wildlife|protected|recommended/i.test(d)?'no':'';
-    if(l.s==='us'){if(/^(XA|RA)$/.test(l.x||''))return'no';if(/^NPS\b/i.test(d))return'park';return/^(BLM|USFS|FS)\b/i.test(d)?'ok':''}return''},
+    if(l.s==='us'){if(/^(XA|RA)$/.test(l.x||''))return'no';if(/^NPS\b/i.test(d))return'park';return/^(BLM|USFS|FS)\b/i.test(d)?'ok':'no'}return''}, // agencies' records can overlap, and then the stricter one counts,
   type:l=>l.s==='on'?'Crown land':/^BLM/i.test(l.d)?'BLM land':'National forest land',
   /* Is a point inside these polygons? The first ring of each is its outline and the rest are holes. */
   within(ps,x,y){for(const p of ps){let inn=false;for(const r of p)for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if(a[1]>y!==b[1]>y&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])inn=!inn}if(inn)return true}return false},
@@ -67,7 +67,7 @@ const camp={
   note(X){if(camp.busy)return`<p class="dim">${camp.busy}</p>`;if(!X.q.length||X.q[0].d>3e4)return'';const here=Math.floor(X.c[0]*4)+'_'+Math.floor(X.c[1]*4),own=cells.regs.filter(r=>r.set.has(here)),bc=own.some(r=>r.id==='british-columbia'),L=camp.near(X);
     if(!camp.source(here)&&(bc||!L.length))return`<p class="dim">${bc?'Most of BC is Crown land, where you can usually camp up to 14 days in a row, except in towns and on posted, leased or protected land. This list can\'t show which land that is.':'Public land is only known for Ontario and the US, so this lists campsites only.'}</p>`;
     if(!L.length)return'';const e=L[0],on=N.online(),mb=L.reduce((a,e)=>a+(camp.source(e.id)==='us'?2.5:.1),0),go=e.miss?'Try again':e.d?'Load more':'Load it';
-    return`<div class="cov"><span>${e.miss?`Some public land ${e.d?`from about ${km(e.d)} away`:'near here'} couldn\'t be loaded.`:e.d?`Public land is only listed up to about ${km(e.d)} away.`:'Public land near here isn\'t on this phone yet.'}${on?mb<2?'':` ${go==='Try again'?'That':go} takes about ${Math.round(mb)} MB.`:' You can load it when you have a signal.'}</span>${on?`<button data-g="land">${go}</button>`:''}</div>`},
+    return`<div class="cov"><span>${e.miss?`Some public land ${e.d?`from about ${km(e.d)} away`:'near here'} couldn\'t be loaded.`:e.d?`Public land is only listed up to about ${km(e.d)} away.`:'Public land near here isn\'t on this phone yet.'}${on?mb<2?'':` ${e.miss?'That':e.d?'Loading more':'Loading it'} takes about ${Math.round(mb)} MB.`:' You can load it when you have a signal.'}</span>${on?`<button data-g="land">${go}</button>`:''}</div>`},
   /* Which government server has land for a square: the same split as fetchCell, less the squares of regions that lie elsewhere. */
   source(id){const b=C.cellBox(id),m=(b[0]+b[2])/2,top=usTop(m),own=cells.regs.filter(r=>r.set.has(id)),all=f=>own.length&&own.every(f);
     if(b[1]<top&&m>-125&&m<-66.8&&b[3]>24&&!all(r=>/^(Canada|Mexico)$/.test(r.country)))return'us';
