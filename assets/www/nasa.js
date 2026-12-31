@@ -23,7 +23,7 @@ const nasa={DAYS:21,MAX:8,key:'',found:[],run:0,ok:v=>/^[LS]-\d{4}-\d\d-\d\d$/.t
     nasa.busy=false;if(old&&!nasa.ok(S.nasa)){saveS();restyle();nasa.chip()}if(S.recent&&S.theme==='sat'&&nasa.found.length)nasa.key=key;nasa.draw()},
   pick(v){S.nasa=v;saveS();restyle();nasa.draw();nasa.chip()},
   /* The switch and the row of small pictures under the map styles. */
-  html:()=>`<div id="ns" ${S.theme==='sat'?'':'hidden'}>${tog('recent','Recent images from NASA',S.recent,'Usually 2 to 4 days behind. About '+(imp()?'100 ft':'30 m')+' detail, so they show snow, floods and burned areas, not trails. They replace the sharper photos while this is on.')}<div id="nl"></div></div>`,
+  html:()=>`<div id="ns" ${S.theme==='sat'?'':'hidden'}>${tog('crisp','Sharpen photos',S.crisp,'Light sharpening and contrast. Turn it off to see the photos softer, closer to how they came.')}${tog('recent','Recent images from NASA',S.recent,'Usually 2 to 4 days behind. About '+(imp()?'100 ft':'30 m')+' detail, so they show snow, floods and burned areas, not trails. They replace the sharper photos while this is on.')}<div id="nl"></div></div>`,
   row(){const n=$('#ns');if(!n)return;n.hidden=S.theme!=='sat';if(!n.hidden&&S.recent)nasa.load();else nasa.draw()},
   draw(){const e=$('#nl');if(!e)return;if(!S.recent)return e.innerHTML='';const f=nasa.found;
     e.innerHTML=(f.length?`<div class="np">${f.map(p=>`<button type="button" data-v="${p.v}" class="${p.v===S.nasa?'on':''}" aria-pressed="${p.v===S.nasa}"><img src="${p.u}" alt=""><b>${nasa.day(p.v)}</b><small>${nasa.by(p.v)}</small></button>`).join('')}</div>`:'')+
