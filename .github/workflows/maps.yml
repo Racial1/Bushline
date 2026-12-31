@@ -10,9 +10,9 @@ on:
 permissions:
   contents: write
 concurrency: maps
-env:
-  PLANETILER_VERSION: v0.12.0
-  PLANETILER_SHA256: ac28bc89eeca0067519fcb98996a6b4ed662e1c0cd3afdb2952e7174c19f6352
+env:   # Planetiler reads every name starting with PLANETILER_ as one of its own settings, so these must not
+  JAR_VERSION: v0.12.0
+  JAR_SHA256: ac28bc89eeca0067519fcb98996a6b4ed662e1c0cd3afdb2952e7174c19f6352
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -51,8 +51,8 @@ jobs:
           java-version: '25'
       - run: pip install osmium numpy   # build_pack.py, which does the downloading, needs them
       - run: |
-          curl -fsSL --retry 5 -o planetiler.jar "https://github.com/onthegomap/planetiler/releases/download/$PLANETILER_VERSION/planetiler.jar"
-          echo "$PLANETILER_SHA256  planetiler.jar" | sha256sum -c
+          curl -fsSL --retry 5 -o planetiler.jar "https://github.com/onthegomap/planetiler/releases/download/$JAR_VERSION/planetiler.jar"
+          echo "$JAR_SHA256  planetiler.jar" | sha256sum -c
       - uses: actions/cache@v4   # sea, lake lines and small-scale map, about 1 GB, the same for every region
         with:
           path: work/data/sources
