@@ -198,7 +198,8 @@ const inOutline=(p,x0,y0,x1,y1)=>{const mx=(x0+x1)/2,my=(y0+y1)/2;let inn=0;for(
 const rings=cut=>Array.isArray(cut[0])?cut:[cut],inAny=(ps,...b)=>{let a=0;for(const p of ps){const h=inOutline(p,...b);if(h===2)return 2;a^=h}return a};
 /* The same for one tile, with the outlines in that tile's 256 pixels. */
 const cutTile=(cut,z,x,y)=>{const n=2**z*256,p=rings(cut).map(c=>{const o=[];for(let i=0;i<c.length;i+=2)o.push([(c[i]+180)/360*n-x*256,(1-Math.asinh(Math.tan(c[i+1]*Math.PI/180))/Math.PI)/2*n-y*256]);return o});
-  return{p,at:inAny(p,0,0,256,256)}};
+  /* near: within about 2 km of the edge, since the outline is not exact. */const m=2000*n/(40075017*Math.cos(Math.atan(Math.sinh(Math.PI*(1-2*(y+.5)*256/n)))));
+  return{p,at:inAny(p,0,0,256,256),near:inAny(p,-m,-m,256+m,256+m)===2}};
 const photoHere=(s,b)=>{const{b:p,cut}=PHOTOS[s];if(!(b[2]>p[0]&&b[0]<p[2]&&b[3]>p[1]&&b[1]<p[3]))return false;if(!cut)return true;return inAny(rings(cut).map(c=>{const o=[];for(let i=0;i<c.length;i+=2)o.push([c[i],c[i+1]]);return o}),...b)>0};
 /* ---- matching names to what was typed ---- */
 const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),words=s=>s.replace(/['\u2019\u02bb\u02bc.]/g,'').split(/[^\p{L}\p{Nd}]+/u).filter(Boolean);
