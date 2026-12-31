@@ -19,7 +19,7 @@ const saveS=()=>put('set/ui',S),awake=()=>N.keepOn(!!(S.awake||nav.on||offline.b
 
 /* ---- native callbacks ---- */
 const wait={},jobs={};let jid=1;
-const nat=window.nat={got(id,c){const w=wait[id];delete wait[id];if(w)w(c)},prog(j,...a){jobs[j]&&jobs[j](...a)},recOn(){rec.sync()},resume(){rec.sync();if(update.on)update.quiet();if(sheet.id==='backup'&&backup.st().on)backup.show()},bk(e,x){backup.got(e,x)},
+const nat=window.nat={got(id,c){const w=wait[id];delete wait[id];if(w)w(c)},prog(j,...a){jobs[j]&&jobs[j](...a)},recOn(){rec.sync()},resume(){rec.sync();if(update.on)update.quiet();if(sheet.id==='backup'){if(backup.st().on)backup.show()}else if(update.on)backup.start()},bk(e,x){backup.got(e,x)},
   back(){if(!$('#pop').hidden)update.hide();else if(sheet.id)close();else N.exit()},head(h){me.head=h;me.draw()},
   loc(x,y,ele,spd,brg,acc,t,old){me.p=[x,y];me.ele=ele;me.spd=spd;me.brg=brg;me.acc=acc;me.t=t;me.old=old;me.draw();me.begin();if(!old)nav.at()}};
 const get=u=>new Promise((ok,no)=>{const id=jid++;wait[id]=async c=>{if(c!==200)return no(Object.assign(Error('HTTP '+c),{code:c}));try{ok(await(await fetch('/result/'+id)).json())}catch(e){no(e)}};N.fetch(id,u)});
@@ -469,7 +469,7 @@ function trim(m,pts){const n=pts.length-1,b=open('trim','Trim '+m.name,`<label>S
 /* ---- your own trail reports: they recolour the trail, and routes avoid sections you mark closed ---- */
 const reps={m:{},n:0,ST:{open:'Open',rough:'Rough going',closed:'Closed or impassable'},key:w=>typeof w.i==='number'?''+w.i:'g'+w.g[0]+'_'+w.g[1],
   grade(w){const r=reps.m[reps.key(w)];return r&&r.d||C.grade(w.t)},shut(w){const r=reps.m[reps.key(w)];return r&&r.st==='closed'?1:0},
-  async load(){for(const k of keys('rep/')){const r=await kv(k);if(r)reps.m[r.id]=r}},redraw(){reps.n++;route.g=null;cells.key='';cells.view()},
+  async load(){for(const k of keys('rep/')){const r=await kv(k).catch(()=>0);if(r)reps.m[r.id]=r}},redraw(){reps.n++;route.g=null;cells.key='';cells.view()},
   edit(w,p,n){const id=reps.key(w),r=reps.m[id]||{st:'open',d:0,note:''};let st=r.st,d=r.d;const b=open('rep','Report: '+(n||'this trail'),seg('st',[['open','Open'],['rough','Rough'],['closed','Closed']],st)+'<h3>How hard was it?</h3>'+seg('d',GR.map((g,i)=>[''+i,i?g:'Skip']),''+d)+`<textarea class="f" id="rn" rows="2" placeholder="Washouts, mud, downed trees">${E(r.note)}</textarea><button class="btn a" id="rk">Save report</button>${reps.m[id]?'<button class="btn r" id="rx">Remove report</button>':''}<p class="dim">Covers the section you tapped and stays on this phone.</p>`);
     segs(b,(k,v)=>{if(k==='st')st=v;else d=+v});$('#rk').onclick=()=>{reps.m[id]={id,st,d,note:$('#rn').value.trim(),n:n||'Trail',x:p[0],y:p[1],t:Date.now()};put('rep/'+id,reps.m[id]);reps.redraw();close();toast('Report saved')};if($('#rx'))$('#rx').onclick=()=>{delete reps.m[id];N.del('rep/'+id);reps.redraw();close()}}};
 
@@ -664,7 +664,7 @@ const search={ix:null,dark:null,parks:null,states:[],areas:[],at:{},
   $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset.s;if(sheet.id===s)return close();$('#hud').hidden=true;({offline:offline.show,route:route.show,rec:rec.show,mark:()=>mark(),saved})[s]()};
   const lift=()=>{const s=$('#splash');if(s&&!s.className){s.className='go';setTimeout(()=>s.remove(),650)}};map.once('load',()=>setTimeout(lift,calm?0:700));setTimeout(lift,2600);
   if(!keys('set/safe').length){const s=$('#safe');s.innerHTML=`<b>Before you go</b><p>${SAFE} Difficulty is only an estimate.</p><div class="row"><button class="btn" id="sw">Data sources</button><button class="btn a" id="sk">Got it</button></div>`;s.hidden=false;$('#sk').onclick=()=>{s.hidden=true;put('set/safe',1)};$('#sw').onclick=about}
-  setTimeout(backup.start,9000);setTimeout(()=>{update.on=true;update.quiet(true);addEventListener('online',()=>update.quiet())},6000);rec.sync();const n=await kv('set/nav');if(S.start==='me'&&!n&&!sheet.id){me.start=1;me.begin()}if(n)map.once('load',()=>nav.start(n.c,n.tn,n.n,n.o));
+  backup.take();setTimeout(backup.start,9000);setTimeout(()=>{update.on=true;update.quiet(true);addEventListener('online',()=>update.quiet())},6000);rec.sync();const n=await kv('set/nav');if(S.start==='me'&&!n&&!sheet.id){me.start=1;me.begin()}if(n)map.once('load',()=>nav.start(n.c,n.tn,n.n,n.o));
   if(!keys('area/').length){const h=$('#hint');h.hidden=false;h.textContent=cells.pack.size?'Tap Offline to save the map, lakes and hills too.':'Start here: tap Offline, then choose your trail regions'}
 })().catch(e=>{$('#splash')&&$('#splash').remove();document.body.append(el(`<p style="position:fixed;inset:40% 20px auto">Bushline couldn't start: ${E(e.message)}</p>`))});
 let S_t;

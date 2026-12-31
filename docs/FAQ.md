@@ -70,7 +70,7 @@
 
 ## Privacy and cost
 
-**How are waypoints, routes and tracks backed up?** **Settings > Automatic backup** saves them every day or week to a folder of your choice, with photos and trail reports. Each file is encrypted with your password, and the last 5 are kept. They are on the phone, so send a copy somewhere else now and then in case it is lost. Saved maps are not included.
+**How are waypoints, routes and tracks backed up?** **Settings > Automatic backup** saves them every day or week to a folder of your choice, with photos and trail reports. Each file is encrypted with your password, and the last 5 are kept. They are on the phone, so send a copy somewhere else now and then in case it is lost. Saved maps are not included, and a track is included once it is stopped and saved.
 
 **How do I move to a new phone?** Copy the newest backup file to it, then use **Settings > Automatic backup > Choose a backup file**. Without the password the file can't be opened by anyone.
 
