@@ -18,6 +18,7 @@ No trail data is AI-generated, and none is taken from onX or other trail apps. B
 | Lidar ground detail | Natural Resources Canada, HRDEM Mosaic | Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada) |
 | Satellite | [EOxCloudless](https://cloudless.eox.at) 2016 by EOX IT Services GmbH, contains modified Copernicus Sentinel data 2016 and 2017 | CC BY 4.0 |
 | Ontario aerial photos | [Ontario Imagery Web Map Service](https://geohub.lio.gov.on.ca/maps/lio::ontario-imagery-web-map-service-oiwms/about), Ontario Ministry of Natural Resources, © King's Printer for Ontario | Used with permission. Listed under the [Open Government Licence – Ontario](https://www.ontario.ca/page/open-government-licence-ontario). At most 3,000 tiles per download. |
+| Quebec aerial photos | Inventaire écoforestier, Ministère des Ressources naturelles et des Forêts, Gouvernement du Québec, [Imagerie orthorectifiée du Québec](https://www.donneesquebec.ca/recherche/dataset/imagerie-orthorectifiee-du-quebec) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Cropped to the province. The service is described as for viewing only, so the app never saves its photos. |
 | US aerial photos, lower 48 states | USDA, USGS The National Map: Orthoimagery | US government data. Alaska is left out because its images are licensed. |
 | Weather | Open-Meteo.com | CC BY 4.0. The free service is for non-commercial use. |
 | MapLibre GL JS, maplibre-contour | Their authors | BSD 3-Clause, texts in `assets/www/` |
@@ -31,6 +32,8 @@ From the [terrain tiles' own source list](https://github.com/tilezen/joerd/blob/
 - United States 3DEP, and global GMTED2010 and SRTM: courtesy of the U.S. Geological Survey
 - Arctic: ArcticDEM, created from DigitalGlobe, Inc., imagery and funded under National Science Foundation awards 1043681, 1559691 and 1542736
 - Global ETOPO1: U.S. National Oceanic and Atmospheric Administration
+
+The Quebec outline used for cropping comes from Natural Earth (public domain).
 
 ## Dates
 The app shows the day each piece was copied from its source. That is not the day it was surveyed, which can be much earlier. If a government server is down during a rebuild, that source is left out and the region's page in the app says so.

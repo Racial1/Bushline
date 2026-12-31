@@ -38,9 +38,9 @@
 
 **Will it stay free?** The released code is GPL-3.0, which cannot be taken back, so anyone may copy it and carry on. Open-Meteo's free weather service is for non-commercial use, so a paid version would need another source.
 
-**Why is satellite sharp in some places and blurry in others?** Ontario and the lower 48 US states have government aerial photos, which take over when zoomed in. Ontario's far north and every other region only have satellite images with 10 m detail.
+**Why is satellite sharp in some places and blurry in others?** Ontario, southern Quebec and the lower 48 US states have government aerial photos, which take over when zoomed in. Quebec's need a connection and can't be saved for offline use. Ontario's far north and every other region only have satellite images with 10 m detail.
 
-**What does it depend on?** Free outside services: GitHub, OpenFreeMap, Overpass, terrain tiles on AWS, EOX, Natural Resources Canada, Open-Meteo, and Ontario and US government servers. Any of them could change or stop. Maps already saved on the phone would keep working.
+**What does it depend on?** Free outside services: GitHub, OpenFreeMap, Overpass, terrain tiles on AWS, EOX, Natural Resources Canada, Open-Meteo, and Ontario, Quebec and US government servers. Any of them could change or stop. Maps already saved on the phone would keep working.
 
 **Who maintains it?** OpenStreetMap volunteers and government agencies look after the trail data. The app is a small open project with no guaranteed schedule. Problems can be reported under [Issues](https://github.com/Racial1/Bushline/issues).
 

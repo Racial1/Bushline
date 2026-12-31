@@ -35,7 +35,7 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 | Australia | OpenStreetMap | Geoscience Australia |
 | New Zealand | OpenStreetMap | Land Information New Zealand |
 
-All regions also use OpenFreeMap (background map), Sentinel-2 satellite images by EOX, and Open-Meteo (weather). Ontario and the lower 48 states also get sharper government aerial photos when zoomed in. Every trail shows its source and date. [Full list and licences](DATA.md)
+All regions also use OpenFreeMap (background map), Sentinel-2 satellite images by EOX, and Open-Meteo (weather). Ontario, southern Quebec and the lower 48 states also get sharper government aerial photos when zoomed in. Every trail shows its source and date. [Full list and licences](DATA.md)
 
 The code was written with AI help. The trail data was not.
 
