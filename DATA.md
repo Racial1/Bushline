@@ -42,6 +42,15 @@ The Quebec outline used for cropping comes from Natural Earth (public domain).
 ## Dates
 The app shows the day each piece was copied from its source. That is not the day it was surveyed, which can be much earlier. If a government server is down during a rebuild, that source is left out and the region's page in the app says so.
 
+## Open and closed
+- US Forest Service: opening dates per vehicle from the motor vehicle use maps. A route the map does not list for a vehicle counts as not open to it.
+- Bureau of Land Management: seasons are free text. Only plain sentences such as "Closed December 1 - May 1" are read, the rest is shown as not known.
+- Ontario: roads listed as closed, private or not passable. No season dates.
+- BC: no season dates, and no word on who may use a road.
+- OpenStreetMap: private and no-access tags. No season dates.
+
+Government lines and OpenStreetMap trails that run within 25 m of each other in the same direction are treated as the same trail, so a closure in one applies to both.
+
 ## Not used
 PAD-US, USGS trail or topo maps, and NOAA forecasts or charts.
 

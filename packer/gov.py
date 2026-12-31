@@ -32,14 +32,14 @@ yes=lambda v:str(v or '').strip().lower() in('y','yes','true','1'); no=lambda v:
 def on_trail(p): return p.get('TRAIL_NAME'),{'Allowed uses':p.get('PERMITTED_USES'),'Association':p.get('TRAIL_ASSOCIATION'),'Website':p.get('TRAIL_ASSOCIATION_WEBSITE'),'Description':p.get('DESCRIPTION')},0
 def on_road(p):
     if yes(p.get('ROADBED_DESTROYED_IND')) or yes(p.get('ROADBED_PLANTED_IND')): return None
-    shut=no(p.get('PASSABLE_IND')) or yes(p.get('WATER_CROSSING_REMOVED_IND')) or yes(p.get('PRIVATE_ROAD_IND')) or yes(p.get('BERM_IND'))
+    shut=no(p.get('PASSABLE_IND')) or yes(p.get('WATER_CROSSING_REMOVED_IND')) or yes(p.get('PRIVATE_ROAD_IND')) or yes(p.get('BERM_IND')) or str(p.get('STATUS')).strip().lower()=='closed'
     return p.get('ROAD_NAME') or p.get('ALTERNATE_NAME'),{'Status':p.get('STATUS'),'Closed':p.get('CLOSED_STATE'),'Passable':p.get('PASSABLE_IND'),'Gate':p.get('GATE_IND'),'Water crossing removed':p.get('WATER_CROSSING_REMOVED_IND'),'Private':p.get('PRIVATE_ROAD_IND'),'Surface':p.get('SURFACE_TYPE'),'Maintenance':p.get('MAINTENANCE_LEVEL'),'Restrictions':p.get('USE_RESTRICTION_DETAIL'),'Comments':p.get('GENERAL_COMMENTS')},int(shut)
 def bc_rec(p): return p.get('PROJECT_NAME'),{'Type':p.get('PROJECT_TYPE'),'Near':p.get('SITE_LOCATION'),'District':p.get('DISTRICT_NAME')},0
 def bc_road(p): return p.get('ROAD_SECTION_NAME'),{'Type':p.get('FILE_TYPE_DESCRIPTION'),'Near':p.get('LOCATION'),'Permit holder':p.get('CLIENT_NAME'),'District':p.get('GEOGRAPHIC_DISTRICT_NAME')},0
 VEH=[('4x4 (high clearance)','highclearancevehicle'),('Cars','passengervehicle'),('4x4 over 50 in','fourwd_gt50inches'),('ATV','atv'),('Dirt bike','motorcycle'),('Side-by-side','other_ohv_gt50inches')]
 def us_mvum(p):
-    t={n:('Open' if str(p[k]).lower()=='open' else str(p[k]))+(', '+p[d] if p.get(d) and p[d]!='01/01-12/31' else '') for n,k in VEH if p.get(k) for d in [k.replace('inches','')+'_datesopen']}
-    m=[a for a,ks in(('truck',('highclearancevehicle','passengervehicle','fourwd_gt50inches')),('atv',('atv',)),('moto',('motorcycle',))) if any(str(p.get(k)).lower()=='open' for k in ks)]
+    t={n:('Open' if str(p[k]).strip().lower()=='open' else str(p[k]).strip())+', '+(str(p.get(d) or '').strip() or 'no dates') for n,k in VEH if str(p.get(k) or '').strip() for d in [k.replace('inches','')+'_datesopen']}
+    m=[a for a,ks in(('truck',('highclearancevehicle','passengervehicle','fourwd_gt50inches')),('atv',('atv',)),('moto',('motorcycle',))) if any(str(p.get(k)).strip().lower()=='open' for k in ks)]
     return p.get('name') or p.get('id'),{'Rule':p.get('mvum_symbol_name'),**t,'Route number':p.get('id'),'Forest':p.get('forestname'),'District':p.get('districtname'),'Surface':p.get('surfacetype')},0,m
 MF='objectid,id,name,mvum_symbol_name,forestname,districtname,'+','.join(k+','+k.replace('inches','')+'_datesopen' for _,k in VEH)
 BF='OBJECTID,ROUTE_PRMRY_NM,PLAN_OHV_ROUTE_DSGNTN,OHV_ROUTE_DSGNTN_LIM,OHV_DSGNTN_LIM_EXPLAIN,PLAN_MODE_TRNSPRT,PLAN_ALLOW_MODE_TRNSPRT,PLAN_ACCESS_RSTRCT,PLAN_SEASON_RSTRCT_CODE,OBSRVE_SRFCE_TYPE,OBSRVE_ROUTE_USE_CLASS'

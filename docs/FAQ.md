@@ -4,6 +4,14 @@
 
 **Can it be relied on alone?** No. Trails can be wrong, closed, washed out or on private land, and nobody has driven them to check them for Bushline. A backup way to navigate and to call for help is needed, and signs and gates on the ground always win.
 
+**How does it know if a trail is open today?** The US Forest Service lists opening dates for each kind of vehicle, and some Bureau of Land Management routes have a clear seasonal note. Bushline compares those with the day and the vehicle that is chosen. Anything without readable dates says **Not known**, never open. Fire, storm and emergency closures are not in this data.
+
+**What about closures in Canada?** Ontario marks some forest roads as closed, private or restricted, and Bushline uses that. Neither Ontario nor BC publishes season dates with this data, so closures such as spring thaw do not show, and trails there say **Not known**.
+
+**What do routes avoid?** Trails listed as closed on the trip date, private, or not open to the chosen vehicle, and trails reported closed on the phone. Trails with no information can still be used, and the route says how much of it that is. Restricted roads are used only when other ways are much longer, with a warning.
+
+**What happens after a missed turn?** The phone works out a new route from the trails saved on it, with no signal. It goes by today's closures. If there is no open way, it says so and keeps the old line. **Settings > New route after a missed turn** turns it off.
+
 **How is difficulty worked out?** It is estimated from OpenStreetMap tags, not surveyed. Government trails are not rated.
 
 **Does Crown land shading mean camping is allowed?** Not by itself. The shading includes private lots that are not marked, and posted signs or local policy can restrict camping. Crown land shading covers Ontario only, and US public land shading covers the lower 48 states only.
