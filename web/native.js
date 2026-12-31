@@ -41,15 +41,21 @@ const cell=async id=>{const o=[],own=await kv('cell/'+id);if(own)o.push(`{"id":"
   return o.length?json('['+o.join()+']'):none()};
 
 /* ---- searching the names in region files, by the rules of Pack.java ---- */
-const lists=new Map;let turn=0;
-const listOf=p=>{if(!lists.has(p.id)){const l=(async()=>(await unzip(await p.read(...p.names))).split('\n').filter(Boolean).map(l=>l.split('\t')))();l.catch(()=>lists.delete(p.id));lists.set(p.id,l);while(lists.size>6)lists.delete(lists.keys().next().value)}return lists.get(p.id)};
+/* A list stays one long text, with where each line starts, its kind, and its letters for Core.sift. That is far smaller and quicker than a list of lists. */
+const lists=new Map;let turn=0,rest=0;
+/* Lets the page draw and hear typing in between. */
+const pause=async()=>{if(performance.now()-rest>25){await new Promise(r=>setTimeout(r));rest=performance.now()}};
+const index=async t=>{let n=0;for(let i=t.indexOf('\n');i>=0;i=t.indexOf('\n',i+1))n++;const o={t,n,at:new Uint32Array(n+1),k:new Uint8Array(n),a:new Int32Array(n),f:new Int32Array(n),kinds:[]},ids=new Map;
+  for(let i=0,p=0;i<n;i++){if(!(i&1023))await pause();o.at[i]=p;const a=t.indexOf('\t',p),b=t.indexOf('\t',a+1)+1,k=t.slice(b,t.indexOf('\t',b));if(!ids.has(k))ids.set(k,o.kinds.push(k)-1);o.k[i]=ids.get(k);Core.marks(t,o,i,p,a);p=t.indexOf('\n',b)+1;o.at[i+1]=p}return o};
+const listOf=p=>{let l=lists.get(p.id);if(l)lists.delete(p.id);else{l=p.read(...p.names).then(unzip).then(index);l.catch(()=>{if(lists.get(p.id)===l)lists.delete(p.id)})}lists.set(p.id,l);while(lists.size>6)lists.delete(lists.keys().next().value);return l};
 /* Kilometres from a place to the nearest square a region has. */
 const away=(p,x,y)=>{let b=1e9;const k=Math.cos(y*Math.PI/180);if(!p.at)p.at=Object.keys(p.cells).map(c=>c.split('_').map(v=>+v/4));for(const[a,c]of p.at){const d=Math.hypot(Math.max(a-x,0,x-a-.25)*k,Math.max(c-y,0,y-c-.25));if(d<b)b=d}return b*111.2};
 /* Every region's names together are tens of megabytes, so only the regions around the place are read, or the closest of those asked for. */
-const find=async(q,x,y,kinds,has,ids,max)=>{const t=++turn,C=Core,ks=kinds.split(',').filter(Boolean),gs=ids.split(',').filter(Boolean),re=has?RegExp(has):null,w=C.words(q),near=!w.length,h=[],k=Math.cos(y*Math.PI/180);let rest=performance.now();
+const find=async(q,x,y,kinds,has,ids,max)=>{const t=++turn,C=Core,ks=kinds.split(',').filter(Boolean),gs=ids.split(',').filter(Boolean),re=has?RegExp(has):null,w=C.words(q),near=!w.length,may=C.sift(w),h=[],k=Math.cos(y*Math.PI/180);
   const L=[...(await packs()).values()].filter(p=>!gs.length||gs.includes(p.id)).map(p=>({p,d:away(p,x,y)})).filter(e=>gs.length||e.d<120).sort((a,b)=>a.d-b.d).slice(0,4);
-  for(const{p}of L){let l;try{l=await listOf(p)}catch(e){continue}for(const n of l){if(performance.now()-rest>25){await new Promise(r=>setTimeout(r));if(t!==turn)return[];rest=performance.now()}
-      if(ks.length&&!ks.includes(n[2])||re&&!re.test(n[0]))continue;const d=Math.hypot((n[3]/1e5-x)*k,n[4]/1e5-y)*111.2;let r=d;if(!near){const m=C.match(w,n[0]);if(!m)continue;r=m.cost+C.far(d*1e3)}h.push([r,n])}}
+  for(const l of await Promise.all(L.map(e=>listOf(e.p).catch(()=>null)))){if(!l)continue;const want=l.kinds.map(k=>!ks.length||ks.includes(k));
+    for(let i=0;i<l.n;i++){if(!(i&1023)){await pause();if(t!==turn)return[]}if(!want[l.k[i]]||!near&&!may(l.a[i],l.f[i]))continue;const n=l.t.slice(l.at[i],l.at[i+1]-1).split('\t');
+      if(re&&!re.test(n[0]))continue;const d=Math.hypot((n[3]/1e5-x)*k,n[4]/1e5-y)*111.2;let r=d;if(!near){const m=C.match(w,n[0]);if(!m)continue;r=m.cost+C.far(d*1e3)}h.push([r,n])}}
   return h.sort((a,b)=>a[0]-b[0]).slice(0,Math.min(500,max)).map(([,n])=>[n[1],n[2],+n[3],+n[4]])};
 
 /* ---- map pictures, straight from the public servers named in Net.java ---- */
@@ -60,12 +66,24 @@ const box=(z,x,y)=>{const w=40075016.68557849/2**z,l=-20037508.342789244+x*w,t=2
 const limit=s=>AbortSignal.any?AbortSignal.any([AbortSignal.timeout(2e4),...(s?[s]:[])]):s;
 /* The same wait can serve many pictures, so giving up on one only ends its own. */
 const until=(p,s)=>s?Promise.race([p,new Promise((_,no)=>{const f=()=>no(new DOMException('Not needed','AbortError'));s.aborted?f():s.addEventListener('abort',f,{once:true})})]):p;
+/* Photos and hills hardly ever change, but most servers let a browser keep them for a day only. Those that may be saved for offline use are kept here for a month instead. The rest (OpenStreetMap, OpenFreeMap, Switzerland, and NASA's recent images, which are filled in over the day) stay with the browser's own rules.
+   A browser short of space can throw out everything a site has, waypoints too, so this never takes more than a tenth of what it offers. */
+const shelf={DAYS:30,MAX:3e8,n:0,may:s=>/^(sat|dem|weld|ustopo)$/.test(s)||!!Core.PHOTOS[s]&&!Core.PHOTOS[s].web,
+  /* Looking in the store takes a moment, so what is in it is remembered, and a photo it doesn't have is asked for straight away. */
+  has:null,open:()=>shelf.p=shelf.p||(window.caches?caches.open('photos'):Promise.reject()).then(async c=>{shelf.has=new Set((await c.keys()).map(q=>q.url));return c}).catch(()=>{shelf.has=new Set;return null}),
+  async get(u){if(shelf.has&&!shelf.has.has(new URL(u).href))return null;try{const c=await shelf.open(),r=c&&await c.match(u);return r?{r,old:!(Date.now()-r.headers.get('x-kept')<shelf.DAYS*864e5)}:null}catch(e){return null}},
+  async put(u,r){try{const c=await shelf.open(),b=await r.blob();if(!c)return;await c.put(u,new Response(b,{headers:{'x-kept':Date.now(),'Content-Type':b.type}}));shelf.has.add(new URL(u).href);if(shelf.n++%200===0)await shelf.trim(c)}catch(e){}},
+  /* The longest kept go first. Browsers don't tell the size of each, so it is worked out from a few dozen spread over them all. */
+  async trim(c){const e=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():{},k=await c.keys();if(!k.length)return;let sum=0,n=0;for(let i=0;i<k.length;i+=Math.ceil(k.length/40)){const r=await c.match(k[i]);if(r){sum+=(await r.arrayBuffer()).byteLength;n++}}const max=Math.floor(Math.min(shelf.MAX,(e.quota||2e9)*.1)/Math.max(1,sum/Math.max(1,n)));if(k.length>max)for(const q of k.slice(0,k.length-Math.floor(max*.9))){shelf.has.delete(q.url);await c.delete(q)}}};
+shelf.open();
 const tile=async(s,z,x,y,o,fresh)=>{let u;if(s==='base')u=await until(planet(),o&&o.signal);else if(s==='osm')u='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
   else if(s==='lidar')u=LIDAR+box(z,x,y);
   else if(/^nasa-[LS]-\d{4}-\d\d-\d\d$/.test(s))u=`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/HLS_${s[5]}30_Nadir_BRDF_Adjusted_Reflectance/default/${s.slice(7)}/GoogleMapsCompatible_Level12/{z}/{y}/{x}.png`;
   else u=SITE.tiles[s];if(!u)return none();
-  const r=await web(u.replace('{box}',box(z,x,y)).replace('{z}',z).replace('{x}',x).replace('{y}',y),{signal:limit(o&&o.signal),...(fresh?{cache:'no-cache'}:{})});if(r.status===404||r.status===204)return s==='base'?new Response(new ArrayBuffer(0)):none();
-  return r.ok&&(!/f=image|lidar|elevation-hrdem/.test(u)||/image/.test(r.headers.get('Content-Type')))?r:none(r.status<400?502:r.status)};
+  u=u.replace('{box}',box(z,x,y)).replace('{z}',z).replace('{x}',x).replace('{y}',y);const may=shelf.may(s),had=may&&!fresh?await shelf.get(u):null;if(had&&!had.old)return had.r;
+  let r;try{r=await web(u,{signal:limit(o&&o.signal),...(fresh?{cache:'no-cache'}:{}),...(o&&o.priority?{priority:o.priority}:{})})}catch(e){if(had&&!(o&&o.signal&&o.signal.aborted))return had.r;throw e}
+  if(may&&r.status===200&&/image/.test(r.headers.get('Content-Type'))){shelf.put(u,r.clone());return r}if(had&&r.status>=500)return had.r;if(r.status===404||r.status===204)return s==='base'?new Response(new ArrayBuffer(0)):none();
+  return r.ok&&(!/f=image|GetMap|lidar/.test(u)||/image/.test(r.headers.get('Content-Type')))?r:none(r.status<400?502:r.status)};
 
 /* ---- the addresses the screens ask for ---- */
 const results=new Map;
@@ -87,7 +105,7 @@ const follow=ok=>{if(watch||!navigator.geolocation)return;watch=navigator.geoloc
   e=>{if(e.code===1){loc='denied';navigator.geolocation.clearWatch(watch);watch=0}if(ok&&e.code===1&&!here.v&&(!sheet.id||sheet.id==='find'))here.show();if(ok)toast(e.code===1?'Your browser isn\'t sharing your location with this page. You can type it here instead.':'Your browser couldn\'t work out where you are.')},{enableHighAccuracy:true,maximumAge:3e4,timeout:3e4})};
 if(navigator.permissions)navigator.permissions.query({name:'geolocation'}).then(p=>{if(p.state==='granted'){loc='ok';addEventListener('load',()=>follow())}}).catch(()=>{});
 const measureRoom=()=>navigator.storage&&navigator.storage.estimate&&navigator.storage.estimate().then(e=>room=[e.usage||0,(e.quota||0)-(e.usage||0)]).catch(()=>{});measureRoom();
-const act={mine:new Set,missed:false,put:(k,v)=>keep(k,v),del:k=>keep(k,null),keys:p=>JSON.stringify([...names].filter(k=>k.startsWith(p)).sort()),online:()=>navigator.onLine!==false,space:()=>room.join(),version:()=>SITE.version,country:()=>'',
+const act={mine:new Set,missed:false,put:(k,v)=>keep(k,v),del:k=>keep(k,null),keys:p=>JSON.stringify([...names].filter(k=>k.startsWith(p)).sort()),online:()=>navigator.onLine!==false,/* Safari and Firefox don't tell. There, a touch screen counts as a phone on mobile data. */metered:()=>{const c=navigator.connection;return!c?matchMedia('(pointer:coarse)').matches:!!(c.saveData||c.type==='cellular'||/2g|3g/.test(c.effectiveType||''))},space:()=>room.join(),version:()=>SITE.version,country:()=>'',
   /* The list of regions is on this site, because GitHub's download server doesn't answer web pages. */
   async fetch(id,u){if(/\/releases\/download\/trails\/catalog\.json$/.test(u))u=BASE+'catalog.json';try{const r=await web(u,{signal:AbortSignal.timeout(12e4)});r.ok?got(id,200,await r.text()):got(id,r.status)}catch(e){got(id,0)}},
   async seek(id,...a){let v=[];try{v=await find(...a)}catch(e){}got(id,200,JSON.stringify(v))},
@@ -100,5 +118,5 @@ const act={mine:new Set,missed:false,put:(k,v)=>keep(k,v),del:k=>keep(k,null),ke
   save(n,t){give(new Blob([t],{type:'application/gpx+xml'}),n)},
   gps:()=>navigator.geolocation?loc:'off',askLoc:()=>follow(()=>me.follow('on')),rec:()=>'0'};
 /* Whatever else the app may ask of a phone does nothing here. */
-window.Native=new Proxy(act,{get:(o,k)=>o[k]||(()=>{})});
+act.shelf=shelf;window.Native=new Proxy(act,{get:(o,k)=>o[k]||(()=>{})});
 })();

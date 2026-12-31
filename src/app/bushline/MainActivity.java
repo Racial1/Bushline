@@ -30,7 +30,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
       public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
         try{ return serve(r.getUrl()); }catch(Exception e){ return resp(504,"text/plain",new byte[0]); } }});
     w.loadUrl(ORIGIN+"/index.html");
-    net.execute(new Runnable(){ public void run(){ try{ db.trim(); }catch(Exception e){} }});
+    net.execute(new Runnable(){ public void run(){ try{ db.trim(getFilesDir().getUsableSpace()<2L<<30); }catch(Exception e){} }});
     Backup.copy(this).delete(); Backup.plan(this,false);
     if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)!=PackageManager.PERMISSION_GRANTED)
       requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION},1);
@@ -41,7 +41,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
   static WebResourceResponse resp(int code,String mime,byte[] b){ return resp(code,mime,new ByteArrayInputStream(b)); }
 
   /** The background map, and what stands in for a map that isn't loading, have threads of their own, so that one server that hangs can't hold up the others. */
-  static final ExecutorService tiles=Executors.newFixedThreadPool(6), vector=Executors.newFixedThreadPool(4), pics=Executors.newFixedThreadPool(4), slow=Executors.newFixedThreadPool(2), sharp=Executors.newFixedThreadPool(4), drawn=Executors.newFixedThreadPool(4);
+  static final ExecutorService tiles=Executors.newFixedThreadPool(8), vector=Executors.newFixedThreadPool(4), pics=Executors.newFixedThreadPool(4), slow=Executors.newFixedThreadPool(2), sharp=Executors.newFixedThreadPool(4), drawn=Executors.newFixedThreadPool(4);
   /** A tile still on its way from the internet. The page's requests share a few threads, so waiting inside serve() would also hold up trails and maps that are already on the phone. */
   static class Coming extends InputStream { final Future<byte[]> f; final byte[] spare; InputStream i;
     /** The spare is what a downloaded map has of a tile on its edge. It is shown if the internet can't deliver within a few seconds. */
@@ -61,8 +61,9 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
       if(s.equals("osm")) return resp(200,"image/png",new Coming(pics.submit(new Callable<byte[]>(){ public byte[] call() throws Exception { try{ return fresh?Net.osmNow(MainActivity.this,z,x,y):Net.osm(MainActivity.this,z,x,y); }catch(IOException e){ return Net.refused(e); } }}),null)); // kept out of the map database, so it can't be saved for offline
       String type=base?"application/x-protobuf":s.equals("dem")?"image/png":"image/jpeg"; final Maps.Hit m=base&&!fresh?Maps.get(this).tile(z,x,y):null; if(m!=null&&m.whole) return resp(200,type,m.b); byte[] b=fresh?null:db.tile(s,z,x,y);
       if(b==null){ if(!Net.online(this)) return m!=null?resp(200,type,m.b):resp(404,"text/plain",new byte[0]);
-        return resp(200,type,new Coming((s.equals("lidar")?slow:s.startsWith("h")?sharp:s.startsWith("yk")||s.equals("naip")||s.matches("us_(ct|in|md|nc|oh)")?drawn:base?vector:s.equals("weld")?pics:tiles).submit(new Callable<byte[]>(){ public byte[] call() throws Exception {
+        return resp(200,type,new Coming((s.equals("lidar")?slow:s.startsWith("h")?sharp:s.startsWith("yk")||s.equals("naip")||s.equals("cz")||s.equals("pt")||s.matches("us_(ct|in|md|nc|oh)")?drawn:base?vector:s.equals("weld")?pics:tiles).submit(new Callable<byte[]>(){ public byte[] call() throws Exception {
           byte[] n; try{ n=Net.tile(MainActivity.this,s,z,x,y); }catch(IOException e){ if(m!=null) throw e; return Net.refused(e); } if(!Net.blank(s,n)) db.putTile(s,z,x,y,n,false); return n; }}),m==null?null:m.b)); }
+      if(!fresh) net.execute(new Runnable(){ public void run(){ try{ db.touch(s,z,x,y); }catch(Exception e){} }});
       if(b.length==0&&!base) return resp(404,"text/plain",b);
       return resp(200,type,b); }
     if(a.equals("kv")){ InputStream i=db.kv(u.getQueryParameter("k")); return i==null?resp(404,"text/plain",new byte[0]):resp(200,"application/json",Pack.all(i)); }
@@ -91,6 +92,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     /** For the data saver: the speed Android expects, whether the connection is paid by use, and whether Android's own Data Saver is on. */
     @JavascriptInterface public String net(){ android.net.ConnectivityManager m=(android.net.ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE); android.net.Network n=m.getActiveNetwork(); android.net.NetworkCapabilities k=n==null?null:m.getNetworkCapabilities(n);
       return "{\"kbps\":"+(k==null?0:k.getLinkDownstreamBandwidthKbps())+",\"metered\":"+m.isActiveNetworkMetered()+",\"saver\":"+(m.getRestrictBackgroundStatus()==android.net.ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED)+"}"; }
+    @JavascriptInterface public boolean metered(){ return Net.metered(MainActivity.this); }
     @JavascriptInterface public String space(){ return db.mapBytes(MainActivity.this)+","+getFilesDir().getUsableSpace(); }
     @JavascriptInterface public void fetch(final int id,final String url){ net.execute(new Runnable(){ public void run(){
       int c=200; try{ results.put(id,Net.get(url,120000,90<<20)); }catch(Net.Http e){ c=e.code; }catch(Throwable e){ c=0; }
