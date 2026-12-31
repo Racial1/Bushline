@@ -1,25 +1,39 @@
 # Map data and other people's code
 
-The code licence (GPL-3.0) does not cover map data. If you share a built app, keep these credits.
+The code licence (GPL-3.0) does not cover map data. Shared copies of the app must keep these credits.
 
-No trail data is AI-generated, and none is taken from onX or other trail apps. The only thing Bushline adds is an estimated difficulty, worked out from OpenStreetMap tags by `grade()` in `assets/www/core.js`. Government trails are left unrated.
+No trail data is AI-generated, and none is taken from onX or other trail apps. Bushline adds an estimated difficulty, worked out from OpenStreetMap tags by `grade()` in `assets/www/core.js`. Government trails are left unrated. Trail lines in region files are slightly simplified to save space.
 
 | What | Source | Terms |
 |---|---|---|
 | Trails, roads, places | © OpenStreetMap contributors, via Geofabrik | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The region files (`.blp`) are derived databases, offered under ODbL. `packer/` is the full method that makes them. |
 | Trails and places outside a downloaded region | © OpenStreetMap contributors, live from the public Overpass servers | ODbL 1.0 |
-| Ontario trails, forest roads, Crown land | Province of Ontario | Contains information licensed under the [Open Government Licence – Ontario](https://www.ontario.ca/page/open-government-licence-ontario) |
+| Ontario trails, forest roads, Crown land (shading includes private lots that are not marked) | Province of Ontario | Contains information licensed under the [Open Government Licence – Ontario](https://www.ontario.ca/page/open-government-licence-ontario) |
 | BC trails, forest roads and recreation sites | Province of British Columbia | Contains information licensed under the [Open Government Licence – British Columbia](https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc) |
-| US motor routes, trails, recreation sites, public land | US Forest Service, Bureau of Land Management | US government data |
-| Background map | OpenFreeMap, © OpenMapTiles, © OpenStreetMap contributors | At most 3,000 tiles and 50 MB per download, 4 at a time. The app enforces this; keep it. |
-| Terrain | Mapzen terrain tiles on AWS (NRCan, USGS, NOAA and others) | Attribution required |
+| US motor routes and trails | US Forest Service, Bureau of Land Management | US government data |
+| US recreation sites | US Forest Service | US government data |
+| US public land, lower 48 states | Bureau of Land Management national map, which also covers other agencies' land | US government data |
+| Background map | OpenFreeMap, © OpenMapTiles, © OpenStreetMap contributors | At most 3,000 tiles and 50 MB per download, 4 at a time. The app enforces this, and modified versions should too. |
+| Terrain | Mapzen terrain tiles on AWS, made from the national sources below | Attribution required |
 | Lidar ground detail | Natural Resources Canada, HRDEM Mosaic | Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada) |
-| Satellite | EOxCloudless 2016, EOX IT Services GmbH, modified Copernicus Sentinel data | CC BY 4.0 |
+| Satellite | [EOxCloudless](https://cloudless.eox.at) 2016 by EOX IT Services GmbH, contains modified Copernicus Sentinel data 2016 and 2017 | CC BY 4.0 |
 | Weather | Open-Meteo.com | CC BY 4.0. The free service is for non-commercial use. |
 | MapLibre GL JS, maplibre-contour | Their authors | BSD 3-Clause, texts in `assets/www/` |
+
+## Terrain credits
+From the [terrain tiles' own source list](https://github.com/tilezen/joerd/blob/master/docs/attribution.md):
+- Australia: © Commonwealth of Australia (Geoscience Australia) 2017
+- Canada: contains information licensed under the Open Government Licence – Canada
+- Mexico: INEGI, Continental relief, 2016
+- New Zealand: Copyright 2011 Crown copyright (c) Land Information New Zealand and the New Zealand Government (All rights reserved)
+- United States 3DEP, and global GMTED2010 and SRTM: courtesy of the U.S. Geological Survey
+- Arctic: ArcticDEM, created from DigitalGlobe, Inc., imagery and funded under National Science Foundation awards 1043681, 1559691 and 1542736
+- Global ETOPO1: U.S. National Oceanic and Atmospheric Administration
 
 ## Dates
 The app shows the day each piece was copied from its source. That is not the day it was surveyed, which can be much earlier. If a government server is down during a rebuild, that source is left out and the region's page in the app says so.
 
 ## Not used
-PAD-US, USGS trail or topo maps, and NOAA forecasts or charts directly. State, county and most provincial trail systems are only there if someone mapped them in OpenStreetMap.
+PAD-US, USGS trail or topo maps, and NOAA forecasts or charts.
+
+State, county and most provincial trail systems are only there if someone mapped them in OpenStreetMap. Mexico, Australia, New Zealand, and Canada outside Ontario and BC have trails from OpenStreetMap only.

@@ -1,0 +1,51 @@
+# Building Bushline
+
+## Layout
+- `src/`: Android side (storage, downloads, GPS, background recording)
+- `assets/www/`: the app. `core.js` handles routing, access rules and GPX, `style.js` the map look, `app.js` the screens.
+- `packer/`: turns OpenStreetMap and government data into one `.blp` file per region. `regions.py` lists the regions, `gov.py` the government sources.
+- `test/`: automated tests, using made-up data
+
+## Building the app
+Needs `javac`, `keytool`, `aapt`, `dalvik-exchange`, `zipalign`, `apksigner` and the android-34 `android.jar`.
+
+```sh
+JAR=/path/to/android-34/android.jar BUSHLINE_PASS=signing-password BUSHLINE_REPO=owner/repo sh build.sh
+```
+
+`BUSHLINE_REPO` is the GitHub repo the app checks for trail regions and app updates.
+
+> **Keep the signing key private and backed up.** The first build creates it as `bushline.keystore`. Updates only install over an app signed with the same key.
+
+## Tests
+Needs Node, Chrome (with `CHROME` set to its path) and Python.
+
+```sh
+pip install osmium numpy cryptography
+sh test/run.sh
+```
+
+## Trail regions
+**On GitHub:** the **Build trail regions** workflow in the Actions tab builds the region files and puts them on the `trails` release, where the app finds them.
+- The first run is started by hand with `all`. After that it runs monthly.
+- GitHub pauses scheduled runs after 60 days without repo activity. The workflow then has to be re-enabled in the Actions tab.
+- The repo must be public for the app to reach the files.
+
+**On a Windows PC:** `packer/BUILD TRAIL PACKS.bat` asks which regions to build and saves the `.blp` files in `packer/regions`. Once copied to a phone, they open with **Offline > Trail regions > Load from file**.
+
+**On other systems:**
+
+```sh
+pip install osmium numpy
+python packer/build_pack.py work ontario utah
+```
+
+## Publishing a version
+1. Raise `versionCode` and `versionName` in `AndroidManifest.xml`.
+2. Build with the same signing key.
+3. Make a GitHub release tagged with the version (for example `v3.5`), marked as latest, with the file attached as `Bushline.apk`.
+
+The app finds the new version by itself. The `trails` release stays a pre-release so that it is never picked as the latest.
+
+## Data terms
+Map data has its own licences, separate from the code. Shared builds must keep the credits in [DATA.md](../DATA.md).
