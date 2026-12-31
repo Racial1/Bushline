@@ -32,7 +32,7 @@ final class Net {
   }
   interface Tick { boolean at(long done); }
   /** Downloads a big file, picking up where a dropped connection left off, and checks its fingerprint at the end. */
-  static void file(String url,File part,long size,String sha,Tick t) throws Exception { IOException last=null;
+  static void file(String url,File part,long size,String sha,Tick t) throws Exception { IOException last=null; long at=part.length();
     for(int n=0;n<6&&part.length()<size;n++) try{ if(n>0) Thread.sleep(2000L*n); String u=url; HttpURLConnection c=null;
       for(int hop=0;hop<5;hop++){ URL a=new URL(u); if(!"https".equals(a.getProtocol())||!HOSTS.contains(a.getHost())) throw new Http(403,"Host not allowed");
         c=(HttpURLConnection)a.openConnection(); c.setUseCaches(false); c.setInstanceFollowRedirects(false); c.setConnectTimeout(15000); c.setReadTimeout(30000); c.setRequestProperty("User-Agent",UA); if(part.length()>0) c.setRequestProperty("Range","bytes="+part.length()+"-");
@@ -41,7 +41,7 @@ final class Net {
       try{ int s=c.getResponseCode(); if(s==404) throw new Http(404,"That file isn't there any more. Reopen Trail regions and try again."); if(s==416){ part.delete(); throw new IOException("Starting over"); } if(s!=200&&s!=206) throw new IOException("Server said "+s);
         InputStream i=c.getInputStream(); FileOutputStream o=new FileOutputStream(part,s==206); try{ byte[] b=new byte[65536]; int k; long d=s==206?part.length():0; while((k=i.read(b))>0){ o.write(b,0,k); d+=k; if(!t.at(d)) throw new Http(499,"Stopped"); if(d>size) throw new Http(413,"File is bigger than expected"); } }finally{ o.close(); }
       }finally{ c.disconnect(); }
-    }catch(Http e){ if(e.code!=499) part.delete(); throw e; }catch(IOException e){ last=e; }
+    }catch(Http e){ if(e.code!=499) part.delete(); throw e; }catch(IOException e){ last=e; if(part.length()>at) n=0; at=part.length(); } // only tries in a row that bring nothing count, so weak signal doesn't end a big download
     if(part.length()!=size) throw last!=null?last:new IOException("Download incomplete");
     java.security.MessageDigest m=java.security.MessageDigest.getInstance("SHA-256"); InputStream i=new FileInputStream(part); try{ byte[] b=new byte[65536]; int k; while((k=i.read(b))>0) m.update(b,0,k); }finally{ i.close(); }
     StringBuilder h=new StringBuilder(); for(byte x:m.digest()) h.append(String.format("%02x",x)); if(sha.length()>0&&!h.toString().equals(sha)){ part.delete(); throw new IOException("The file arrived damaged. Try again."); } }

@@ -28,7 +28,7 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 ## Setup
 1. Install `Bushline.apk`.
 2. Open **Offline > Trail regions** and get a region.
-3. Save the background map for the trip area.
+3. Turn on **Map picture** there to save the roads, lakes and names of the whole region. Hills and satellite are saved per trip area on the **Offline** screen.
 
 > **Not for use as the only map.** Trails can be wrong, closed or on private land, and difficulty is only an estimate. Signs and gates on the ground always win.
 
@@ -43,7 +43,7 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 | Australia | OpenStreetMap | Geoscience Australia |
 | New Zealand | OpenStreetMap | Land Information New Zealand |
 
-All regions also use OpenFreeMap (background map), Sentinel-2 satellite images by EOX, and Open-Meteo (weather). The US also has the government's own topo map as a style. Ontario, southern Quebec and the lower 48 states also get sharper government aerial photos when zoomed in. Every trail shows its source and date. [Full list and licences](DATA.md)
+All regions also use OpenFreeMap (background map online) or map pictures made from OpenStreetMap (offline), Sentinel-2 satellite images by EOX, and Open-Meteo (weather). The US also has the government's own topo map as a style. Ontario, southern Quebec and the lower 48 states also get sharper government aerial photos when zoomed in. Every trail shows its source and date. [Full list and licences](DATA.md)
 
 The code was written with AI help. The trail data was not.
 
