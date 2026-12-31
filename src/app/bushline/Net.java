@@ -86,6 +86,8 @@ final class Net {
   /** Sharp heights for the steepness layer. A missing file, which this server reports as 404, means no lidar there. */
   private static final Dem DEM=new Dem(new Dem.Web(){ public byte[] get(String u,long from,int len) throws IOException {
     try{ return len==0?Net.get(u,45000,8<<20):Net.get(u,20000,8<<20,3,"bytes="+from+"-"+(from+len-1)); }catch(Http e){ if(len>0&&e.code==404) throw new FileNotFoundException(u); throw e; } }});
+  /** Servers that draw each picture on request report their errors as text with status 200. That must not be kept as a photo. */
+  static void picture(byte[] b) throws IOException { if(b.length<8||!((b[0]&255)==0x89&&b[1]=='P'||(b[0]&255)==0xFF&&(b[1]&255)==0xD8)) throw new Http(502,"Not a picture"); }
   static byte[] tile(Context c,String s,int z,int x,int y) throws IOException {
     if(s.equals("hca")||s.equals("hus")) return DEM.tile(s,z,x,y);
     String t; if(s.equals("base")) t=base(c);
@@ -114,7 +116,8 @@ final class Net {
       byte[] b=get(String.format(java.util.Locale.US,"https://datacube.services.geo.ca/ows/elevation?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=dtm-hillshade&STYLES=&CRS=EPSG:3857&BBOX=%.3f,%.3f,%.3f,%.3f&WIDTH=256&HEIGHT=256&FORMAT=image/png&TRANSPARENT=TRUE",l,u-w,l+w,u),20000,4<<20);
       if(b.length<8||(b[0]&255)!=0x89||b[1]!='P') throw new Http(502,"Not a picture"); return b; } // the server reports its errors as text with status 200
     else throw new Http(404,"Unknown map");
-    try{ return get(t.replace("{z}",""+z).replace("{x}",""+x).replace("{y}",""+y),20000,8<<20); }
+    try{ byte[] b=get(t.replace("{z}",""+z).replace("{x}",""+x).replace("{y}",""+y),20000,8<<20);
+      if(t.endsWith("f=image")||s.equals("yka")) picture(b); return b; }
     catch(Http e){ if(e.code==404||e.code==204) return new byte[0]; throw e; }
   }
 }

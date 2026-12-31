@@ -225,7 +225,7 @@ function about(){open('about','About Bushline','<p class="dim">Version '+E(N.ver
    Bigger areas step down in detail instead of being refused. 3,000 tiles and 50 MB per download is OpenFreeMap's rule. */
 const RES={base:{z:14,lo:8,n:3000,cap:46e6,kb:z=>({14:12,13:22,12:38,11:52})[z]||62},dem:{z:12,lo:8,n:3000,cap:3e8,kb:()=>95},sat:{z:14,lo:9,n:3000,cap:1.4e8,kb:()=>18},on:{z:17,lo:15,from:13,n:3000,cap:1.4e8,kb:()=>24},qc:{z:17,lo:15,from:13,n:3000,cap:1.4e8,kb:()=>22},us:{z:16,lo:15,from:13,n:3000,cap:1.4e8,kb:()=>30},ustopo:{z:16,lo:12,n:3000,cap:1.4e8,kb:z=>z>=16?17:z===15?22:28},lidar:{z:15,lo:11,from:10,n:1500,cap:3e8,kb:()=>60},hca:{z:15,lo:13,from:13,n:600,cap:1.4e8,kb:()=>50},hus:{z:15,lo:13,from:13,n:400,cap:1.4e8,kb:()=>75},nasa:{z:12,lo:10,from:8,n:1500,cap:1.4e8,kb:()=>130}};
 /* The other government photos that may be saved. Their rows only show where they have something. */
-const MORE=Object.keys(MorePhotos).filter(k=>!MorePhotos[k].web);for(const k of MORE)RES[k]={z:Math.min(17,MorePhotos[k].z1),lo:15,from:13,n:3000,cap:1.4e8,kb:()=>22};
+const MORE=Object.keys(MorePhotos).filter(k=>!MorePhotos[k].web);for(const k of MORE)RES[k]={z:Math.min(17,MorePhotos[k].z1),lo:15,from:MorePhotos[k].z0,n:3000,cap:1.4e8,kb:()=>22};
 const mb=x=>x<1e6?'under 1 MB':x<995e6?Math.round(x/1e6)+' MB':(x/1e9).toFixed(1)+' GB';
 const offline={opt:{base:1,trails:1,land:1,dem:1,sat:0,on:0,qc:0,us:0,ustopo:0,lidar:0,nasa:0,...Object.fromEntries(MORE.map(k=>[k,0])),hca:0,hus:0},
   /* The name a layer's tiles are kept under. NASA images have one for each day. */
