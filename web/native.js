@@ -75,7 +75,7 @@ const tile=async(s,z,x,y,o,fresh)=>{let u;if(s==='base')u=await until(planet(),o
   u=u.replace('{box}',box(z,x,y)).replace('{z}',z).replace('{x}',x).replace('{y}',y);const may=shelf.may(s),had=may&&!fresh?await shelf.get(u):null;if(had&&!had.old)return had.r;
   let r;try{r=await web(u,{signal:limit(o&&o.signal),...(fresh?{cache:'no-cache'}:{}),...(o&&o.priority?{priority:o.priority}:{})})}catch(e){if(had&&!(o&&o.signal&&o.signal.aborted))return had.r;throw e}
   if(may&&r.status===200&&/image/.test(r.headers.get('Content-Type'))){const b=await r.arrayBuffer();if(!s.startsWith('nasa-')||b.byteLength>=400)shelf.put(u,b.slice(0),r.headers.get('Content-Type'));return new Response(b,{headers:{'Content-Type':r.headers.get('Content-Type')}})}if(had&&r.status>=500)return had.r;if(r.status===404||r.status===204)return s==='base'?new Response(new ArrayBuffer(0)):none();
-  return r.ok&&(s!=='lidar'||/image/.test(r.headers.get('Content-Type')))?r:none(r.status<400?502:r.status)};
+  return r.ok&&(!/f=image|lidar|elevation-hrdem/.test(u)||/image/.test(r.headers.get('Content-Type')))?r:none(r.status<400?502:r.status)};
 
 /* ---- the addresses the screens ask for ---- */
 const results=new Map;
