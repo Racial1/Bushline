@@ -100,6 +100,10 @@ window.fetch=async(u,o)=>{let p=String(u.url||u);if(p.startsWith(location.origin
 /* ---- actions ---- */
 const got=(id,c,v)=>{if(v!=null)results.set(id,v);nat.got(id,c)};
 const give=(blob,name)=>{const a=document.createElement('a');a.href=typeof blob==='string'?blob:URL.createObjectURL(blob);a.download=name;if(typeof blob==='string')a.target='_blank';document.body.append(a);a.click();a.remove();if(typeof blob!=='string')setTimeout(()=>URL.revokeObjectURL(a.href),6e4)};
+/* The US address service doesn't answer web pages, only scripts. Its script runs in a frame of its own that can't reach this page, and hands over plain text. */
+let frame=null;const asks=new Map;addEventListener('message',e=>{if(!frame||e.source!==frame.contentWindow||!e.data)return;const{id,t}=e.data,f=asks.get(id);if(f){asks.delete(id);f(typeof t==='string'?t:null)}});
+const census=async(id,u)=>{if(!frame){const f=document.createElement('iframe');f.hidden=true;f.setAttribute('sandbox','allow-scripts');f.src=BASE+'census.html';const up=new Promise(ok=>{f.onload=ok;setTimeout(ok,1e4)});document.body.append(f);frame=f;frame.up=up}await frame.up;
+  const t=await new Promise(ok=>{asks.set(id,ok);frame.contentWindow.postMessage({id,q:new URL(u).search},'*');setTimeout(()=>{if(asks.delete(id))ok(null)},2e4)});t==null?got(id,0):got(id,200,t)};
 let loc='denied',watch=0,room=[0,0];
 const follow=ok=>{if(watch||!navigator.geolocation)return;watch=navigator.geolocation.watchPosition(g=>{const c=g.coords;loc='ok';nat.loc(c.longitude,c.latitude,c.altitude,c.speed||0,c.heading,c.accuracy,g.timestamp,false);if(ok){ok();ok=null}},
   e=>{if(e.code===1){loc='denied';navigator.geolocation.clearWatch(watch);watch=0}if(ok&&e.code===1&&!here.v&&(!sheet.id||sheet.id==='find'))here.show();if(ok)toast(e.code===1?'Your browser isn\'t sharing your location with this page. You can type it here instead.':'Your browser couldn\'t work out where you are.')},{enableHighAccuracy:true,maximumAge:3e4,timeout:3e4})};
@@ -107,7 +111,7 @@ if(navigator.permissions)navigator.permissions.query({name:'geolocation'}).then(
 const measureRoom=()=>navigator.storage&&navigator.storage.estimate&&navigator.storage.estimate().then(e=>room=[e.usage||0,(e.quota||0)-(e.usage||0)]).catch(()=>{});measureRoom();
 const act={mine:new Set,missed:false,put:(k,v)=>keep(k,v),del:k=>keep(k,null),keys:p=>JSON.stringify([...names].filter(k=>k.startsWith(p)).sort()),online:()=>navigator.onLine!==false,/* Safari and Firefox don't tell. There, a touch screen counts as a phone on mobile data. */metered:()=>{const c=navigator.connection;return!c?matchMedia('(pointer:coarse)').matches:!!(c.saveData||c.type==='cellular'||/2g|3g/.test(c.effectiveType||''))},space:()=>room.join(),version:()=>SITE.version,country:()=>'',
   /* The list of regions is on this site, because GitHub's download server doesn't answer web pages. */
-  async fetch(id,u){if(/\/releases\/download\/trails\/catalog\.json$/.test(u))u=BASE+'catalog.json';try{const r=await web(u,{signal:AbortSignal.timeout(12e4)});r.ok?got(id,200,await r.text()):got(id,r.status)}catch(e){got(id,0)}},
+  async fetch(id,u){if(/\/releases\/download\/trails\/catalog\.json$/.test(u))u=BASE+'catalog.json';if(u.startsWith('https://geocoding.geo.census.gov/'))return census(id,u);try{const r=await web(u,{signal:AbortSignal.timeout(12e4)});r.ok?got(id,200,await r.text()):got(id,r.status)}catch(e){got(id,0)}},
   async seek(id,...a){let v=[];try{v=await find(...a)}catch(e){}got(id,200,JSON.stringify(v))},
   /* A region that isn't on the site: the browser saves its file, and "Load from file" opens it. */
   packGet(j,u){give(u,'');setTimeout(()=>nat.pk(j,'err','your browser is saving the file. When it\'s done, use Load from file.'),0)},
