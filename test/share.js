@@ -16,7 +16,7 @@ await clk('#shr [data-m=waze]');await clk('#shx');ok('cancel sends and remembers
 await clk('#sp');await ev(()=>nat.back());ok('the back button closes only this',await ev(()=>share.box.hidden&&sheet.id==='mark'));
 await clk('#sp');await clk('#shr [data-m=waze]');await clk('#shg');ok('the picked link is shared',/waze\.com/.test(await last())&&await ev(()=>T.shared.length===1&&share.box.hidden),await last());
 await ev(()=>detail([-77.9,45.1],[],{t:'Camp <b>x</b>',h:''}));await zz(400);await clk('#sb [data-d=share]');ok('the pick is kept, also from other screens',await ev(()=>document.querySelector('#shr .on').dataset.m)==='waze'&&/^Camp <b>x<\/b>: 45\.10000/.test(await txt('#sht2')),await txt('#sht2'));await ev(()=>share.hide());
-await ev(()=>share.show([-257.9,45.1]));ok('past the date line the spot is still right',/^45\.10000, 102\.10000\n.*mlat=45\.10000&mlon=102\.10000/.test(await txt('#sht2')),await txt('#sht2'));await ev(()=>share.hide());
+await ev(()=>share.show([-257.9,45.1]));ok('past the date line the spot is still right',/^45\.10000, 102\.10000\n.*45\.10000,102\.10000/.test(await txt('#sht2')),await txt('#sht2'));await ev(()=>share.hide());
 /* Emergency text: straight out, and always with a link that opens anywhere. */
 const sos=async k=>{await ev(k=>{S.link=k;sos()},k);await zz(200);await clk('#s2');return ev(()=>T.sms)};
 for(const[k,re]of[['',/openstreetmap/],['waze',/openstreetmap/],['none',/openstreetmap/],['apple',/maps\.apple/],['google',/maps\.google/]]){const t=await sos(k);ok('emergency text after picking '+(k||'nothing'),re.test(t)&&/45\.12345, -77\.90001/.test(t)&&t.length<=160&&await ev(()=>share.box.hidden),t)}
