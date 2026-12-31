@@ -4,6 +4,14 @@
 
 **Can it be relied on alone?** No. Trails can be wrong, closed, washed out or on private land, and nobody has driven them to check them for Bushline. A backup way to navigate and to call for help is needed, and signs and gates on the ground always win.
 
+**How does it know if a trail is open today?** The US Forest Service lists opening dates for each kind of vehicle, and some Bureau of Land Management routes have a clear seasonal note. Bushline compares those with the day and the vehicle that is chosen. Anything without readable dates says **Not known**, never open. Fire, storm and emergency closures are not in this data.
+
+**What about closures in Canada?** Ontario marks some forest roads as closed, private or restricted, and Bushline uses that. Neither Ontario nor BC publishes season dates with this data, so closures such as spring thaw do not show, and trails there say **Not known**.
+
+**What do routes avoid?** Trails listed as closed on the trip date, private, or not open to the chosen vehicle, and trails reported closed on the phone. Trails with no information can still be used, and the route says how much of it that is. Restricted roads are used only when other ways are much longer, with a warning.
+
+**What happens after a missed turn?** The phone works out a new route from the trails saved on it, with no signal. It goes by today's closures. If there is no open way, it says so and keeps the old line. **Settings > New route after a missed turn** turns it off.
+
 **How is difficulty worked out?** It is estimated from OpenStreetMap tags, not surveyed. Government trails are not rated.
 
 **Does Crown land shading mean camping is allowed?** Not by itself. The shading includes private lots that are not marked, and posted signs or local policy can restrict camping. Crown land shading covers Ontario only, and US public land shading covers the lower 48 states only.
@@ -15,6 +23,12 @@
 ## Data
 
 **Where do the maps and trails come from?** OpenStreetMap and government open data, listed with terms and credits in [DATA.md](../DATA.md). Tapping a trail shows its source and the date it was copied.
+
+**Does search need the exact name?** No. It allows for typing slips and a wrong word, such as "Algonquin national park", and shows the closest names first. Picking a park draws its whole outline if that part of the background map is saved or you are online.
+
+**Which dark sky places are in the app?** About 170 designated preserves, parks, reserves, sanctuaries and communities in the countries Bushline covers. Search "dark sky", with a province or state if you like. They work with no region downloaded. The list was made in December 2026, so newer ones can be missing.
+
+**What does Search OpenStreetMap online send?** What you typed and roughly where the map is, to OpenStreetMap's search server, only when you tap that button. Normal search stays on your phone.
 
 **How is light pollution worked out?** Satellites photograph the lights on the ground. A published method then estimates how far that light spreads into the sky, out to 300 km, compared with a natural night sky. The colours start at 0.1, 1/3, 1, 3 and 10 times the natural brightness, averaged over the whole sky. It is an estimate for clear, moonless nights without snow, and it leaves out hills, clouds, smoke and northern lights. It is not the Bortle scale. It covers Canada, the US, Mexico, Australia and New Zealand. Above about 65° N the satellite has too few dark nights, so towns can be missing.
 
@@ -28,6 +42,16 @@
 
 **How is it kept up to date?** Region files are set to rebuild monthly, and **Offline > Trail regions > Update** fetches the new copy. Regions over three months old are flagged. A new copy date does not mean the trail was rechecked.
 
+**How exact is the measuring tool?** It is under **Route > Measure distance or area**, or **Measure from here** after holding a finger on the map. Lines are straight and measured flat. Climb comes from terrain data with one height about every 20 to 35 m on the ground, and steepness is averaged over 100 m or more, so ledges and washouts don't show. Without saved hills for the whole line, it gives the distance and says the climb isn't available.
+
+## Recording a track
+
+**What happens when I park?** Moving time stops and starts again by itself. GPS keeps logging the whole time, so nothing needs to be tapped. A stop is over a minute at under 0.1 metres a second (0.36 km/h), which is slower than a hard crawl, so slow sections still count.
+
+**What does Pause do?** It turns GPS off until **Resume**, here or in the notification. The track shows a gap, and nothing across it is counted.
+
+**Where does the height come from?** The saved terrain map. Without it, the phone's GPS height is shown and marked rough, because it can be tens of metres off.
+
 ## Fixing a trail
 
 **How is a mistake corrected?** Tapping the trail, then **Something wrong here?**, shows who the data came from. OpenStreetMap trails can be edited by anyone with a free account, from first-hand knowledge and never by copying another map. Government data can only be changed by the agency that owns it, so the app shares the details to send there.
@@ -40,14 +64,18 @@
 
 **Will it stay free?** The released code is GPL-3.0, which cannot be taken back, so anyone may copy it and carry on. Open-Meteo's free weather service is for non-commercial use, so a paid version would need another source.
 
-**Why is satellite sharp in some places and blurry in others?** Ontario, southern Quebec and the lower 48 US states have government aerial photos, which take over when zoomed in. Quebec's need a connection and can't be saved for offline use. Ontario's far north and every other region only have satellite images with 10 m detail.
+**Why is satellite sharp in some places and blurry in others?** Ontario, southern Quebec and the lower 48 US states have government aerial photos, which take over when zoomed in. All of them can be saved under **Offline**. Ontario's far north and every other region only have satellite images with 10 m detail.
 
-**Can parts of the map be hidden?** Yes. The layers button has a switch for each part, including roads and road names, plus **Show all** and **Hide all**. Closed and private markings disappear with the trails they belong to, so an orange dot on the button shows when trails, roads, water, waypoints or hazards are hidden.
+**Can parts of the map be hidden?** Yes. The layers button has a switch for each part, including roads and road names (buildings start off), plus **Show all** and **Hide all**. Closed and private markings disappear with the trails they belong to, so an orange dot on the button shows when trails, roads, water, waypoints or hazards are hidden.
 
-**What does it depend on?** Free outside services: GitHub, OpenFreeMap, Overpass, terrain tiles on AWS, EOX, Natural Resources Canada, Open-Meteo, and Ontario, Quebec and US government servers. Any of them could change or stop. Maps already saved on the phone would keep working.
+**Can it use miles?** Yes. **Settings > Units** switches distances, heights, contour lines, speeds, weather and spoken directions to miles, feet, mph and °F. **Custom** sets distance, height and temperature separately. Settings also has the coordinate format, text size, left-handed buttons, keeping the screen on, where the map opens and which way it points on a route.
+
+**Why can't the OpenStreetMap style be saved or changed?** Its pictures come from OpenStreetMap's own servers, which are paid for by donations and don't allow saving areas for offline use. Each one is a flat picture with its roads and names already drawn in, so the switches for those parts are greyed out. Trails and overlays still work on top. With no signal, a message offers a switch to Topo.
+
+**What does it depend on?** Free outside services: GitHub, OpenStreetMap, OpenFreeMap, Overpass, terrain tiles on AWS, EOX, Natural Resources Canada, Open-Meteo, and Ontario, Quebec and US government servers. Any of them could change or stop. Maps already saved on the phone would keep working.
 
 **Who maintains it?** OpenStreetMap volunteers and government agencies look after the trail data. The app is a small open project with no guaranteed schedule. Problems can be reported under [Issues](https://github.com/Racial1/Bushline/issues).
 
-**How are app updates installed?** The app checks GitHub about once a day when online. When there is a new version, a popup shows what changed and downloads it there, then Android asks to confirm. **Settings > App updates** opens it any time.
+**How are app updates installed?** The app checks GitHub about once a day when online, or weekly or only when asked, as set in **Settings**. When there is a new version, a popup shows what changed and downloads it there, then Android asks to confirm. **Settings > App updates** opens it any time.
 
 **Does it show Meshtastic radios?** No.
