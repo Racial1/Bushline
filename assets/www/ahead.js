@@ -12,7 +12,7 @@ const lineup={max:12,wait:[],busy:{},n:0,
     /* Pictures of one view arrive together, so they are put in order first. */if(!lineup.soon){lineup.soon=1;queueMicrotask(()=>{lineup.soon=0;lineup.next()})}})},
   next(){if(!lineup.wait.length||lineup.n>=lineup.max)return;const m=map&&map.getCenter?maplibregl.MercatorCoordinate.fromLngLat(map.getCenter().wrap()):{x:.5,y:.5},zoom=map&&map.getZoom?map.getZoom():0,each=Math.ceil(lineup.max*.75);
     for(const e of lineup.wait)e.at=lineup.score(e,m,zoom);lineup.wait.sort((a,b)=>a.at-b.at);
-    for(let i=0;i<lineup.wait.length&&lineup.n<lineup.max;){const e=lineup.wait[i];if((lineup.busy[e.s]||0)>=(/^(lidar|yk)/.test(e.s)?4:each)){i++;continue}lineup.wait.splice(i,1);e.go()}}};
+    for(let i=0;i<lineup.wait.length&&lineup.n<lineup.max;){const e=lineup.wait[i];if((lineup.busy[e.s]||0)>=(/^(lidar|yk|naip)/.test(e.s)?Math.max(4,lineup.max/4):each)){i++;continue}lineup.wait.splice(i,1);e.go()}}};
 /* When the map rests, the photos for one step closer are fetched for the middle of the screen. Only photos that may be kept: OpenStreetMap doesn't allow asking for what isn't looked at. Never on mobile data, and it stops as soon as the map moves. */
 const ahead={MAX:16,REST:700,seen:new Set,not:0,c:null,t:0,
   ok:()=>S.theme==='sat'&&!S.recent&&N.online()&&!N.metered()&&!(typeof saver!=='undefined'&&saver.on())&&!document.hidden&&!stand.on&&!stand.weak&&!stand.hold()&&!offline.busy&&!nav.on&&!lineup.n&&!lineup.wait.length&&Date.now()>ahead.not,
