@@ -67,8 +67,8 @@ window.mapStyle=function({unit='m',text=1,theme,contours,slope,lidar,sky,nasa,sm
   town('place2',zs(9,12,14,['match',['get','class'],'village',14.5,13]),'village','hamlet','isolated_dwelling');
   if(!flat&&own)L.push({id:'county',type:'symbol',source:'names',minzoom:7.5,maxzoom:12,filter:['==',['get','l'],3],layout:{...wide('none',.06),'text-field':['get','n'],'text-size':zs(8,11.5,11,14)},paint:soft});
   town('place',zs(4,city(rank(3,13.5,12),11.5),9,city(rank(6,18,16),13.5),14,city(20,16.5)),'city','town');
-  /* names.js shows this one, once it knows which names are in its own list. */
-  base('state0','symbol','place',soft,{minzoom:3,maxzoom:9,filter:cls('state','province'),layout:{...wide('uppercase',.1),visibility:'none','text-field':['step',['zoom'],['case',['<=',['coalesce',['get','rank'],9],4],nm,''],5.5,nm],'text-size':zs(3,10,8,15),'symbol-sort-key':['coalesce',['get','rank'],9]}});
+  /* This one stays empty until names.js knows which names are in its own list. */
+  base('state0','symbol','place',soft,{minzoom:3,maxzoom:9,filter:no,layout:{...wide('uppercase',.1),'text-field':['step',['zoom'],['case',['<=',['coalesce',['get','rank'],9],4],nm,''],5.5,nm],'text-size':zs(3,10,8,15),'symbol-sort-key':['coalesce',['get','rank'],9]}});
   if(!flat&&own)L.push({id:'state',type:'symbol',source:'names',minzoom:3,maxzoom:10,filter:['all',['<',['get','l'],3],['>=',['zoom'],['get','z']]],layout:{...wide('uppercase',.1),'text-field':['get','n'],'text-size':zs(3,['match',['get','l'],1,10.5,9.5],8,['match',['get','l'],1,16,13.5]),'symbol-sort-key':['+',['*',10,['get','l']],['get','z']]},paint:soft});
   base('country','symbol','place',{...T,'text-halo-width':1.6},{maxzoom:7,filter:cls('country'),layout:{...wide('uppercase',.14),'text-field':nm,'text-size':zs(3,rank(2,13,10),6,rank(2,19,14)),'symbol-sort-key':['coalesce',['get','rank'],9]}});
   L.push({id:'heat',type:'circle',source:'heat',paint:{'circle-color':'#ff922b','circle-radius':['interpolate',['linear'],['zoom'],4,1.6,9,4,14,9],'circle-stroke-color':'#7a2e00','circle-stroke-width':['interpolate',['linear'],['zoom'],5,0,9,1.2]}},
