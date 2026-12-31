@@ -88,6 +88,9 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     @JavascriptInterface public void del(String k){ db.del(k); }
     @JavascriptInterface public String keys(String p){ return db.keys(p); }
     @JavascriptInterface public boolean online(){ return Net.online(MainActivity.this); }
+    /** For the data saver: the speed Android expects, whether the connection is paid by use, and whether Android's own Data Saver is on. */
+    @JavascriptInterface public String net(){ android.net.ConnectivityManager m=(android.net.ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE); android.net.Network n=m.getActiveNetwork(); android.net.NetworkCapabilities k=n==null?null:m.getNetworkCapabilities(n);
+      return "{\"kbps\":"+(k==null?0:k.getLinkDownstreamBandwidthKbps())+",\"metered\":"+m.isActiveNetworkMetered()+",\"saver\":"+(m.getRestrictBackgroundStatus()==android.net.ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED)+"}"; }
     @JavascriptInterface public String space(){ return db.mapBytes(MainActivity.this)+","+getFilesDir().getUsableSpace(); }
     @JavascriptInterface public void fetch(final int id,final String url){ net.execute(new Runnable(){ public void run(){
       int c=200; try{ results.put(id,Net.get(url,120000,90<<20)); }catch(Net.Http e){ c=e.code; }catch(Throwable e){ c=0; }
