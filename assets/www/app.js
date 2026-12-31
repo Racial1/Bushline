@@ -28,7 +28,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* ---- map ---- */
 let gapT;const gaps=new Set,gone=new Set,kept=new Set,under=t=>{let[s,z,x,y]=t.split('/');for(z=+z,x=+x,y=+y;z>11;){z--;x>>=1;y>>=1;if(kept.has(`${s}/${z}/${x}/${y}`))return true}return false};
 /* `gone` holds pictures the server itself said it doesn't have. A missing tile says 404 so that the map falls back to a coarser saved one. */
-const tile=async(p,ac)=>{const k=p.url.split('://')[1];let d=null;try{const r=await fetch('/tile/'+k,{signal:ac.signal});if(r.ok)d=await r.arrayBuffer();else if(r.status===404&&N.online())gone.add(k)}catch(e){if(ac.signal.aborted)throw e}if(!d){gaps.add(k);clearTimeout(gapT);gapT=setTimeout(gapNote,250);throw Object.assign(Error('Tile not saved'),{status:404})}gaps.delete(k);if(/^(base|ustopo)/.test(k))kept.add(k);return{data:d}};maplibregl.addProtocol('bl',tile);
+const tile=async(p,ac)=>{const k=p.url.split('://')[1];let d=null;const on=N.online();try{const r=await fetch('/tile/'+k,{signal:ac.signal});if(r.ok)d=await r.arrayBuffer();else if(r.status===404&&on)gone.add(k)}catch(e){if(ac.signal.aborted)throw e}if(!d){gaps.add(k);clearTimeout(gapT);gapT=setTimeout(gapNote,250);throw Object.assign(Error('Tile not saved'),{status:404})}gaps.delete(k);gone.delete(k);if(/^(base|ustopo)/.test(k))kept.add(k);return{data:d}};maplibregl.addProtocol('bl',tile);
 /* The US photos are plain white past the border. Those blocks are made see-through so the satellite image under them shows. */
 const unwhite=async data=>{try{const i=await createImageBitmap(new Blob([data])),n=i.width,c=new OffscreenCanvas(n,n),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0);i.close();const o=g.getImageData(0,0,n,n),d=new Uint32Array(o.data.buffer);let hit=0;
   for(let y=0;y<n;y+=8)next:for(let x=0;x<n;x+=8){for(let j=y;j<y+8;j++)for(let q=j*n+x,e=q+8;q<e;q++)if(d[q]!==0xffffffff)continue next;hit++;for(let j=y;j<y+8;j++)d.fill(0,j*n+x,j*n+x+8)}
@@ -56,7 +56,7 @@ const sky={load:()=>sky.p=sky.p||(async()=>{const b=await(await fetch('/sky.bin'
 maplibregl.addProtocol('sky',async p=>{const s=await sky.load(),t=s.ix[p.url.slice(6)];return{data:t?s.b.slice(s.at+t[0],s.at+t[0]+t[1]):s.none.slice(0)}});
 let map;const src=(id,f)=>{const s=map.getSource(id);if(s)s.setData(FCol(f))};
 function dress(){return mapStyle({theme:S.theme,contours:S.contours&&S.theme!=='ustopo'&&contURL(),unit:imp('H')?'ft':'m',text:+S.text,slope:S.slope,lidar:S.lidar,sky:S.sky})}
-function restyle(){document.body.className=S.theme;map.setStyle(dress(),{diff:false});map.once('style.load',ready);
+function restyle(){gone.clear();document.body.className=S.theme;map.setStyle(dress(),{diff:false});map.once('style.load',ready);
   credit()}
 /* OpenStreetMap asks for its credit in plain view on the map, linked to its licence, with a way to report map mistakes. */
 function credit(){const t='Terrain: Mapzen, NRCan, USGS';if(S.theme==='ustopo')return $('#attr').textContent='Map: USGS The National Map · Trails: © OpenStreetMap contributors · '+t;if(S.theme==='osm')return $('#attr').innerHTML=`<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://www.openstreetmap.org/fixthemap">Report a map issue</a> · ${t}`;
@@ -72,7 +72,9 @@ function gapNote(){if(flat())return osm.note();const z=Math.min(14,Math.floor(ma
     if(g&&(!sheet.id||sheet.id==='route')&&!nav.on){h.hidden=false;h.dataset.g=1;h.textContent='Map not saved here. Lakes and roads may be missing.'}else if(h.dataset.g){delete h.dataset.g;h.hidden=true}}
 /* The picture styles. OpenStreetMap is online only: its servers don't allow saving areas. The US topo map can be saved, and past the US it has no close-up pictures. When a picture is missing, one tap goes back to Topo, and it is asked for again once there is signal. */
 const osm={wait:0,
-  note(){const h=$('#hint'),b=map.getBounds(),us=S.theme==='ustopo',z=Math.max(0,Math.min(us?16:19,Math.round(map.getZoom()+1))),v=[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()],far=us&&z>12&&!C.photoHere('ustopo',v),miss=far?[]:C.tilesFor(v,z,z).map(t=>S.theme+'/'+t).filter(t=>gaps.has(t)&&!(us&&under(t))),out=far||miss.length,none=us&&!far&&out&&miss.every(t=>gone.has(t));
+  note(){const h=$('#hint'),b=map.getBounds(),us=S.theme==='ustopo',z=Math.max(0,Math.min(us?16:19,Math.round(map.getZoom()+1))),v=[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()],gap=C.tilesFor(v,z,z).map(t=>S.theme+'/'+t).filter(t=>gaps.has(t)),miss=us?gap.filter(t=>!under(t)):gap,far=!miss.length&&us&&z>12&&gap.length&&!C.photoHere('ustopo',v),out=far||miss.length,none=us&&!far&&out&&miss.every(t=>gone.has(t));
+    /* Past the US the coarser picture is asked for only after the close-up one fails, so wait until everything has been tried. The map's idle event calls this again. */
+    if(us&&out&&!map.areTilesLoaded())return;
     if(!out){osm.wait=0;clearTimeout(osm.t);osm.t=0;if(h.dataset.g){delete h.dataset.g;h.hidden=true}return}
     const on=N.online();if(!sheet.id||sheet.id==='route'){h.hidden=false;h.dataset.g='osm';h.textContent=(far?'Up close, the US topo map only covers the US.':none?'The US topo map has no picture here.':us?on?'The US topo map isn\'t loading here.':'US topo map not saved here.':on?'The OpenStreetMap picture isn\'t loading.':'No signal. The OpenStreetMap style needs a connection.')+' Tap here for Topo.'}
     if(far||none){clearTimeout(osm.t);osm.t=0;return}
@@ -156,7 +158,7 @@ $('#x').onclick=close;
     if(e.type==='pointerup'&&a==='x'&&i>=0&&(Math.abs(dx)>90||Math.abs(dx)*v>450)&&TABS[i-Math.sign(dx)])return $(`#tabs [data-s=${TABS[i-Math.sign(dx)]}]`).click();if(bx)move(b,[{transform:bx},{transform:'none'}],280)};
   h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end)})();
 /* Changing the map look: the new colour wipes across, then fades once the map underneath is drawn. */
-function wipe(f){if(calm)return f();const w=$('#wipe'),r=$('#layersB').getBoundingClientRect(),o=`${r.left+24}px ${r.top+24}px`;w.style.background={topo:'#efe9d9',night:'#18211d',sat:'#26331f',osm:'#f2efe9'}[S.theme];w.style.visibility='visible';
+function wipe(f){if(calm)return f();const w=$('#wipe'),r=$('#layersB').getBoundingClientRect(),o=`${r.left+24}px ${r.top+24}px`;w.style.background={topo:'#efe9d9',night:'#18211d',sat:'#26331f',osm:'#f2efe9',ustopo:'#f2efe9'}[S.theme];w.style.visibility='visible';
   move(w,[{clipPath:`circle(0 at ${o})`},{clipPath:`circle(150vmax at ${o})`}],480,{easing:'cubic-bezier(.5,0,.3,1)'}).onfinish=()=>{f();let done=0;const out=()=>{if(done++)return;move(w,[{opacity:1},{opacity:0}],380).onfinish=()=>w.style.visibility='hidden'};map.once('idle',out);setTimeout(out,1500)}}
 /* Centre of the visible part of the map, above an open sheet. */
 const aim=()=>{const r=$('#cross').getBoundingClientRect(),p=map.unproject([r.left+18,r.top+18]);return[p.lng,p.lat]};
@@ -213,7 +215,7 @@ function about(){open('about','About Bushline','<p class="dim">Version '+E(N.ver
 /* ---- offline areas ---- */
 /* What each layer may use: finest zoom, coarsest useful zoom, most tiles in one download, most bytes, and a typical tile size (KB) until real ones are measured.
    Bigger areas step down in detail instead of being refused. 3,000 tiles and 50 MB per download is OpenFreeMap's rule. */
-const RES={base:{z:14,lo:8,n:3000,cap:46e6,kb:z=>({14:12,13:22,12:38,11:52})[z]||62},dem:{z:12,lo:8,n:3000,cap:3e8,kb:()=>95},sat:{z:14,lo:9,n:3000,cap:1.4e8,kb:()=>18},on:{z:17,lo:15,from:13,n:3000,cap:1.4e8,kb:()=>24},qc:{z:17,lo:15,from:13,n:3000,cap:1.4e8,kb:()=>22},us:{z:16,lo:15,from:13,n:3000,cap:1.4e8,kb:()=>30},ustopo:{z:16,lo:12,from:8,n:3000,cap:1.4e8,kb:z=>z>=16?17:z===15?22:28},lidar:{z:15,lo:11,from:10,n:1500,cap:3e8,kb:()=>60}};
+const RES={base:{z:14,lo:8,n:3000,cap:46e6,kb:z=>({14:12,13:22,12:38,11:52})[z]||62},dem:{z:12,lo:8,n:3000,cap:3e8,kb:()=>95},sat:{z:14,lo:9,n:3000,cap:1.4e8,kb:()=>18},on:{z:17,lo:15,from:13,n:3000,cap:1.4e8,kb:()=>24},qc:{z:17,lo:15,from:13,n:3000,cap:1.4e8,kb:()=>22},us:{z:16,lo:15,from:13,n:3000,cap:1.4e8,kb:()=>30},ustopo:{z:16,lo:12,n:3000,cap:1.4e8,kb:z=>z>=16?17:z===15?22:28},lidar:{z:15,lo:11,from:10,n:1500,cap:3e8,kb:()=>60}};
 const mb=x=>x<1e6?'under 1 MB':x<995e6?Math.round(x/1e6)+' MB':(x/1e9).toFixed(1)+' GB';
 const offline={opt:{base:1,trails:1,land:1,dem:1,sat:0,on:0,qc:0,us:0,ustopo:0,lidar:0},ratio:{},busy:false,stop:false,
   bounds(){const r=map.getContainer().getBoundingClientRect(),a=map.unproject([S.left?70:14,72]),b=map.unproject([r.width-(S.left?14:70),Math.max(190,sheet.top()-14)]);return[a.lng,b.lat,b.lng,a.lat].map(v=>+v.toFixed(5))},
@@ -240,7 +242,7 @@ const offline={opt:{base:1,trails:1,land:1,dem:1,sat:0,on:0,qc:0,us:0,ustopo:0,l
      `<input class="f" id="an" maxlength="60" placeholder="Name, for example Bancroft weekend"><div class="foot"><p id="est"></p><button class="btn a" id="go">Download</button></div><h3>Saved areas (${mb(u)} used)</h3>`+(as.map(a=>`<button class="li" data-a="${a.id}"><div>${E(a.name)}<small>${date(a.t)}${a.miss&&a.miss.length?' · incomplete':''}</small></div>›</button>`).join('')||'<p class="dim">None yet. Move the map until the orange box covers where you\'re going, then tap Download.</p>'));
     b.onchange=e=>{if(e.target.dataset.k){o[e.target.dataset.k]=e.target.checked?1:0;offline.est()}};$('#rg').onclick=()=>regions.show();
     $('#go').onclick=()=>{const p=offline.p,opt={},z={};for(const k in o){opt[k]=o[k]&&p[k]&&!(RES[k]&&p[k].none)?1:0;if(RES[k]&&opt[k])z[k]=p[k].z}offline.run({id:uid(),name:$('#an').value.trim()||'Area '+date(Date.now()),b:offline.b,opt,z})};
-    if(S.theme==='osm')$('#rg').after(el('<p class="dim">The OpenStreetMap style can\'t be saved. What you save here shows in Topo, Night and Satellite.</p>'));
+    if(S.theme==='osm')$('#rg').after(el('<p class="dim">The OpenStreetMap style can\'t be saved. What you save here shows in the other styles.</p>'));
     b.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>offline.area(as.find(a=>a.id===x.dataset.a)));offline.box()},
   /* An area is a box, or with a.r a strip along that route. */
   list(a,s){const z0=RES[s].from||0,z1=a.z&&a.z[s]||RES[s].z,l=a.r?C.tilesAlong(C.boxesAlong(a.r,a.w||strip.W),z0,z1):C.tilesFor(a.b,z0,z1),p=C.PHOTOS[s];return p&&p.cut?l.filter(t=>C.cutTile(p.cut,...t.split('/').map(Number)).at):l},

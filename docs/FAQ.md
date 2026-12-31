@@ -82,9 +82,9 @@
 
 **Why can't the OpenStreetMap style be saved or changed?** Its pictures come from OpenStreetMap's own servers, which are paid for by donations and don't allow saving areas for offline use. Each one is a flat picture with its roads and names already drawn in, so the switches for those parts are greyed out. Trails and overlays still work on top. With no signal, a message offers a switch to Topo.
 
-**What is the US topo style?** The US Geological Survey's own topographic map, with its contour lines in feet. It can be saved under **Offline**. Zoomed out it reaches into Canada and Mexico, but close up it stops at about the US border, and a message offers a switch to Topo.
+**What is the US topo style?** The US Geological Survey's own topographic map, with its contour lines in feet. It can be saved under **Offline**, but **Save map along route** doesn't include it. Zoomed out it reaches into Canada and Mexico, but close up it stops at about the US border, and a message offers a switch to Topo.
 
-**How exact are the contour lines?** Up close there is one every 5 m, or 20 ft. Against laser surveys at seven test sites in Ontario and the US, the heights behind them were typically 1 to 3 m off, and 3 to 8 m in the worst tenth. The overall shape of a hill is right, but a small ledge or ditch can be missing.
+**How exact are the contour lines?** Up close there is one every 5 m, or 20 ft. Against government survey heights at seven test sites in Ontario and the US, the heights behind them were typically 1 to 3 m off, and 3 to 8 m in the worst tenth. The overall shape of a hill is right, but a small ledge or ditch can be missing.
 
 **What does it depend on?** Free outside services: GitHub, OpenStreetMap, OpenFreeMap, Overpass, terrain tiles on AWS, EOX, Natural Resources Canada, Open-Meteo, and Ontario, Quebec and US government servers. Any of them could change or stop. Maps already saved on the phone would keep working.
 
