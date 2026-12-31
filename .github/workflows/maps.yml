@@ -1,0 +1,94 @@
+name: Build background maps
+# Run by hand. Draws the roads, lakes and names of a region from OpenStreetMap and puts them on the "maps" release as one file per region.
+on:
+  workflow_dispatch:
+    inputs:
+      regions:
+        description: 'Regions, separated by spaces: ontario, utah, canada...'
+        default: ontario
+        required: true
+permissions:
+  contents: write
+concurrency: maps
+env:
+  PLANETILER_VERSION: v0.12.0
+  PLANETILER_SHA256: ac28bc89eeca0067519fcb98996a6b4ed662e1c0cd3afdb2952e7174c19f6352
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      regions: ${{ steps.p.outputs.regions }}
+      month: ${{ steps.p.outputs.month }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        env:
+          WANT: ${{ inputs.regions }}
+        run: |
+          read -ra W <<< "${WANT:-ontario}"
+          echo "regions=$(python3 packer/regions.py "${W[@]}")" >> "$GITHUB_OUTPUT"
+          echo "month=$(date +%Y-%m)" >> "$GITHUB_OUTPUT"
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release view maps -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create maps -R "$GITHUB_REPOSITORY" --title "Background maps" --notes "Files for the Map picture option of a region. © OpenMapTiles © OpenStreetMap contributors (ODbL), see DATA.md." --prerelease --latest=false
+  build:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 2   # polite to the free map servers
+      matrix:
+        region: ${{ fromJSON(needs.plan.outputs.regions) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - run: pip install osmium numpy   # build_pack.py, which does the downloading, needs them
+      - run: |
+          curl -fsSL --retry 5 -o planetiler.jar "https://github.com/onthegomap/planetiler/releases/download/$PLANETILER_VERSION/planetiler.jar"
+          echo "$PLANETILER_SHA256  planetiler.jar" | sha256sum -c
+      - uses: actions/cache@v4   # sea, lake lines and small-scale map, about 1 GB, the same for every region
+        with:
+          path: work/data/sources
+          key: map-sources-${{ needs.plan.outputs.month }}
+      - env:
+          REGION: ${{ matrix.region }}
+          PLANETILER: planetiler.jar
+          BL_OUT: out
+        run: |
+          df -h .
+          python packer/build_map.py work "$REGION"
+          df -h .
+      - env:
+          REGION: ${{ matrix.region }}
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload maps out/"$REGION"-*.pmtiles -R "$GITHUB_REPOSITORY" --clobber
+      - uses: actions/upload-artifact@v4
+        with:
+          name: info-${{ matrix.region }}
+          path: out/${{ matrix.region }}.json
+  publish:
+    needs: build
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: info
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download maps -R "$GITHUB_REPOSITORY" -p catalog.json -O old.json || true
+          python3 packer/catalog.py info old.json catalog.json
+          gh release upload maps catalog.json -R "$GITHUB_REPOSITORY" --clobber
+          # Old files go only after the new list is up
+          gh release view maps -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' > have.txt
+          python3 -c "import json;keep={r['file'] for r in json.load(open('catalog.json'))['regions']}|{'catalog.json'};print('\n'.join(n for n in open('have.txt').read().split() if n not in keep))" > drop.txt
+          while read -r n; do [ -z "$n" ] || gh release delete-asset maps "$n" -R "$GITHUB_REPOSITORY" -y; done < drop.txt

@@ -26,6 +26,8 @@
 
 **Are PAD-US, USGS or NOAA used?** PAD-US is not. USGS elevation and NOAA sea floor data are included in the terrain tiles. The US aerial photos come from USGS. US public land shading comes from the Bureau of Land Management's national map, which also covers other agencies' land.
 
+**Why does the map still load inside a downloaded region?** A region holds trails, camps and search. The roads, lakes and names underneath are its **Map picture**, a separate and larger download offered with the region or later from its page. Hills and satellite are never part of it. They are saved for a trip area on the **Offline** screen. On a region's border, the last few kilometres of the picture can be cut off.
+
 **How is it kept up to date?** Region files are set to rebuild monthly, and **Offline > Trail regions > Update** fetches the new copy. Regions over three months old are flagged. A new copy date does not mean the trail was rechecked.
 
 ## Fixing a trail
