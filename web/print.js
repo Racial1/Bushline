@@ -48,15 +48,15 @@ const print={o:{paper:'letter',turn:'land',scale:'fit',grid:true,key:true,list:t
   /* 120 map pixels to the inch keeps names at about 7.5 points, and each is drawn twice as sharp. */
   async draw(f){const{mw,mh}=print.size(),W=Math.round(mw/25.4*120),H=Math.round(mh/25.4*120),st=await print.look(f);delete st.terrain;st.sources.box.data=FCol([]);if(st.sources.avy)st.sources.avy.data=FCol([]); // a rating runs out within days, and paper can't take it back
    
-    for(const k of['sat','nasa',...Object.keys(C.PHOTOS)])if(st.sources[k])st.sources[k].tileSize/=2; // photos twice as fine as on screen. The OpenStreetMap style stays as it is, to go easy on its servers.
+    for(const k of['sat','nasa',...Object.keys(C.PHOTOS)])if(st.sources[k])st.sources[k].tileSize=((C.PHOTOS[k]||{}).px||256)/2; // photos twice as fine as on screen. The OpenStreetMap style stays as it is, to go easy on its servers.
     for(const l of st.layers){if(l.type==='raster')l.paint={...l.paint,'raster-fade-duration':0};if(l.type==='symbol'&&l.minzoom)l.minzoom-=.7} // paper has room for names a little sooner
-    const e=el(`<div style="position:fixed;left:-99999px;top:0;width:${W}px;height:${H}px"></div>`);document.body.append(e);let m,gaps=0;
+    const e=el(`<div style="position:fixed;left:-99999px;top:0;width:${W}px;height:${H}px"></div>`);document.body.append(e);let m,gaps=0;tidy.patient=true;
     try{m=new maplibregl.Map({container:e,style:st,center:f.mid,zoom:Math.log2(W/(512*f.w)),interactive:false,attributionControl:false,fadeDuration:0,pixelRatio:2,maxCanvasSize:[8192,8192],minZoom:0,maxZoom:22,canvasContextAttributes:{preserveDrawingBuffer:true}});m.on('error',x=>{if(x.sourceId)gaps++});
       const pics=Promise.all(ICONS.map(k=>new Promise(ok=>{const i=new Image(60,60);i.onload=()=>{m.hasImage(k)||m.addImage(k,i);ok()};i.onerror=ok;i.src=iconURL(k,1)})));await pics;
       /* A missing tile doesn't make the map draw again, so its own "finished" signal may never come. It is asked instead. */
       const end=Date.now()+45e3;let calm=0;while(calm<2&&Date.now()<end){await sleep(300);if(m.areTilesLoaded())m.triggerRepaint();await new Promise(ok=>requestAnimationFrame(ok));calm=m.loaded()&&m.areTilesLoaded()?calm+1:0}if(calm<2)gaps++;
       const blob=await new Promise(ok=>m.getCanvas().toBlob(ok,S.theme==='sat'?'image/jpeg':'image/png',.93));if(!blob)throw Error('the picture is too big for this browser');if(print.url)URL.revokeObjectURL(print.url);print.url=URL.createObjectURL(blob);
-      return{url:print.url,W,H,gaps,at:p=>{const q=print.xy(p),o=print.xy(f.mid);return[(q[0]-o[0])/f.w*W+W/2,(q[1]-o[1])/f.w*W+H/2]}}}finally{if(m)m.remove();e.remove()}},
+      return{url:print.url,W,H,gaps,at:p=>{const q=print.xy(p),o=print.xy(f.mid);return[(q[0]-o[0])/f.w*W+W/2,(q[1]-o[1])/f.w*W+H/2]}}}finally{tidy.patient=false;if(m)m.remove();e.remove()}},
 
   /* A round length for the scale bar that takes up to a quarter of the map. */
   bar(f){const{mw}=print.size(),i=imp(),u=i?MI:1e3,max=mw/4e3*f.n/u,k=10**Math.floor(Math.log10(max)),v=[5,2,1].map(x=>x*k).find(x=>x<=max),mm=v*u/f.n*1000;return`<svg width="${mm+16}mm" height="7mm" viewBox="-1 0 ${mm+16} 7">${[0,1,2,3].map(j=>`<rect x="${mm*j/4}" y="1" width="${mm/4}" height="1.6" fill="${j%2?'#fff':'#111'}" stroke="#111" stroke-width=".2"/>`).join('')}<text x="0" y="6" text-anchor="start">0</text><text x="${mm}" y="6" text-anchor="middle">${+v.toPrecision(3)} ${i?'mi':'km'}</text></svg>`},
