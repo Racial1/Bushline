@@ -1,0 +1,69 @@
+'use strict';
+/* What is different on the website: the tabs, the room a computer screen has, and words that only fit a phone.
+   Loaded last. It wraps the app's own screens instead of copying them, so new ones show up here by themselves. */
+(()=>{
+const touch=matchMedia('(pointer:coarse)').matches;
+document.documentElement.classList.toggle('touch',touch);
+
+/* ---- tabs ---- */
+/* Recording needs the phone app, and offline areas are replaced by printing. Their buttons stay in the page, hidden, because the app keeps them up to date. */
+(()=>{const t=$('#tabs'),add=(s,n,d)=>{const b=el(`<button data-s="${s}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg>${n}</button>`);t.append(b)};
+  for(const s of['offline','rec'])t.querySelector(`[data-s=${s}]`).hidden=true;
+  add('print','Print','M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z');add('regions','Regions','M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14');
+  t.append(el('<a id="app" href="https://github.com/Racial1/Bushline/releases/latest" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 3h8a1 1 0 011 1v16a1 1 0 01-1 1H8a1 1 0 01-1-1V4a1 1 0 011-1zM11 18h2"/></svg>Get the app</a>'));
+  TABS.splice(0,TABS.length,'route','mark','saved','print','regions');
+  const mine={print:()=>print.show(),regions:()=>regions.show()};
+  t.addEventListener('click',e=>{const b=e.target.closest('button'),s=b&&b.dataset.s;if(!mine[s])return;e.stopPropagation();sheet.id===s?close():mine[s]()},true)})();
+offline.show=()=>regions.show();
+
+/* ---- layout ---- */
+/* On a wide screen a panel sits beside the map instead of rising from below, so views are fitted next to it. */
+sheet.top=()=>wide()?innerHeight-62:innerHeight-64-$('#sheet').offsetHeight;
+for(const[n,at]of[['fitBounds',1],['easeTo',0]]){const f=maplibregl.Map.prototype[n];maplibregl.Map.prototype[n]=function(...a){const o=a[at];if(wide()&&o&&o.padding&&o.padding.bottom!=null&&this===window.map)a[at]={...o,padding:n==='easeTo'?{top:0,right:0,bottom:0,left:sheet.id?476:0}:{top:40,right:80,bottom:40,left:sheet.id?500:120}};return f.apply(this,a)}}
+{const add=(id,n,t,d)=>{const b=el(`<button id="${id}" aria-label="${n}" title="${n}"><svg viewBox="0 0 24 24"><path d="M5 12h14${d}"/></svg></button>`);b.onclick=()=>map[t]();return b};$('#side').prepend(add('zin','Zoom in','zoomIn','M12 5v14'),add('zout','Zoom out','zoomOut',''))}
+for(const[id,n]of[['compass','Point north'],['layersB','Map layers'],['b3d','3D view'],['loc','My location'],['setB','Settings']])$('#'+id).title=n;
+document.body.append(el('<div id="paper"></div>'));
+
+/* ---- mouse and keyboard ---- */
+/* Right-click is the mouse's long press. */
+$('#map').addEventListener('contextmenu',e=>{e.preventDefault();if(!window.map||touch||e.ctrlKey||['route','mark','measure','print'].includes(sheet.id))return;const p=map.unproject([e.clientX,e.clientY]);detail([p.lng,p.lat],[])});
+{let at=null;addEventListener('mousedown',e=>{if(e.button===2)at=[e.clientX,e.clientY]},true);$('#map').addEventListener('contextmenu',e=>{if(at&&Math.hypot(e.clientX-at[0],e.clientY-at[1])>5){e.preventDefault();e.stopImmediatePropagation()}},true)} // a right drag turns the map
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#pop').hidden)update.hide();else if(sheet.id)close()}else if(e.key==='/'&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();search.show()}});
+
+/* While saving a waypoint, a click brings that spot under the cross. */
+$('#map').addEventListener('click',e=>{if(touch||!window.map||sheet.id!=='mark'||$('#cross').hidden)return;const r=$('#cross').getBoundingClientRect();map.panBy([e.clientX-r.left-18,e.clientY-r.top-18])});
+
+/* ---- screens ---- */
+update.quiet=async()=>{};
+/* Runs after each screen is put together. */
+const extra={saved:b=>b.append(el('<p class="dim">These are kept in this browser, on this computer only. Clearing its data deletes them, so export a copy now and then. To have them on a phone, send yourself the exported file and import it in the app under Saved.</p>')),
+  region:b=>{const h=[...cells.regs].find(r=>r.name===$('#sh h2').textContent);if(h&&!Native.own(h.id))$('#dr').hidden=true},
+  mark:b=>{if(!$('#cross').hidden&&!touch)b.prepend(el('<p class="dim">Click the map to put a spot under the cross.</p>'))},
+  route:b=>{if(!touch&&wide())$('#cross').hidden=true;if(!route.legs.length&&b.querySelector('.dim'))b.querySelector('.dim').textContent=route.via.length?'Now click the next point.':'Click the map to set your start, then each place you want to go through.'}};
+{const f=open;window.open=(id,t,h)=>{const b=f(id,t,h);document.body.classList.add('panel');if(extra[id])extra[id](b);return b};const g=close;window.close=()=>{g();document.body.classList.remove('panel')}}
+/* Under a route: paper and phone instead of offline maps. */
+strip.show=(c,name)=>{const x=$('#al');if(!x||c.length<2)return;const n=name||'Route',tn=name?(strip.r&&strip.r.c===c?strip.r.tn:[]):C.turns(route.legs.flat());x.innerHTML=`<div class="row"><button class="btn" id="pr">Print</button>${name?'':'<button class="btn" id="px">Save as GPX</button>'}</div><p class="dim">To follow it on the trail, open the GPX file in the Bushline app: Saved, then Import GPX.</p>`;
+  $('#pr').onclick=()=>print.show(name?{n,c,tn}:null,true);if($('#px'))$('#px').onclick=()=>N.save(fn(n),C.gpx({routes:[{name:n,c}]}))};
+{const f=showRoute;window.showRoute=r=>{strip.r=r;f(r);print.seen={n:r.name,c:r.c,tn:r.tn||[]}};
+ const t=showTrack;window.showTrack=async m=>{await t(m);const c=showTrack.cur;if(c)print.seen={n:m.name,c:Array.isArray(c[0][0])?c.flat():c,tn:[],trk:1}};
+ const d=route.draw;route.draw=()=>{if(print.seen&&!print.seen.trk)print.seen=null;d()}}
+/* A list that reaches across the continent would read thousands of squares from the site, so distances for trails and camps stop at 200. */
+{const f=range.html;range.html=(id,v,max)=>f(id,v,max||(id==='fr'&&finder.o.w!=='dark'?200:0));const l=finder.lim;finder.lim=()=>finder.o.w==='dark'?l():Math.min(l(),range.m(200))}
+finder.o.from='map';
+/* Where no region reaches, one click asks OpenStreetMap for the trails in the middle of the map. */
+$('#hint').addEventListener('click',()=>{if($('#hint').dataset.load){if(live.busy)return toast('Still loading the last place');const p=map.getCenter().toArray();toast('Loading trails from OpenStreetMap. This can take a minute.');live.go({n:'the middle of the map',p})}});
+
+/* ---- words ---- */
+/* The app's sentences are written for a phone. These are changed as they appear, so new screens are covered too. */
+const say=[[/^Start here: tap Offline.*/,'The trails couldn\'t be loaded. Check your connection and reload the page.'],[/^Tap Offline to save the map.*/,''],[/^No trails here yet\. Tap Offline.*/,'No trails here yet. Click to load them from OpenStreetMap.'],[/^Map not saved here\. Lakes and roads may be missing\./,'Some map pieces haven\'t loaded. Lakes and roads may be missing.'],
+  [/^Trails, camps and search for a whole region, with no signal needed\./,'Regions marked Ready load by themselves as you move the map. For the others, press Get to save the file, then Load from file.'],[/^On phone$/,'Ready'],[/^On this phone$/,'Ready'],[/^Delete from phone$/,'Remove'],[/Trail regions on this phone/,'Trail regions on this website'],
+  [/, and everything named in your downloaded regions \([^)]*\)\. Works with no signal\./,', and every named trail, lake and camp near the middle of the map.'],[/ isn't one of your downloaded regions, so most of its places can't be found here\./,' isn\'t on this website, so most of its places can\'t be found here.'],[/This place may be outside your downloaded regions \([^)]*\)\. It could also be spelled/,'Trails, lakes and camps are found near the middle of the map, so try moving it closer. The name could also be spelled'],[/ isn't one of your downloaded regions\. Get it to have all its trails and camps, also with no signal\./,' isn\'t on this website, but you can open its file.'],[/isn't downloaded$/,'isn\'t on this website'],[/in (your|the) (downloaded|trail) regions/g,'on this website'],
+  [/Save hills for this area to see the climb\./,'The hills didn\'t load, so the climb can\'t be shown.'],[/No hills are saved for this spot/,'The hills for this spot didn\'t load'],[/ Save Hills and contours for this area in the Offline tab while you have signal\./,' Check your connection and try again.'],[/ Save a smaller area in the Offline tab to get finer ones\./,''],
+  [/^(\d+) (regions?) loaded$/,'$1 $2 opened'],[/ Works offline\.$/,''],[/Nothing on this phone fits that\./,'Nothing here fits that.'],[/Nothing on this phone is called/,'Nothing here is called'],[/Results from your phone still work/,'The other results still work'],[/When nothing on this phone fits/,'When nothing here fits'],[/Works with no signal\./,''],[/\b[Oo]n (this|your|the) phone\b/g,'in this browser'],[/on your keyboard /,''],[/in your phone settings/,'in your browser']];
+if(!touch)say.push([/\bTap (?=[a-z])/g,'Click '],[/\b(to|then|or|and|I|you|again,?) tap\b/g,'$1 click'],[/, tap /g,', click '],[/^Tap$/,'Click'],[/\bTap (Add|Update|Reverse|Resume|Offline|Get)\b/g,'Click $1'],[/Tilt with two fingers/,'Tilt by dragging with the right mouse button']);
+/* Names from the map and the person's own notes are left alone. */
+const reword=n=>{const p=n.parentElement;if(!p||/^(TD|H2|TEXTAREA|SCRIPT|STYLE|OUTPUT)$/.test(p.tagName)||p.closest('#paper')||p.matches('.li>div'))return;let t=n.data;if(t.length<5)return;for(const[a,b]of say)t=t.replace(a,b);if(t!==n.data)n.data=t};
+const sweep=n=>{if(n.nodeType===3)return reword(n);if(n.nodeType!==1)return;const w=document.createTreeWalker(n,4);while(w.nextNode())reword(w.currentNode)};
+const tidyHint=()=>{const h=$('#hint'),t=h.textContent;if(!t)h.hidden=true;h.dataset.load='';if(/Click to load them/.test(t))h.dataset.load=1;else delete h.dataset.load};
+new MutationObserver(l=>{let hint=0;for(const m of l){if(m.type==='characterData')reword(m.target);else m.addedNodes.forEach(sweep);if(m.target.id==='hint'||m.target.parentElement&&m.target.parentElement.id==='hint')hint=1}if(hint)tidyHint()}).observe(document.body,{childList:true,subtree:true,characterData:true});
+})();

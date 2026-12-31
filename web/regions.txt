@@ -1,0 +1,8 @@
+# Trail regions that go on the website, most wanted first. web/build.py takes them in this order until the size limit is reached,
+# because GitHub allows a site 1 GB. The rest stay reachable: the site offers the file, and loads trails around a spot from OpenStreetMap.
+ontario quebec british-columbia alberta saskatchewan manitoba new-brunswick nova-scotia prince-edward-island newfoundland-and-labrador yukon northwest-territories nunavut
+utah colorado arizona california nevada idaho montana wyoming new-mexico oregon washington alaska
+michigan minnesota wisconsin new-york pennsylvania maine new-hampshire vermont west-virginia tennessee kentucky arkansas virginia north-carolina georgia
+new-zealand south-dakota north-dakota missouri alabama south-carolina oklahoma nebraska kansas hawaii
+massachusetts connecticut rhode-island delaware maryland new-jersey district-of-columbia ohio indiana illinois iowa louisiana mississippi florida texas
+australia mexico puerto-rico us-virgin-islands
