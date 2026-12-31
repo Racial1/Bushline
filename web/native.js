@@ -63,18 +63,20 @@ const until=(p,s)=>s?Promise.race([p,new Promise((_,no)=>{const f=()=>no(new DOM
 /* Photos and hills hardly ever change, but most servers let a browser keep them for a day only. Those that may be saved for offline use are kept here for a month instead. The rest (OpenStreetMap, OpenFreeMap, Switzerland, and NASA's recent images, which are filled in over the day) stay with the browser's own rules.
    A browser short of space can throw out everything a site has, waypoints too, so this never takes more than a tenth of what it offers. */
 const shelf={DAYS:30,MAX:3e8,n:0,may:s=>/^(sat|dem|weld|ustopo)$/.test(s)||!!Core.PHOTOS[s]&&!Core.PHOTOS[s].web,
-  open:()=>shelf.p=shelf.p||(window.caches?caches.open('photos'):Promise.reject()).catch(()=>null),
-  async get(u){try{const c=await shelf.open(),r=c&&await c.match(u);return r?{r,old:!(Date.now()-r.headers.get('x-kept')<shelf.DAYS*864e5)}:null}catch(e){return null}},
-  async put(u,b,type){try{const c=await shelf.open();if(!c)return;await c.put(u,new Response(b,{headers:{'x-kept':Date.now(),'Content-Type':type||'image/jpeg'}}));if(shelf.n++%200===0)await shelf.trim(c)}catch(e){}},
+  /* Looking in the store takes a moment, so what is in it is remembered, and a photo it doesn't have is asked for straight away. */
+  has:null,open:()=>shelf.p=shelf.p||(window.caches?caches.open('photos'):Promise.reject()).then(async c=>{shelf.has=new Set((await c.keys()).map(q=>q.url));return c}).catch(()=>{shelf.has=new Set;return null}),
+  async get(u){if(shelf.has&&!shelf.has.has(new URL(u).href))return null;try{const c=await shelf.open(),r=c&&await c.match(u);return r?{r,old:!(Date.now()-r.headers.get('x-kept')<shelf.DAYS*864e5)}:null}catch(e){return null}},
+  async put(u,r){try{const c=await shelf.open(),b=await r.blob();if(!c)return;await c.put(u,new Response(b,{headers:{'x-kept':Date.now(),'Content-Type':b.type}}));shelf.has.add(new URL(u).href);if(shelf.n++%200===0)await shelf.trim(c)}catch(e){}},
   /* The longest kept go first. Browsers don't tell the size of each, so it is worked out from a few dozen spread over them all. */
-  async trim(c){const e=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():{},k=await c.keys();if(!k.length)return;let sum=0,n=0;for(let i=0;i<k.length;i+=Math.ceil(k.length/40)){const r=await c.match(k[i]);if(r){sum+=(await r.arrayBuffer()).byteLength;n++}}const max=Math.floor(Math.min(shelf.MAX,(e.quota||2e9)*.1)/Math.max(1,sum/Math.max(1,n)));if(k.length>max)for(const q of k.slice(0,k.length-Math.floor(max*.9)))await c.delete(q)}};
+  async trim(c){const e=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():{},k=await c.keys();if(!k.length)return;let sum=0,n=0;for(let i=0;i<k.length;i+=Math.ceil(k.length/40)){const r=await c.match(k[i]);if(r){sum+=(await r.arrayBuffer()).byteLength;n++}}const max=Math.floor(Math.min(shelf.MAX,(e.quota||2e9)*.1)/Math.max(1,sum/Math.max(1,n)));if(k.length>max)for(const q of k.slice(0,k.length-Math.floor(max*.9))){shelf.has.delete(q.url);await c.delete(q)}}};
+shelf.open();
 const tile=async(s,z,x,y,o,fresh)=>{let u;if(s==='base')u=await until(planet(),o&&o.signal);else if(s==='osm')u='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
   else if(s==='lidar')u=LIDAR+box(z,x,y);
   else if(/^nasa-[LS]-\d{4}-\d\d-\d\d$/.test(s))u=`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/HLS_${s[5]}30_Nadir_BRDF_Adjusted_Reflectance/default/${s.slice(7)}/GoogleMapsCompatible_Level12/{z}/{y}/{x}.png`;
   else u=SITE.tiles[s];if(!u)return none();
   u=u.replace('{box}',box(z,x,y)).replace('{z}',z).replace('{x}',x).replace('{y}',y);const may=shelf.may(s),had=may&&!fresh?await shelf.get(u):null;if(had&&!had.old)return had.r;
   let r;try{r=await web(u,{signal:limit(o&&o.signal),...(fresh?{cache:'no-cache'}:{}),...(o&&o.priority?{priority:o.priority}:{})})}catch(e){if(had&&!(o&&o.signal&&o.signal.aborted))return had.r;throw e}
-  if(may&&r.status===200&&/image/.test(r.headers.get('Content-Type'))){const b=await r.arrayBuffer();shelf.put(u,b.slice(0),r.headers.get('Content-Type'));return new Response(b,{headers:{'Content-Type':r.headers.get('Content-Type')}})}if(had&&r.status>=500)return had.r;if(r.status===404||r.status===204)return s==='base'?new Response(new ArrayBuffer(0)):none();
+  if(may&&r.status===200&&/image/.test(r.headers.get('Content-Type'))){shelf.put(u,r.clone());return r}if(had&&r.status>=500)return had.r;if(r.status===404||r.status===204)return s==='base'?new Response(new ArrayBuffer(0)):none();
   return r.ok&&(!/f=image|lidar|elevation-hrdem/.test(u)||/image/.test(r.headers.get('Content-Type')))?r:none(r.status<400?502:r.status)};
 
 /* ---- the addresses the screens ask for ---- */
