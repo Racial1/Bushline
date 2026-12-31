@@ -66,7 +66,7 @@ To try it, build it and serve the folder with any web server that supports range
 python3 web/build.py out/site --repo owner/repo --regions https://github.com/owner/repo/releases/download/trails
 ```
 
-**Publishing:** turn on **Settings > Pages > Source: GitHub Actions** once, then run the **Publish website** workflow in the Actions tab. After that it also runs by itself after each new app version and each rebuild of the trail regions. Until Pages is on, those runs do nothing.
+**Publishing:** turn on **Settings > Pages > Source: GitHub Actions** once, then run the **Publish website** workflow in the Actions tab. After that it also runs by itself after each new app version and each rebuild of the trail regions. Until that first run by hand has worked, those runs do nothing.
 
 **Limits:** GitHub allows a site 1 GB in size and about 100 GB of traffic a month. The build stops adding regions at 900 MB, in the order of `web/regions.txt`. For the rest, the site offers the region file, which people can open from their computer, and loads trails around a spot from OpenStreetMap when asked.
 

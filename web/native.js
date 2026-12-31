@@ -15,10 +15,12 @@ const ready=(async()=>{try{const r=indexedDB.open('bushline',1);r.onupgradeneede
 const lost=()=>{if(told)return;told=true;if(window.toast)toast('This browser isn\'t keeping what you save. Export it before you close the page.')};
 /* Other open tabs hear about changes, so an old list there doesn't hide or bring back something. */
 const others=window.BroadcastChannel?new BroadcastChannel('bushline'):null;if(others)others.onmessage=e=>{const[k,on]=e.data;on?names.add(k):names.delete(k)};
-const keep=(k,v)=>{const own=/^(wp|rte|trk|rep)\//.test(k);if(v==null){names.delete(k);mem.delete(k)}else{names.add(k);mem.set(k,v)}if(!db)return own&&lost();
+/* What the person wrote themselves, so that site.js never changes a word of it. */
+const note=(k,v)=>{if(/^(wp|rte|trk|rep|area)\//.test(k)&&v)try{const o=JSON.parse(v);for(const t of[o.name,o.note,o.n])if(typeof t==='string'&&t.length>4)act.mine.add(t)}catch(e){}return v};
+const keep=(k,v)=>{note(k,v);const own=/^(wp|rte|trk|rep)\//.test(k);if(v==null){names.delete(k);mem.delete(k)}else{names.add(k);mem.set(k,v)}if(!db)return own&&lost();
   try{const t=db.transaction('kv','readwrite');v==null?t.objectStore('kv').delete(k):t.objectStore('kv').put(v,k);t.oncomplete=()=>{if(mem.get(k)===v)mem.delete(k);if(others)others.postMessage([k,v!=null])};t.onabort=lost}catch(e){lost()}
   if(own&&!keep.asked&&navigator.storage&&navigator.storage.persist){keep.asked=1;navigator.storage.persist().catch(()=>{})}};
-const kv=async k=>{await ready;if(mem.has(k))return mem.get(k);return db&&names.has(k)?ask(store('kv').get(k)).catch(()=>null):null};
+const kv=async k=>{await ready;return note(k,mem.has(k)?mem.get(k):db&&names.has(k)?await ask(store('kv').get(k)).catch(()=>null):null)};
 
 /* ---- trail regions: read a square at a time out of the .blp files on this site, or out of one opened from the computer ---- */
 const unzip=async b=>new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
@@ -26,12 +28,14 @@ const unzip=async b=>new Response(new Blob([b]).stream().pipeThrough(new Decompr
 const part=async(u,at,n)=>{const r=await web(u,{headers:{Range:`bytes=${at}-${at+n-1}`}});if(r.status!==206){if(r.body)r.body.cancel();throw Error('No part of '+u)}const b=await r.arrayBuffer();if(b.byteLength!==n)throw Error('Short answer');return b};
 async function head(f){const b=await f.slice(0,8).arrayBuffer(),v=new DataView(b);if(b.byteLength<8||v.getUint32(0)!==0x424C5033)throw Error('not a trail region');const n=v.getUint32(4);if(!n||n>5e7||n>f.size)throw Error('damaged');
   const h=JSON.parse(await unzip(await f.slice(8,8+n).arrayBuffer()));if(!/^[a-z0-9-]{1,40}$/.test(h.id)||8+n+h.names[0]+h.names[1]!==f.size)throw Error('incomplete');
-  return{...h,bytes:f.size,read:(at,l)=>f.slice(8+n+at,8+n+at+l).arrayBuffer()}}
+  const t=v=>String(v).slice(0,80);if(!/^\d{4}-\d\d-\d\d$/.test(h.date)||!Array.isArray(h.bbox)||h.bbox.length!==4||!h.bbox.every(Number.isFinite))throw Error('damaged'); // some of these go into the page as they are
+  return{...h,name:t(h.name),country:t(h.country),ways:+h.ways||0,who:(h.who||[]).map(t),missing:(h.missing||[]).map(t),bytes:f.size,read:(at,l)=>f.slice(8+n+at,8+n+at+l).arrayBuffer()}}
 let hosted=null;
 const site=()=>hosted=hosted||web(BASE+'packs.json').then(async r=>{if(!r.ok)throw Error('HTTP '+r.status);return new Map((await r.json()).map(({base,file,...p})=>[p.id,{...p,read:(at,n)=>part(BASE+'trails/'+file,base+at,n)}]))}).catch(()=>{hosted=null;return new Map});
-/* A file opened from the computer wins over the site's copy of the same region. */
-const packs=async()=>{await ready;return new Map([...await site(),...local])};
-let gapAt=0;const gap=()=>{setTimeout(()=>{try{cells.key=''}catch(e){}},50);if(Date.now()-gapAt>8e3){gapAt=Date.now();toast('Some trails couldn\'t be loaded. Move the map to try again, or reload the page.')}};
+/* A region opened from the computer is used unless the site has a newer copy: old closures shouldn't win. */
+const packs=async()=>{await ready;const s=await site();return new Map([...s,...[...local].filter(([id,p])=>!s.has(id)||p.date>=s.get(id).date)])};
+let gapAt=0;/* site.js sees `missed` and has the squares asked for again the next time the map moves. */
+const gap=()=>{act.missed=true;if(Date.now()-gapAt>8e3){gapAt=Date.now();toast('Some trails couldn\'t be loaded. Move the map to try again, or reload the page.')}};
 const cell=async id=>{const o=[],own=await kv('cell/'+id);if(own)o.push(`{"id":"","c":${own}}`);
   try{o.push(...await Promise.all([...(await packs()).values()].filter(p=>p.cells[id]).map(async p=>`{"id":"${p.id}","c":${await unzip(await p.read(...p.cells[id]))}}`)))}catch(e){gap();return none()}
   return o.length?json('['+o.join()+']'):none()};
@@ -71,13 +75,13 @@ window.fetch=async(u,o)=>{let p=String(u.url||u);if(p.startsWith(location.origin
 
 /* ---- actions ---- */
 const got=(id,c,v)=>{if(v!=null)results.set(id,v);nat.got(id,c)};
-const give=(blob,name)=>{const a=document.createElement('a');a.href=typeof blob==='string'?blob:URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();if(typeof blob!=='string')setTimeout(()=>URL.revokeObjectURL(a.href),6e4)};
+const give=(blob,name)=>{const a=document.createElement('a');a.href=typeof blob==='string'?blob:URL.createObjectURL(blob);a.download=name;if(typeof blob==='string')a.target='_blank';document.body.append(a);a.click();a.remove();if(typeof blob!=='string')setTimeout(()=>URL.revokeObjectURL(a.href),6e4)};
 let loc='denied',watch=0,room=[0,0];
 const follow=ok=>{if(watch||!navigator.geolocation)return;watch=navigator.geolocation.watchPosition(g=>{const c=g.coords;loc='ok';nat.loc(c.longitude,c.latitude,c.altitude,c.speed||0,c.heading,c.accuracy,g.timestamp,false);if(ok){ok();ok=null}},
   e=>{if(e.code===1){loc='denied';navigator.geolocation.clearWatch(watch);watch=0}if(ok)toast(e.code===1?'Your browser isn\'t sharing your location with this page.':'Your browser couldn\'t work out where you are.')},{enableHighAccuracy:true,maximumAge:3e4,timeout:3e4})};
 if(navigator.permissions)navigator.permissions.query({name:'geolocation'}).then(p=>{if(p.state==='granted'){loc='ok';addEventListener('load',()=>follow())}}).catch(()=>{});
 const measureRoom=()=>navigator.storage&&navigator.storage.estimate&&navigator.storage.estimate().then(e=>room=[e.usage||0,(e.quota||0)-(e.usage||0)]).catch(()=>{});measureRoom();
-const act={put:(k,v)=>keep(k,v),del:k=>keep(k,null),keys:p=>JSON.stringify([...names].filter(k=>k.startsWith(p)).sort()),online:()=>navigator.onLine!==false,space:()=>room.join(),version:()=>SITE.version,country:()=>'',
+const act={mine:new Set,missed:false,put:(k,v)=>keep(k,v),del:k=>keep(k,null),keys:p=>JSON.stringify([...names].filter(k=>k.startsWith(p)).sort()),online:()=>navigator.onLine!==false,space:()=>room.join(),version:()=>SITE.version,country:()=>'',
   /* The list of regions is on this site, because GitHub's download server doesn't answer web pages. */
   async fetch(id,u){if(/\/releases\/download\/trails\/catalog\.json$/.test(u))u=BASE+'catalog.json';try{const r=await web(u,{signal:AbortSignal.timeout(12e4)});r.ok?got(id,200,await r.text()):got(id,r.status)}catch(e){got(id,0)}},
   async seek(id,...a){let v=[];try{v=await find(...a)}catch(e){}got(id,200,JSON.stringify(v))},
