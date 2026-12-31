@@ -57,7 +57,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
       String type=base?"application/x-protobuf":s.equals("dem")?"image/png":"image/jpeg"; byte[] b=db.tile(s,z,x,y);
       if(b==null){ if(!Net.online(this)) return resp(404,"text/plain",new byte[0]);
         return resp(200,type,new Coming((s.equals("lidar")?slow:tiles).submit(new Callable<byte[]>(){ public byte[] call() throws Exception {
-          byte[] n=Net.tile(MainActivity.this,s,z,x,y); db.putTile(s,z,x,y,n,false); if(n.length==0&&!base) throw new IOException("No tile here"); return n; }}))); }
+          byte[] n=Net.tile(MainActivity.this,s,z,x,y); if(!Net.blank(s,n)) db.putTile(s,z,x,y,n,false); if(n.length==0&&!base) throw new IOException("No tile here"); return n; }}))); }
       if(b.length==0&&!base) return resp(404,"text/plain",b);
       return resp(200,type,b); }
     if(a.equals("kv")){ InputStream i=db.kv(u.getQueryParameter("k")); return i==null?resp(404,"text/plain",new byte[0]):resp(200,"application/json",Pack.all(i)); }
@@ -90,7 +90,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
           String[] a=q.split("/"); int z=Integer.parseInt(a[0]),x=Integer.parseInt(a[1]),y=Integer.parseInt(a[2]);
           if(fresh||!db.pinIfHave(src,z,x,y)){ byte[] b=null;
             for(int k=0;b==null;k++) try{ b=Net.tile(MainActivity.this,src,z,x,y); }catch(IOException e){ if(k==2||cancelled.contains(job)) throw e; Thread.sleep(1500<<k); }
-            db.putTile(src,z,x,y,b,true); bytes.addAndGet(b.length); }
+            if(!Net.blank(src,b)) db.putTile(src,z,x,y,b,true); bytes.addAndGet(b.length); }
         }catch(Exception e){ fail.incrementAndGet(); }
         else fail.incrementAndGet();
         int n=done.incrementAndGet(); long now=SystemClock.elapsedRealtime();

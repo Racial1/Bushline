@@ -5,7 +5,7 @@ import android.content.*; import android.net.*; import java.io.*; import java.ne
 final class Net {
   static final String UA="Bushline/1.0 (personal offline trail map; Android)";
   private static final java.util.List<String> HOSTS=java.util.Arrays.asList("tiles.openfreemap.org","s3.amazonaws.com","tiles.maps.eox.at",
-    "overpass-api.de","overpass.private.coffee","ws.lioservices.lrc.gov.on.ca","basemap.nationalmap.gov","servicesmatriciels.mern.gouv.qc.ca","apps.fs.usda.gov","gis.blm.gov","api.open-meteo.com","api.github.com","raw.githubusercontent.com","nominatim.openstreetmap.org","datacube.services.geo.ca","github.com","objects.githubusercontent.com","release-assets.githubusercontent.com");
+    "overpass-api.de","overpass.private.coffee","ws.lioservices.lrc.gov.on.ca","basemap.nationalmap.gov","servicesmatriciels.mern.gouv.qc.ca","apps.fs.usda.gov","gis.blm.gov","geonb.snb.ca","maps.six.nsw.gov.au","data.geopf.fr","www.ign.es","service.pdok.nl","mapsneu.wien.gv.at","wmts.geo.admin.ch","gibs.earthdata.nasa.gov","api.open-meteo.com","api.github.com","raw.githubusercontent.com","nominatim.openstreetmap.org","datacube.services.geo.ca","github.com","objects.githubusercontent.com","release-assets.githubusercontent.com");
   private static String base; private static long baseAt;
   static class Http extends IOException { final int code; Http(int c,String m){ super(m); code=c; } }
 
@@ -73,6 +73,10 @@ final class Net {
     try{ v=c.getPackageManager().getPackageInfo(c.getPackageName(),0).versionName; }catch(Exception e){}
     try{ InputStream i=c.getAssets().open("www/repo.txt"); try{ r=new BufferedReader(new InputStreamReader(i,"UTF-8")).readLine().trim(); }finally{ i.close(); } }catch(Exception e){}
     return name="Bushline/"+v+(r.matches("[\\w.-]+/[\\w.-]+")?" (+https://github.com/"+r+")":" (Android)"); }
+  /** A tile's edges in web map metres: west, south, east, north. */
+  private static String box(int z,int x,int y){ double w=40075016.68557849/(1<<z),l=-20037508.342789244+x*w,u=20037508.342789244-y*w; return String.format(java.util.Locale.US,"%.3f,%.3f,%.3f,%.3f",l,u-w,l+w,u); }
+  /** A NASA tile with nothing in it, because no satellite passed or the day isn't published yet. Not kept, since it can fill in later. */
+  static boolean blank(String s,byte[] b){ return s.startsWith("nasa-")&&b.length<400; }
   static byte[] tile(Context c,String s,int z,int x,int y) throws IOException {
     String t; if(s.equals("base")) t=base(c);
     else if(s.equals("dem")) t="https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
@@ -80,6 +84,14 @@ final class Net {
     else if(s.equals("on")) t="https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/LIO_Imagery/Ontario_Imagery_Web_Map_Service/MapServer/tile/{z}/{y}/{x}";
     else if(s.equals("us")) t="https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}";
     else if(s.equals("qc")) t="https://servicesmatriciels.mern.gouv.qc.ca/erdas-iws/ogc/wmts/Inventaire_Ecoforestier?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=Inventaire_Ecoforestier&STYLE=default&FORMAT=image/jpeg&TILEMATRIXSET=GoogleMapsCompatibleExt2:epsg:3857&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}";
+    else if(s.equals("nsw")) t="https://maps.six.nsw.gov.au/arcgis/rest/services/public/NSW_Imagery/MapServer/tile/{z}/{y}/{x}";
+    else if(s.equals("fr")) t="https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&FORMAT=image/jpeg&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}";
+    else if(s.equals("es")) t="https://www.ign.es/wmts/pnoa-ma?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=OI.OrthoimageCoverage&STYLE=default&FORMAT=image/jpeg&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}";
+    else if(s.equals("nl")) t="https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_orthoHR/EPSG:3857/{z}/{x}/{y}.jpeg";
+    else if(s.equals("at")) t="https://mapsneu.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/{z}/{y}/{x}.jpeg";
+    else if(s.equals("ch")) t="https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/{z}/{x}/{y}.jpeg";
+    else if(s.equals("nb")) t="https://geonb.snb.ca/arcgis/rest/services/GeoNB_Basemap_Imagery/MapServer/export?bbox="+box(z,x,y)+"&bboxSR=3857&imageSR=3857&size=256,256&format=jpg&f=image";
+    else if(s.matches("nasa-[LS]-\\d{4}-\\d\\d-\\d\\d")) t="https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/HLS_"+s.charAt(5)+"30_Nadir_BRDF_Adjusted_Reflectance/default/"+s.substring(7)+"/GoogleMapsCompatible_Level12/{z}/{y}/{x}.png";
     else if(s.equals("lidar")){ double w=40075016.68557849/(1<<z),l=-20037508.342789244+x*w,u=20037508.342789244-y*w;
       byte[] b=get(String.format(java.util.Locale.US,"https://datacube.services.geo.ca/ows/elevation?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=dtm-hillshade&STYLES=&CRS=EPSG:3857&BBOX=%.3f,%.3f,%.3f,%.3f&WIDTH=256&HEIGHT=256&FORMAT=image/png&TRANSPARENT=TRUE",l,u-w,l+w,u),20000,4<<20);
       if(b.length<8||(b[0]&255)!=0x89||b[1]!='P') throw new Http(502,"Not a picture"); return b; } // the server reports its errors as text with status 200
