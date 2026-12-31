@@ -110,8 +110,10 @@ const facts={w:null,L:[],red:null,odd:[],turn:0,
   hide(){facts.turn++;facts.L=[];facts.odd=[];facts.red=null;if(map&&map.getSource('facts'))src('facts',[])},
 
   /* Opens the page for a search result, which only knows a name and a place. */
-  async find(x,back){const from=sheet.id,c=await cells.load(Math.floor(x.p[0]*4)+'_'+Math.floor(x.p[1]*4)),l=c?(x.k==='gov'?c.g:c.w.filter(w=>C.kind(w.t)!=='road')):[],n=Facts.flat(Facts.clean(x.n));if(sheet.id!==from)return;let b=null;for(const w of l){if(Facts.flat(Facts.name(w))!==n)continue;const d=C.nearest(w.g,x.p).d;if(d<100&&(!b||d<b.d))b={d,w}}
-    if(!b)return toast('That trail isn\'t in your saved trails');return facts.show(b.w,x.p,back)},
+  async find(x,back){const from=sheet.id,w=await facts.seek(x);if(sheet.id!==from)return;if(!w)return toast('That trail\'s region isn\'t on this phone');return facts.show(w,x.p,back)},
+  /* The piece of trail closest to that place, by that name. */
+  async seek(x){const c=await cells.load(Math.floor(x.p[0]*4)+'_'+Math.floor(x.p[1]*4)),l=c?(x.k==='gov'?c.g:c.w.filter(w=>C.kind(w.t)!=='road')):[],n=Facts.flat(Facts.clean(x.n));let b=null;for(const w of l){if(Facts.flat(Facts.name(w))!==n)continue;const d=C.nearest(w.g,x.p).d;if(d<100&&(!b||d<b.d))b={d,w}}
+    return b&&b.w},
   /* w: any piece of the trail. p: where it was picked. back: what the Back button opens. */
   async show(w,p,back){const name0=Facts.known(w)||KN[w.who?'gov':C.kind(w.t)];if(me.mode)me.follow('');const b=open('facts',name0,'<p class="dim">Putting the trail together</p>'),t=++facts.turn,on=()=>t===facts.turn&&sheet.id==='facts',put=(id,h)=>{const e=$('#'+id);if(e)e.innerHTML=h};facts.L=[];facts.odd=[];facts.red=null;
     const{L,n,cut,edge}=await Facts.gather(w,id=>cells.load(id));if(!on())return;facts.L=L;
@@ -123,8 +125,8 @@ const facts={w:null,L:[],red:null,odd:[],turn:0,
     b.innerHTML=`<div class="big"><div><b id="xl">${km(tot)}</b><span>length</span></div><div><b id="xu">…</b><span id="xv">climb</span></div><div><b id="xg">…</b><span id="xw">steepest part</span></div></div>${note.map(s=>`<p class="dim">${s}</p>`).join('')}<div id="xh"></div><div id="xo"></div><table>`+
       line('Type',E(list(x=>x.who?KN.gov:KN[C.kind(x.t)]||'Paved or unspecified road','')))+line('Surface',E(list(Facts.surface,'not recorded')))+line('Difficulty',!L.some(x=>reps.grade(x))?'Not rated':E(list(x=>GR[reps.grade(x)].toLowerCase(),''))+`<br><small class="dim">${own?'Estimated from map tags, with your own reports':'Estimated from map tags'}</small>`)+
       line('Water crossings',(wet?`${wet} mapped`:'None mapped')+'<br><small class="dim">Fords on the map. Many are missing from it.</small>')+(over?line('Bridges',over+' mapped'):'')+line('Season',wait,'xs')+line('Highest point','…','xt')+line('Lowest point','…','xb')+
-      `</table><h3>Closest camping</h3><div id="xc"><p class="dim">Looking</p></div><h3>Closest fuel</h3><div id="xf"><p class="dim">Looking</p></div>${from(w)}<p class="dim">Worked out on your phone from map and terrain data. Nobody has driven it to check. Signs and gates on the ground override this page.</p><div class="row"><button class="btn a" data-d="to">Route here</button>${back?'<button class="btn" data-d="back">Back</button>':''}</div>`;
-    let groups=[];b.onclick=e=>{const d=e.target.dataset.d,l=e.target.closest('[data-n]');if(d==='to'){if(S.mode!==mode){S.mode=mode;saveS()}rec.id?rec.draw():src('track',[]);route.to(p)}if(d==='back')back();if(l){const[i,j]=l.dataset.n.split('_'),x=groups[i].l[j];map.easeTo({center:x.q,zoom:Math.max(13,map.getZoom())});place(x.p)}};
+      `</table><h3>Closest camping</h3><div id="xc"><p class="dim">Looking</p></div><h3>Closest fuel</h3><div id="xf"><p class="dim">Looking</p></div>${from(w)}<p class="dim">Worked out on your phone from map and terrain data. Nobody has driven it to check. Signs and gates on the ground override this page.</p><div class="row"><button class="btn a" data-d="to">Route here</button><button class="btn" data-d="save">${places.same(p,'',w)?'Saved ✓':'Save'}</button>${back?'<button class="btn" data-d="back">Back</button>':''}</div>`;
+    let groups=[];b.onclick=e=>{const d=e.target.dataset.d,l=e.target.closest('[data-n]');if(d==='to'){if(S.mode!==mode){S.mode=mode;saveS()}rec.id?rec.draw():src('track',[]);route.to(p)}if(d==='save')places.keep(p,name0,{way:w});if(d==='back')back();if(l){const[i,j]=l.dataset.n.split('_'),x=groups[i].l[j];map.easeTo({center:x.q,zoom:Math.max(13,map.getZoom())});place(x.p)}};
     facts.draw();fit(L.flatMap(x=>C.lineCoords(x.g)));
     /* Each of these fills in its own part of the page when it is ready, so one that fails leaves the rest. */
     const oops=(ids,h)=>e=>{if(on())for(const i of ids)put(i,h);throw e};

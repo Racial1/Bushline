@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://geocoding.geo.census.gov"><title>US addresses</title>
+<script>
+/* Runs in a sandboxed frame (native.js), so the script it loads can't reach the site or anything saved there. */
+let n=0;addEventListener('message',e=>{if(e.source!==parent||!e.data||typeof e.data.q!=='string')return;const id=e.data.id,cb='cb'+n++,s=document.createElement('script'),q=new URLSearchParams(e.data.q);
+  const say=t=>{if(!window[cb])return;window[cb]=null;s.remove();parent.postMessage({id,t},'*')};window[cb]=j=>say(JSON.stringify(j));s.onerror=()=>say(null);
+  q.set('format','jsonp');q.set('callback',cb);s.src='https://geocoding.geo.census.gov/geocoder/locations/onelineaddress?'+q;document.head.append(s)});
+</script>
