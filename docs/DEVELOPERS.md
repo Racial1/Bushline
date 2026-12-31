@@ -8,6 +8,7 @@
 - `packer/land.py`: adds US public land to US regions. `packer/camping.json` holds the camping page of each national forest (part of the address after `www.fs.usda.gov/`), national park (by its four-letter code) and state park system.
 - `packer/sky.py`: makes the light pollution layer, `assets/www/sky.bin`. It only needs running again to use newer satellite images.
 - `packer/towns.py`: makes the built-in towns list, `assets/www/towns.json`.
+- `packer/areas.py`: makes the names of countries, provinces, states, counties and districts, `assets/www/areas.json`. `names.js` draws them and hands them to search. Run it after `towns.py`.
 - `packer/parks.py`: makes the built-in parks list, `assets/www/parks.json`.
 - `packer/outlines.py`: makes the outlines that aerial photos are cropped to.
 - `web/`: the website. `build.py` puts it together from `assets/www/` and these files: `native.js` stands in for `src/` (storage, map servers, region files), `site.js` and `site.css` change what only fits a phone, `print.js` prints maps, `regions.txt` says which regions get a place first.
