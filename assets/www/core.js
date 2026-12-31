@@ -161,5 +161,23 @@ const PHOTOS={on:{b:[-95.2,41.6,-74.3,56.9],z0:13,z1:19},us:{b:[-125,24,-66.8,49
 const cutTile=(cut,z,x,y)=>{const n=2**z*256,p=[];for(let i=0;i<cut.length;i+=2)p.push([(cut[i]+180)/360*n-x*256,(1-Math.asinh(Math.tan(cut[i+1]*Math.PI/180))/Math.PI)/2*n-y*256]);
   let inn=0;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[c,d]=p[j];let t0=0,t1=1,hit=1;for(const[q,e]of[[a-c,-c],[b-d,-d]]){if(!q){if(e>0||e< -256)hit=0;continue}let u=e/q,w=(e+256)/q;if(u>w)[u,w]=[w,u];t0=Math.max(t0,u);t1=Math.min(t1,w)}if(hit&&t0<=t1)return{p,at:2};if(b>128!==d>128&&128<(c-a)*(128-b)/(d-b)+a)inn^=1}return{p,at:inn}};
 const photoHere=(s,b)=>{const p=PHOTOS[s].b;return b[2]>p[0]&&b[0]<p[2]&&b[3]>p[1]&&b[1]<p[3]};
-G.Core={sosNumber,landHere,PHOTOS,photoHere,cutTile,hav,bearing,length,cellsFor,cellBox,tilesFor,countTiles,can,kind,grade,tagAccess,overpassQL,parseOverpass,mergeCells,lineCoords,clipPolys,buildGraph,route,join,turns,label,along,nearest,cumul,climb,gpx,parseCoord,Q};
+/* ---- matching names to what was typed ---- */
+const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),words=s=>s.replace(/['\u2019.]/g,'').split(/[^\p{L}\p{Nd}]+/u).filter(Boolean);
+/* Words that say what a place is rather than which one, so a wrong one costs little. */
+const PLAIN=new Set('park parc national provincial regional state county conservation reserve preserve area lake lac river road trail forest place the of and de du la'.split(' '));
+/* Single-letter slips between two words, counting a swapped pair as one. Anything over k comes back as k+1. */
+const slips=(a,b,k)=>{const n=a.length,m=b.length;if(Math.abs(n-m)>k)return k+1;let p2=[],p=Array.from({length:m+1},(_,j)=>j);for(let i=1;i<=n;i++){const c=[i];let lo=i;for(let j=1;j<=m;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],p2[j-2]+1);lo=Math.min(lo,c[j])}if(lo>k)return k+1;p2=p;p=c}return Math.min(p[m],k+1)};
+/* How well a folded name fits the typed words: cost 0 is perfect, null is no match, miss counts typed words that were not found. Match.java holds the same rules for names in region files: change both together. */
+const match=(q,name)=>{if(!q.length)return null;const w=words(name),used=[],rare=q.filter(t=>!PLAIN.has(t)).length;let cost=0,miss=0;
+  for(let i=0;i<q.length;i++){const t=q[i],n=t.length,last=i===q.length-1,k=n<4||/^\p{Nd}/u.test(t)?0:n<6?1:2;let best=999,at=-1;
+    for(let j=0;j<w.length&&best>0;j++){const x=w[j];let c=999,d;if(x===t)c=0;else if(x.startsWith(t)&&(last||n>2))c=last?5:10;else if(n>2&&x.includes(t))c=30;
+      else if(k&&x[0]===t[0]){d=slips(t,x,k);if(d<=k)c=35*d;else if(last&&n>4&&x.length>n&&(d=slips(t,x.slice(0,n),k))<=k)c=35*d+10}
+      if(c<best){best=c;at=j}}
+    if(at>=0){cost+=best;used[at]=1}else if(PLAIN.has(t)){if(!rare)return null;cost+=30}else{miss++;cost+=100}}
+  if(rare&&(miss*2>rare||miss===rare))return null;return{cost:cost+Math.min(45,w.reduce((s,x,j)=>s+(used[j]?0:PLAIN.has(x)?3:15),0)),miss}};
+const far=m=>Math.min(30,m/5e4);
+/* Takes "dark sky", "stargazing" and the like out of a search. Returns null if there was nothing like that, else the words left over. */
+const darkWords=q=>{const o=[];let hit=false;for(let i=0;i<q.length;i++){const t=q[i],n=q[i+1]||'';if(/^(dark|night)?sk(y|ys|ies|yes)$/.test(n)&&(slips(t,'dark',1)<2||t==='night')||t==='star'&&/^gaz(e|ing)$/.test(n)){hit=true;i++}else if(/^(darksk(y|ies)|stargaz(e|ing)|astronomy)$/.test(t))hit=true;else o.push(t)}
+  return hit?o.filter(t=>!PLAIN.has(t)&&!/^(sanctuary|community|places?|spots?|near|me|in|international|preserves|parks|reserves)$/.test(t)):null};
+G.Core={fold,words,slips,match,far,darkWords,sosNumber,landHere,PHOTOS,photoHere,cutTile,hav,bearing,length,cellsFor,cellBox,tilesFor,countTiles,can,kind,grade,tagAccess,overpassQL,parseOverpass,mergeCells,lineCoords,clipPolys,buildGraph,route,join,turns,label,along,nearest,cumul,climb,gpx,parseCoord,Q};
 if(typeof module!=='undefined')module.exports=G.Core})(typeof window!=='undefined'?window:globalThis);
