@@ -40,7 +40,10 @@ final class Store {
     map.insertWithOnConflict("t",null,v,pin?SQLiteDatabase.CONFLICT_REPLACE:SQLiteDatabase.CONFLICT_IGNORE); }
   void delTile(String s,int z,int x,int y){ map.execSQL("delete from t where s=? and z=? and x=? and y=?",new Object[]{s,z,x,y}); }
   /** Browsing cache only; saved areas are pinned and never trimmed. */
-  void trim(){ map.execSQL("delete from t where pin=0 and ts<(select ts from t where pin=0 order by ts desc limit 1 offset 8000)"); }
+  void trim(){
+    // The satellite photos changed from 2016 to 2025. Looked-at pieces of the old ones are dropped once, so that the two don't mix. Saved areas keep theirs.
+    try{ if(kv("sys/sat2025")==null){ map.execSQL("delete from t where s='sat' and pin=0"); put("sys/sat2025","1"); } }catch(IOException e){}
+    map.execSQL("delete from t where pin=0 and ts<(select ts from t where pin=0 order by ts desc limit 1 offset 8000)"); }
   void put(String k,String v) throws IOException {
     ByteArrayOutputStream o=new ByteArrayOutputStream(); GZIPOutputStream g=new GZIPOutputStream(o); g.write(v.getBytes("UTF-8")); g.close();
     ContentValues c=new ContentValues(); c.put("k",k); c.put("v",o.toByteArray()); db(k).insertWithOnConflict("kv",null,c,SQLiteDatabase.CONFLICT_REPLACE); }

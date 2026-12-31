@@ -2,7 +2,7 @@
    A source's entry in C.PHOTOS has n (name), when (photo dates, in the provider's own terms) and res (its finest detail in metres). Providers that can tell the date at one spot are asked for it in ASK.
    Shares S, C, N, map and the small helpers with app.js. */
 const pinfo={cur:null,run:0,seen:new Map,told:new Map,MIN:10,
-  SAT:{n:'Satellite',c:'EOxCloudless 2016, EOX IT Services GmbH',when:'2016 and 2017',res:10,z0:0,z1:14},
+  SAT:{n:'Satellite',c:'EOxCloudless 2025, EOX IT Services GmbH',when:'2025',res:10,z0:0,z1:14},
   of:s=>s==='sat'?pinfo.SAT:C.PHOTOS[s],
   /* The government's own list of what is where. Each gives {when, res in metres, name}, or null. */
   ASK:{
@@ -33,21 +33,23 @@ const pinfo={cur:null,run:0,seen:new Map,told:new Map,MIN:10,
   async has(s,z,p){const t=pinfo.spot(z,p),k=s+'/'+t.k,on=N.online(),id=(on?'':'-')+k+(pinfo.of(s).key||/^(us|naip)$/.test(s)?'@'+Math.floor(t.u*32)+','+Math.floor(t.v*32):'');if(pinfo.seen.has(id))return pinfo.seen.get(id);let v=null;
     try{const r=await fetch('/tile/'+k),b=r.ok&&await r.arrayBuffer(),n=b?b.byteLength:0;if(r.ok&&n>1){v=1;if(id.includes('@')){const i=await createImageBitmap(new Blob([b])),c=new OffscreenCanvas(8,8).getContext('2d'),q=i.width/32;c.drawImage(i,Math.floor(t.u*32)*q,Math.floor(t.v*32)*q,q,q,0,0,8,8);i.close();if(c.getImageData(0,0,8,8).data.every(x=>x>252))v=0}}else if(r.status===404||r.ok&&!n)v=0}catch(e){}
     if(v!=null){pinfo.seen.set(id,v);if(pinfo.seen.size>400)pinfo.seen.delete(pinfo.seen.keys().next().value)}return v},
-  /* The topmost photo with something at p. want: the zoom the map would like for this screen. end: nothing finer exists. */
-  async top(p,zoom,ids){const b=[...p,...p];for(const s of[...ids].reverse()){const o=pinfo.of(s);if(s!=='sat'&&!C.photoHere(s,b))continue;const want=Math.round(zoom+Math.log2(512/((o.px||256)*photoSize()/256)));if(want<o.z0)continue;
-      let z=Math.min(o.z1,want),miss=false,sure=true;for(;z>=o.z0;z--){const h=await pinfo.has(s,z,p);if(h)return{s,z,want,end:sure&&(z===o.z1||miss)};if(h==null)sure=false;miss=true}}return null},
+  /* The topmost photo with something at p. want: the zoom the map would like for this screen. end: nothing finer exists, as far as every server answered. */
+  async top(p,zoom,ids){const b=[...p,...p];let sure=true;for(const s of[...ids].reverse()){const o=pinfo.of(s);if(s!=='sat'&&!C.photoHere(s,b))continue;const want=Math.round(zoom+Math.log2(512/((o.px||256)*photoSize()/256)));if(want<o.z0)continue;
+      let z=Math.min(o.z1,want),miss=false;for(;z>=o.z0;z--){const h=await pinfo.has(s,z,p);if(h)return{s,z,want,end:sure&&(z===o.z1||miss)};if(h==null)sure=false;miss=true}}return null},
   async ask(s,p){if(!pinfo.ASK[s]||!N.online())return null;const k=s+'/'+pinfo.spot(15,p).k;if(!pinfo.told.has(k)){const v=pinfo.ASK[s](p.map(v=>+v.toFixed(5))).catch(()=>{pinfo.told.delete(k);return null});pinfo.told.set(k,v);if(pinfo.told.size>200)pinfo.told.delete(pinfo.told.keys().next().value)}return pinfo.told.get(k)},
+  /* Areas saved before 3.18 keep the satellite photos of that time. */
+  async old(t,p){if(t.s!=='sat'||!saver.can())return null;for(const k of keys('area/')){const a=await kv(k);if(a&&a.b&&a.opt&&a.opt.sat&&a.t<Date.UTC(2026,11,31,21,30)&&t.z<=(a.z&&a.z.sat||14)&&p[0]>=a.b[0]&&p[0]<=a.b[2]&&p[1]>=a.b[1]&&p[1]<=a.b[3])return{when:'2016 and 2017',c:'EOxCloudless 2016, EOX IT Services GmbH'}}return null},
   /* Everything known about the photo in the middle of the map. */
   sum(t,p,a){const o=pinfo.of(t.s),fine=pinfo.px(o.z1,p[1],o.px),res=a&&'res'in a?a.res:o.res,known=res>0,d=Math.max(res||0,t.end?pinfo.px(t.z,p[1],o.px):fine);
     /* Past the photo's own detail, finer pieces are only the same picture enlarged. */
     const end=t.end&&t.want>t.z||known&&res>=2*pinfo.px(t.z,p[1],o.px);
-    return{...t,n:o.n,c:o.c,when:a&&a.when||o.when||'',name:a&&a.name||'',exact:!!(a&&a.when),sat:t.s==='sat'||!!(a&&a.sat),d,known,end}},
+    return{...t,n:o.n,c:a&&a.c||o.c,when:a&&a.when||o.when||'',name:a&&a.name||'',exact:!!(a&&a.when),sat:t.s==='sat'||!!(a&&a.sat),d,known,end}},
   on:()=>S.theme==='sat'&&S.pinfo&&!(S.recent&&nasa.ok(S.nasa))&&!stand.on&&map.getZoom()>=pinfo.MIN,
   soon(ms=450){clearTimeout(pinfo.t);if(!pinfo.on())return pinfo.hide();pinfo.t=setTimeout(pinfo.look,ms)},
   hide(){pinfo.run++;pinfo.cur=null;$('#ph').hidden=true},
   async look(){if(!pinfo.on())return pinfo.hide();const run=++pinfo.run,c=map.getCenter().wrap(),p=[c.lng,c.lat],ids=map.getLayersOrder().filter(k=>k==='sat'||C.PHOTOS[k]&&k!=='ustopo'),t=await pinfo.top(p,map.getZoom(),ids);if(run!==pinfo.run)return;if(!t)return pinfo.hide();
     /* The date can take a second or two, so the rest doesn't wait for it. */
-    let wait=true;const ask=pinfo.ask(t.s,p).then(a=>{wait=false;return a});await Promise.race([ask,sleep(300)]);if(run!==pinfo.run)return;if(wait)pinfo.show(pinfo.sum(t,p,null));const a=await ask;if(run===pinfo.run)pinfo.show(pinfo.sum(t,p,a))},
+    let wait=true;const ask=(t.s==='sat'?pinfo.old(t,p):pinfo.ask(t.s,p)).then(a=>{wait=false;return a});await Promise.race([ask,sleep(300)]);if(run!==pinfo.run)return;if(wait)pinfo.show(pinfo.sum(t,p,null));const a=await ask;if(run===pinfo.run)pinfo.show(pinfo.sum(t,p,a))},
   detail:i=>(i.known?'':'up to ')+pinfo.size(i.d),
   show(i){pinfo.cur=i;const e=$('#ph'),end=i.end?N.online()?'Sharpest available here':'Sharpest saved here':'',h=(end?`<b>${end}</b><br>`:'')+E([i.n+(i.sat&&i.s!=='sat'?' satellite':''),i.when,pinfo.detail(i)+' detail',saver.soft()?'data saver':''].filter(Boolean).join(' · '));if(e.innerHTML!==h)e.innerHTML=h;e.hidden=false;if(sheet.id==='photo')pinfo.fill()},
   fill(){const i=pinfo.cur,x=$('#pf');if(!x||!i)return;const row=(n,v)=>`<div class="o"><span>${n}<small>${v}</small></span></div>`;
