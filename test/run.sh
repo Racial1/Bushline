@@ -14,5 +14,5 @@ python3 ../packer/catalog.py tmp/out - tmp/catalog.json
 rm -f tmp/vermont.v2.pbf; cp tmp/testland.osm.pbf tmp/vermont.osm.pbf; python3 mkland.py tmp/gov vermont; BL_OUT=tmp/out python3 ../packer/build_pack.py tmp vermont --keep
 rm -rf tmp/maps; node mkmap.js; BL_OUT=tmp/maps python3 ../packer/build_map.py tmp testland --keep --test; python3 ../packer/catalog.py tmp/maps - tmp/maps.json
 if command -v javac >/dev/null; then javac -d tmp/java ../src/app/bushline/Pm.java MapCheck.java; java -cp tmp/java app.bushline.MapCheck tmp/maps/testland-*.pmtiles tmp/tiles.txt; fi
-for t in update regions pack feat layers settings search addr towns near here camp backup osmstyle ustopo standby ahead measure facts steep strip e2e motion reroute hazard combo nasa land site; do node $t.js || echo "ERR $t.js crashed"; done | tee tmp/log.txt
+for t in update regions pack feat layers settings search addr towns near here camp backup osmstyle ustopo standby ahead measure facts places steep strip e2e motion reroute hazard combo nasa land site; do node $t.js || echo "ERR $t.js crashed"; done | tee tmp/log.txt
 ! grep -E '^(FAIL|ERR)' tmp/log.txt
