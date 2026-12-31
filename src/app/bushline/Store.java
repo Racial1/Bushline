@@ -43,6 +43,8 @@ final class Store {
   void touch(String s,int z,int x,int y){ if(s.equals("ch")||s.equals("base")||s.startsWith("nasa-")) return; long n=System.currentTimeMillis()/1000; map.execSQL("update t set ts=? where s=? and z=? and x=? and y=? and pin=0 and ts<?",new Object[]{n,s,z,x,y,n-86400}); }
   /** Browsing cache only; saved areas are pinned and never trimmed. About 400 MB, or 150 MB on a phone that is nearly full. Swiss photos aren't meant to be kept, so those go after a day. */
   void trim(boolean full){ long n=full?8000:20000; Cursor c=map.rawQuery("select avg(length(d)) from (select d from t where pin=0 order by ts desc limit 500)",null); try{ if(c.moveToFirst()) n=Math.min(n,(long)((full?1.5e8:4e8)/Math.max(1,c.getDouble(0)))); } finally { c.close(); } // some photos are ten times the size of others
+    // The satellite photos changed from 2016 to 2025. Looked-at pieces of the old ones are dropped once, so that the two don't mix. Saved areas keep theirs.
+    try{ if(kv("sys/sat2025")==null){ map.execSQL("delete from t where s='sat' and pin=0"); put("sys/sat2025","1"); } }catch(IOException e){}
     map.execSQL("delete from t where pin=0 and s='base' and ts<(select ts from t where pin=0 and s='base' order by ts desc limit 1 offset 8000)"); map.execSQL("delete from t where pin=0 and s='ch' and ts<?",new Object[]{System.currentTimeMillis()/1000-86400}); map.execSQL("delete from t where pin=0 and ts<(select ts from t where pin=0 order by ts desc limit 1 offset "+n+")"); }
   void put(String k,String v) throws IOException {
     ByteArrayOutputStream o=new ByteArrayOutputStream(); GZIPOutputStream g=new GZIPOutputStream(o); g.write(v.getBytes("UTF-8")); g.close();
