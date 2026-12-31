@@ -56,7 +56,7 @@ The website shows the listed fires only, because NASA's and NOAA's servers don't
 
 **Does anything come from onX or other trail apps?** No. The sources used publish their data for reuse.
 
-**Are PAD-US, USGS or NOAA used?** Yes. US public land in downloaded regions comes from the USGS database PAD-US 4.1. USGS elevation and NOAA sea floor data are included in the terrain tiles. Smoke outlines come from NOAA. The US aerial photos come from USGS. Outside a downloaded region, US public land comes from the Bureau of Land Management's national map, which also covers other agencies' land.
+**Are PAD-US, USGS or NOAA used?** Yes. US public land in downloaded regions comes from the USGS database PAD-US 4.1. USGS elevation and NOAA sea floor data are included in the terrain tiles. Smoke outlines come from NOAA. The US aerial photos come from USGS and the USDA's NAIP program. Outside a downloaded region, US public land comes from the Bureau of Land Management's national map, which also covers other agencies' land.
 
 **Why does the map still load inside a downloaded region?** A region holds trails, camps and search. The roads, lakes and names underneath are its **Map picture**, a separate and larger download offered with the region or later from its page. Hills and satellite are never part of it. They are saved for a trip area on the **Offline** screen. On a region's border, the last few kilometres of the picture can be cut off.
 
@@ -103,7 +103,7 @@ You can also ask for a dark or very dark sky. Being on the list doesn't make a s
 
 **Will it stay free?** The released code is GPL-3.0, which cannot be taken back, so anyone may copy it and carry on. Open-Meteo's free weather service is for non-commercial use, so a paid version would need another source. The same goes for air quality.
 
-**Why is satellite sharp in some places and blurry in others?** Some governments share sharp aerial photos, which take over when zoomed in: Ontario, southern Quebec, New Brunswick, the lower 48 US states, New South Wales, France, Spain, the Netherlands, Austria and Switzerland. All but Switzerland's can be saved under **Offline**. Ontario's far north and everywhere else only have satellite images with 10 m detail.
+**Why is satellite sharp in some places and blurry in others?** Some governments share sharp aerial photos, which take over when zoomed in: Ontario, southern Quebec, New Brunswick, the lower 48 US states with Hawaii and Puerto Rico, New South Wales, France, Spain, the Netherlands, Austria and Switzerland. All but Switzerland's can be saved under **Offline**. For the US, **US aerial photos, sharper** has about 0.6 m detail and **US aerial photos** about 2 m in a smaller download. Ontario's far north and everywhere else only have satellite images with 10 m detail.
 
 **Why does it say that the map isn't loading, and show another one?** Each map style comes from a free outside server. When that server fails, refuses or takes too long, Bushline puts another one in its place and says so at the top: older, softer NASA photos for Satellite, OpenStreetMap's own map for Topo and Night, and Topo for the OpenStreetMap and US topo styles. It keeps checking, and switches back by itself. Your trails, routes and waypoints stay on top the whole time. If neither server answers, it says that your connection may be weak.
 
