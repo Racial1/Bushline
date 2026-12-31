@@ -9,6 +9,14 @@ const cellBox=id=>{const[x,y]=id.split('_').map(Number);return[x/CELL,y/CELL,(x+
 const tx=(lon,z)=>Math.floor((lon+180)/360*2**z),ty=(lat,z)=>Math.floor((1-Math.asinh(Math.tan(lat*rad))/Math.PI)/2*2**z);
 const tilesFor=(b,z0,z1)=>{const o=[];for(let z=z0;z<=z1;z++)for(let x=tx(b[0],z);x<=tx(b[2],z);x++)for(let y=ty(b[3],z);y<=ty(b[1],z);y++)o.push(z+'/'+x+'/'+y);return o};
 const countTiles=(b,z0,z1)=>{let n=0;for(let z=z0;z<=z1;z++)n+=(tx(b[2],z)-tx(b[0],z)+1)*(ty(b[1],z)-ty(b[3],z)+1);return n};
+/* Boxes that follow a line and reach m metres to each side and past both ends. Together they cover the ground beside the line without the empty corners of one big box. */
+const boxesAlong=(c,m)=>{const o=[],put=p=>{const y=m/111195,x=y/Math.cos(Math.min(85,Math.abs(p[1]))*rad),k=(v,l)=>Math.max(-l,Math.min(l,v));o.push([k(p[0]-x,179.9999),k(p[1]-y,85),k(p[0]+x,179.9999),k(p[1]+y,85)])};put(c[0]);
+  let left=m/2;for(let i=1;i<c.length;i++){const a=c[i-1],b=c[i],d=hav(a,b);let at=left;for(;at<d;at+=m/2)put([a[0]+(b[0]-a[0])*at/d,a[1]+(b[1]-a[1])*at/d]);left=at-d}
+  put(c[c.length-1]);return o};
+const tilesAlong=(bs,z0,z1)=>{const o=new Set;for(let z=z0;z<=z1;z++)for(const b of bs)for(const t of tilesFor(b,z,z))o.add(t);return[...o]};
+const cellsAlong=bs=>[...new Set(bs.flatMap(cellsFor))];
+/* Drops points closer than m metres to the last one kept. The ends always stay. */
+const thin=(c,m)=>{const o=[c[0]];for(const p of c)if(hav(o[o.length-1],p)>=m)o.push(p);const e=c[c.length-1],l=o[o.length-1];if(l[0]!==e[0]||l[1]!==e[1])o.push(e);return o.map(p=>[+p[0].toFixed(5),+p[1].toFixed(5)])};
 
 /* ---- access and class ---- */
 const NO=/^(no|private|agricultural|forestry|delivery|customers|discouraged|use_sidepath)$/,YES=/^(yes|designated|permissive|official|permit|destination)$/;
@@ -161,5 +169,5 @@ const PHOTOS={on:{b:[-95.2,41.6,-74.3,56.9],z0:13,z1:19},us:{b:[-125,24,-66.8,49
 const cutTile=(cut,z,x,y)=>{const n=2**z*256,p=[];for(let i=0;i<cut.length;i+=2)p.push([(cut[i]+180)/360*n-x*256,(1-Math.asinh(Math.tan(cut[i+1]*Math.PI/180))/Math.PI)/2*n-y*256]);
   let inn=0;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[c,d]=p[j];let t0=0,t1=1,hit=1;for(const[q,e]of[[a-c,-c],[b-d,-d]]){if(!q){if(e>0||e< -256)hit=0;continue}let u=e/q,w=(e+256)/q;if(u>w)[u,w]=[w,u];t0=Math.max(t0,u);t1=Math.min(t1,w)}if(hit&&t0<=t1)return{p,at:2};if(b>128!==d>128&&128<(c-a)*(128-b)/(d-b)+a)inn^=1}return{p,at:inn}};
 const photoHere=(s,b)=>{const p=PHOTOS[s].b;return b[2]>p[0]&&b[0]<p[2]&&b[3]>p[1]&&b[1]<p[3]};
-G.Core={sosNumber,landHere,PHOTOS,photoHere,cutTile,hav,bearing,length,cellsFor,cellBox,tilesFor,countTiles,can,kind,grade,tagAccess,overpassQL,parseOverpass,mergeCells,lineCoords,clipPolys,buildGraph,route,join,turns,label,along,nearest,cumul,climb,gpx,parseCoord,Q};
+G.Core={sosNumber,landHere,PHOTOS,photoHere,cutTile,hav,bearing,length,cellsFor,cellBox,tilesFor,countTiles,boxesAlong,tilesAlong,cellsAlong,thin,can,kind,grade,tagAccess,overpassQL,parseOverpass,mergeCells,lineCoords,clipPolys,buildGraph,route,join,turns,label,along,nearest,cumul,climb,gpx,parseCoord,Q};
 if(typeof module!=='undefined')module.exports=G.Core})(typeof window!=='undefined'?window:globalThis);

@@ -14,6 +14,7 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 - Campsites, fuel, water, viewpoints and other stops
 - Offline topo, satellite, 3D terrain, steepness and light pollution shading
 - Snap-to-trail routes, spoken directions and Backtrack
+- One tap saves the map, hills and trails along a planned route
 - Track recording, waypoints, GPX import and export
 
 **Coverage:** Canada, the US, Mexico, Australia and New Zealand, downloaded by region.
