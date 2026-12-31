@@ -1,7 +1,8 @@
 /* Stands in for Planetiler: writes a small PMTiles file and the outline of a made-up region that is cut off at an angle. */
 const R=require('./rig'),fs=require('fs'),z=require('zlib'),C=require('../assets/www/core.js'),D=__dirname+'/tmp/';
 const o=[[-.5,-.35],[.35,-.35],[.5,-.1],[.5,.35],[-.5,.35]].map(p=>[p[0]+R.ox,p[1]+R.oy]);fs.writeFileSync(D+'testland.poly','testland\n1\n'+[...o,o[0]].map(p=>`   ${p[0].toExponential(6)}   ${p[1].toExponential(6)}\n`).join('')+'END\nEND\n');
-const ix={};for(const k in R.L)ix[k]=R.gv(k==='place'?R.FC([...R.L.place.features,R.F('Point',[R.ox+.1,R.oy+.02],{name:'Fileville',class:'town'})]):R.L[k],{maxZoom:14,indexMaxZoom:6});
+/* Without the big test park, which would leave no empty ground to check. */
+const ix={};for(const k in R.L)if(k!=='park')ix[k]=R.gv(k==='place'?R.FC([...R.L.place.features,R.F('Point',[R.ox+.1,R.oy+.02],{name:'Fileville',class:'town'})]):R.L[k],{maxZoom:14,indexMaxZoom:6});
 const b=[R.ox-.5,R.oy-.35,R.ox+.5,R.oy+.35],T=C.tilesFor(b,0,14).map(t=>t.split('/').map(Number)).map(t=>({t,id:R.tid(...t),b:R.base(...t,ix)})).filter(t=>t.b.length).sort((a,b)=>a.id-b.id);
 fs.writeFileSync(D+'tiles.txt',T.map(t=>t.t.join(' ')+' '+require('crypto').createHash('sha256').update(t.b).digest('hex')).join('\n')+'\n');
 const E=[],data=[];let at=0,same=0;for(const t of T){const l=E[E.length-1],s=t.b.toString('latin1');if(l&&l.s===s&&l.t+l.r===t.id){l.r++;same++;continue}const g=z.gzipSync(t.b);E.push({t:t.id,r:1,l:g.length,o:at,s});data.push(g);at+=g.length}

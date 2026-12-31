@@ -54,10 +54,11 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     List<String> p=u.getPathSegments(); String a=p.isEmpty()?"index.html":p.get(0);
     if(a.equals("tile")){
       final String s=p.get(1); final int z=Integer.parseInt(p.get(2)),x=Integer.parseInt(p.get(3)),y=Integer.parseInt(p.get(4)); final boolean base=s.equals("base");
+      if(s.equals("osm")) return resp(200,"image/png",new Coming(tiles.submit(new Callable<byte[]>(){ public byte[] call() throws Exception { return Net.osm(MainActivity.this,z,x,y); }}),null)); // kept out of the map database, so it can't be saved for offline
       String type=base?"application/x-protobuf":s.equals("dem")?"image/png":"image/jpeg"; final Maps.Hit m=base?Maps.get(this).tile(z,x,y):null; if(m!=null&&m.whole) return resp(200,type,m.b); byte[] b=db.tile(s,z,x,y);
       if(b==null){ if(!Net.online(this)) return m!=null?resp(200,type,m.b):resp(404,"text/plain",new byte[0]);
         return resp(200,type,new Coming((s.equals("lidar")?slow:tiles).submit(new Callable<byte[]>(){ public byte[] call() throws Exception {
-          byte[] n=Net.tile(MainActivity.this,s,z,x,y); if(!s.equals("qc")) db.putTile(s,z,x,y,n,false); /* Quebec offers its photos for viewing only, so they are not kept */ if(n.length==0&&!base) throw new IOException("No tile here"); return n; }}),m==null?null:m.b)); }
+          byte[] n=Net.tile(MainActivity.this,s,z,x,y); db.putTile(s,z,x,y,n,false); if(n.length==0&&!base) throw new IOException("No tile here"); return n; }}),m==null?null:m.b)); }
       if(b.length==0&&!base) return resp(404,"text/plain",b);
       return resp(200,type,b); }
     if(a.equals("kv")){ InputStream i=db.kv(u.getQueryParameter("k")); return i==null?resp(404,"text/plain",new byte[0]):resp(200,"application/json",Pack.all(i)); }
@@ -67,7 +68,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     if(a.equals("result")){ byte[] b=results.remove(Integer.parseInt(p.get(1))); return b==null?resp(404,"text/plain",new byte[0]):resp(200,"text/plain",b); }
     if(a.equals("pts")) return resp(200,"application/json",db.pts(Long.parseLong(p.get(1)),Long.parseLong(p.get(2))).getBytes("UTF-8"));
     if(a.contains("..")) return resp(404,"text/plain",new byte[0]);
-    try{ return resp(200,a.endsWith(".js")?"application/javascript":a.endsWith(".css")?"text/css":a.endsWith(".txt")?"text/plain":"text/html",getAssets().open("www/"+a)); }
+    try{ return resp(200,a.endsWith(".js")?"application/javascript":a.endsWith(".css")?"text/css":a.endsWith(".txt")?"text/plain":a.endsWith(".json")?"application/json":"text/html",getAssets().open("www/"+a)); }
     catch(FileNotFoundException e){ return resp(404,"text/plain",new byte[0]); }
   }
   void js(final String s){ runOnUiThread(new Runnable(){ public void run(){ if(w!=null) w.evaluateJavascript(s,null); }}); }
@@ -103,6 +104,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     @JavascriptInterface public String rec(){ return ""+RecService.prefs(MainActivity.this).getLong("rec",0); }
     @JavascriptInterface public void recStart(){ runOnUiThread(new Runnable(){ public void run(){ startRec(); }}); }
     @JavascriptInterface public void recStop(){ RecService.prefs(MainActivity.this).edit().putLong("rec",0).commit(); stopService(new Intent(MainActivity.this,RecService.class)); }
+    @JavascriptInterface public void recPause(boolean on){ RecService.pause(MainActivity.this,on); }
     @JavascriptInterface public void recDrop(String rec){ db.user.delete("pts","rec=?",new String[]{""+Long.parseLong(rec)}); }
     @JavascriptInterface public void say(final String t){ runOnUiThread(new Runnable(){ public void run(){
       if(tts==null) tts=new TextToSpeech(MainActivity.this,new TextToSpeech.OnInitListener(){ public void onInit(int s){ if(s==0&&tts!=null) tts.speak(t,TextToSpeech.QUEUE_ADD,null,"a"); }});
@@ -163,7 +165,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
   void startRec(){
     if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)!=PackageManager.PERMISSION_GRANTED){ wantRec=true; requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION},1); return; }
     if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED) requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},4);
-    SharedPreferences p=RecService.prefs(this); if(p.getLong("rec",0)==0) p.edit().putLong("rec",System.currentTimeMillis()).commit();
+    SharedPreferences p=RecService.prefs(this); if(p.getLong("rec",0)==0) p.edit().putLong("rec",System.currentTimeMillis()).remove("paused").commit();
     startForegroundService(new Intent(this,RecService.class)); js("nat.recOn()"); }
   public void onRequestPermissionsResult(int c,String[] p,int[] g){ if(c!=1) return; listen();
     if(wantRec){ wantRec=false; if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED) startRec(); else js("toast('Recording needs precise location')"); } }

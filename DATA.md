@@ -15,13 +15,16 @@ No trail data is AI-generated, and none is taken from onX or other trail apps. B
 | US public land, lower 48 states | Bureau of Land Management national map, which also covers other agencies' land | US government data |
 | Background map | OpenFreeMap, © OpenMapTiles, © OpenStreetMap contributors | At most 3,000 tiles and 50 MB per download, 4 at a time. The app enforces this, and modified versions should too. |
 | Background map of a whole region (`.pmtiles`) | © OpenMapTiles, © OpenStreetMap contributors via Geofabrik and osmdata.openstreetmap.de, Natural Earth | ODbL 1.0 for the data, CC BY for the OpenMapTiles layout. Made by `packer/build_map.py` with [Planetiler](https://github.com/onthegomap/planetiler) (Apache 2.0). Nothing is taken from OpenFreeMap's server. |
+| OpenStreetMap map style | Map pictures from OpenStreetMap's own servers, © OpenStreetMap contributors | [Tile usage policy](https://operations.osmfoundation.org/policies/tiles/). Online viewing only: the app never downloads these in bulk or saves them for offline use, and modified versions must not either. |
 | Terrain | Mapzen terrain tiles on AWS, made from the national sources below | Attribution required |
 | Lidar ground detail | Natural Resources Canada, HRDEM Mosaic | Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada) |
 | Satellite | [EOxCloudless](https://cloudless.eox.at) 2016 by EOX IT Services GmbH, contains modified Copernicus Sentinel data 2016 and 2017 | CC BY 4.0 |
 | Ontario aerial photos | [Ontario Imagery Web Map Service](https://geohub.lio.gov.on.ca/maps/lio::ontario-imagery-web-map-service-oiwms/about), Ontario Ministry of Natural Resources, © King's Printer for Ontario | Used with permission. Listed under the [Open Government Licence – Ontario](https://www.ontario.ca/page/open-government-licence-ontario). At most 3,000 tiles per download. |
-| Quebec aerial photos | Inventaire écoforestier, Ministère des Ressources naturelles et des Forêts, Gouvernement du Québec, [Imagerie orthorectifiée du Québec](https://www.donneesquebec.ca/recherche/dataset/imagerie-orthorectifiee-du-quebec) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Cropped to the province. The service is described as for viewing only, so the app never saves its photos. |
+| Quebec aerial photos | Inventaire écoforestier, Ministère des Ressources naturelles et des Forêts, Gouvernement du Québec, [Imagerie orthorectifiée du Québec](https://www.donneesquebec.ca/recherche/dataset/imagerie-orthorectifiee-du-quebec) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Saved offline with permission. Cropped to the province. At most 3,000 tiles per download. |
 | US aerial photos, lower 48 states | USDA, USGS The National Map: Orthoimagery | US government data. Alaska is left out because its images are licensed. |
 | Light pollution | Made by `packer/sky.py` from VIIRS Day/Night Band monthly composites (NOAA, Earth Observation Group), in the World Bank's [Light Every Night](https://registry.opendata.aws/wb-light-every-night/) archive. Changed: combined, cleaned and turned into sky glow with the method of [Duriscoe et al. 2018](https://doi.org/10.1016/j.jqsrt.2018.04.028). | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Dark sky places (`assets/www/dark.json`) | Names and designations from Wikipedia, [Dark-sky preserve](https://en.wikipedia.org/wiki/Dark-sky_preserve) and [DarkSky International](https://en.wikipedia.org/wiki/DarkSky_International), checked in Canada against the [RASC list](https://rasc.ca/lpa/dark-sky-sites). Positions from Wikidata (CC0) and © OpenStreetMap contributors (ODbL). Changed: merged, revoked places removed, some positions set by hand. | This file is offered under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), and its OpenStreetMap positions under ODbL 1.0. Copied December 2026. |
+| Online search | © OpenStreetMap contributors, live from [Nominatim](https://nominatim.org) on OpenStreetMap's own server | ODbL 1.0 and the [usage policy](https://operations.osmfoundation.org/policies/nominatim/): only when the person taps the button, never while typing, at most one request a second, answers kept on the phone. Setting `on` to `false` in `docs/search.json` turns it off in every installed app within a day. Modified versions should follow the same rules. |
 | Weather | Open-Meteo.com | CC BY 4.0. The free service is for non-commercial use. |
 | MapLibre GL JS, maplibre-contour | Their authors | BSD 3-Clause, texts in `assets/www/` |
 
@@ -39,6 +42,15 @@ The Quebec outline used for cropping comes from Natural Earth (public domain).
 
 ## Dates
 The app shows the day each piece was copied from its source. That is not the day it was surveyed, which can be much earlier. If a government server is down during a rebuild, that source is left out and the region's page in the app says so.
+
+## Open and closed
+- US Forest Service: opening dates per vehicle from the motor vehicle use maps. A route the map does not list for a vehicle counts as not open to it.
+- Bureau of Land Management: seasons are free text. Only plain sentences such as "Closed December 1 - May 1" are read, the rest is shown as not known.
+- Ontario: roads listed as closed, private or not passable. No season dates.
+- BC: no season dates, and no word on who may use a road.
+- OpenStreetMap: private and no-access tags. No season dates.
+
+Government lines and OpenStreetMap trails that run within 25 m of each other in the same direction are treated as the same trail, so a closure in one applies to both.
 
 ## Not used
 PAD-US, USGS trail or topo maps, and NOAA forecasts or charts.
