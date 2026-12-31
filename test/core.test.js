@@ -39,4 +39,16 @@ t('merge squares',()=>{const w=(i,x)=>({i,t:{},g:[100,200,x,1]}),A2={v:2,w:[w(1,
  A.deepEqual(m.w.map(x=>x.i),[1,2,3]);A.deepEqual(m.w[2].g,[100,200,107,201]);A.equal(m.p.length,2);A.equal(m.g.length,2);
  const saved={v:1,w:[],p:[],g:[{i:'z',who:'ON',g:[]}],l:[1]},m2=C.mergeCells([{id:'',c:saved},{id:'b',c:{v:2,w:[w(9,1)],p:[],g:[{i:'g2',who:'ON',g:[1,1]},{i:'g3',who:'BC',g:[1,1]}],l:[]}}]);A.equal(m2.l.length,1);A.equal(m2.w.length,1);A.deepEqual(m2.g.map(g=>g.i),['z','g3'])});
 t('each item keeps the date of its own copy',()=>{const m=C.mergeCells([{id:'',c:{v:1,t:5,w:[],p:[],g:[{i:'a',who:'ON',g:[]},{i:'b',who:'BC',g:[],at:2}],l:[]}},{id:'u',c:{v:2,t:9,w:[{i:1,t:{},g:[1,1,1,1]}],p:[{i:'n1'}],g:[],l:[]}}]);A.deepEqual(m.g.map(g=>g.at),[5,2]);A.equal(m.w[0].at,9);A.equal(m.p[0].at,9)});
+/* Track recording. log() plays a drive through the same 4 m filter Android uses: steps of [seconds, metres a second east, wander in metres, speed the phone reports]. */
+const log=(steps,acc=8)=>{let seed=7,t=1e12,x=0,id=0,l=null;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647-.5,o=[],M=1/111195;
+ for(const s of steps){if(typeof s==='string'){t+=s==='on'?6e5:0;o.push([++id,t,0,0,0,0,s==='off'?-1:-2]);l=null;continue}const[n,v,w=0,sp=v]=s;for(let i=0;i<n;i++){t+=1000;x+=v;const p=[(x+rnd()*w)*M,rnd()*w*M];if(l&&C.hav(l,p)<4)continue;l=p;o.push([++id,t,p[0],p[1],300,sp,acc])}}return o};
+const play=l=>{const r=C.trip();l.forEach(r.add);return{...r,...C.sum(r.pts)}},near=(a,b,e,m)=>A(Math.abs(a-b)<=e,`${m||''} ${a} not within ${e} of ${b}`);
+t('a parked stop is left out of moving time',()=>{const r=play(log([[300,10],[1800,0],[300,10]]));near(r.mv,600,10);near(r.s,2400,10);near(r.d,6000,30)});
+t('GPS wander while parked adds neither distance nor time',()=>{const r=play(log([[300,10],[7200,0,26,.1],[300,10]],20));near(r.d,6000,80);near(r.mv,600,70);A(r.pts.length<650,'points '+r.pts.length)});
+t('a hard crawl is never mistaken for parking',()=>{for(const v of[.15,.3,.6]){const r=play(log([[60,3],[3600,v,3],[60,3]]));near(r.mv,3720,60,v+' time');A(r.d>=(360+3600*v)*.97,v+' distance '+r.d)}});
+t('working one ledge for ten minutes counts as moving',()=>{const r=play(log([[60,3],...Array(30).fill([[10,.8],[10,-.8,0,.8]]).flat(),[60,3]]));near(r.mv,720,15)});
+t('a pause is a gap, not a straight line',()=>{const r=play(log([[100,10],'off',[600,20],'on',[100,10]])),g=C.parts(r.pts);A.equal(g.length,2);near(r.d,2000,40);near(r.mv,200,5);A.equal(r.paused,0);near(r.off,12e5,1);const x=C.gpx({tracks:[{name:'a',pts:r.pts}]});A.equal(x.split('<trkseg>').length,3);A.equal(x.split('</trkseg>').length,3)});
+t('still paused when the app reopens',()=>{const r=play(log([[100,10],'off']));A(r.paused>0)});
+t('one bad reading does not set the top speed',()=>{const l=log([[60,10]]);l[30][5]=60;near(play(l).top,10,.01)});
+t('tracks from older versions still add up',()=>{const old=[[0,0,300,1e12],[.001,0,300,1e12+2e4],[.001,.00001,300,1e12+1e6],[.002,0,300,1e12+102e4]],q=C.sum(old);A.equal(C.parts(old).length,1);near(q.d,223,2);near(q.mv,40,1);A.deepEqual(C.sum([[0,0,0,0],[1,0,0,0]]).mv,0)});
 console.log(n+' tests passed');
