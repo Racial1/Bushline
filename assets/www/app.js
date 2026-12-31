@@ -635,7 +635,7 @@ const search={ix:null,dark:null,parks:null,states:[],areas:[],at:{},
   name:id=>(((regions.cat?regions.cat.regions:[]).find(r=>r.id===id)||{}).name)||id.replace(/-/g,' ').replace(/\b(?!and\b|of\b)\w/g,c=>c.toUpperCase()).replace(/^Us /,'US '),
   away:id=>!!id&&!cells.regs.some(r=>r.id===id),
   mine(){const n=cells.regs.map(r=>r.name);return n.length?(n.length>4?n.slice(0,3).join(', ')+` and ${n.length-3} more`:n.join(', ').replace(/, ([^,]*)$/,' and $1')):''},
-  json:f=>fetch(f).then(r=>r.json()).catch(()=>null),
+  ahead:{},json(f){const p=search.ahead[f]||fetch(f).then(r=>r.json()).catch(()=>null);delete search.ahead[f];return p},
   /* Parks come first: they also say which region each dark sky place is in. */
   async loadDark(){const{mk,json}=search;
     if(!search.parks){const l=await json('/parks.json');if(l){const o=[],st=new Map([['mexico','mexico'],['australia','australia'],['new zealand','new-zealand']]);const by=new Map,own=new Map;for(const[state,id,a]of l){const f=C.words(C.fold(state)).join(' ');st.set(f,id);own.set(f,{n:state,ids:[id],part:/^(mexico|australia|new-zealand)$/.test(id)});for(let i=0;i<a.length;i+=3){const x=mk([a[i],'park',a[i+1]*100,a[i+2]*100]);x.w=C.words(x.s);x.reg=id;x.in=[f];x.sub='Park · '+state;o.push(x);by.set([a[i],a[i+1],a[i+2]].join(),x)}}
@@ -645,15 +645,16 @@ const search={ix:null,dark:null,parks:null,states:[],areas:[],at:{},
       search.own=own;search.areas=[...own.keys()];search.states=[...st];search.parks=o}}
     if(!search.dark){const l=await json('/dark.json');if(l)search.dark=l.map(x=>({...mk([x[0],'dark',x[3],x[4]]),st:x[1],re:x[2],ap:x[5],reg:search.region(x[2])}))}},
   /* 90,000 towns: kept as plain lists, and made into places only when they may fit. */
-  async loadTowns(){if(search.T)return;const l=await search.json('/towns.json');if(!l)return;const T={n:[],s:[],w:[],x:[],y:[],z:[],a:[]},A=[];
+  async loadTowns(){if(search.T)return;const l=await search.json('/towns.json');if(!l)return;const T={n:[],s:[],x:[],y:[],z:[],a:[]},A=[];
     for(const[state,id,a]of l){const f=C.words(C.fold(state)).join(' '),i=A.push({n:state,f,id})-1;if(!search.own.has(f)){search.own.set(f,{n:state,ids:[id],part:true});search.areas.push(f);search.states.push([f,id])}
       for(let j=0;j<a.length;j+=4){const n=a[j];T.n.push(n);T.s.push(/[^\x00-\x7f]/.test(n)?C.fold(n):n.toLowerCase());T.x.push(a[j+1]/1e3);T.y.push(a[j+2]/1e3);T.z.push(a[j+3]);T.a.push(i)}}
-    T.A=A;search.T=T},
+    T.A=A;T.m={a:new Int32Array(T.s.length),f:new Int32Array(T.s.length)};T.s.forEach((s,i)=>C.marks(s,T.m,i));search.T=T},
   town(i){const T=search.T,A=T.A[T.a[i]],z=T.z[i];return{n:T.n[i],s:T.s[i],k:'place',p:[T.x[i],T.y[i]],reg:A.id,in:[A.f],z,sub:(z>2?'City':z?'Town':'Settlement')+' · '+A.n}},
-  /* Towns that could fit these words. Checking the letters first is what keeps this quick. */
-  towns(q){const T=search.T,o=[],rare=q.filter(t=>!C.plain(t)),h=rare.map(t=>' '+t[0]);if(!T||!rare.length)return o;
-    for(let i=0;i<T.s.length;i++){const s=T.s[i],p=' '+s;if(rare.some((t,j)=>s.includes(t)||t.length>3&&p.includes(h[j]))&&C.match(q,s))o.push(search.town(i))}return o},
-  async load(){await search.loadDark();await search.loadTowns();
+  /* Towns that fit these words. Checking the letters first is what keeps this quick. */
+  towns(q){const T=search.T,o=[];if(!T||q.every(C.plain))return o;const may=C.sift(q),{a,f}=T.m;
+    for(let i=0;i<T.s.length;i++)if(may(a[i],f[i])&&C.match(q,T.s[i]))o.push(search.town(i));return o},
+  async load(){/* All three lists are asked for at once, then read in order. */for(const[f,o]of[['/parks.json',search.parks],['/dark.json',search.dark],['/towns.json',search.T]])if(!o&&!search.ahead[f])search.ahead[f]=search.json(f);
+    await search.loadDark();await search.loadTowns();
     /* The old list stays usable until the new one is read: squares can arrive while someone is searching. */
     if(!search.ix||search.stale){search.stale=false;const o=[];for(const k of keys('idx/')){const l=await kv(k);if(l)for(const x of l)o.push(x)}search.ix=o.map(search.mk)}},
   mk:x=>({n:x[0],k:x[1],p:[x[2]/Q,x[3]/Q],s:C.fold(x[0])}),
@@ -662,20 +663,23 @@ const search={ix:null,dark:null,parks:null,states:[],areas:[],at:{},
       const tr=/^(track|gravel|atv|hike|bike|snow|gov)$/.test(x.k);await detail(x.p,[],{t:x.n,tr:tr&&x,h:(tr?'<button class="btn" data-d="facts">Trail facts</button>':'')+(x.k==='dark'?`<p>${E(x.st)} in ${E(x.re)}</p>${near}<p class="dim">Check opening hours, fees and night access before you go.</p><p class="dim">List from Wikipedia (CC BY-SA 4.0) and the Royal Astronomical Society of Canada</p>`:x.full?`<p>${E(x.full)}</p><p class="dim">Source: © OpenStreetMap contributors</p>`:`<p>${E(x.sub||KN[x.k]||x.k)}</p>`)+live.html(x)+get});live.begin(x);
       if(sheet.id!=='detail')return;if(x.g){area.turn++;area.set('',x.g)}if(x.b&&(x.b[2]-x.b[0]>.002||x.b[3]-x.b[1]>.002))area.fit(x.b);else if((x.k==='park'||x.k==='dark'&&!/Community/.test(x.st)&&!x.ap))await area.find(x)},
   async show(to){area.clear();const b=open(to?'here':'search',to?'Your location':'Search',(to?here.top():'')+'<input class="f" id="sq" autocomplete="off" enterkeyhint="search" placeholder="Lake, park, trail, town or 45.12, -78.34">'+(to?here.btns():'<div class="row"><button class="btn a" id="fn">Trails near me</button><button class="btn" id="fa">Camping and activities</button></div><div class="row"><button class="btn" id="fc">Free camping</button><button class="btn" id="fk">Dark sky places</button></div>')+'<div id="sw"></div><div id="sr"></div>');if(!to||!here.v)$('#sq').focus();const nearMe=w=>()=>{Object.assign(finder.o,{from:'me',w});finder.f='';finder.show()};const camps=ct=>()=>{Object.assign(finder.o,{ct,sk:'',pk:''});nearMe('camp')()};if(!to){$('#fn').onclick=nearMe('trail');$('#fa').onclick=camps('');$('#fc').onclick=camps('f');$('#fk').onclick=nearMe('dark')}const c0=map.getCenter().toArray();
-    await search.load();if(!$('#sq'))return;let seq=0;
+    /* Words typed while the lists are still being read are looked up right after, and so is a press of Search. */
+    let early=false;$('#sq').oninput=()=>{early=false;$('#sr').innerHTML='<p class="dim">Searching</p>'};$('#sq').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();early=true}};
+    const mine=$('#sq');await search.load();if($('#sq')!==mine)return;let seq=0;
     const wide=/\b(national|provincial|state|reserve|forest|wilderness|conservation|refuge)\b/,small=/^(wc|gate|dump|ford|fuel|water|picnic|info)$/;
     const pick=to||search.pick;
-    const list=(r,h,n=60)=>{r.innerHTML=h.slice(0,n).map((x,i)=>`<button class="li" data-i="${i}"><div>${E(x.n)}<small>${E(x.sub||KN[x.k]||x.k)}${x.d!=null?' · '+km(x.d):''}</small>${search.away(x.reg)?`<small>${E(search.name(x.reg))} isn't downloaded</small>`:''}</div>›</button>`).join('')+(h.length>n?`<button class="btn" data-more>Show more</button>`:'');r.onclick=e=>{if('more'in e.target.dataset){const y=[...r.children].filter(x=>!x.matches('.li,[data-more]'));list(r,h,n+60);return r.prepend(...y)}const l=e.target.closest('[data-i]');if(l)pick(h[+l.dataset.i])}};
+    const list=(r,h,n=60)=>{r.innerHTML=h.slice(0,n).map((x,i)=>`<button class="li" data-i="${i}"><div>${E(x.n)}<small>${E(x.sub||KN[x.k]||x.k)}${x.d!=null?' · '+km(x.d):''}</small>${search.away(x.reg)?`<small>${E(search.name(x.reg))} isn't downloaded</small>`:''}</div>›</button>`).join('')+(h.length>n?`<button class="btn" data-more>Show more</button>`:'');r.onclick=e=>{if('more'in e.target.dataset){const y=[...r.children].filter(x=>!x.matches('.li,[data-more]'));r.more=n+60;list(r,h,r.more);return r.prepend(...y)}const l=e.target.closest('[data-i]');if(!l)return;const x=h[+l.dataset.i],y=(r.was||[])[+l.dataset.i];if(performance.now()<r.calm&&!(y&&y.n===x.n&&y.p[0]===x.p[0]&&y.p[1]===x.p[1]))return;pick(x)}};
     /* Why something may be missing. It names a region only when the words typed do. */
     const why=(v,i)=>{const id=i||search.region(v),m=search.mine();return`<p>${search.away(id)?`${E(search.name(id))} isn't one of your downloaded regions, so most of its places can't be found here.`:m?`This place may be outside your downloaded regions (${E(m)}). It could also be spelled differently or not be on the map.`:'No trail regions are downloaded, so only towns, parks and dark sky places can be found here.'}</p><button class="btn" data-d="reg" data-r="${search.away(id)?E(search.name(id)):''}">Get ${search.away(id)?'the '+E(search.name(id)):'a trail'} region</button>`};
     b.onclick=e=>{const t=e.target;if(t.dataset.d==='reg'){regions.f=t.dataset.r;regions.show()}};
     const says=(id,h)=>{const x=$('#'+id);if(x)x.remove();if(h){const n=el(`<div id="${id}">${h}</div>`);$('#sr').after(n)}};
-    const seek=async(q,at,k='',re='',g='',n=80)=>{if(!cells.pack.size)return[];const id=jid++,p=new Promise(ok=>wait[id]=async()=>ok(await fetch('/result/'+id).then(x=>x.json()).catch(()=>[])));N.seek(id,q,at[0],at[1],k,re,g,n);return(await p).map(search.mk)};
+    /* Names in region files. The first, quick look leaves them out and notes that in on.cut. */
+    const seek=async(on,q,at,k='',re='',g='',n=80)=>{if(!cells.pack.size)return[];if(on&&!on.deep){on.cut=true;return[]}const id=jid++,p=new Promise(ok=>wait[id]=async()=>ok(await fetch('/result/'+id).then(x=>x.json()).catch(()=>[])));N.seek(id,q,at[0],at[1],k,re,g,n);return(await p).map(search.mk)};
     const flat=x=>C.words(x.s).join(' '),same=(a,b)=>a.n===b.n||a.k==='park'&&flat(a)===flat(b),once=(h,far)=>h.filter((x,i,a)=>!a.slice(Math.max(0,i-60),i).some(y=>same(y,x)&&(y.k===x.k||y.k==='dark'&&x.k==='park')&&C.hav(y.p,x.p)<far(x)));
     const inside=(x,a)=>!a||(a.land?a.ids.includes(x.reg):x.in&&x.in.includes(a.k));
     /* Fits names to the words typed. a, if given, is the province, state or country they must be in. */
     const byName=async(q,at,on,a)=>{const dk=a?null:C.darkWords(q),qq=dk&&dk.length?dk:q,kind=q.some(t=>/^(parks?|parc|national|provincial|state|forest|reserve|preserve|wilderness)$/.test(t)),gs=a?a.ids.join():'';
-      const l=(a?[]:search.ix).concat(await seek(qq.join(' '),at,'','',gs),dk?[]:search.towns(qq).filter(x=>inside(x,a)));if(!on())return null;
+      const l=(a?[]:search.ix).concat(await seek(on,qq.join(' '),at,'','',gs),dk?[]:search.towns(qq).filter(x=>inside(x,a)));if(!on())return null;
       /* Someone who types "park" wants an area, and a toilet or gate is only an answer when its own name was typed. */
       const fit1=(x,w)=>{const m=C.match(w,x.w||x.s);if(!m||small.test(x.k)&&m.cost>=(kind?30:60))return null;const d=C.hav(at,x.p),big=x.k==='park'&&wide.test(x.s)&&qq.some(t=>!C.plain(t));return{...x,d,miss:m.miss,c:m.cost,r:m.cost+(big?Math.min(15,C.far(d))-15:C.far(d))-(x.z||0)*3+(kind&&x.k!=='park'&&x.k!=='dark'?20:0)+(x.s.includes(w.join(' '))?0:4)}};
       let h=(a?[]:search.dark||[]).map(x=>{const all=dk&&(!dk.length||(C.match(dk,C.fold(x.re))||{miss:1}).miss===0),e=all?{...x,c:0,miss:0,d:C.hav(at,x.p),r:-99}:fit1({...x,s:x.s.replace(/dark.sky /,'')},qq)||fit1(x,qq);return e&&{...e,r:e.r-20,sub:x.st+' · '+x.re}}).concat((dk?[]:(search.parks||[]).filter(x=>inside(x,a))).concat(l).map(x=>fit1(x,qq))).filter(Boolean).sort((a,b)=>a.r-b.r||a.d-b.d);
@@ -683,20 +687,20 @@ const search={ix:null,dark:null,parks:null,states:[],areas:[],at:{},
       /* Good: every typed word was found, with at most a slip or a wrong kind of park. A town has to be spelled right, because with so many of them something is always close. */
       const good=h.some(x=>!x.miss&&x.c<=(kind&&x.k!=='park'&&x.k!=='dark'||x.z!=null?29:75));
       h=once(h.filter(x=>(!full||!x.miss)&&x.c<=best+80),x=>x.k==='park'&&wide.test(x.s)?15e4:4e4);if(!dk)h=h.slice(0,40);
-      return{h,good,note:h.length&&best>=30?'No exact match. These are the closest.':''}};
+      return{h,good,sure:best<30,note:h.length&&best>=30?'No exact match. These are the closest.':''}};
     /* Every place of one kind, nearest first. */
-    const byKind=async(w,at,on,a,max)=>{const town=w.k[0]==='place',own=/national/.test(w.re)||town,re=w.re&&RegExp(w.re),l=w.dark||own?[]:(a?[]:search.ix.filter(x=>w.k.includes(x.k)&&(!re||re.test(x.s)))).concat(await seek('',at,w.k.join(),w.re,a?a.ids.join():'',500));if(!on())return null;
+    const byKind=async(w,at,on,a,max)=>{const town=w.k[0]==='place',own=/national/.test(w.re)||town,re=w.re&&RegExp(w.re),l=w.dark||own?[]:(a?[]:search.ix.filter(x=>w.k.includes(x.k)&&(!re||re.test(x.s)))).concat(await seek(on,'',at,w.k.join(),w.re,a?a.ids.join():'',500));if(!on())return null;
       const p=w.dark?(search.dark||[]).map(x=>({...x,sub:x.st+' · '+x.re})):w.re?(search.parks||[]).filter(x=>re.test(x.s)&&inside(x,a)):[];if(town&&search.T)for(let T=search.T,i=0;i<T.s.length;i++)if(T.z[i]>=w.least){if(!a&&Math.abs(T.y[i]-at[1])>3)continue;const x=search.town(i);if(inside(x,a))p.push(x)}
       /* A region file reaches a little over its border, so leave out what the built-in list has on the other side. */
       const other=new Set(w.re&&a?search.parks.filter(x=>!inside(x,a)).map(flat):[]);
       return once(p.concat(w.re&&a&&a.part?[]:l.filter(x=>!other.has(flat(x)))).map(x=>({...x,d:C.hav(at,x.p)})).filter(x=>!max||x.d<=max).sort((x,y)=>x.d-y.d),x=>w.re?wide.test(x.s)?15e4:4e4:w.k.length>1||/^(atv|hike|bike|snow|track|gravel)$/.test(x.k)?2e4:2e3)};
     /* The spot "near Bancroft" means: a town of that name first, then anything else that fits well. Online answers from this search count too. */
-    const spot=async(q,at,on)=>{const key=q.join(' ');if(search.at[key])return search.at[key];const l=(await seek(key,at)).concat(await seek(key,at,'place'),search.towns(q),search.ix,search.parks||[],search.dark||[]);if(!on())return null;
+    const spot=async(q,at,on)=>{const key=q.join(' ');if(search.at[key])return search.at[key];const l=(await seek(on,key,at)).concat(await seek(on,key,at,'place'),search.towns(q),search.ix,search.parks||[],search.dark||[]);if(!on())return null;
       let b=null;for(const x of l){const m=C.match(q,x.w||x.s);if(!m||m.miss||m.cost>50||m.cost>34&&C.words(x.s).length>q.length)continue;const d=C.hav(at,x.p),r=m.cost+C.far(d)-(x.z||0)*3-(x.k==='place'?35:x.k==='park'&&x.in&&m.cost<8&&/\b(national|provincial)\b/.test(x.s)?45:x.k==='park'?15:0);if(!b||r<b.r)b={n:x.n,p:x.p,r,reg:x.reg}}return b};
     /* Reads the words as a question, such as "waterfalls near Bancroft". Returns null when they are only a name. */
     const asked=async(v,t,on)=>{let w=t.want;if(!w&&t.near&&(C.darkWords(t.head)||[0]).length===0)w={n:'dark sky places',k:['dark'],dark:true};
       const a=t.area?{...search.own.get(t.area),k:t.area}:null;let at=c0,from='the middle of the map',top='',home=null;
-      if(t.near==='me'){if(here.v){at=here.at();from=here.name()}else if(me.p){at=me.p.slice(0,2);from=me.old?'your last known position':'you'}else{const g=N.gps();top=(g==='denied'?'Bushline can\'t see where you are, so this is':g==='off'?'Location is turned off in your phone settings, so this is':'Still looking for GPS, so for now this is')+' from the middle of the map.';if(g!=='denied'&&g!=='off')(async()=>{while(on()&&$('#sq')){await sleep(700);if(me.p&&on()&&$('#sq'))return go()}})()}}
+      if(t.near==='me'){if(here.v){at=here.at();from=here.name()}else if(me.p){at=me.p.slice(0,2);from=me.old?'your last known position':'you'}else{const g=N.gps();top=(g==='denied'?'Bushline can\'t see where you are, so this is':g==='off'?'Location is turned off in your phone settings, so this is':'Still looking for GPS, so for now this is')+' from the middle of the map.';if(!on.gps&&g!=='denied'&&g!=='off')(on.gps=true,async()=>{while(on()&&$('#sq')){await sleep(700);if(me.p&&on()&&$('#sq'))return go()}})()}}
       else if(t.near){const s=await spot(t.near,c0,on);if(!on())return null;if(!s)return t.soft?null:{h:[],good:false,lost:t.near.join(' '),none:`Nothing on this phone is called "${t.near.join(' ')}".`};at=s.p;from=s.n;home=s.reg}
       /* Regions of these three cover the whole country, so for one state look around the middle of its parks. */
       const part=a&&a.part&&w&&!w.re&&w.k[0]!=='place';if(part){const l=search.parks.filter(x=>inside(x,a));if(l.length)at=[0,1].map(i=>l.reduce((s,x)=>s+x.p[i],0)/l.length)}
@@ -708,16 +712,24 @@ const search={ix:null,dark:null,parks:null,states:[],areas:[],at:{},
       const off=a&&!w.re&&!w.dark&&w.k[0]!=='place'?a.ids.filter(search.away):[],gap=off.length&&(a.ids.length===1||off.length===a.ids.length);
       return{h,good:h.length>0,reg:gap&&a.ids.length===1?off[0]:search.away(home)?home:null,none:gap?'':`No ${w.n} ${max?`within ${km(max)} of ${from}`:where} ${w.k[0]==='place'?'in the list of towns':w.re?'in the park list or your regions':'in your downloaded regions'}.`,
         head:cap+' '+where+(t.near||!h.length?'':', nearest first'),note:[top,w.re||w.dark||w.k[0]==='place'?'':'Only places with a name are listed.',w.free?'Prices aren\'t checked here. For free spots, add a town: "free camping near" and its name.':''].filter(Boolean).join(' ')}};
-    /* Looks on the phone. Returns true if something fits well. */
-    const go=async()=>{const v=$('#sq').value,q=C.words(C.fold(v)),r=$('#sr'),xy=C.parseCoord(v),turn=++seq,on=()=>turn===seq&&r.isConnected,typed=q.join('').length>1&&!xy;let o={h:xy?[{n:pos(xy),k:'Coordinates',p:xy}]:[],good:true};$('#sw').innerHTML='';says('sy','');go.lost='';
-      if(typed){if(search.stale){await search.load();if(!on())return null}if(cells.pack.size){r.innerHTML='<p class="dim">Searching</p>';await sleep(250);if(!on())return null}
-        const t=C.ask(q,search.areas),dark=C.darkWords(q),ctx=t&&!(dark&&!t.near);let n=null;if(ctx&&dark&&!t.want)t.soft=false;
-        if(!ctx||t.soft){n=await byName(q,c0,on);if(!on())return null}
-        if(ctx&&!(n&&n.good)){const k=await asked(v,t,on);if(!on())return null;if(k)o=k;else o=n||await byName(q,c0,on);if(!on())return null;
-          /* A place really called that, such as Colorado National Monument, still comes first. */
-          if(k&&!t.soft&&t.want){const m=await byName(q,c0,on);if(!m)return null;const x=m.h.filter(x=>C.words(x.s).join(' ')===q.join(' ')).slice(0,3);if(x.length){if(!o.h.length)o.head=o.note='';o.h=x.concat(o.h.filter(y=>!x.some(z=>same(z,y)&&C.hav(z.p,y.p)<4e4)));o.good=true}}}
-        else o=n;go.lost=o.lost||''}
-      list(r,o.h);if(o.note&&o.h.length)r.prepend(el(`<p class="dim">${E(o.note)}</p>`));if(o.head&&o.h.length)r.prepend(el(`<h3>${E(o.head)}</h3>`));
+    const look=async(v,q,on)=>{const t=C.ask(q,search.areas),dark=C.darkWords(q),ctx=t&&!(dark&&!t.near);let n=null,o=null;if(ctx&&dark&&!t.want)t.soft=false;
+      if(!ctx||t.soft){n=await byName(q,c0,on);if(!on())return null}
+      if(ctx&&!(n&&n.good)){const k=await asked(v,t,on);if(!on())return null;if(k)o=k;else o=n||await byName(q,c0,on);if(!on())return null;
+        /* A place really called that, such as Colorado National Monument, still comes first. */
+        if(k&&!t.soft&&t.want){const m=await byName(q,c0,on);if(!m)return null;const x=m.h.filter(x=>C.words(x.s).join(' ')===q.join(' ')).slice(0,3);if(x.length){if(!o.h.length)o.head=o.note='';o.h=x.concat(o.h.filter(y=>!x.some(z=>same(z,y)&&C.hav(z.p,y.p)<4e4)));o.good=true}}}
+      else o=n;return o};
+    const draw=(r,o)=>{list(r,o.h,r.more);if(o.note&&o.h.length)r.prepend(el(`<p class="dim">${E(o.note)}</p>`));if(o.head&&o.h.length)r.prepend(el(`<h3>${E(o.head)}</h3>`))};
+    /* A list that changes must not move under a finger: wait for it to lift, then let a tap already on its way go nowhere if its row now holds another place. */
+    let held=false;$('#sr').onpointerdown=()=>{held=true};$('#sr').onpointerup=$('#sr').onpointercancel=$('#sr').onpointerleave=()=>setTimeout(()=>{held=false},50);
+    /* Looks on the phone. Returns true if something fits well. A close fit from the built-in lists is shown at once, and region files, which take longer, are added after. */
+    const go=async()=>{const v=$('#sq').value,q=C.words(C.fold(v)),r=$('#sr'),xy=C.parseCoord(v),turn=++seq,on=()=>turn===seq&&r.isConnected,typed=q.join('').length>1&&!xy;let o={h:xy?[{n:pos(xy),k:'Coordinates',p:xy}]:[],good:true};$('#sw').innerHTML='';says('sy','');go.lost='';r.more=60;r.calm=0;
+      /* Reads the region files' names while the first word is being typed. No place is of this kind, so nothing comes back. */
+      if(v.trim()&&!xy&&!go.warm){go.warm=true;seek(null,'',c0,'-')}
+      if(typed){if(search.stale){await search.load();if(!on())return null}let k=null;on.deep=!cells.pack.size;
+        if(!on.deep){await sleep(60);if(!on())return null;k=await look(v,q,on);if(!on())return null;
+          if(k&&on.cut){if(k.good&&k.sure!==false&&k.h.length){draw(r,k);r.was=k.h;on.early=true;says('sy','<p class="dim">Looking through trail names too</p>')}else r.innerHTML='<p class="dim">Searching</p>';k=null;await sleep(150);if(!on())return null;on.deep=true}}
+        o=k||await look(v,q,on);if(!o||!on())return null;if(on.early){for(let i=0;held&&i<40;i++)await sleep(50);if(!on())return null;r.calm=performance.now()+300}says('sy','');go.lost=o.lost||''}
+      draw(r,o);
       if(!typed&&!xy)r.innerHTML=to?here.help()+(S.web?`<p class="dim">${sends}</p>`:''):`<p class="dim">Try "waterfalls near Bancroft" or "national parks in Ontario". Finds towns, parks and dark sky places${search.mine()?`, and everything named in your downloaded regions (${E(search.mine())})`:'. Get a trail region for lakes, trails and camps'}. Works with no signal.</p>${S.web?`<p class="dim">${sends}</p>`:''}`;
       if(typed){if(!o.h.length)r.innerHTML=o.none===''?'':`<p>${E(o.none||'Nothing on this phone fits that.')}</p>`;
         const web=S.web&&N.online();if(!o.good)says('sy',(o.reg||!web?why(v,o.reg):'')+(web?`<p class="dim">${sends}</p>`:''))}
@@ -731,7 +743,8 @@ const search={ix:null,dark:null,parks:null,states:[],areas:[],at:{},
       if(!l.length){w.innerHTML=`<p>${no}</p>`;says('sy',why(v));return}
       list(w,l.map(x=>({...x,reg:search.region(x.full),sub:x.ty.replace(/^./,c=>c.toUpperCase())+' · '+x.full.split(', ').slice(1).join(', '),d:C.hav(c0,x.p)})));w.prepend(el('<h3>From OpenStreetMap</h3>'));w.append(el('<p class="dim">© OpenStreetMap contributors</p>'));if($('#sr .li'))$('#sr').prepend(el('<h3>On this phone</h3>'));else $('#sr').innerHTML=''};
     $('#sq').oninput=go;
-    $('#sq').onkeydown=async e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();$('#sq').blur();const xy=to&&C.parseCoord($('#sq').value);if(xy)return pick({k:'Coordinates',p:xy});if(await go()===false&&S.web&&N.online())online()};go()}};
+    $('#sq').onkeydown=async e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();$('#sq').blur();const xy=to&&C.parseCoord($('#sq').value);if(xy)return pick({k:'Coordinates',p:xy});if(await go()===false&&S.web&&N.online())online()};
+    if(early)$('#sq').onkeydown({key:'Enter',preventDefault(){}});else go()}};
 
 /* ---- start ---- */
 (async()=>{const u=await kv('set/ui');if(u)Object.assign(S,u,{show:{...S.show,...u.show},pg:{...S.pg,...u.pg},vis:{...S.vis,...u.vis}});tune();await here.load();await reps.load();await cells.sync();await regions.init();maps.cat=await kv('sys/maps');await maps.sync();
