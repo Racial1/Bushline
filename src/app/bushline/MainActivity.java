@@ -80,8 +80,8 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     @JavascriptInterface public void fetch(final int id,final String url){ net.execute(new Runnable(){ public void run(){
       int c=200; try{ results.put(id,Net.get(url,120000,90<<20)); }catch(Net.Http e){ c=e.code; }catch(Throwable e){ c=0; }
       js("nat.got("+id+","+c+")"); }}); }
-    @JavascriptInterface public void find(final int id,final String q,final double lon,final double lat){ find.execute(new Runnable(){ public void run(){
-      try{ results.put(id,Pack.get(MainActivity.this).find(q,lon,lat).getBytes("UTF-8")); }catch(Exception e){} js("nat.got("+id+",200)"); }}); }
+    @JavascriptInterface public void seek(final int id,final String q,final double lon,final double lat,final String kinds,final String has,final String regions,final int max){ find.execute(new Runnable(){ public void run(){
+      try{ results.put(id,Pack.get(MainActivity.this).find(q,lon,lat,kinds,has,regions,Math.min(500,max)).getBytes("UTF-8")); }catch(Exception e){} js("nat.got("+id+",200)"); }}); }
     /** Four at a time: the limit OpenFreeMap sets for offline downloads. */
     @JavascriptInterface public void dl(final int job,final String src,String csv,final double maxBytes,final boolean fresh){
       final String[] t=csv.split(","); final AtomicInteger done=new AtomicInteger(),fail=new AtomicInteger(); final AtomicLong bytes=new AtomicLong(),last=new AtomicLong();
