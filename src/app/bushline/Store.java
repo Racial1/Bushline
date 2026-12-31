@@ -39,8 +39,10 @@ final class Store {
     ContentValues v=new ContentValues(); v.put("s",s);v.put("z",z);v.put("x",x);v.put("y",y);v.put("pin",pin?1:0);v.put("ts",System.currentTimeMillis()/1000);v.put("d",b);
     map.insertWithOnConflict("t",null,v,pin?SQLiteDatabase.CONFLICT_REPLACE:SQLiteDatabase.CONFLICT_IGNORE); }
   void delTile(String s,int z,int x,int y){ map.execSQL("delete from t where s=? and z=? and x=? and y=?",new Object[]{s,z,x,y}); }
-  /** Browsing cache only; saved areas are pinned and never trimmed. */
-  void trim(){ map.execSQL("delete from t where pin=0 and ts<(select ts from t where pin=0 order by ts desc limit 1 offset 8000)"); }
+  /** Looking at a kept tile again makes it newer, once a day at most, so what is trimmed is what hasn't been looked at. */
+  void touch(String s,int z,int x,int y){ if(s.equals("ch")) return; long n=System.currentTimeMillis()/1000; map.execSQL("update t set ts=? where s=? and z=? and x=? and y=? and pin=0 and ts<?",new Object[]{n,s,z,x,y,n-86400}); }
+  /** Browsing cache only; saved areas are pinned and never trimmed. About 400 MB, or 150 MB on a phone that is nearly full. Swiss photos aren't meant to be kept, so those go after a day. */
+  void trim(boolean full){ map.execSQL("delete from t where pin=0 and s='ch' and ts<?",new Object[]{System.currentTimeMillis()/1000-86400}); map.execSQL("delete from t where pin=0 and ts<(select ts from t where pin=0 order by ts desc limit 1 offset "+(full?8000:20000)+")"); }
   void put(String k,String v) throws IOException {
     ByteArrayOutputStream o=new ByteArrayOutputStream(); GZIPOutputStream g=new GZIPOutputStream(o); g.write(v.getBytes("UTF-8")); g.close();
     ContentValues c=new ContentValues(); c.put("k",k); c.put("v",o.toByteArray()); db(k).insertWithOnConflict("kv",null,c,SQLiteDatabase.CONFLICT_REPLACE); }
