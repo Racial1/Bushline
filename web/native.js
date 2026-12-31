@@ -65,7 +65,7 @@ const tile=async(s,z,x,y,o,fresh)=>{let u;if(s==='base')u=await until(planet(),o
   else if(/^nasa-[LS]-\d{4}-\d\d-\d\d$/.test(s))u=`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/HLS_${s[5]}30_Nadir_BRDF_Adjusted_Reflectance/default/${s.slice(7)}/GoogleMapsCompatible_Level12/{z}/{y}/{x}.png`;
   else u=SITE.tiles[s];if(!u)return none();
   const r=await web(u.replace('{box}',box(z,x,y)).replace('{z}',z).replace('{x}',x).replace('{y}',y),{signal:limit(o&&o.signal),...(fresh?{cache:'no-cache'}:{})});if(r.status===404||r.status===204)return s==='base'?new Response(new ArrayBuffer(0)):none();
-  return r.ok&&(s!=='lidar'||/image/.test(r.headers.get('Content-Type')))?r:none(r.status<400?502:r.status)};
+  return r.ok&&(!/f=image|lidar|elevation-hrdem/.test(u)||/image/.test(r.headers.get('Content-Type')))?r:none(r.status<400?502:r.status)};
 
 /* ---- the addresses the screens ask for ---- */
 const results=new Map;
