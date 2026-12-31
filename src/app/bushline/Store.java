@@ -50,6 +50,12 @@ final class Store {
     Cursor c=db(p).rawQuery("select k from kv where substr(k,1,?)=? order by k",new String[]{""+p.length(),p});
     /* rawQuery binds text; cast is not needed because substr coerces the length */
     try{ while(c.moveToNext()) a.put(c.getString(0)); }finally{c.close();} return a.toString(); }
+  /** What a backup holds: everything the person made. A track's points come before the track, so a track is never listed without them. */
+  java.util.List<String> mine(){ java.util.List<String> l=new java.util.ArrayList<>(); for(String p:new String[]{"wp/","ph/","rte/","trkd/","trk/","rep/"}){
+    Cursor c=db(p).rawQuery("select k from kv where substr(k,1,"+p.length()+")=? order by k",new String[]{p}); try{ while(c.moveToNext()) if(Backup.ours(c.getString(0))) l.add(c.getString(0)); }finally{c.close();} } return l; }
+  /** A value as it is stored, gzipped. */
+  byte[] raw(String k){ return blob(db(k),"kv","v","k=?",new String[]{k}); }
+  boolean addNew(String k,byte[] v){ ContentValues c=new ContentValues(); c.put("k",k); c.put("v",v); return db(k).insertWithOnConflict("kv",null,c,SQLiteDatabase.CONFLICT_IGNORE)>=0; }
   void pt(long rec,long t,double lon,double lat,double ele,float spd,float acc){
     user.execSQL("insert into pts(rec,t,lon,lat,ele,spd,acc) values(?,?,?,?,?,?,?)",new Object[]{rec,t,lon,lat,ele,spd,acc}); }
   String pts(long rec,long after){ StringBuilder b=new StringBuilder("[");
