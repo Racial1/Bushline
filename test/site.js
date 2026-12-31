@@ -8,7 +8,7 @@ const ok=(n,v,x='')=>console.log((v?'PASS ':'FAIL ')+n+(v?'':' '+x)),wait=ms=>ne
   const lost=bridge.filter(n=>new RegExp(`\\bN\\.${n}\\(`).test(js)&&!phone.includes(n)&&!new RegExp(`\\b${n}(:|\\()`).test(act));ok('every phone action has a web answer',!lost.length,lost.join());
   const D=T+'/webregions',O=T+'/site',cat=JSON.parse(fs.readFileSync(T+'/catalog.json','utf8'));for(const d of[D,O])fs.rmSync(d,{recursive:true,force:true});fs.mkdirSync(D);fs.copyFileSync(T+'/catalog.json',D+'/catalog.json');for(const r of cat.regions)fs.copyFileSync(`${T}/out/${r.id}.blp`,`${D}/${r.file}`);
   execFileSync('python3',[root+'/web/build.py',O,'--regions',D,'--repo','example-org/bushline']);
-  const conf=JSON.parse(fs.readFileSync(O+'/config.js','utf8').slice(12).replace(/;\s*$/,'')),names=[...new Set([...js.matchAll(/'(?:bl|keyed|cut):\/\/(\w+)\/|photo\('(\w+)'/g)].map(m=>m[1]||m[2]))];
+  const conf=JSON.parse(fs.readFileSync(O+'/config.js','utf8').slice(12).replace(/;\s*$/,'')),names=[...new Set([...js.matchAll(/'(?:bl|photo):\/\/(\w+)\/|photo\('(\w+)'/g)].map(m=>m[1]||m[2]))];
   ok('every map layer has an address',names.length>5&&names.every(n=>conf.tiles[n]||['base','osm','lidar'].includes(n)),names.join());
   const more=Object.keys(require(www+'photos.js')).filter(n=>!require(www+'photos.js')[n].app);ok('every aerial photo has an address and a credit',more.every(n=>/\{(z|box)\}/.test(conf.tiles[n]||'')&&require(www+'photos.js')[n].c),more.filter(n=>!conf.tiles[n]).join());
   const page=fs.readFileSync(O+'/index.html','utf8');ok('page has no address outside its folder',!/(href|src)="\//.test(page));
