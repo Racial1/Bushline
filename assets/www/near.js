@@ -32,7 +32,7 @@ const finder={o:{from:'me',w:'trail',any:false,k:'',d:'',r:50,rd:0,u:'',s:'near'
 
   /* ---- reading ---- */
   /* Keeps what was already read when the place and the saved trails are still the same. Returns true if so. */
-  begin(c,all=!!finder.o.u,w=finder.o.w){const key=[reps.n,cells.have.size,...cells.regs.map(r=>r.id+r.date)].join(),X=finder.X;if(X&&X.key===key&&(X.all||!all)&&(X.i===0||X.read<=finder.BASE||w==='dark'||X.tr===(w==='trail'))&&(w!=='camp'||X.land)&&C.hav(X.c,c)<=100&&Date.now()-X.t<9e5){finder.c=X.c;return true}
+  begin(c,all=!!finder.o.u,w=finder.o.w){const key=[reps.n,cells.gen,cells.have.size,...cells.regs.map(r=>r.id+r.date)].join(),X=finder.X;if(X&&X.key===key&&(X.all||!all)&&(X.i===0||X.read<=finder.BASE||w==='dark'||X.tr===(w==='trail'))&&(w!=='camp'||X.land)&&C.hav(X.c,c)<=100&&Date.now()-X.t<9e5){finder.c=X.c;return true}
     const q=[];for(const id of cells.have)q.push({id,d:C.boxDist(c,C.cellBox(id))});q.sort((a,b)=>a.d-b.d);
     finder.c=c;finder.X={key,c,all,read:0,tr:w==='trail',t:Date.now(),q,i:0,R:q.length?0:1/0,L:[],P:[],seen:new Set,seenP:new Set,pre:new Map,ready:0,land:w==='camp',bare:[],sk:0};return false},
   /* X.R is how far out everything has been read. */
@@ -68,7 +68,7 @@ const finder={o:{from:'me',w:'trail',any:false,k:'',d:'',r:50,rd:0,u:'',s:'near'
   is:(g,k,v)=>!v||(k==='k'?g.k===v:v==='3'?g.d>=3:g.d===+v),
   fits:(g,skip)=>(g.n||finder.o.u||skip==='u')&&g.near<=finder.lim()&&['k','d'].every(k=>k===skip||finder.is(g,k,finder.o[k])),
   /* Unnamed places of one kind within 1 km of each other share a line. L is sorted; stops once there are n lines. */
-  merge(L,n=1/0){const M=[];for(const e of L){if(!e.p.t.name){const g=M.find(m=>!m.p.t.name&&m.p.k===e.p.k&&C.hav(m.q,e.q)<1000);if(g){g.n++;continue}}if(M.length>=n){M.more=true;break}M.push({...e,n:1})}return M},
+  merge(L,n=1/0){const M=[];for(const e of L){if(!e.p.t.name){const g=M.find(m=>!m.p.t.name&&m.p.k===e.p.k&&m.cost===e.cost&&C.hav(m.q,e.q)<1000);if(g){g.n++;continue}}if(M.length>=n){M.more=true;break}M.push({...e,n:1})}return M},
 
   /* ---- showing ---- */
   chips(G){const x=$('#ff'),f=finder.f,o=finder.o,X=finder.X,all=finder.done(X);if(!x)return;if(f&&!G&&o.w==='trail')G=finder.groups();
