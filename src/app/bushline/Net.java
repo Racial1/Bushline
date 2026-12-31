@@ -5,7 +5,8 @@ import android.content.*; import android.net.*; import java.io.*; import java.ne
 final class Net {
   static final String UA="Bushline/1.0 (personal offline trail map; Android)";
   private static final java.util.List<String> HOSTS=java.util.Arrays.asList("tiles.openfreemap.org","s3.amazonaws.com","tiles.maps.eox.at",
-    "overpass-api.de","overpass.private.coffee","ws.lioservices.lrc.gov.on.ca","basemap.nationalmap.gov","servicesmatriciels.mern.gouv.qc.ca","apps.fs.usda.gov","gis.blm.gov","geonb.snb.ca","maps.six.nsw.gov.au","data.geopf.fr","www.ign.es","service.pdok.nl","mapsneu.wien.gv.at","wmts.geo.admin.ch","gibs.earthdata.nasa.gov","api.open-meteo.com","api.github.com","raw.githubusercontent.com","nominatim.openstreetmap.org","datacube.services.geo.ca","github.com","objects.githubusercontent.com","release-assets.githubusercontent.com");
+    "overpass-api.de","overpass.private.coffee","ws.lioservices.lrc.gov.on.ca","basemap.nationalmap.gov","servicesmatriciels.mern.gouv.qc.ca","apps.fs.usda.gov","gis.blm.gov","geonb.snb.ca","maps.six.nsw.gov.au","data.geopf.fr","www.ign.es","service.pdok.nl","mapsneu.wien.gv.at","wmts.geo.admin.ch","gibs.earthdata.nasa.gov","api.open-meteo.com","api.github.com","raw.githubusercontent.com","nominatim.openstreetmap.org","datacube.services.geo.ca","github.com","objects.githubusercontent.com","release-assets.githubusercontent.com",
+    "canelevation-dem.s3.ca-central-1.amazonaws.com","elevation.nationalmap.gov","api.avalanche.ca","api.avalanche.org","aws.slf.ch","api01.nve.no","avalanche.report","regions.avalanches.org");
   private static String base; private static long baseAt;
   static class Http extends IOException { final int code; Http(int c,String m){ super(m); code=c; } }
 
@@ -13,17 +14,17 @@ final class Net {
     Network n=m.getActiveNetwork(); NetworkCapabilities k=n==null?null:m.getNetworkCapabilities(n);
     return k!=null&&k.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET); }
 
-  static byte[] get(String u,int timeout,int max) throws IOException { return get(u,timeout,max,3); }
-  private static byte[] get(String u,int timeout,int max,int hops) throws IOException {
+  static byte[] get(String u,int timeout,int max) throws IOException { return get(u,timeout,max,3,null); }
+  private static byte[] get(String u,int timeout,int max,int hops,String range) throws IOException {
     URL url=new URL(u);
     if(!"https".equals(url.getProtocol())||!HOSTS.contains(url.getHost())) throw new Http(403,"Host not allowed");
     HttpURLConnection c=(HttpURLConnection)url.openConnection();
     try{
       c.setUseCaches(false); c.setInstanceFollowRedirects(false); c.setConnectTimeout(12000); c.setReadTimeout(timeout);
-      c.setRequestProperty("User-Agent",UA); c.setRequestProperty("Accept-Encoding","gzip");
+      c.setRequestProperty("User-Agent",UA); if(range==null) c.setRequestProperty("Accept-Encoding","gzip"); else { c.setRequestProperty("Accept-Encoding","identity"); c.setRequestProperty("Range",range); }
       int s=c.getResponseCode();
-      if(s>=301&&s<=308&&s!=304&&hops>0&&c.getHeaderField("Location")!=null) return get(new URL(url,c.getHeaderField("Location")).toString(),timeout,max,hops-1); // the new address is checked against the list too
-      if(s!=200) throw new Http(s,"HTTP "+s);
+      if(s>=301&&s<=308&&s!=304&&hops>0&&c.getHeaderField("Location")!=null) return get(new URL(url,c.getHeaderField("Location")).toString(),timeout,max,hops-1,range); // the new address is checked against the list too
+      if(s!=(range==null?200:206)) throw new Http(s,"HTTP "+s);
       InputStream i=c.getInputStream(); if("gzip".equalsIgnoreCase(c.getContentEncoding())) i=new GZIPInputStream(i);
       ByteArrayOutputStream o=new ByteArrayOutputStream(); byte[] b=new byte[16384]; int n;
       while((n=i.read(b))>0){ o.write(b,0,n); if(o.size()>max) throw new Http(413,"Response too large"); }
@@ -77,7 +78,11 @@ final class Net {
   private static String box(int z,int x,int y){ double w=40075016.68557849/(1<<z),l=-20037508.342789244+x*w,u=20037508.342789244-y*w; return String.format(java.util.Locale.US,"%.3f,%.3f,%.3f,%.3f",l,u-w,l+w,u); }
   /** A NASA tile with nothing in it, because no satellite passed or the day isn't published yet. Not kept, since it can fill in later. */
   static boolean blank(String s,byte[] b){ return s.startsWith("nasa-")&&b.length<400; }
+  /** Sharp heights for the steepness layer. A missing file, which this server reports as 404, means no lidar there. */
+  private static final Dem DEM=new Dem(new Dem.Web(){ public byte[] get(String u,long from,int len) throws IOException {
+    try{ return len==0?Net.get(u,45000,8<<20):Net.get(u,20000,8<<20,3,"bytes="+from+"-"+(from+len-1)); }catch(Http e){ if(len>0&&e.code==404) throw new FileNotFoundException(u); throw e; } }});
   static byte[] tile(Context c,String s,int z,int x,int y) throws IOException {
+    if(s.equals("hca")||s.equals("hus")) return DEM.tile(s,z,x,y);
     String t; if(s.equals("base")) t=base(c);
     else if(s.equals("dem")) t="https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
     else if(s.equals("sat")) t="https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg";

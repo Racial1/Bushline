@@ -14,7 +14,8 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 - A facts page for every trail: length, climb, steepest part, surface, water crossings, season, and the closest camping and fuel
 - Free camping: campsites with their price where it is known, public land you can drive to, and how dark the sky is
 - Campsites, fuel, water, viewpoints and other stops
-- Offline topo, satellite, 3D terrain, steepness and light pollution shading
+- Offline topo, satellite, 3D terrain, steepness, slope direction and light pollution shading
+- Official avalanche forecasts for Canada, the US, Norway, Switzerland and parts of the Alps
 - The standard OpenStreetMap look as an extra map style, online only
 - The US government topo map as an extra map style, online or saved
 - Contour lines down to every 5 m or 20 ft up close, with no signal
