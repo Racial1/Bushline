@@ -119,7 +119,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     @JavascriptInterface public void recPause(boolean on){ RecService.pause(MainActivity.this,on); }
     @JavascriptInterface public void recDrop(String rec){ db.user.delete("pts","rec=?",new String[]{""+Long.parseLong(rec)}); }
     @JavascriptInterface public void say(final String t){ runOnUiThread(new Runnable(){ public void run(){
-      if(tts==null) tts=new TextToSpeech(MainActivity.this,new TextToSpeech.OnInitListener(){ public void onInit(int s){ if(s==0&&tts!=null) tts.speak(t,TextToSpeech.QUEUE_ADD,null,"a"); }});
+      if(tts==null) tts=new TextToSpeech(MainActivity.this,new TextToSpeech.OnInitListener(){ public void onInit(int s){ if(s==0&&tts!=null){ onPhone(tts); tts.speak(t,TextToSpeech.QUEUE_ADD,null,"a"); } }});
       else tts.speak(t,TextToSpeech.QUEUE_ADD,null,"a"); }}); }
     @JavascriptInterface public void packGet(final int job,final String url,final double size,final String sha){ pk.execute(new Runnable(){ public void run(){ final long[] last={0};
       try{ if(cancelled.contains(job)) throw new IOException("Stopped"); if(!sha.matches("[0-9a-f]{64}")) throw new IOException("Bad catalogue"); if(getFilesDir().getUsableSpace()<size*1.05+50e6) throw new IOException("Not enough free space on this phone");
@@ -174,6 +174,10 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     @JavascriptInterface public String gps(){ return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)!=PackageManager.PERMISSION_GRANTED?"denied":lm.isProviderEnabled(LocationManager.GPS_PROVIDER)?"ok":"off"; }
     @JavascriptInterface public void exit(){ runOnUiThread(new Runnable(){ public void run(){ moveTaskToBack(true); }}); }
   }
+  /** Some voices send the words to a server to be spoken. Where the phone has a voice of its own for the language, that one is used. */
+  static void onPhone(TextToSpeech t){ try{ android.speech.tts.Voice v=t.getVoice(),best=null; if(v==null||!v.isNetworkConnectionRequired()) return;
+    for(android.speech.tts.Voice o:t.getVoices()) if(!o.isNetworkConnectionRequired()&&!o.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)&&o.getLocale().getLanguage().equals(v.getLocale().getLanguage())&&(best==null||o.getLocale().equals(v.getLocale())&&!best.getLocale().equals(v.getLocale()))) best=o;
+    if(best!=null) t.setVoice(best); }catch(Exception e){} }
   BroadcastReceiver installed;
   void install(){
     if(!getPackageManager().canRequestPackageInstalls()){ js("nat.ap(0,'allow')"); try{ startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+getPackageName()))); }catch(Exception e){} return; }
