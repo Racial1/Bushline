@@ -23,7 +23,7 @@ window.mapStyle=function({unit='m',text=1,theme,contours,slope,lidar,sky}){const
   /* The park or other area picked in search. The filter is set by area.draw() in app.js. The OpenStreetMap style has no base map, so there these stay hidden, and load nothing, until a park is picked. */
   const hi=sat?'#ffe08a':theme==='night'?'#ffb35c':'#d9480f',no=['==',['get','name'],'\n'];for(const[id,type,paint]of[['areaf','fill',{'fill-color':hi,'fill-opacity':.16}],['areal','line',{'line-color':hi,'line-width':3}]])L.push({id,type,source:'base','source-layer':'park',filter:no,paint,layout:{visibility:osm?'none':'visible'}});
   L.push({id:'area2f',type:'fill',source:'area',paint:{'fill-color':hi,'fill-opacity':.16}},{id:'area2l',type:'line',source:'area',paint:{'line-color':hi,'line-width':3}});
-  L.push({id:'land',type:'fill',source:'land',filter:['==','$type','Polygon'],paint:{'fill-color':['get','c'],'fill-opacity':sat?.28:.24}},{id:'landl',type:'line',source:'land',filter:['==','$type','LineString'],paint:{'line-color':['get','c'],'line-width':1.4,'line-opacity':.8}});
+  L.push({id:'land',type:'fill',source:'land',filter:['==','$type','Polygon'],paint:{'fill-antialias':false,'fill-color':['get','c'],'fill-opacity':sat?.28:.24}},{id:'landl',type:'line',source:'land',filter:['==','$type','LineString'],paint:{'line-color':['get','c'],'line-width':1.4,'line-opacity':.8}});
   base('bld','fill','building',{'fill-color':c.bld},{minzoom:14});
   const maj=cls('motorway','trunk','primary','secondary'),min=cls('tertiary','minor','service'),lj={'line-cap':'round','line-join':'round'},nt=['!=',['get','brunnel'],'tunnel'];
   base('minc','line','transportation',{'line-color':c.case,'line-width':w(10,.8,14,4.5,18,17)},{filter:['all',min,nt],layout:lj,minzoom:10});

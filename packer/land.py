@@ -12,7 +12,12 @@ FED={'BLM','USFS','NPS','FWS','USBR','USACE','TVA','DOD','DOE','ARS','NRCS','NOA
 NOT="('NGO','PVT','TRIB')"   # charities', private and tribal land isn't public land
 # UNKF is open sea
 SMALL=40   # acres: city and county land under this is mostly playgrounds
-WHERE=f"State_Nm<>'UNKF' AND Mang_Type NOT IN{NOT} AND Own_Type NOT IN{NOT} AND GIS_Acres>0 AND (Mang_Type NOT IN('LOC','DIST','JNT','UNK') OR Own_Type IN('FED','STAT') OR GIS_Acres>={SMALL}) AND (FeatClass='Fee' OR Mang_Name='DOD')"
+WHERE=' AND '.join([f"State_Nm<>'UNKF' AND Mang_Type NOT IN{NOT} AND Own_Type NOT IN{NOT} AND GIS_Acres>0 AND (FeatClass='Fee' OR Mang_Name='DOD')",
+    f"(Mang_Type NOT IN('LOC','DIST','JNT','UNK') OR Own_Type IN('FED','STAT') OR GIS_Acres>={SMALL})",
+    # A city or state can look after private ranches, for example to protect water. The source then gives no owner, or a private kind of land.
+    "NOT(Own_Type='UNK' AND Mang_Type IN('LOC','DIST','JNT','UNK'))","NOT(Own_Type IN('UNK','JNT') AND Des_Tp IN('PAGR','PCON','PFOR','PHCA','POTH','PPRK','PRAN','PREC'))",
+    # Easements, and land Alaska has given or sold away
+    "(Unit_Nm IS NULL OR (Unit_Nm NOT LIKE '%asement%' AND Unit_Nm NOT LIKE 'State Land Disposals%'))"])
 CAMP=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'camping.json'),encoding='utf8'))
 PARK={c:p for p,l in CAMP['nps'].items() for c in l.split()}; FOREST=sorted(CAMP['fs'].items(),key=lambda x:-len(x[0]))
 def owner(p):
@@ -65,11 +70,14 @@ def rows(where,fields,box=None,page=500,**extra):
         yield from f; at=max(x['properties']['OBJECTID'] for x in f); step=min(top,step*2)
 key=lambda p:(p.get('State_Nm'),p.get('Mang_Name'),p.get('Unit_Nm'))
 def tally(R):
-    """Acres of each named area, and the ids to leave out. PAD-US still holds an agency's older copy of many areas beside its newer one, such as every wildlife refuge."""
-    new={}; ver=lambda p:re.match(r'(.*?)_?PADUS(\d+)_(\d+)',p.get('Agg_Src') or '')
-    V={p['OBJECTID']:((key(p),v[1]),(int(v[2]),int(v[3]))) for p in R if p.get('Mang_Type')=='FED' for v in[ver(p)] if v}
-    for k,v in V.values(): new[k]=max(v,new.get(k,v))
-    old={i for i,(k,v) in V.items() if v<new[k]}; A={}
+    """Acres of each named area, and the ids to leave out. PAD-US still holds an agency's older copy of many areas beside its newer one, such as every wildlife refuge.
+    City and county land isn't added up, because many towns have a City Park."""
+    V={}; T={}; ver=lambda p:re.match(r'(.*?)_?PADUS(\d+)_(\d+)',p.get('Agg_Src') or '')
+    for p in R:
+        v=ver(p) if p.get('Mang_Type')=='FED' else None
+        if v: k,n=(key(p),v[1]),(int(v[2]),int(v[3])); V[p['OBJECTID']]=k,n; t=T.setdefault(k,{}); t[n]=t.get(n,0)+p['GIS_Acres']
+    old={i for i,(k,n) in V.items() if any(m>n and a>=.6*T[k][n] for m,a in T[k].items())}   # a newer scrap doesn't replace a whole base
+    A={}
     for p in R:
         if p['OBJECTID'] not in old: A[key(p)]=A.get(key(p),0)+p['GIS_Acres']
     return A,old
@@ -89,15 +97,16 @@ def fetch(out,rid,box,say):
         for l in open(out+'.geo',encoding='utf8'):
             d,p,g=json.loads(l)
             if p['OBJECTID'] in old: continue
+            if d in('DOD','DOE') and p.get('Pub_Access')!='OA': p['Pub_Access']='XA'   # bases, test sites and labs, which the source often leaves as not known
             m=clean(p.get('Loc_Mang')); m='' if d not in('ST','LG') or m==p.get('Mang_Name') else m; nm=named(p,d); u=link(d,p); y=str(p.get('Src_Date') or '')[:4]
-            e={'i':f"pad{p['OBJECTID']}",'n':nm,'d':d,'s':'us','c':colour(d,p.get('Pub_Access')),'a':round(A.get(key(p),p['GIS_Acres']) if nm else p['GIS_Acres']),'k':p.get('Mang_Name') or '','x':p.get('Pub_Access') or 'UK','r':p.get('State_Nm') or '',**({'m':m[:120]} if m and m!=nm else {}),**({'u':u} if u else {}),**({'y':y} if re.fullmatch(r'(19|20)\d\d',y) else {})}
+            e={'i':f"pad{p['OBJECTID']}",'n':nm,'d':d,'s':'us','c':colour(d,p.get('Pub_Access')),'a':round(A.get(key(p),p['GIS_Acres']) if nm and d!='LG' else p['GIS_Acres']),'k':p.get('Mang_Name') or '','x':p.get('Pub_Access') or 'UK','r':p.get('State_Nm') or '',**({'m':m[:120]} if m and m!=nm else {}),**({'u':u} if u else {}),**({'y':y} if re.fullmatch(r'(19|20)\d\d',y) else {})}
             fo.write(json.dumps([e,g],ensure_ascii=False)+'\n'); n+=1
     os.remove(out+'.geo')
     if not n: raise IOError('nothing came back')
     os.replace(out+'.part',out); say(WHO,f'{n:,} areas')
 def cut(path,rid,mine,box,cell):
-    """Square -> the land in it. Squares with land but no trails count only inside this state."""
-    C={}; own=STATE[rid]
+    """Square -> the land in it. Squares with land but no trails count only when they are clearly this state's, because the app takes a square it has as complete."""
+    C={}; own=STATE[rid]; mix=set(); part={}
     for l in open(path,encoding='utf8'):
         e,g=json.loads(l); g=shapely.make_valid(shape(g),method='structure',keep_collapsed=False); P={}
         for s in shapely.get_parts(g):
@@ -105,7 +114,10 @@ def cut(path,rid,mine,box,cell):
                 if q.geom_type=='Polygon': pieces(q,cell,P)
         for (x,y),ss in P.items():
             c=(x+100000)*1000000+(y+1000)
-            if c not in mine and not(e['r']==own and box[0]<=x/cell<box[2] and box[1]<=y/cell<box[3]): continue
+            if c not in mine:
+                if e['r']!=own: mix.add(c); continue
+                if not(box[0]<=x/cell<box[2] and box[1]<=y/cell<box[3]): continue
+                part[c]=part.get(c,0)+sum(s.area for s in ss)*cell*cell
             p=[r for r in(rings(s) for s in ss if s.area>TINY) if len(r[0])>3]
             if p: C.setdefault(c,[]).append({**e,'p':p})
-    return C
+    return {c:v for c,v in C.items() if c in mine or c not in mix and part[c]>=.01}

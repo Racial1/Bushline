@@ -16,6 +16,8 @@ ok('serial numbers are not names',land.named(P(Unit_Nm='Utah Sovereign Lands 12'
 T=lambda i,src,a,**k:P(OBJECTID=i,Mang_Name='FWS',Unit_Nm='Test Refuge',Agg_Src=src,GIS_Acres=a,**k)
 A,old=land.tally([T(1,'FWS_PADUS3_0Fee_X',100),T(2,'FWS_PADUS4_0Fee_X',90),T(3,'FWS_PADUS4_0Fee_X',5),T(4,'NJDEP_PADUS2_0_NJ',1),T(5,'FWS_PADUS3_0Fee_X',7,State_Nm='CO')])
 ok('an older copy of the same area is left out and not counted',old=={1} and A[('UT','FWS','Test Refuge')]==96 and A[('CO','FWS','Test Refuge')]==7,(A,old))
+A,old=land.tally([P(OBJECTID=1,Mang_Name='DOD',Unit_Nm='Base',Agg_Src='USGS_PADUS4_0P',GIS_Acres=5367),P(OBJECTID=2,Mang_Name='DOD',Unit_Nm='Base',Agg_Src='USGS_PADUS4_1P',GIS_Acres=6)])
+ok('a small newer scrap does not replace a whole base',old==set() and A[('UT','DOD','Base')]==5373,(A,old))
 def sq(a,b,c,d): return [[a,b],[c,b],[c,d],[a,d],[a,b]]
 box=[-110,38,-108,40]; f=tempfile.mktemp()
 E={'i':'pad1','r':'UT','d':'BLM'}; big=[sq(-109.9,38.1,-108.6,38.9),sq(-109.7,38.3,-109.6,38.4)]
@@ -28,4 +30,6 @@ ok('pieces stay inside their square',all(x/4-1e-9<=q[0]<=(x+1)/4+1e-9 and y/4-1e
 ok('an area that fills one square lands in that one only',[c for c,v in C.items() if any(e['i']=='pad2' for e in v)]==[code(-439,153)])
 ok("a neighbour's land needs a square of ours",not any(e['i']=='pad3' for v in C.values() for e in v) and any(e['i']=='pad3' for v in land.cut(f,'utah',{code(-438,158)},box,4).values() for e in v))
 ok('a crossed outline is repaired',any(e['i']=='pad4' for v in C.values() for e in v))
+with open(f,'a') as o: o.write('\n'+json.dumps([{**E,'i':'pad5','r':'NV'},{'type':'Polygon','coordinates':[sq(-109.9,38.1,-109.8,38.2)]}])+'\n'+json.dumps([{**E,'i':'pad6'},{'type':'Polygon','coordinates':[sq(-109.0,39.0,-108.99,39.01)]}]))
+C=land.cut(f,'utah',set(),box,4); ok('no square without trails on a state line, or with only a sliver of land',code(-440,152) not in C and not any(e['i']=='pad6' for v in C.values() for e in v) and code(-438,152) in C)
 os.remove(f); sys.exit(bad>0)
