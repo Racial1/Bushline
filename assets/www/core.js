@@ -16,8 +16,12 @@ const CHAIN={truck:['motorcar','4wd','motor_vehicle','vehicle','access'],atv:['a
 const tagAccess=(t,mode)=>{for(const k of CHAIN[mode]){const v=t[k];if(!v)continue;if(NO.test(v))return'no';if(YES.test(v))return'yes'}return''};
 const PATHS=/^(path|footway|bridleway|cycleway|steps)$/,BIG=/^(motorway|trunk)/;
 const width=t=>parseFloat(t.maxwidth||t['maxwidth:physical']||t.width)||99;
-function can(t,mode){const h=t.highway,a=tagAccess(t,mode);
-  if(a==='no')return false;
+/* What a region says about tracks with no access rule on the map. 'no': normally shut to motor vehicles there. 'ask': no reliable rule was found. Nothing: Canada, the US, Mexico, Australia, New Zealand and older regions, where such a track counts as open. */
+const byRule=(t,mode,r)=>r&&t.highway==='track'&&mode!=='hike'&&mode!=='snow'&&!tagAccess(t,mode)?r:'';
+/* For a way in several regions: shut wins, then the five countries above, then not known. */
+const strict=l=>l.includes('no')?'no':l.some(r=>r!=='ask')?undefined:'ask';
+function can(t,mode,r){const h=t.highway,a=tagAccess(t,mode);
+  if(a==='no'||byRule(t,mode,r)==='no')return false;
   if(mode==='hike')return!BIG.test(h)&&(h!=='cycleway'||a!=='no');
   if(mode==='snow')return a==='yes'&&!!t.snowmobile;
   if(h==='steps'||h==='footway')return false;
@@ -63,8 +67,9 @@ function parseOverpass(j){if(j.remark&&/error|timed out|out of memory/i.test(j.r
     if(e.type==='way'&&t.highway&&e.geometry){const g=[];for(const c of e.geometry)if(c)g.push(Math.round(c.lon*Q),Math.round(c.lat*Q));if(g.length>3)w.push({i:e.id,t:pick(t,KEEP),g})}
     else{const k=poiKind(t),c=e.center||e;if(k&&c.lon!=null)p.push({i:e.type[0]+e.id,k,x:Math.round(c.lon*Q),y:Math.round(c.lat*Q),t:pick(t,PKEEP)})}}
   return{w,p}}
-/* One square can come from the person's saved copy (id '') and several regions. Same thing twice is kept once. A saved copy already holds its own government lines, so a region adds only sources it lacks. Each item keeps the date its copy was made. */
-function mergeCells(ps){for(const{c}of ps)for(const k of['w','p','g'])for(const x of c[k])if(!x.at)x.at=c.t;
+/* One square can come from the person's saved copy (id '') and several regions. Same thing twice is kept once. A saved copy already holds its own government lines, so a region adds only sources it lacks. Each item keeps the date its copy was made, and each way the track rule of the region it came from: rule(id) gives it, or a best guess for the saved copy. */
+function mergeCells(ps,rule){if(rule){const R=new Map;for(const{id,c}of ps)if(id)for(const w of c.w)R.set(w.i,(R.get(w.i)||[]).concat([rule(id)]));for(const{c}of ps)for(const w of c.w){const r=R.has(w.i)?strict(R.get(w.i)):rule('');if(r)w.r=r}}
+  for(const{c}of ps)for(const k of['w','p','g'])for(const x of c[k])if(!x.at)x.at=c.t;
   for(const{c}of ps)if(c.v===2)for(const k of['w','g'])for(const w of c[k])for(let i=2;i<w.g.length;i++)w.g[i]+=w.g[i-2];
   if(ps.length<2)return ps[0].c;const o={...ps[0].c,w:ps[0].c.w.slice(),p:ps[0].c.p.slice(),g:ps[0].c.g.slice()},own=ps[0].id===''?new Set(o.g.map(g=>g.who)):new Set,S={w:new Set(o.w.map(w=>w.i)),p:new Set(o.p.map(w=>w.i)),g:new Set(o.g.map(w=>w.i))};
   for(const{c}of ps.slice(1))for(const k of['w','p','g'])for(const x of c[k])if(!S[k].has(x.i)&&!(k==='g'&&own.has(x.who))){S[k].add(x.i);o[k].push(x)}
@@ -82,7 +87,7 @@ function clipPolys(geom,b){const ps=geom.type==='Polygon'?[geom.coordinates]:geo
 const key=(x,y)=>(x+18e6)*4e7+(y+9e6);
 const SPEED={motorway:95,trunk:85,primary:75,secondary:70,tertiary:60,unclassified:50,residential:35,living_street:15,service:20,road:40,track:22};
 function buildGraph(ways,mode){const use=new Map(),ok=[],seen=new Set();
-  for(const w of ways){if(seen.has(w.i)||!can(w.t,mode))continue;seen.add(w.i);ok.push(w);
+  for(const w of ways){if(seen.has(w.i)||!can(w.t,mode,w.r))continue;seen.add(w.i);ok.push(w);
     for(let i=0;i<w.g.length;i+=2){const k=key(w.g[i],w.g[i+1]);use.set(k,(use.get(k)||0)+(i===0||i===w.g.length-2?2:1))}}
   const node=new Map(),pos=[],adj=[],edges=[],nid=(x,y)=>{const k=key(x,y);let n=node.get(k);if(n===undefined){n=pos.length;node.set(k,n);pos.push([x/Q,y/Q]);adj.push([])}return n};
   for(const w of ok){const c=lineCoords(w.g),ow=mode==='hike'?0:w.t.oneway==='yes'||w.t.junction==='roundabout'?1:w.t.oneway==='-1'?-1:0;let s=0;
@@ -146,10 +151,14 @@ function parseCoord(s){const m=s.trim().toUpperCase().replace(/[°º'′"″,;]/
   const f=(d,a,b,neg)=>{const v=Math.abs(+d)+(+a||0)/60+(+b||0)/3600;return+d<0||neg?-v:v},y=f(m[2],m[3],m[4],(m[1]||m[5])==='S'),x=f(m[7],m[8],m[9],(m[6]||m[10])==='W');return Math.abs(y)<=85&&Math.abs(x)<=180?[x,y]:null}
 /* The number for the SOS screen. The network says which country it is; without one, a rough box around the GPS position does, then the SIM. 112 works from mobile phones in most of the world. */
 const SOS={us:911,ca:911,mx:911,pr:911,vi:911,gu:911,mp:911,as:911,au:'000',nz:111};
+/* No country is listed as unreachable on 112 without a source that says so. */
+const homeBox=([x,y])=>{const b=(w,s,e,n)=>x>=w&&x<=e&&y>=s&&y<=n;return b(-170,14.5,-50,84)?'us':b(112,-44,154,-10.5)?'au':b(166,-48,180,-34)||b(-180,-45,-175,-43)?'nz':''};
+/* The track rule for a square saved without a region: from the listed regions whose box it is in, else not known. The far Aleutians are the US, though Russia's box takes them in. */
+const ruleAt=(b,regs)=>{const p=[(b[0]+b[2])/2,(b[1]+b[3])/2],l=regs.filter(r=>r.bbox&&r.bbox[0]<b[2]&&r.bbox[2]>b[0]&&r.bbox[1]<b[3]&&r.bbox[3]>b[1]).map(r=>r.tracks);return p[0]>170&&p[1]>51&&p[1]<54?undefined:l.length?strict(l):homeBox(p)?undefined:'ask'};
 function sosNumber(net,p){let c=/^[a-z]{2}$/i.test(net)?net.toLowerCase():'';const s=/^sim:([a-z]{2})$/i.exec(net);
-  if(!c&&p){const[x,y]=p,b=(w,s,e,n)=>x>=w&&x<=e&&y>=s&&y<=n;c=b(-170,14.5,-50,84)?'us':b(112,-44,154,-10.5)?'au':b(166,-48,180,-34)||b(-180,-45,-175,-43)?'nz':'-'}
+  if(!c&&p)c=homeBox(p)||'-';
   if(!c&&s)c=s[1].toLowerCase();return String(SOS[c]||112)}
 /* Crown and public land shading comes from Ontario and US servers only. */
 const landHere=b=>(b[2]>-95.2&&b[0]<-74.3&&b[3]>41.6&&b[1]<56.9)||(b[2]>-125&&b[0]<-66.8&&b[3]>24&&b[1]<49.6);
-G.Core={sosNumber,landHere,hav,bearing,length,cellsFor,cellBox,tilesFor,countTiles,can,kind,grade,tagAccess,overpassQL,parseOverpass,mergeCells,lineCoords,clipPolys,buildGraph,route,join,turns,label,along,cumul,climb,gpx,parseCoord,Q};
+G.Core={byRule,ruleAt,sosNumber,landHere,hav,bearing,length,cellsFor,cellBox,tilesFor,countTiles,can,kind,grade,tagAccess,overpassQL,parseOverpass,mergeCells,lineCoords,clipPolys,buildGraph,route,join,turns,label,along,cumul,climb,gpx,parseCoord,Q};
 if(typeof module!=='undefined')module.exports=G.Core})(typeof window!=='undefined'?window:globalThis);

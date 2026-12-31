@@ -4,13 +4,21 @@ on:
   workflow_dispatch:
     inputs:
       regions:
-        description: 'Regions, separated by spaces: ontario, utah, canada, usa, mexico, oceania or all'
+        description: 'Regions, separated by spaces: ontario, utah, canada, usa, mexico, austria, germany, europe, asia, africa, south-america, central-america, oceania or all'
         default: all
   schedule:
-    - cron: '23 7 4 * *'   # monthly refresh
+    # Monthly refresh, spread out. The day of the month picks the regions: see PLAN in packer/regions.py and change both together.
+    - cron: '23 7 4 * *'    # Canada, US, Mexico, Australia, New Zealand
+    - cron: '23 7 6 * *'    # Europe, first third
+    - cron: '23 7 8 * *'    # Europe, second third
+    - cron: '23 7 10 * *'   # Europe, last third
+    - cron: '23 7 13 * *'   # Asia, first half
+    - cron: '23 7 15 * *'   # Asia, second half
+    - cron: '23 7 18 * *'   # Africa
+    - cron: '23 7 21 * *'   # South America, Central America, Oceania
 permissions:
   contents: write
-concurrency: trails
+concurrency: trails   # one run at a time. GitHub keeps only one more waiting: starting a third cancels the one in line.
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -21,16 +29,19 @@ jobs:
       - id: p
         env:
           WANT: ${{ inputs.regions || 'all' }}
+          CRON: ${{ github.event.schedule }}
         run: |
+          if [ -n "$CRON" ]; then read -ra C <<< "$CRON"; WANT="day-${C[2]}"; fi
           read -ra W <<< "$WANT"
-          echo "regions=$(python3 packer/regions.py "${W[@]}")" >> "$GITHUB_OUTPUT"
+          R=$(python3 packer/regions.py "${W[@]}")   # on its own line, so a wrong name stops the run
+          echo "regions=$R" >> "$GITHUB_OUTPUT"
       - env:
           GH_TOKEN: ${{ github.token }}
         run: gh release view trails -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create trails -R "$GITHUB_REPOSITORY" --title "Trail regions" --notes "Files for the app's Trail regions screen. Map data © OpenStreetMap contributors (ODbL) and others, see DATA.md." --prerelease --latest=false
   build:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 340
     strategy:
       fail-fast: false
       max-parallel: 4   # polite to the free map servers
@@ -43,36 +54,54 @@ jobs:
           python-version: '3.12'
       - run: pip install osmium numpy
       - env:
-          REGION: ${{ matrix.region }}
+          REGIONS: ${{ matrix.region }}   # usually one. A list too long for GitHub's 256 jobs puts two or more in a job.
           BL_OUT: out
-        run: python packer/build_pack.py work "$REGION"
-      - env:
-          REGION: ${{ matrix.region }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          F=$(python3 -c "import json,os;print(json.load(open('out/'+os.environ['REGION']+'.json'))['file'])")
-          mv "out/$REGION.blp" "out/$F"
-          gh release upload trails "out/$F" -R "$GITHUB_REPOSITORY" --clobber
-      - uses: actions/upload-artifact@v4
+          mkdir -p out info; bad=0
+          for REGION in $REGIONS; do
+            export REGION
+            if python packer/build_pack.py work "$REGION" && F=$(python3 -c "import json,os;print(json.load(open('out/'+os.environ['REGION']+'.json'))['file'])") && mv "out/$REGION.blp" "out/$F" && gh release upload trails "out/$F" -R "$GITHUB_REPOSITORY" --clobber
+            then mv "out/$REGION.json" info/; else bad=1; echo "::error::$REGION failed"; fi
+            rm -rf work out/*
+          done
+          exit $bad
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
         with:
-          name: info-${{ matrix.region }}
-          path: out/${{ matrix.region }}.json
+          name: info-${{ strategy.job-index }}
+          path: info/*.json
+          if-no-files-found: ignore
   publish:
-    needs: build
-    if: ${{ !cancelled() }}
+    needs: [plan, build]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: mkdir -p info
       - uses: actions/download-artifact@v4
         with:
           path: info
+          pattern: info-*
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download trails -R "$GITHUB_REPOSITORY" -p catalog.json -O old.json || true
-          python3 packer/catalog.py info old.json catalog.json
+          ID=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/trails" --jq .id)
+          list() { gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$ID/assets?per_page=100" --jq '.[]|[.name,.created_at]|@tsv'; }
+          list > have.txt; OLD=-
+          # A list that is there but won't download must stop the run: starting empty would drop every region not built today
+          for f in catalog.json catalog-backup.json; do
+            if grep -q "^$f"$'\t' have.txt; then
+              for n in 1 2 3; do gh release download trails -R "$GITHUB_REPOSITORY" -p "$f" -O old.json --clobber && break; [ $n -lt 3 ] || exit 1; sleep 20; done
+              OLD=old.json; break
+            fi
+          done
+          python3 packer/catalog.py info "$OLD" catalog.json
+          # The backup goes up first, because replacing a file deletes it for a moment
+          cp catalog.json catalog-backup.json
+          gh release upload trails catalog-backup.json -R "$GITHUB_REPOSITORY" --clobber
           gh release upload trails catalog.json -R "$GITHUB_REPOSITORY" --clobber
           # Old files go only after the new list is up
-          gh release view trails -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' > have.txt
-          python3 -c "import json;keep={r['file'] for r in json.load(open('catalog.json'))['regions']}|{'catalog.json'};print('\n'.join(n for n in open('have.txt').read().split() if n not in keep))" > drop.txt
+          list > have.txt
+          python3 packer/catalog.py drop catalog.json have.txt > drop.txt
           while read -r n; do [ -z "$n" ] || gh release delete-asset trails "$n" -R "$GITHUB_REPOSITORY" -y; done < drop.txt

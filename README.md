@@ -9,7 +9,7 @@ A free, open source Android map for off-roading, camping and hiking in places wi
 > **Don't rely on this app alone.** Trails can be wrong, closed, washed out or on private land, and difficulty is estimated from map tags. Crown land shading includes private lots that aren't marked. Signs and gates on the ground always win. Carry another way to navigate and call for help. The software comes with no warranty.
 
 ## What it does
-- **Trail regions:** download only the provinces and states you want, or Mexico. Trails for 4x4, ATV, dirt bike, hiking, cycling and snowmobile, from OpenStreetMap plus Ontario, BC, US Forest Service and Bureau of Land Management data
+- **Trail regions:** download only the countries, provinces or states you want. Trails for 4x4, ATV, dirt bike, hiking, cycling and snowmobile, from OpenStreetMap plus Ontario, BC, US Forest Service and Bureau of Land Management data
 - **Camping and outdoors:** campgrounds, backcountry sites, fishing, swimming, paddling, climbing, waterfalls, hot springs, caves, trailheads, viewpoints, fuel and water
 - **Navigation:** routes that snap to trails, spoken turns, off-route alerts, and Backtrack
 - **Offline map:** topo, hills, contours, steepness shading, 3D terrain, 10 m satellite and Canadian lidar, with a live size estimate before you download
@@ -24,7 +24,7 @@ Needs Android 8 or newer. Download `Bushline.apk` from **Releases** and open it 
 The app checks GitHub once a day for a new version and can download and install it itself: **Settings (the gear) > App updates**.
 
 ## Trail regions
-The **Build trail regions** workflow (Actions tab) builds the region files in GitHub's cloud and puts them on the `trails` release, where the app finds them. Run it once with `all`, then it refreshes monthly. GitHub pauses scheduled runs after 60 days without activity in the repo; press **Run workflow** to wake it. The repo must be public for the app to reach the files.
+The **Build trail regions** workflow (Actions tab) builds the region files in GitHub's cloud and puts them on the `trails` release, where the app finds them. Run it with `all`, a country such as `austria` or `germany`, or a group such as `europe`. After that it refreshes monthly, a group at a time over several days; `PLAN` in `packer/regions.py` and the cron lines in the workflow set which day. Only one more run can wait in line, so let one finish before you start another. GitHub pauses scheduled runs after 60 days without activity in the repo; press **Run workflow** to wake it. The repo must be public for the app to reach the files.
 
 To build regions on a Windows PC instead, open `packer` and double-click **BUILD TRAIL PACKS.bat**, copy the `.blp` files to your phone, and use **Trail regions > Load from file**.
 
@@ -54,6 +54,8 @@ Corrections reach the app after the next region rebuild and an Update on your ph
 **Can I trust it with my life?** No, and don't trust any single map that way. OpenStreetMap is edited by volunteers, government data can be years old, and nobody has driven these trails to check them for Bushline. Difficulty is a guess from map tags. Use it to plan, compare it with an official map, and carry a backup.
 
 **How does it stay up to date?** The region files are set to rebuild monthly from the sources. Your phone doesn't replace them by itself: open **Offline > Trail regions** and tap **Update**. Each region shows its date, with a note once it is over three months old. A new copy date doesn't mean someone rechecked the trail.
+
+**Do the driving rules fit my country?** Only roughly. In Austria, Denmark, Germany, Norway, Poland and Switzerland, tracks with no access rule on the map are treated as closed to motor vehicles, because that is the usual rule there. In other countries outside Canada, the US, Mexico, Australia and New Zealand the app says "Local rules not known here, check before driving", and still routes over such tracks. `CLOSED` in `packer/regions.py` lists each rule and its source.
 
 **Who does the upkeep?** OpenStreetMap volunteers and the agencies look after the trail data. The app itself is a small open project with no guaranteed schedule, and anyone can help. Report app problems under [Issues](https://github.com/Racial1/Bushline/issues).
 

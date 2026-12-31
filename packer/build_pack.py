@@ -1,5 +1,5 @@
 """Builds one trail pack (.blp) per region for Bushline: every mapped trail, unpaved road and connecting road.
-Usage: python build_pack.py <work folder> <region ...>     Regions: ontario, utah, canada, usa, mexico, all. Safe to stop and restart."""
+Usage: python build_pack.py <work folder> <region ...>     Regions: ontario, utah, canada, usa, mexico, austria, germany, europe, all (see regions.py). Safe to stop and restart."""
 import sys, os, hashlib, json, gzip, re, struct, time, zlib, unicodedata, urllib.request, urllib.error, shutil, gc
 from array import array
 import numpy as np, osmium
@@ -156,8 +156,7 @@ def build(rid):
     P={}
     for i,(k,a,b,t) in pois.items(): P.setdefault((a//S+100000)*1000000+(b//S+1000),[]).append({'i':i,'k':k,'x':a,'y':b,'t':t})
     G={}; gn=[]; gp=[]; who=set(); mine=set(np.unique(pr[:,0]).tolist())
-    ll=[(c//1000000-100000)/CELL for c in mine]; la=[(c%1000000-1000)/CELL for c in mine]; neg=[v for v in ll if v<0]; west=neg if 2*len(neg)>len(ll) else [v for v in ll if v>=0]   # Alaska and New Zealand have islands across the date line
-    box=[min(west),min(la),max(west)+1/CELL,max(la)+1/CELL]
+    ll=[(c//1000000-100000)/CELL for c in mine]; la=[(c%1000000-1000)/CELL for c in mine]; box=regions.extent(ll,la,1/CELL)
     files,bad=([],[]) if '--nogov' in sys.argv else gov.run(f'{W}/gov',rid,country,box,say)
     for f in files:
         for m,l in enumerate(open(f'{W}/gov/{f}',encoding='utf8')):
@@ -191,7 +190,7 @@ def build(rid):
             t=json.loads(tags[w]); m=(o[w]+o[w+1])//2; add(t['name'],name_kind(t),int(x[m]),int(y[m])) if 'name' in t else None
     for g in gn+gp: add(*g)
     nz=gzip.compress(''.join(f'{norm(nm)}\t{nm}\t{k}\t{a}\t{b}\n' for (nm,k,_,_),(a,b) in names.items()).encode(),9)
-    info={'id':rid,'name':name,'country':country,'date':time.strftime('%Y-%m-%d'),'who':sorted(who),'ways':n,'bbox':box,'missing':bad}
+    rule=regions.tracks(rid); info={'id':rid,'name':name,'country':country,'date':time.strftime('%Y-%m-%d'),'who':sorted(who),'ways':n,'bbox':box,'missing':bad,**({'tracks':rule} if rule else {})}   # tracks: see regions.tracks; older apps skip it
     h=gzip.compress(json.dumps({**info,'cells':index,'names':[pos,len(nz)]},ensure_ascii=False,separators=(',',':')).encode(),9)
     os.makedirs(OUT,exist_ok=True); out=f'{OUT}/{rid}.blp'
     with open(out+'.part','wb') as fo:

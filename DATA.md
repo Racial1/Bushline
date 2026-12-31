@@ -21,5 +21,8 @@ No trail data is AI-generated, and none is taken from onX or other trail apps. T
 ## Dates
 The app shows the day each piece was copied from its source. That is not the day it was surveyed, which can be much earlier. If a government server is down during a rebuild, that source is left out and the region's page in the app says so.
 
+## Track rules
+OpenStreetMap often has no access rule for a track. Each region file outside Canada, the US, Mexico, Australia and New Zealand carries a `tracks` field: `no` where such tracks are normally closed to motor vehicles, `ask` where no reliable rule was found. The sources are in `CLOSED` in `packer/regions.py`.
+
 ## Not used
 PAD-US, USGS trail or topo maps, and NOAA forecasts or charts directly. State, county and most provincial trail systems are only there if someone mapped them in OpenStreetMap.

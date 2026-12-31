@@ -23,7 +23,7 @@ const tiles={};const srv=http.createServer((q,r)=>{const u=new URL(q.url,'http:/
   if(s[0]==='tile'){const k=s.slice(1).join('/');if(!tiles[k]&&!ctl.online)return send(404,'');const[z,x,y]=s.slice(2).map(Number);const b=tiles[k]||(s[1]==='base'?base(z,x,y):s[1]==='lidar'?shade(z,x,y):dem(z,x,y));return send(200,b,s[1]==='base'?'application/x-protobuf':'image/png')}
   if(s[0]==='save'){const k=s.slice(1).join('/');const[z,x,y]=s.slice(2).map(Number);tiles[k]=s[1]==='base'?base(z,x,y):dem(z,x,y);return send(200,''+tiles[k].length)}
   if(s[0]==='remote'){const[c,b]=remote(u.searchParams.get('u'));return send(c,b)}
-  if(['packs','cell','find','inst','uninst'].includes(s[0])){const z=require('zlib'),O=path.join(__dirname,'tmp/out/'),R=id=>{const b=fs.readFileSync(O+id+'.blp'),n=b.readUInt32BE(4);return{b,o:8+n,h:JSON.parse(z.gunzipSync(b.subarray(8,8+n)))}},cut=(r,[a,l])=>z.gunzipSync(r.b.subarray(r.o+a,r.o+a+l)).toString();
+  if(['packs','cell','find','inst','uninst'].includes(s[0])){const z=require('zlib'),O=id=>path.join(__dirname,fs.existsSync(path.join(__dirname,'tmp/out/'+id+'.blp'))?'tmp/out/':'tmp/out2/',id+'.blp'),R=id=>{const b=fs.readFileSync(O(id)),n=b.readUInt32BE(4);return{b,o:8+n,h:JSON.parse(z.gunzipSync(b.subarray(8,8+n)))}},cut=(r,[a,l])=>z.gunzipSync(r.b.subarray(r.o+a,r.o+a+l)).toString();
     if(s[0]==='inst'){ctl.inst.push(s[1]);return send(200,'')}if(s[0]==='uninst'){ctl.inst=ctl.inst.filter(x=>x!==s[1]);return send(200,'')}
     if(s[0]==='packs')return send(200,JSON.stringify(ctl.inst.map(id=>{const r=R(id);return{bytes:r.b.length,...r.h}})));
     if(s[0]==='cell')return send(200,JSON.stringify(ctl.inst.map(id=>{const r=R(id),c=r.h.cells[s[1]];return c&&{id,c:JSON.parse(cut(r,c))}}).filter(Boolean)));
