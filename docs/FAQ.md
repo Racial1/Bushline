@@ -34,6 +34,8 @@
 
 **How is it kept up to date?** Region files are set to rebuild monthly, and **Offline > Trail regions > Update** fetches the new copy. Regions over three months old are flagged. A new copy date does not mean the trail was rechecked.
 
+**How exact is the measuring tool?** It is under **Route > Measure distance or area**, or **Measure from here** after holding a finger on the map. Lines are straight and measured flat. Climb comes from terrain data with one height about every 20 to 35 m on the ground, and steepness is averaged over 100 m or more, so ledges and washouts don't show. Without saved hills for the whole line, it gives the distance and says the climb isn't available.
+
 ## Recording a track
 
 **What happens when I park?** Moving time stops and starts again by itself. GPS keeps logging the whole time, so nothing needs to be tapped. A stop is over a minute at under 0.1 metres a second (0.36 km/h), which is slower than a hard crawl, so slow sections still count.
