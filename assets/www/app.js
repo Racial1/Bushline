@@ -19,7 +19,7 @@ const saveS=()=>put('set/ui',S),awake=()=>N.keepOn(!!(S.awake||nav.on||offline.b
 
 /* ---- native callbacks ---- */
 const wait={},jobs={};let jid=1;
-const nat=window.nat={got(id,c){const w=wait[id];delete wait[id];if(w)w(c)},prog(j,...a){jobs[j]&&jobs[j](...a)},recOn(){rec.sync()},resume(){rec.sync()},
+const nat=window.nat={got(id,c){const w=wait[id];delete wait[id];if(w)w(c)},prog(j,...a){jobs[j]&&jobs[j](...a)},recOn(){rec.sync()},resume(){rec.sync();if(update.on)update.quiet()},
   back(){if(!$('#pop').hidden)update.hide();else if(sheet.id)close();else N.exit()},head(h){me.head=h;me.draw()},
   loc(x,y,ele,spd,brg,acc,t,old){me.p=[x,y];me.ele=ele;me.spd=spd;me.brg=brg;me.acc=acc;me.t=t;me.old=old;me.draw();me.begin();if(!old)nav.at()}};
 const get=u=>new Promise((ok,no)=>{const id=jid++;wait[id]=async c=>{if(c!==200)return no(Object.assign(Error('HTTP '+c),{code:c}));try{ok(await(await fetch('/result/'+id)).json())}catch(e){no(e)}};N.fetch(id,u)});
@@ -126,7 +126,7 @@ async function fetchCell(id,land,say,fresh){const prev=cells.have.has(id)?await 
   c.miss=miss;put('cell/'+id,c);
   const ix=new Map,add=(n,k,x,y)=>{const s=n+'|'+k;if(n&&!ix.has(s))ix.set(s,[n,k,x,y])};
   c.p.forEach(p=>add(p.t.name,p.k,p.x,p.y));c.w.forEach(w=>{const k=C.kind(w.t),m=w.g.length>>2<<1;if(k!=='road')add(w.t.name,k,w.g[m],w.g[m+1])});c.g.forEach(w=>{const m=w.g.length>>2<<1;add(w.n,'gov',w.g[m],w.g[m+1])});
-  put('idx/'+id,[...ix.values()]);cells.have.add(id);cells.mem.delete(id);search.ix=null;return miss}
+  put('idx/'+id,[...ix.values()]);cells.have.add(id);cells.mem.delete(id);search.stale=true;return miss}
 
 /* ---- sheets ---- */
 /* Screens slide the way you're moving: tabs left or right by position, details in from the right, back out to the left. */
@@ -187,8 +187,8 @@ const pick=(k,n,o,d='')=>`<div class="o"><span>${n}${d?`<small>${d}</small>`:''}
 const tune=()=>{const h=document.documentElement;h.style.setProperty('--tx',S.text);h.classList.toggle('left',S.left);awake()};
 function settings(){const b=open('settings','Settings','<h3>Display</h3>'+pick('units','Units',[['met','Metric'],['imp','Imperial'],['mix','Custom']],'Custom sets each one separately')+'<div id="ux"></div>'+pick('coord','Coordinates',[['dec','45.12000'],['dm','45° 07.200\''],['dms','45° 07\' 12"']],'Search understands all three')+pick('text','Text size',[['1','Normal'],['1.15','Large'],['1.3','Largest']],'Screens and map labels')+tog('left','Left-handed buttons',S.left,'Moves the map buttons to the left side')+
   '<h3>Map and navigation</h3>'+pick('start','Open the map at',[['last','Last place viewed'],['me','My position']])+pick('dir','While following a route',[['north','North up'],['head','Turn with me']])+tog('voice','Speak directions',S.voice)+tog('rr','New route after a missed turn',S.rr,'Worked out on the phone from your saved trails, with no signal needed')+tog('buzz','Vibrate when off route',S.buzz)+tog('awake','Keep the screen on',S.awake,'While Bushline is open. Uses more battery. Routes and downloads always keep it on.')+
-  tog('web','Search online too',S.web,'When nothing on this phone fits, pressing Search sends what you typed, and roughly where the map is, to OpenStreetMap')+
-  '<h3>App and data</h3><button class="li" id="au" type="button"><div>App updates<small>You have Bushline '+E(N.version())+'. Tap to check for a new version.</small></div>›</button>'+pick('upd','Check for updates',[['day','Daily'],['week','Weekly'],['ask','Only when I tap']])+'<button class="li" id="bk" type="button"><div>Back up and import<small>Waypoints, routes and tracks, under Saved</small></div>›</button><button class="btn" id="rst" type="button">Reset these settings</button>'+
+  tog('web','Search online too',S.web,'When nothing on this phone fits, pressing Search sends what you typed, and roughly where the map is, to OpenStreetMap. Picking a place outside your regions loads the trails around it.')+
+  '<h3>App and data</h3><button class="li" id="au" type="button"><div>App updates<small>You have Bushline '+E(N.version())+'. Tap to check for a new version.</small></div>›</button>'+pick('upd','Check for updates',[['day','When I open it'],['week','Weekly'],['ask','Only when I tap']])+'<button class="li" id="bk" type="button"><div>Back up and import<small>Waypoints, routes and tracks, under Saved</small></div>›</button><button class="btn" id="rst" type="button">Reset these settings</button>'+
   '<h3>About</h3><button class="li" id="ab" type="button"><div>About Bushline<small>Safety, where the data comes from, credits and licence</small></div>›</button>');
   /* Custom starts from the units in use, so switching to it changes nothing by itself. */
   const own=()=>{const x=$('#ux');x.innerHTML=S.units==='mix'?pick('uD','Distance and speed',[['met','km, m'],['imp','miles, ft']])+pick('uH','Height and contour lines',[['met','m'],['imp','ft']])+pick('uT','Temperature, rain and snow',[['met','°C, mm'],['imp','°F, in']]):'';segs(x,set)};
@@ -198,7 +198,7 @@ function settings(){const b=open('settings','Settings','<h3>Display</h3>'+pick('
   segs(b,set);own();b.onchange=e=>set(e.target.dataset.k,e.target.checked)}
 function about(){open('about','About Bushline','<p class="dim">Version '+E(N.version())+'. Free, open-source software (GPL-3.0). No accounts, no ads.'+(update.repo?` Source and questions: <a href="https://github.com/${E(update.repo)}">github.com/${E(update.repo)}</a>`:'')+'</p><h3>Safety</h3><p>'+SAFE+'</p>'+
   '<h3>Where the data comes from</h3><p>Trails and places are copied from OpenStreetMap, which volunteers edit, and from open data published by Ontario, British Columbia, the US Forest Service and the Bureau of Land Management.</p><p>Bushline adds no AI-generated trails and takes nothing from other trail apps. Difficulty is estimated from map tags, not surveyed.</p><p>Tap any trail or place to see its source and the date it was copied, or to get a mistake fixed.</p><h3>Data credits</h3><p class="dim">'+(cells.regs.length?`Trail regions on this phone: ${E(cells.regs.map(r=>r.name+' ('+r.date+')').join(', '))}. `:'')+
-  '© OpenStreetMap contributors (ODbL), OpenFreeMap, <a href="https://openmaptiles.org">OpenMapTiles</a>. Contains information licensed under the Open Government Licence – Ontario and the Open Government Licence – British Columbia. Lidar: Natural Resources Canada, HRDEM Mosaic, Open Government Licence – Canada. US Forest Service, Bureau of Land Management. Terrain tiles: Mapzen, hosted by AWS. Satellite: EOxCloudless 2016, EOX IT Services GmbH, CC BY 4.0. Aerial photos: Ontario Imagery Web Map Service, Ontario Ministry of Natural Resources, © King\'s Printer for Ontario, used with permission; USDA, USGS The National Map: Orthoimagery; Inventaire écoforestier, Ministère des Ressources naturelles et des Forêts, © Gouvernement du Québec, CC BY 4.0, used with permission, cropped to the province. Light pollution: made from VIIRS night lights (NOAA, Earth Observation Group; World Bank Light Every Night, CC BY 4.0) with the method of Duriscoe et al. 2018. Dark sky places: Wikipedia, CC BY-SA 4.0, and the Royal Astronomical Society of Canada, with positions from Wikidata and OpenStreetMap. Parks list: Wikidata (CC0). Online search: Nominatim, © OpenStreetMap contributors. Weather: Open-Meteo.com, CC BY 4.0.</p>'+
+  '© OpenStreetMap contributors (ODbL), OpenFreeMap, <a href="https://openmaptiles.org">OpenMapTiles</a>. Contains information licensed under the Open Government Licence – Ontario and the Open Government Licence – British Columbia. Lidar: Natural Resources Canada, HRDEM Mosaic, Open Government Licence – Canada. US Forest Service, Bureau of Land Management. Terrain tiles: Mapzen, hosted by AWS. Satellite: EOxCloudless 2016, EOX IT Services GmbH, CC BY 4.0. Aerial photos: Ontario Imagery Web Map Service, Ontario Ministry of Natural Resources, © King\'s Printer for Ontario, used with permission; USDA, USGS The National Map: Orthoimagery; Inventaire écoforestier, Ministère des Ressources naturelles et des Forêts, © Gouvernement du Québec, CC BY 4.0, used with permission, cropped to the province. Light pollution: made from VIIRS night lights (NOAA, Earth Observation Group; World Bank Light Every Night, CC BY 4.0) with the method of Duriscoe et al. 2018. Dark sky places: Wikipedia, CC BY-SA 4.0, and the Royal Astronomical Society of Canada, with positions from Wikidata and OpenStreetMap. Parks list: Wikidata (CC0). Towns list: GeoNames, CC BY 4.0. Online search: Nominatim, © OpenStreetMap contributors. Weather: Open-Meteo.com, CC BY 4.0.</p>'+
   '<button class="btn" id="as" type="button">All settings</button>');$('#as').onclick=settings}
 
 /* ---- offline areas ---- */
@@ -242,7 +242,7 @@ const offline={opt:{base:1,trails:1,land:1,dem:1,sat:0,on:0,qc:0,us:0,lidar:0},r
       const rest=(await Promise.all(keys('area/').filter(k=>k!=='area/'+a.id).map(kv))).filter(Boolean);
       for(const s in RES)if(a.opt[s]){const keep=new Set(rest.filter(r=>r.opt[s]).flatMap(r=>offline.list(r,s))),t=offline.list(a,s).filter(x=>!keep.has(x)&&+x.split('/')[0]>6);if(t.length)N.free(s,t.join())}
       const kc=new Set(rest.flatMap(offline.cells));for(const c of offline.cells(a))if(!kc.has(c)){N.del('cell/'+c);N.del('idx/'+c);if(!cells.pack.has(c))cells.have.delete(c);cells.mem.delete(c)}
-      N.del('area/'+a.id);search.ix=null;cells.key='';toast('Deleted');offline.show()}},
+      N.del('area/'+a.id);search.stale=true;cells.key='';toast('Deleted');offline.show()}},
   progress(){const b=open('offline','Downloading',`<p id="ps">${E(offline.msg||'Starting')}</p><div class="bar"><i id="pb" style="width:${offline.pc||0}%"></i></div><p class="dim">Keep the app open. The screen stays on by itself.</p><button class="btn r" id="st">Stop</button>`);$('#st').onclick=()=>{offline.stop=true;if(offline.job)N.cancel(offline.job);say('Stopping')};const say=m=>{const p=$('#ps');if(p)p.textContent=m}},
   tell(m,pc){offline.msg=m;offline.pc=pc;const p=$('#ps'),b=$('#pb');if(p&&b){p.textContent=m;b.style.width=pc+'%'}},
   tiles(s,list,name,p0,p1,max,fresh){return new Promise(ok=>{const j=offline.job=jid++;jobs[j]=(d,n,by,f)=>{offline.tell(`${name}: ${d} of ${n} (${(by/1e6).toFixed(1)} MB)`,p0+(p1-p0)*d/n);if(d===n){delete jobs[j];ok({fail:f,by})}};N.dl(j,s,list.join(),max,!!fresh)})},
@@ -338,18 +338,22 @@ nat.mp=(j,s,x)=>{if(j!==maps.job)return;if(s==='p'){maps.got=x;if(maps.at===maps
 nat.pkLoaded=async(ok,n)=>{await cells.sync();cells.view();toast(ok===n?`${ok} region${ok>1?'s':''} loaded`:`${n-ok} of ${n} files weren't Bushline trail regions`);if(sheet.id==='regions')regions.list()};
 
 /* ---- updating the app itself from the GitHub release this copy came from ---- */
-const update={repo:'',r:null,job:0,st:'',got:0,err:'',msg:'',seen:false,
+const update={repo:'',r:null,job:0,st:'',got:0,err:'',msg:'',on:false,busy:false,later:null,tm:0,
   newer(a,b){const p=v=>String(v).replace(/^v/i,'').split('.').map(x=>parseInt(x)||0),x=p(a),y=p(b);for(let i=0;i<Math.max(x.length,y.length);i++)if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0);return false},
-  async check(){if(!update.repo||!N.online())return;update.err='';try{const j=await get(`https://api.github.com/repos/${update.repo}/releases/latest`),a=(j.assets||[]).find(x=>/\.apk$/i.test(x.name)&&x.browser_download_url.startsWith('https://github.com/')&&x.size>0);put('sys/upd',{t:Date.now()});
-      update.r=a?{v:String(j.tag_name).replace(/^v/i,''),url:a.browser_download_url,size:a.size,sha:/^sha256:[0-9a-f]{64}$/.test(a.digest||'')?a.digest.slice(7):'',notes:String(j.body||'').slice(0,2000)}:null;if(!a)update.err='No app has been published yet.'}catch(e){update.err=e.code===404?'No app has been published yet.':'GitHub couldn\'t be reached. Try again in a few minutes.'}},
+  async check(){if(!update.repo||!N.online())return;update.err='';try{const j=await get(`https://api.github.com/repos/${update.repo}/releases/latest`),a=(j.assets||[]).find(x=>/\.apk$/i.test(x.name)&&x.browser_download_url.startsWith('https://github.com/')&&x.size>0);put('sys/upd',{t:Date.now()});const had=update.r&&update.r.v;
+      update.r=a?{v:String(j.tag_name).replace(/^v/i,''),url:a.browser_download_url,size:a.size,sha:/^sha256:[0-9a-f]{64}$/.test(a.digest||'')?a.digest.slice(7):'',notes:String(j.body||'').slice(0,2000)}:null;if(update.st==='ok'&&(!a||update.r.v!==had))update.st='';if(!a)update.err='No app has been published yet.'}catch(e){update.err=e.code===404?'No app has been published yet.':'GitHub couldn\'t be reached. Try again in a few minutes.'}},
   has:()=>update.r&&update.newer(update.r.v,N.version()),
-  /* As often as Settings says. A time of 0 means an install was interrupted, so that one is always offered again. It waits for a free moment: not over a route, a recording, a map download, an open screen or the first safety note. */
-  async quiet(){const l=await kv('sys/upd');const days={day:1,week:7}[S.upd];if(l&&!l.t?0:!days||l&&Date.now()-l.t<days*864e5)return;await update.check();if(!update.has())return;
-    const offer=()=>{if(update.seen)return;if(nav.on||rec.id||sheet.id||offline.busy||regions.q.length||!$('#safe').hidden||document.hidden)return void setTimeout(offer,3000);update.show()};offer()},
+  /* Looks each time the app is opened (cold) or come back to, but not again within 15 minutes of the last look. Weekly and "Only when I tap" are kept to.
+     A time of 0 means an install was interrupted, so that one is always offered again. "Later" is about one version: a newer one is offered at once, the same one after a day or a week. */
+  async quiet(cold){if(update.busy||update.st==='get'||!$('#pop').hidden)return;update.busy=true;try{const l=await kv('sys/upd'),gap={day:cold?0:9e5,week:7*864e5}[S.upd];if(l&&!l.t?0:gap==null||l&&Math.abs(Date.now()-l.t)<gap)return;
+    update.later=await kv('sys/later');await update.check();update.offer()}finally{update.busy=false}},
+  held:()=>{const l=update.later;return l&&l.v===update.r.v&&Math.abs(Date.now()-l.t)<(S.upd==='week'?7:1)*864e5},
+  /* Waits for a free moment: not over a route, a recording, a map download, an open screen or the first safety note. */
+  offer(){clearTimeout(update.tm);if(update.err||!update.has()||update.held()||update.st==='get'||!$('#pop').hidden)return;if(nav.on||rec.id||sheet.id||offline.busy||regions.q.length||!$('#safe').hidden||document.hidden){update.tm=setTimeout(update.offer,3000);return}update.show()},
   /* GitHub release notes are Markdown. Only bullets are laid out, the rest is shown as plain text. */
   notes(t){let h='',ul=false;for(const x of t.split(/\r?\n/)){const l=x.trim(),b=/^[-*+]\s+/.test(l);if(b!==ul&&(b||l)){h+=b?'<ul>':'</ul>';ul=b}if(l)h+=(b?'<li>':'<p>')+E(l.replace(/^([-*+]|#+)\s+/,'').replace(/\*\*(.+?)\*\*/g,'$1'))+(b?'</li>':'</p>')}return h+(ul?'</ul>':'')},
-  async show(look){look=look&&update.st!=='get';update.seen=true;update.msg='';$('#pop').hidden=false;update.draw(look?'Checking for a new version':'');$('#pt').focus();if(look){await update.check();if(!$('#pop').hidden)update.draw()}},
-  hide(){$('#pop').hidden=true;if(update.st==='get')toast('Still downloading. Progress is under Settings, App updates.')},
+  async show(look){look=look&&update.st!=='get';update.msg='';$('#pop').hidden=false;update.draw(look?'Checking for a new version':'');$('#pt').focus();if(look){await update.check();if(!$('#pop').hidden)update.draw()}},
+  hide(){$('#pop').hidden=true;if(update.has())put('sys/later',update.later={v:update.r.v,t:Date.now()});if(update.st==='get')toast('Still downloading. Progress is under Settings, App updates.')},
   say(m){update.msg=m;if($('#pop').hidden)toast(m);else update.draw()},
   draw(wait){const r=update.r,s=update.st,pc=r?Math.min(100,Math.round(100*update.got/r.size)):0,offer=!wait&&!update.err&&update.has(),
       why=wait||(!update.repo?'This copy wasn\'t made for a GitHub repo, so it can\'t update itself.':update.err||(!N.online()&&!r?'Connect to the internet to check for updates.':'You\'re up to date.'));
@@ -365,7 +369,7 @@ nat.ap=(j,s,x)=>{if(j&&j!==update.job)return;
   if(s==='p'){update.got=x;const b=$('#ub'),pc=Math.min(100,Math.round(100*x/update.r.size));if(b){b.style.width=pc+'%';$('#ut').textContent=`Downloading: ${pc}%`}}
   else if(s==='ok'){update.st='ok';if($('#pop').hidden&&(nav.on||rec.id))return;$('#pop').hidden=false;update.install()} // hidden during a drive: it stays ready under Settings instead of interrupting
   else if(s==='err'){update.st='';if(x==='Stopped')update.draw();else update.say(x)}
-  else if(s==='allow'){put('sys/upd',{t:0});update.say('Turn on "Allow from this source", come back, then tap Install.')} // some phones restart the app on that switch, so the next start offers the update again
+  else if(s==='allow'){put('sys/upd',{t:0});N.del('sys/later');update.later=null;update.say('Turn on "Allow from this source", come back, then tap Install.')} // some phones restart the app on that switch, so the next start offers the update again
   else if(s==='fail'){if(/again/.test(x))update.st='';update.say(x)}};
 
 /* ---- elevation from saved terrain: phone GPS height is about 35 m off in Ontario ---- */
@@ -559,7 +563,24 @@ const nomi={at:0,
     let r;try{r=await get('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=15&polygon_geojson=1&polygon_threshold=0.003&accept-language='+encodeURIComponent(navigator.language||'en')+'&viewbox='+[c[0]-4,c[1]+3,c[0]+4,c[1]-3].map(x=>x.toFixed(1)).join()+'&q='+encodeURIComponent(v))}catch(e){await nomi.busy(e);throw Error('busy')}if(o.no||o.til){delete o.no;delete o.til;put('sys/osm',o)}
     r=r.filter(x=>x.lat&&x.lon).map(x=>({n:x.name||x.display_name.split(',')[0],full:x.display_name,ty:String(x.type==='yes'||x.type==='administrative'?x.addresstype||x.category:x.type).replace(/_/g,' '),p:[+x.lon,+x.lat],b:x.boundingbox&&[+x.boundingbox[2],+x.boundingbox[0],+x.boundingbox[3],+x.boundingbox[1]],g:x.geojson&&/Polygon/.test(x.geojson.type)?x.geojson:null}));
     m[key]={t:Date.now(),r};const k=Object.keys(m).sort((a,b)=>m[b].t-m[a].t);for(const x of k.slice(20))delete m[x];put('sys/osmq',m);return r}};
-const search={ix:null,dark:null,parks:null,states:[],
+/* Loads the trails, camps and other places around a picked spot when its region isn't on the phone. The same squares as an offline area, fetched the same way, and the last few stay. */
+const live={KEEP:24,busy:'',
+  cells:p=>C.cellsFor([p[0]-.04,p[1]-.03,p[0]+.04,p[1]+.03]).filter(c=>!cells.have.has(c)&&!cells.covers(c)),
+  need:x=>live.cells(x.p).length>0,
+  html:x=>live.need(x)?'<div id="lv"></div>':'',
+  say(h){const e=$('#lv');if(e)e.innerHTML=h;return!!e},
+  /* A big city is a lot of data and streets, so it waits for a tap. So does everyone who turned online search off. */
+  begin(x){live.at=x;if(!$('#lv'))return;const on=N.online(),big=x.z>3;if(on&&S.web&&!big&&!offline.busy)return live.go(x);
+    live.say(!on?'<p class="dim">You\'re offline, so trails and camps around here can\'t be loaded now.</p>':`${big?'<p class="dim">This is a big city, so loading it can use a lot of data.</p>':''}<button class="btn a">Load trails and camps around here</button>`);const b=$('#lv button');if(b)b.onclick=()=>offline.busy?toast('Wait for the download to finish'):live.go(x)},
+  async go(x){if(live.busy)return live.say('<p class="dim">Still loading the last place. Open this one again in a moment.</p>');const L=live.cells(x.p);live.busy=x.n;offline.stop=false;let n=0,bad=0;
+    for(const c of L){live.say(`<p class="dim">Loading trails and camps around here from OpenStreetMap${L.length>1?`, part ${n+1} of ${L.length}`:''}. You can look around meanwhile.</p>`);
+      try{await fetchCell(c,false,()=>{});const o=await kv('sys/live')||{};o[c]=Date.now();put('sys/live',o);cells.key='';route.g=null;cells.view()}catch(e){bad++}if(++n<L.length)await sleep(1200)}
+    live.busy='';await live.tidy();const own=$('#lv')&&live.at===x,some=bad<L.length,h=some?`<p>Trails and camps around here are loaded${bad?', with some gaps':''}. This covers the area near ${E(x.n)}, not the whole region.</p>`:'<p>The trail server didn\'t answer. The map still works.</p><button class="btn">Try again</button>';
+    if(own){live.say(h);const b=$('#lv button');if(b)b.onclick=()=>live.go(x)}else toast(some?`Trails around ${x.n} are loaded`:`Trails around ${x.n} couldn't be loaded`)},
+  /* Drops the oldest ones, but never a square that a saved offline area uses. */
+  async tidy(){const o=await kv('sys/live')||{},k=Object.keys(o).sort((a,b)=>o[b]-o[a]);if(k.length<=live.KEEP)return;const used=new Set((await Promise.all(keys('area/').map(kv))).filter(Boolean).flatMap(offline.cells));
+    for(const c of k.slice(live.KEEP)){delete o[c];if(!used.has(c)){N.del('cell/'+c);N.del('idx/'+c);if(!cells.pack.has(c))cells.have.delete(c);cells.mem.delete(c)}}put('sys/live',o);search.stale=true}};
+const search={ix:null,dark:null,parks:null,states:[],areas:[],at:{},
   /* Which trail region a place is in, from the province or state its description ends with. Null when that isn't clear. */
   region(t){const w=' '+C.words(C.fold(t)).join(' ')+' ';let b=null;for(const[n,id]of search.states){const i=w.lastIndexOf(' '+n+' ');if(i>=0&&(!b||i+n.length>b.e||i+n.length===b.e&&n.length>b.n))b={id,e:i+n.length,n:n.length}}return b?b.id:null},
   name:id=>(((regions.cat?regions.cat.regions:[]).find(r=>r.id===id)||{}).name)||id.replace(/-/g,' ').replace(/\b(?!and\b|of\b)\w/g,c=>c.toUpperCase()).replace(/^Us /,'US '),
@@ -568,42 +589,97 @@ const search={ix:null,dark:null,parks:null,states:[],
   json:f=>fetch(f).then(r=>r.json()).catch(()=>null),
   /* Parks come first: they also say which region each dark sky place is in. */
   async loadDark(){const{mk,json}=search;
-    if(!search.parks){const l=await json('/parks.json');if(l){const o=[],st=new Map([['mexico','mexico'],['australia','australia'],['new zealand','new-zealand']]);for(const[state,id,a]of l){st.set(C.words(C.fold(state)).join(' '),id);for(let i=0;i<a.length;i+=3){const x=mk([a[i],'park',a[i+1]*100,a[i+2]*100]);x.w=C.words(x.s);x.reg=id;x.sub='Park · '+state;o.push(x)}}search.states=[...st];search.parks=o}}
+    if(!search.parks){const l=await json('/parks.json');if(l){const o=[],st=new Map([['mexico','mexico'],['australia','australia'],['new zealand','new-zealand']]);const by=new Map,own=new Map;for(const[state,id,a]of l){const f=C.words(C.fold(state)).join(' ');st.set(f,id);own.set(f,{n:state,ids:[id],part:/^(mexico|australia|new-zealand)$/.test(id)});for(let i=0;i<a.length;i+=3){const x=mk([a[i],'park',a[i+1]*100,a[i+2]*100]);x.w=C.words(x.s);x.reg=id;x.in=[f];x.sub='Park · '+state;o.push(x);by.set([a[i],a[i+1],a[i+2]].join(),x)}}
+      for(const[state,,,a=[]]of l)for(let i=0;i<a.length;i+=3){const x=by.get([a[i],a[i+1],a[i+2]].join());if(x){x.in.push(C.words(C.fold(state)).join(' '));x.sub+=', '+state}}
+      const all=[...new Set(st.values())].filter(id=>!/^(mexico|australia|new-zealand)$/.test(id)),ca=/^(alberta|british-columbia|manitoba|new-brunswick|newfoundland-and-labrador|nova-scotia|northwest-territories|nunavut|ontario|prince-edward-island|quebec|saskatchewan|yukon)$/;
+      for(const[k,n,ids]of[['canada','Canada',all.filter(id=>ca.test(id))],['united states','the United States',all.filter(id=>!ca.test(id))],['mexico','Mexico',['mexico']],['australia','Australia',['australia']],['new zealand','New Zealand',['new-zealand']]])own.set(k,{n,ids,land:true});
+      search.own=own;search.areas=[...own.keys()];search.states=[...st];search.parks=o}}
     if(!search.dark){const l=await json('/dark.json');if(l)search.dark=l.map(x=>({...mk([x[0],'dark',x[3],x[4]]),st:x[1],re:x[2],ap:x[5],reg:search.region(x[2])}))}},
-  async load(){await search.loadDark();
-    if(!search.ix){const o=[];for(const k of keys('idx/')){const l=await kv(k);if(l)for(const x of l)o.push(x)}search.ix=o.map(search.mk)}},
+  /* 90,000 towns: kept as plain lists, and made into places only when they may fit. */
+  async loadTowns(){if(search.T)return;const l=await search.json('/towns.json');if(!l)return;const T={n:[],s:[],w:[],x:[],y:[],z:[],a:[]},A=[];
+    for(const[state,id,a]of l){const f=C.words(C.fold(state)).join(' '),i=A.push({n:state,f,id})-1;if(!search.own.has(f)){search.own.set(f,{n:state,ids:[id],part:true});search.areas.push(f);search.states.push([f,id])}
+      for(let j=0;j<a.length;j+=4){const n=a[j];T.n.push(n);T.s.push(/[^\x00-\x7f]/.test(n)?C.fold(n):n.toLowerCase());T.x.push(a[j+1]/1e3);T.y.push(a[j+2]/1e3);T.z.push(a[j+3]);T.a.push(i)}}
+    T.A=A;search.T=T},
+  town(i){const T=search.T,A=T.A[T.a[i]],z=T.z[i];return{n:T.n[i],s:T.s[i],k:'place',p:[T.x[i],T.y[i]],reg:A.id,in:[A.f],z,sub:(z>2?'City':z?'Town':'Settlement')+' · '+A.n}},
+  /* Towns that could fit these words. Checking the letters first is what keeps this quick. */
+  towns(q){const T=search.T,o=[],rare=q.filter(t=>!C.plain(t)),h=rare.map(t=>' '+t[0]);if(!T||!rare.length)return o;
+    for(let i=0;i<T.s.length;i++){const s=T.s[i],p=' '+s;if(rare.some((t,j)=>s.includes(t)||t.length>3&&p.includes(h[j]))&&C.match(q,s))o.push(search.town(i))}return o},
+  async load(){await search.loadDark();await search.loadTowns();
+    /* The old list stays usable until the new one is read: squares can arrive while someone is searching. */
+    if(!search.ix||search.stale){search.stale=false;const o=[];for(const k of keys('idx/')){const l=await kv(k);if(l)for(const x of l)o.push(x)}search.ix=o.map(search.mk)}},
   mk:x=>({n:x[0],k:x[1],p:[x[2]/Q,x[3]/Q],s:C.fold(x[0])}),
   async pick(x){me.follow('');close();map.jumpTo({center:x.p,zoom:14});const near=x.ap?'<p class="dim">The pin is near the place, not exactly on it.</p>':'';
-      if(x.k==='Coordinates')return detail(x.p,[]);const get=search.away(x.reg)?`<p>${E(search.name(x.reg))} isn't one of your downloaded regions, so its trails and camps don't show here yet.</p><button class="btn" data-d="reg" data-r="${E(search.name(x.reg))}">Get the ${E(search.name(x.reg))} region</button>`:'';
-      await detail(x.p,[],{t:x.n,h:(x.k==='dark'?`<p>${E(x.st)} in ${E(x.re)}</p>${near}<p class="dim">Check opening hours, fees and night access before you go.</p><p class="dim">List from Wikipedia (CC BY-SA 4.0) and the Royal Astronomical Society of Canada</p>`:x.full?`<p>${E(x.full)}</p><p class="dim">Source: © OpenStreetMap contributors</p>`:`<p>${E(x.sub||KN[x.k]||x.k)}</p>`)+get});
+      if(x.k==='Coordinates')return detail(x.p,[]);const get=search.away(x.reg)?`<p>${E(search.name(x.reg))} isn't one of your downloaded regions. Get it to have all its trails and camps, also with no signal.</p><button class="btn" data-d="reg" data-r="${E(search.name(x.reg))}">Get the ${E(search.name(x.reg))} region</button>`:'';
+      await detail(x.p,[],{t:x.n,h:(x.k==='dark'?`<p>${E(x.st)} in ${E(x.re)}</p>${near}<p class="dim">Check opening hours, fees and night access before you go.</p><p class="dim">List from Wikipedia (CC BY-SA 4.0) and the Royal Astronomical Society of Canada</p>`:x.full?`<p>${E(x.full)}</p><p class="dim">Source: © OpenStreetMap contributors</p>`:`<p>${E(x.sub||KN[x.k]||x.k)}</p>`)+live.html(x)+get});live.begin(x);
       if(sheet.id!=='detail')return;if(x.g){area.turn++;area.set('',x.g)}if(x.b&&(x.b[2]-x.b[0]>.002||x.b[3]-x.b[1]>.002))area.fit(x.b);else if((x.k==='park'||x.k==='dark'&&!/Community/.test(x.st)&&!x.ap))await area.find(x)},
-  async show(){area.clear();const b=open('search','Search','<input class="f" id="sq" autocomplete="off" enterkeyhint="search" placeholder="Lake, park, trail, town or 45.12, -78.34"><div class="row"><button class="btn a" id="fn">Trails near me</button><button class="btn" id="fa">Camping and activities</button></div><button class="btn" id="fk">Dark sky places</button><div id="sw"></div><div id="sr"></div><div id="so" hidden><button class="btn" id="sb1">Search OpenStreetMap online</button><p class="dim">Sends what you typed, and roughly where the map is, to OpenStreetMap\'s search server. This also happens if you press Search on the keyboard and nothing on your phone fits. You can turn it off in Settings.</p></div>');$('#sq').focus();const nearMe=w=>()=>{Object.assign(finder.o,{from:'me',w});finder.f='';finder.show()};$('#fn').onclick=nearMe('trail');$('#fa').onclick=nearMe('camp');const c0=map.getCenter().toArray();
+  async show(){area.clear();const b=open('search','Search','<input class="f" id="sq" autocomplete="off" enterkeyhint="search" placeholder="Lake, park, trail, town or 45.12, -78.34"><div class="row"><button class="btn a" id="fn">Trails near me</button><button class="btn" id="fa">Camping and activities</button></div><button class="btn" id="fk">Dark sky places</button><div id="sw"></div><div id="sr"></div>');$('#sq').focus();const nearMe=w=>()=>{Object.assign(finder.o,{from:'me',w});finder.f='';finder.show()};$('#fn').onclick=nearMe('trail');$('#fa').onclick=nearMe('camp');const c0=map.getCenter().toArray();
     await search.load();if(!$('#sq'))return;let seq=0;
     const wide=/\b(national|provincial|state|reserve|forest|wilderness|conservation|refuge)\b/,small=/^(wc|gate|dump|ford|fuel|water|picnic|info)$/;
     const pick=search.pick;
-    const list=(r,h)=>{r.innerHTML=h.map((x,i)=>`<button class="li" data-i="${i}"><div>${E(x.n)}<small>${E(x.sub||KN[x.k]||x.k)}${x.d!=null?' · '+km(x.d):''}</small>${search.away(x.reg)?`<small>${E(search.name(x.reg))} isn't downloaded</small>`:''}</div>›</button>`).join('');r.onclick=e=>{const l=e.target.closest('[data-i]');if(l)pick(h[+l.dataset.i])}};
+    const list=(r,h,n=60)=>{r.innerHTML=h.slice(0,n).map((x,i)=>`<button class="li" data-i="${i}"><div>${E(x.n)}<small>${E(x.sub||KN[x.k]||x.k)}${x.d!=null?' · '+km(x.d):''}</small>${search.away(x.reg)?`<small>${E(search.name(x.reg))} isn't downloaded</small>`:''}</div>›</button>`).join('')+(h.length>n?`<button class="btn" data-more>Show more</button>`:'');r.onclick=e=>{if('more'in e.target.dataset){const y=[...r.children].filter(x=>!x.matches('.li,[data-more]'));list(r,h,n+60);return r.prepend(...y)}const l=e.target.closest('[data-i]');if(l)pick(h[+l.dataset.i])}};
     /* Why something may be missing. It names a region only when the words typed do. */
-    const why=v=>{const id=search.region(v),m=search.mine();return`<p>${search.away(id)?`${E(search.name(id))} isn't one of your downloaded regions, so most of its places can't be found here.`:m?`This place may be outside your downloaded regions (${E(m)}). It could also be spelled differently or not be on the map.`:'No trail regions are downloaded, so only parks and dark sky places can be found here.'}</p><button class="btn" data-d="reg" data-r="${search.away(id)?E(search.name(id)):''}">Get ${search.away(id)?'the '+E(search.name(id)):'a trail'} region</button>`};
+    const why=(v,i)=>{const id=i||search.region(v),m=search.mine();return`<p>${search.away(id)?`${E(search.name(id))} isn't one of your downloaded regions, so most of its places can't be found here.`:m?`This place may be outside your downloaded regions (${E(m)}). It could also be spelled differently or not be on the map.`:'No trail regions are downloaded, so only towns, parks and dark sky places can be found here.'}</p><button class="btn" data-d="reg" data-r="${search.away(id)?E(search.name(id)):''}">Get ${search.away(id)?'the '+E(search.name(id)):'a trail'} region</button>`};
     b.onclick=e=>{const t=e.target;if(t.dataset.d==='reg'){regions.f=t.dataset.r;regions.show()}};
     const says=(id,h)=>{const x=$('#'+id);if(x)x.remove();if(h){const n=el(`<div id="${id}">${h}</div>`);$('#sr').after(n)}};
+    const seek=async(q,at,k='',re='',g='',n=80)=>{if(!cells.pack.size)return[];const id=jid++,p=new Promise(ok=>wait[id]=async()=>ok(await fetch('/result/'+id).then(x=>x.json()).catch(()=>[])));N.seek(id,q,at[0],at[1],k,re,g,n);return(await p).map(search.mk)};
+    const flat=x=>C.words(x.s).join(' '),same=(a,b)=>a.n===b.n||a.k==='park'&&flat(a)===flat(b),once=(h,far)=>h.filter((x,i,a)=>!a.slice(Math.max(0,i-60),i).some(y=>same(y,x)&&(y.k===x.k||y.k==='dark'&&x.k==='park')&&C.hav(y.p,x.p)<far(x)));
+    const inside=(x,a)=>!a||(a.land?a.ids.includes(x.reg):x.in&&x.in.includes(a.k));
+    /* Fits names to the words typed. a, if given, is the province, state or country they must be in. */
+    const byName=async(q,at,on,a)=>{const dk=a?null:C.darkWords(q),qq=dk&&dk.length?dk:q,kind=q.some(t=>/^(parks?|parc|national|provincial|state|forest|reserve|preserve|wilderness)$/.test(t)),gs=a?a.ids.join():'';
+      const l=(a?[]:search.ix).concat(await seek(qq.join(' '),at,'','',gs),dk?[]:search.towns(qq).filter(x=>inside(x,a)));if(!on())return null;
+      /* Someone who types "park" wants an area, and a toilet or gate is only an answer when its own name was typed. */
+      const fit1=(x,w)=>{const m=C.match(w,x.w||x.s);if(!m||small.test(x.k)&&m.cost>=(kind?30:60))return null;const d=C.hav(at,x.p),big=x.k==='park'&&wide.test(x.s)&&qq.some(t=>!C.plain(t));return{...x,d,miss:m.miss,c:m.cost,r:m.cost+(big?Math.min(15,C.far(d))-15:C.far(d))-(x.z||0)*3+(kind&&x.k!=='park'&&x.k!=='dark'?20:0)+(x.s.includes(w.join(' '))?0:4)}};
+      let h=(a?[]:search.dark||[]).map(x=>{const all=dk&&(!dk.length||(C.match(dk,C.fold(x.re))||{miss:1}).miss===0),e=all?{...x,c:0,miss:0,d:C.hav(at,x.p),r:-99}:fit1({...x,s:x.s.replace(/dark.sky /,'')},qq)||fit1(x,qq);return e&&{...e,r:e.r-20,sub:x.st+' · '+x.re}}).concat((dk?[]:(search.parks||[]).filter(x=>inside(x,a))).concat(l).map(x=>fit1(x,qq))).filter(Boolean).sort((a,b)=>a.r-b.r||a.d-b.d);
+      const best=h.length?Math.min(...h.map(x=>x.c)):999,full=h.some(x=>!x.miss);
+      /* Good: every typed word was found, with at most a slip or a wrong kind of park. A town has to be spelled right, because with so many of them something is always close. */
+      const good=h.some(x=>!x.miss&&x.c<=(kind&&x.k!=='park'&&x.k!=='dark'||x.z!=null?29:75));
+      h=once(h.filter(x=>(!full||!x.miss)&&x.c<=best+80),x=>x.k==='park'&&wide.test(x.s)?15e4:4e4);if(!dk)h=h.slice(0,40);
+      return{h,good,note:h.length&&best>=30?'No exact match. These are the closest.':''}};
+    /* Every place of one kind, nearest first. */
+    const byKind=async(w,at,on,a,max)=>{const town=w.k[0]==='place',own=/national/.test(w.re)||town,re=w.re&&RegExp(w.re),l=w.dark||own?[]:(a?[]:search.ix.filter(x=>w.k.includes(x.k)&&(!re||re.test(x.s)))).concat(await seek('',at,w.k.join(),w.re,a?a.ids.join():'',500));if(!on())return null;
+      const p=w.dark?(search.dark||[]).map(x=>({...x,sub:x.st+' · '+x.re})):w.re?(search.parks||[]).filter(x=>re.test(x.s)&&inside(x,a)):[];if(town&&search.T)for(let T=search.T,i=0;i<T.s.length;i++)if(T.z[i]>=w.least){if(!a&&Math.abs(T.y[i]-at[1])>3)continue;const x=search.town(i);if(inside(x,a))p.push(x)}
+      /* A region file reaches a little over its border, so leave out what the built-in list has on the other side. */
+      const other=new Set(w.re&&a?search.parks.filter(x=>!inside(x,a)).map(flat):[]);
+      return once(p.concat(w.re&&a&&a.part?[]:l.filter(x=>!other.has(flat(x)))).map(x=>({...x,d:C.hav(at,x.p)})).filter(x=>!max||x.d<=max).sort((x,y)=>x.d-y.d),x=>w.re?wide.test(x.s)?15e4:4e4:w.k.length>1||/^(atv|hike|bike|snow|track|gravel)$/.test(x.k)?2e4:2e3)};
+    /* The spot "near Bancroft" means: a town of that name first, then anything else that fits well. Online answers from this search count too. */
+    const spot=async(q,at,on)=>{const key=q.join(' ');if(search.at[key])return search.at[key];const l=(await seek(key,at)).concat(await seek(key,at,'place'),search.towns(q),search.ix,search.parks||[],search.dark||[]);if(!on())return null;
+      let b=null;for(const x of l){const m=C.match(q,x.w||x.s);if(!m||m.miss||m.cost>50||m.cost>34&&C.words(x.s).length>q.length)continue;const d=C.hav(at,x.p),r=m.cost+C.far(d)-(x.z||0)*3-(x.k==='place'?35:x.k==='park'&&x.in&&m.cost<8&&/\b(national|provincial)\b/.test(x.s)?45:x.k==='park'?15:0);if(!b||r<b.r)b={n:x.n,p:x.p,r,reg:x.reg}}return b};
+    /* Reads the words as a question, such as "waterfalls near Bancroft". Returns null when they are only a name. */
+    const asked=async(v,t,on)=>{let w=t.want;if(!w&&t.near&&(C.darkWords(t.head)||[0]).length===0)w={n:'dark sky places',k:['dark'],dark:true};
+      const a=t.area?{...search.own.get(t.area),k:t.area}:null;let at=c0,from='the middle of the map',top='',home=null;
+      if(t.near==='me'){if(me.p){at=me.p.slice(0,2);from=me.old?'your last known position':'you'}else{const g=N.gps();top=(g==='denied'?'Bushline can\'t see where you are, so this is':g==='off'?'Location is turned off in your phone settings, so this is':'Still looking for GPS, so for now this is')+' from the middle of the map.';if(g!=='denied'&&g!=='off')(async()=>{while(on()&&$('#sq')){await sleep(700);if(me.p&&on()&&$('#sq'))return go()}})()}}
+      else if(t.near){const s=await spot(t.near,c0,on);if(!on())return null;if(!s)return t.soft?null:{h:[],good:false,lost:t.near.join(' '),none:`Nothing on this phone is called "${t.near.join(' ')}".`};at=s.p;from=s.n;home=s.reg}
+      /* Regions of these three cover the whole country, so for one state look around the middle of its parks. */
+      const part=a&&a.part&&w&&!w.re&&w.k[0]!=='place';if(part){const l=search.parks.filter(x=>inside(x,a));if(l.length)at=[0,1].map(i=>l.reduce((s,x)=>s+x.p[i],0)/l.length)}
+      const where=a?(part?'around ':'in ')+a.n:'near '+from;
+      if(!w){const r=await byName(t.head,at,on,a);return r&&r.good?{...r,note:[top,r.note].filter(Boolean).join(' ')}:null}
+      const max=!a&&!w.re&&!w.dark?3e5:0,h=await byKind(w,at,on,a,max);if(!h)return null;const cap=w.n.replace(/^./,c=>c.toUpperCase());
+      const off=a&&!w.re&&!w.dark&&w.k[0]!=='place'?a.ids.filter(search.away):[],gap=off.length&&(a.ids.length===1||off.length===a.ids.length);
+      return{h,good:h.length>0,reg:gap&&a.ids.length===1?off[0]:search.away(home)?home:null,none:gap?'':`No ${w.n} ${max?`within ${km(max)} of ${from}`:where} ${w.k[0]==='place'?'in the list of towns':w.re?'in the park list or your regions':'in your downloaded regions'}.`,
+        head:cap+' '+where+(t.near||!h.length?'':', nearest first'),note:[top,w.re||w.dark||w.k[0]==='place'?'':'Only places with a name are listed.'].filter(Boolean).join(' ')}};
     /* Looks on the phone. Returns true if something fits well. */
-    const go=async()=>{const v=$('#sq').value,q=C.words(C.fold(v)),r=$('#sr'),xy=C.parseCoord(v),turn=++seq,ask=q.join('').length>1&&!xy;let h=xy?[{n:pos(xy),k:'Coordinates',p:xy}]:[],good=true,note='';$('#sw').innerHTML='';says('sy','');$('#so').hidden=!ask||!S.web;
-      if(ask){const dk=C.darkWords(q),qq=dk&&dk.length?dk:q,kind=q.some(t=>/^(parks?|parc|national|provincial|state|forest|reserve|preserve|wilderness)$/.test(t));let l=search.ix;if(cells.pack.size){r.innerHTML='<p class="dim">Searching</p>';await sleep(250);if(turn!==seq||!r.isConnected)return null;const f=await new Promise(ok=>{const id=jid++;wait[id]=async()=>ok(await fetch('/result/'+id).then(x=>x.json()).catch(()=>[]));N.find(id,qq.join(' '),c0[0],c0[1])});if(turn!==seq||!r.isConnected)return null;l=l.concat(f.map(search.mk))}
-        /* Someone who types "park" wants an area, and a toilet or gate is only an answer when its own name was typed. */
-        const fit1=(x,w)=>{const m=C.match(w,x.w||x.s);if(!m||small.test(x.k)&&m.cost>=(kind?30:60))return null;const d=C.hav(c0,x.p),big=x.k==='park'&&wide.test(x.s)&&qq.some(t=>!C.plain(t));return{...x,d,miss:m.miss,c:m.cost,r:m.cost+(big?Math.min(15,C.far(d))-15:C.far(d))+(kind&&x.k!=='park'&&x.k!=='dark'?20:0)+(x.s.includes(w.join(' '))?0:4)}};
-        h=(search.dark||[]).map(x=>{const all=dk&&(!dk.length||(C.match(dk,C.fold(x.re))||{miss:1}).miss===0),e=all?{...x,c:0,miss:0,d:C.hav(c0,x.p),r:-99}:fit1({...x,s:x.s.replace(/dark.sky /,'')},qq)||fit1(x,qq);return e&&{...e,r:e.r-20,sub:x.st+' · '+x.re}}).concat((dk?[]:search.parks||[]).concat(l).map(x=>fit1(x,qq))).filter(Boolean).sort((a,b)=>a.r-b.r||a.d-b.d);
-        const best=h.length?Math.min(...h.map(x=>x.c)):999,full=h.some(x=>!x.miss);if(h.length&&best>=30)note='No exact match. These are the closest.';
-        /* Good: every typed word was found, with at most a slip or a wrong kind of park. */
-        good=h.some(x=>!x.miss&&x.c<=(kind&&x.k!=='park'&&x.k!=='dark'?29:75));
-        h=h.filter(x=>(!full||!x.miss)&&x.c<=best+80).filter((x,i,a)=>!a.slice(Math.max(0,i-60),i).some(y=>(y.n===x.n||x.k==='park'&&C.fold(y.n)===x.s)&&(y.k===x.k||y.k==='dark'&&x.k==='park')&&C.hav(y.p,x.p)<(x.k==='park'&&wide.test(x.s)?15e4:4e4))).slice(0,40)}
-      list(r,h);if(note)r.prepend(el(`<p class="dim">${note}</p>`));if(!ask&&!xy)r.innerHTML=`<p class="dim">Finds parks and dark sky places${search.mine()?`, and everything named in your downloaded regions (${E(search.mine())})`:'. Get a trail region for lakes, trails and towns'}. Works with no signal.</p>`;
-      if(ask){const web=S.web&&N.online();if(!h.length)r.innerHTML='<p>Nothing on this phone fits that.</p>';$('#sb1').classList.toggle('a',!good);if(good)r.after($('#so'));else r.before($('#so'));if(!good&&!web)says('sy',why(v))}
-      return good};
-    const online=async()=>{const v=$('#sq').value.trim(),turn=++seq,w=$('#sw');$('#sq').blur();if(!N.online())return toast('You\'re offline. The results from your phone still work.');says('sy','');w.innerHTML='<p class="dim">Asking OpenStreetMap</p>';let l=[],no='OpenStreetMap has nothing by that name either. It needs the right spelling.';
-      try{l=await nomi.ask(v,c0)}catch(e){no=e.message==='off'?'Online search is switched off for now. Results from your phone still work.':'Online search is busy. Results from your phone still work. Try again later.'}
-      if(turn!==seq||!w.isConnected)return;$('#so').hidden=true;if(!l.length){w.innerHTML=`<p>${no}</p>`;if(!$('#sr .li')||$('#sb1').classList.contains('a'))says('sy',why(v));return}
+    const go=async()=>{const v=$('#sq').value,q=C.words(C.fold(v)),r=$('#sr'),xy=C.parseCoord(v),turn=++seq,on=()=>turn===seq&&r.isConnected,typed=q.join('').length>1&&!xy;let o={h:xy?[{n:pos(xy),k:'Coordinates',p:xy}]:[],good:true};$('#sw').innerHTML='';says('sy','');go.lost='';
+      if(typed){if(search.stale){await search.load();if(!on())return null}if(cells.pack.size){r.innerHTML='<p class="dim">Searching</p>';await sleep(250);if(!on())return null}
+        const t=C.ask(q,search.areas),dark=C.darkWords(q),ctx=t&&!(dark&&!t.near);let n=null;if(ctx&&dark&&!t.want)t.soft=false;
+        if(!ctx||t.soft){n=await byName(q,c0,on);if(!on())return null}
+        if(ctx&&!(n&&n.good)){const k=await asked(v,t,on);if(!on())return null;if(k)o=k;else o=n||await byName(q,c0,on);if(!on())return null;
+          /* A place really called that, such as Colorado National Monument, still comes first. */
+          if(k&&!t.soft&&t.want){const m=await byName(q,c0,on);if(!m)return null;const x=m.h.filter(x=>C.words(x.s).join(' ')===q.join(' ')).slice(0,3);if(x.length){if(!o.h.length)o.head=o.note='';o.h=x.concat(o.h.filter(y=>!x.some(z=>same(z,y)&&C.hav(z.p,y.p)<4e4)));o.good=true}}}
+        else o=n;go.lost=o.lost||''}
+      list(r,o.h);if(o.note&&o.h.length)r.prepend(el(`<p class="dim">${E(o.note)}</p>`));if(o.head&&o.h.length)r.prepend(el(`<h3>${E(o.head)}</h3>`));
+      if(!typed&&!xy)r.innerHTML=`<p class="dim">Try "waterfalls near Bancroft" or "national parks in Ontario". Finds towns, parks and dark sky places${search.mine()?`, and everything named in your downloaded regions (${E(search.mine())})`:'. Get a trail region for lakes, trails and camps'}. Works with no signal.</p>${S.web?`<p class="dim">${sends}</p>`:''}`;
+      if(typed){if(!o.h.length)r.innerHTML=o.none===''?'':`<p>${E(o.none||'Nothing on this phone fits that.')}</p>`;
+        const web=S.web&&N.online();if(!o.good)says('sy',(o.reg||!web?why(v,o.reg):'')+(web?`<p class="dim">${sends}</p>`:''))}
+      return o.good};
+    const sends='When nothing fits, pressing Search on your keyboard looks online. That sends what you typed, and roughly where the map is, to OpenStreetMap. You can turn it off in Settings.';
+    const online=async()=>{const v=$('#sq').value.trim(),turn=++seq,w=$('#sw'),lost=go.lost;$('#sq').blur();says('sy','');w.innerHTML='<p class="dim">Asking OpenStreetMap</p>';let l=[],no='OpenStreetMap found nothing for that either.';
+      try{l=await nomi.ask(lost||v,c0)}catch(e){no=e.message==='off'?'Online search is switched off for now. Results from your phone still work.':'Online search is busy. Results from your phone still work. Try again later.'}
+      if(turn!==seq||!w.isConnected)return;
+      /* Only the town was missing, so now the phone can answer the rest. */
+      if(lost&&l.length){search.at[lost]={n:l[0].n,p:l[0].p,reg:search.region(l[0].full)};await go();return}
+      if(!l.length){w.innerHTML=`<p>${no}</p>`;says('sy',why(v));return}
       list(w,l.map(x=>({...x,reg:search.region(x.full),sub:x.ty.replace(/^./,c=>c.toUpperCase())+' · '+x.full.split(', ').slice(1).join(', '),d:C.hav(c0,x.p)})));w.prepend(el('<h3>From OpenStreetMap</h3>'));w.append(el('<p class="dim">© OpenStreetMap contributors</p>'));if($('#sr .li'))$('#sr').prepend(el('<h3>On this phone</h3>'));else $('#sr').innerHTML=''};
-    $('#sq').oninput=go;$('#fk').onclick=nearMe('dark');$('#sb1').onclick=online;
+    $('#sq').oninput=go;$('#fk').onclick=nearMe('dark');
     $('#sq').onkeydown=async e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();$('#sq').blur();if(await go()===false&&S.web&&N.online())online()};go()}};
 
 /* ---- start ---- */
@@ -619,7 +695,7 @@ const search={ix:null,dark:null,parks:null,states:[],
   $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset.s;if(sheet.id===s)return close();$('#hud').hidden=true;({offline:offline.show,route:route.show,rec:rec.show,mark:()=>mark(),saved})[s]()};
   const lift=()=>{const s=$('#splash');if(s&&!s.className){s.className='go';setTimeout(()=>s.remove(),650)}};map.once('load',()=>setTimeout(lift,calm?0:700));setTimeout(lift,2600);
   if(!keys('set/safe').length){const s=$('#safe');s.innerHTML=`<b>Before you go</b><p>${SAFE} Difficulty is only an estimate.</p><div class="row"><button class="btn" id="sw">Data sources</button><button class="btn a" id="sk">Got it</button></div>`;s.hidden=false;$('#sk').onclick=()=>{s.hidden=true;put('set/safe',1)};$('#sw').onclick=about}
-  setTimeout(()=>update.quiet(),6000);rec.sync();const n=await kv('set/nav');if(S.start==='me'&&!n&&!sheet.id){me.start=1;me.begin()}if(n)map.once('load',()=>nav.start(n.c,n.tn,n.n,n.o));
+  setTimeout(()=>{update.on=true;update.quiet(true);addEventListener('online',()=>update.quiet())},6000);rec.sync();const n=await kv('set/nav');if(S.start==='me'&&!n&&!sheet.id){me.start=1;me.begin()}if(n)map.once('load',()=>nav.start(n.c,n.tn,n.n,n.o));
   if(!keys('area/').length){const h=$('#hint');h.hidden=false;h.textContent=maps.have.length?'Tap Offline to save hills and satellite too.':cells.pack.size?'Tap Offline to save the map, lakes and hills too.':'Start here: tap Offline, then choose your trail regions'}
 })().catch(e=>{$('#splash')&&$('#splash').remove();document.body.append(el(`<p style="position:fixed;inset:40% 20px auto">Bushline couldn't start: ${E(e.message)}</p>`))});
 let S_t;

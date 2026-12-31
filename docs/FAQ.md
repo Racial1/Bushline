@@ -26,11 +26,17 @@
 
 **Does search need the exact name?** No. It allows for typing slips and a wrong word, such as "Algonquin national park", and shows the closest names first. Picking a park draws its whole outline if that part of the background map is saved or you are online.
 
+**Can I search for a kind of place?** Yes. Type the kind and where, such as "national parks in Ontario", "waterfalls near Bancroft" or "campgrounds near me", and the nearest are listed first. Parks work everywhere the app covers. Other kinds come from your downloaded regions and only list places that have a name. For kinds other than parks and dark sky places, "near" looks up to 300 km away.
+
 **Which dark sky places are in the app?** About 170 designated preserves, parks, reserves, sanctuaries and communities in the countries Bushline covers. Search "dark sky", with a province or state if you like. They work with no region downloaded. The list was made in December 2026, so newer ones can be missing.
 
-**Which parks can I find without downloading a region?** About 10,400 national, provincial, state and territorial parks, forests, refuges and wilderness areas in Canada, the US, Mexico, Australia and New Zealand. Lakes, trails, towns and camps need the trail region they are in, and the app says so when that region isn't on your phone. The list is from Wikidata, December 2026.
+**Which parks can I find without downloading a region?** About 10,400 national, provincial, state and territorial parks, forests, refuges and wilderness areas in Canada, the US, Mexico, Australia and New Zealand. Lakes, trails and camps need the trail region they are in, and the app says so when that region isn't on your phone. The list is from Wikidata, December 2026.
 
-**What does online search send?** What you typed and roughly where the map is, to OpenStreetMap's search server. That happens when you tap Search OpenStreetMap online, or when you press Search on the keyboard and nothing on your phone fits. It never happens while you type. To turn it off, use Search online too in Settings. Answers are kept on your phone, so asking again sends nothing. If the server says it is busy, Bushline stops asking for at least 10 minutes. The limit is shared by everyone using the app, so please don't raise it in modified versions.
+**Which towns can I find without downloading a region?** About 90,000: every named settlement GeoNames has in Canada, Australia and New Zealand, those with a known population in the US, and those with 500 people or more in Mexico. The app says when a town's region isn't on your phone.
+
+**What loads when I pick a place outside my regions?** When you are online, the background map loads by itself, and Bushline fetches the trails, camps and other places around it from OpenStreetMap's public servers, and government trails where there is a live source. That sends the area's position, not what you typed. It covers the square the place is in, about 20 by 28 km, and any next to it that is very close, not the whole region, and it leaves out British Columbia's government trails and Crown or public land. The last 24 squares stay on the phone. Big cities wait for a tap because they use more data. With Search online too off, every place waits for a tap.
+
+**What does online search send?** What you typed and roughly where the map is, to OpenStreetMap's search server. That happens only when you press Search on the keyboard and nothing on your phone fits. If only the town in a search like "waterfalls near Bancroft" is unknown, just the town's name is sent. It never happens while you type. To turn it off, use Search online too in Settings. Answers are kept on your phone, so asking again sends nothing. If the server says it is busy, Bushline stops asking for at least 10 minutes. The limit is shared by everyone using the app, so please don't raise it in modified versions.
 
 **How is light pollution worked out?** Satellites photograph the lights on the ground. A published method then estimates how far that light spreads into the sky, out to 300 km, compared with a natural night sky. The colours start at 0.1, 1/3, 1, 3 and 10 times the natural brightness, averaged over the whole sky. It is an estimate for clear, moonless nights without snow, and it leaves out hills, clouds, smoke and northern lights. It is not the Bortle scale. It covers Canada, the US, Mexico, Australia and New Zealand. Above about 65° N the satellite has too few dark nights, so towns can be missing.
 
@@ -82,6 +88,6 @@
 
 **Who maintains it?** OpenStreetMap volunteers and government agencies look after the trail data. The app is a small open project with no guaranteed schedule. Problems can be reported under [Issues](https://github.com/Racial1/Bushline/issues).
 
-**How are app updates installed?** The app checks GitHub about once a day when online, or weekly or only when asked, as set in **Settings**. When there is a new version, a popup shows what changed and downloads it there, then Android asks to confirm. **Settings > App updates** opens it any time.
+**How are app updates installed?** The app checks GitHub each time you open it or come back to it while online, or weekly or only when asked, as set in **Settings**. When there is a new version, a popup shows what changed and downloads it there, then Android asks to confirm. **Later** puts that version off for a day. **Settings > App updates** opens it any time.
 
 **Does it show Meshtastic radios?** No.
