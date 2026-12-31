@@ -29,9 +29,9 @@ const pinfo={cur:null,run:0,seen:new Map,told:new Map,MIN:10,
   /* Metres on the ground in one pixel of a tile. */
   px:(z,lat,n=256)=>40075016.686*Math.cos(lat*Math.PI/180)/2**z/n,
   spot(z,[lon,lat]){const n=2**z,X=(lon+180)/360*n,Y=(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*n;return{k:`${z}/${Math.floor(X)}/${Math.floor(Y)}`,u:X%1,v:Y%1}},
-  /* Whether a source has a picture there: 1, 0, or null when the server didn't say. The map has just shown it, so it normally comes from the phone or the browser. key: flat white means no photo. */
+  /* Whether a source has a picture there: 1, 0, or null when the server didn't say. The map has just shown it, so it normally comes from the phone or the browser. key: flat white means no photo, and with black set, black too. */
   async has(s,z,p){const t=pinfo.spot(z,p),k=s+'/'+t.k,on=N.online(),id=(on?'':'-')+k+(pinfo.of(s).key||/^(us|naip)$/.test(s)?'@'+Math.floor(t.u*32)+','+Math.floor(t.v*32):'');if(pinfo.seen.has(id))return pinfo.seen.get(id);let v=null;
-    try{const r=await fetch('/tile/'+k),b=r.ok&&await r.arrayBuffer(),n=b?b.byteLength:0;if(r.ok&&n>1){v=1;if(id.includes('@')){const i=await createImageBitmap(new Blob([b])),c=new OffscreenCanvas(8,8).getContext('2d'),q=i.width/32;c.drawImage(i,Math.floor(t.u*32)*q,Math.floor(t.v*32)*q,q,q,0,0,8,8);i.close();if(c.getImageData(0,0,8,8).data.every(x=>x>252))v=0}}else if(r.status===404||r.ok&&!n)v=0}catch(e){}
+    try{const r=await fetch('/tile/'+k),b=r.ok&&await r.arrayBuffer(),n=b?b.byteLength:0;if(r.ok&&n>1){v=1;if(id.includes('@')){const i=await createImageBitmap(new Blob([b])),c=new OffscreenCanvas(8,8).getContext('2d'),q=i.width/32;c.drawImage(i,Math.floor(t.u*32)*q,Math.floor(t.v*32)*q,q,q,0,0,8,8);i.close();const d=c.getImageData(0,0,8,8).data;if(d.every(x=>x>252)||pinfo.of(s).black&&d.every((x,i)=>i%4===3||x<4))v=0}}else if(r.status===404||r.ok&&!n)v=0}catch(e){}
     if(v!=null){pinfo.seen.set(id,v);if(pinfo.seen.size>400)pinfo.seen.delete(pinfo.seen.keys().next().value)}return v},
   /* The topmost photo with something at p. want: the zoom the map would like for this screen. end: nothing finer exists, as far as every server answered. */
   async top(p,zoom,ids){const b=[...p,...p];let sure=true;for(const s of[...ids].reverse()){const o=pinfo.of(s);if(s!=='sat'&&!C.photoHere(s,b))continue;const want=Math.round(zoom+Math.log2(512/((o.px||256)*photoSize()/256)));if(want<o.z0)continue;
@@ -43,7 +43,7 @@ const pinfo={cur:null,run:0,seen:new Map,told:new Map,MIN:10,
   sum(t,p,a){const o=pinfo.of(t.s),fine=pinfo.px(o.z1,p[1],o.px),res=a&&'res'in a?a.res:o.res,known=res>0,d=Math.max(res||0,t.end?pinfo.px(t.z,p[1],o.px):fine);
     /* Past the photo's own detail, finer pieces are only the same picture enlarged. */
     const end=t.end&&t.want>t.z||known&&res>=2*pinfo.px(t.z,p[1],o.px);
-    return{...t,n:o.n,c:a&&a.c||o.c,when:a&&a.when||o.when||'',name:a&&a.name||'',exact:!!(a&&a.when),sat:t.s==='sat'||!!(a&&a.sat),d,known,end}},
+    return{...t,n:o.n,c:(a&&a.c||o.c).replace('{day}','of '+date(Date.now())),when:a&&a.when||o.when||'',name:a&&a.name||'',exact:!!(a&&a.when),sat:t.s==='sat'||!!(a&&a.sat),d,known,end}},
   on:()=>S.theme==='sat'&&S.pinfo&&!(S.recent&&nasa.ok(S.nasa))&&!stand.on&&map.getZoom()>=pinfo.MIN,
   soon(ms=450){clearTimeout(pinfo.t);if(!pinfo.on())return pinfo.hide();pinfo.t=setTimeout(pinfo.look,ms)},
   hide(){pinfo.run++;pinfo.cur=null;$('#ph').hidden=true},
