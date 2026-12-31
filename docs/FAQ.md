@@ -16,6 +16,8 @@
 
 **Where do the maps and trails come from?** OpenStreetMap and government open data, listed with terms and credits in [DATA.md](../DATA.md). Tapping a trail shows its source and the date it was copied.
 
+**How is light pollution worked out?** Satellites photograph the lights on the ground. A published method then estimates how far that light spreads into the sky, out to 300 km, compared with a natural night sky. The colours start at 0.1, 1/3, 1, 3 and 10 times the natural brightness, averaged over the whole sky. It is an estimate for clear, moonless nights without snow, and it leaves out hills, clouds, smoke and northern lights. It is not the Bortle scale. It covers Canada, the US, Mexico, Australia and New Zealand. Above about 65° N the satellite has too few dark nights, so towns can be missing.
+
 **Which places have government trail data?** Ontario, BC and the US. Everywhere else, including Australia, New Zealand and Mexico, trails come from OpenStreetMap only. A track with no access rules on the map may still be private or need a permit.
 
 **Was AI used?** The code was written with AI help. It has automated tests but no professional review. No trail, place or rating was made by AI.

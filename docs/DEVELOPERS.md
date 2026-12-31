@@ -4,6 +4,7 @@
 - `src/`: Android side (storage, downloads, GPS, background recording)
 - `assets/www/`: the app. `core.js` handles routing, access rules and GPX, `style.js` the map look, `app.js` the screens.
 - `packer/`: turns OpenStreetMap and government data into one `.blp` file per region. `regions.py` lists the regions, `gov.py` the government sources.
+- `packer/sky.py`: makes the light pollution layer, `assets/www/sky.bin`. It only needs running again to use newer satellite images.
 - `test/`: automated tests, using made-up data
 
 ## Building the app
