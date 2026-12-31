@@ -8,6 +8,8 @@
 
 **Does it show wildfires?** Yes, for the US and Canada: fires listed by the US National Interagency Fire Center, BC, Alberta and Ontario, with outlines where they exist, and heat seen by NASA satellites everywhere. In the rest of Canada only the satellite heat shows, because the national fire service was offline when this was built. Smoke is a layer of its own, and air quality is in **Weather**.
 
+The website shows the listed fires only, because NASA's and NOAA's servers don't answer web pages.
+
 **Will it warn about a fire on a route?** Yes, when a route is planned, opened or started, and again out loud as the fire gets close. A big fire counts within 20 km, others within 10 km, and small ones or those under control within 2 km. It is not an emergency alert: new fires can take hours to appear, outlines can be days old, and evacuation orders are not included. Follow officials first. **Settings > Warn about wildfires** turns it off.
 
 **Does that work with no signal?** It uses the last copy saved on the phone and shows how old it is. Older than a day, it says so in a warning. With nothing saved, it says the route was not checked. It also says how much of a route lies where no fire list exists, such as Quebec, the Prairies east of Alberta or Mexico.

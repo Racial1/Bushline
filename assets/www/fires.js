@@ -69,30 +69,31 @@ const WIDE=2e4,HOT=5e3,reach=f=>f.st==='ctrl'||f.pc>=100||f.ha!=null&&f.ha<1?2e3
 /* Places along a line at an even step, however far apart its own points are. Each is [lon, lat, metres from the start]. */
 function walk(c,step){const o=[[...c[0].slice(0,2),0]];let at=0,next=step;for(let i=1;i<c.length;i++){const a=c[i-1],b=c[i],d=C.hav(a,b);while(d&&next<at+d){const f=(next-at)/d;o.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,next]);next+=step}at+=d}o.push([...c[c.length-1].slice(0,2),at]);return o}
 /* What a route passes. fires: each with its shortest distance d, where that is (near), and the stretches [from, to] within reach (on) and inside it (in). at is where the first begins.
-   heat: how many spots, the closest d, the first at, the newest t, every one as [metres along, distance] (L), and the listed fire the closest one lies beside, if any (by). Heat that a mentioned fire already accounts for is left out, but never heat that is closer to the route than that fire.
+   heat: how many spots, the closest d, the first at, the newest t, every one as [metres along, distance] (L), and the listed fire the closest one lies beside, if any (by). Heat inside a mentioned fire that is still active is left out, because it says nothing new.
+   hit on a fire: the route enters its real outline, not only the circle of its reported size.
    smoke: the thickest, and st when that was seen. */
 function along(c,fires,hot=[],smk=[]){const out={fires:[],heat:null,smoke:0,st:0};if(!c||!c.length)return out;const L=C.length(c),step=Math.max(200,L/3000),P=walk(c,step),B=box([[P]]),py=WIDE/111195,px=y=>py/Math.max(.1,Math.cos(Math.min(85,Math.abs(y)+.3)*rad)),bx=px(Math.max(Math.abs(B[1]),Math.abs(B[3]))),near=[];
   for(const f of fires){const rr=f.g&&!f.c?0:Math.sqrt((f.ha||0)*1e4/Math.PI)/111195,b=f.b?[Math.min(f.b[0],f.x),Math.min(f.b[1],f.y),Math.max(f.b[2],f.x),Math.max(f.b[3],f.y)]:[f.x,f.y,f.x,f.y];if(b[0]-rr*3>B[2]+bx||b[2]+rr*3<B[0]-bx||b[1]-rr>B[3]+py||b[3]+rr<B[1]-py)continue;
-    const lim=reach(f),on=[],inn=[];let d=1/0,where=0,v0=null,w0=0,any=false;
-    const add=(l,w)=>{const e=l[l.length-1];if(e&&w-e[1]<=Math.max(500,step*1.5))e[1]=w;else l.push([w,w])},see=(v,w)=>{if(v<d){d=v;where=w}if(v<=lim)add(on,w);if(v===0)add(inn,w)};
+    const lim=reach(f),on=[],inn=[];let d=1/0,where=0,v0=null,w0=0,any=false,hit=false;
+    const add=(l,w)=>{const e=l[l.length-1];if(e&&w-e[1]<=Math.max(500,step*1.5))e[1]=w;else l.push([w,w])},see=(v,w,q)=>{if(v<d){d=v;where=w}if(v<=lim)add(on,w);if(v===0){add(inn,w);hit=hit||!!f.g&&(!f.c||f.g.some(g=>inPoly(g,q[0],q[1])))}};
     for(let i=0;i<P.length;i++){const p=P[i];if(!inBox(b,p[0],p[1],px(p[1])+rr*3,py+rr)){v0=null;continue}any=true;/* Too far off since the last look to have come within reach yet. */if(v0!=null&&v0-(p[2]-w0)*1.02>lim)continue;const v=dist(f,p);
       /* The edge is close: look every 25 m, so that a small fire between two steps is not missed. */
-      const q=P[i-1];if(q&&!(v===0&&v0===0)&&Math.min(v,v0==null?1/0:v0)<=step*1.02){const n=Math.ceil((p[2]-q[2])/25);for(let k=1;k<n;k++){const w=k/n;see(dist(f,[q[0]+(p[0]-q[0])*w,q[1]+(p[1]-q[1])*w]),q[2]+(p[2]-q[2])*w)}}
-      see(v,p[2]);v0=v;w0=p[2]}
-    if(any)near.push(f);if(on.length)out.fires.push({f,d,at:on[0][0],near:where,on,in:inn})}
+      const q=P[i-1];if(q&&!(v===0&&v0===0)&&Math.min(v,v0==null?1/0:v0)<=step*1.02){const n=Math.ceil((p[2]-q[2])/25);for(let k=1;k<n;k++){const w=k/n;const z=[q[0]+(p[0]-q[0])*w,q[1]+(p[1]-q[1])*w];see(dist(f,z),q[2]+(p[2]-q[2])*w,z)}}
+      see(v,p[2],p);v0=v;w0=p[2]}
+    if(any)near.push(f);if(on.length)out.fires.push({f,d,at:on[0][0],near:where,on,in:inn,hit})}
   out.fires.sort((a,b)=>a.d-b.d||(b.f.ha||0)-(a.f.ha||0));
   /* Heat: route points are sorted into squares a little wider than HOT, so each spot only meets those around it. */
   const R=HOT*1.05/111195+step/111195,row=y=>Math.floor(y/R),col=(x,j)=>Math.floor(x*Math.cos((j+.5)*R*rad)/R),G=new Map;P.forEach((p,i)=>{const j=row(p[1]),k=j+'_'+col(p[0],j),l=G.get(k);l?l.push(i):G.set(k,[i])});
   const H=[];for(const h of hot){const j=row(h[1]),kx=Math.cos(h[1]*rad);if(h[0]<B[0]-.3||h[0]>B[2]+.3||h[1]<B[1]-.1||h[1]>B[3]+.1)continue;let m=1/0,w=0;for(let a=j-1;a<=j+1;a++)for(let e=col(h[0],a)-1,z=e+2;e<=z;e++)for(const i of G.get(a+'_'+e)||[])for(const k of[i,i+1]){const p=P[Math.max(0,k-1)],q=P[Math.min(k,P.length-1)],ax=(p[0]-h[0])*kx,ay=p[1]-h[1],dx=(q[0]-p[0])*kx,dy=q[1]-p[1],l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l)):0,v=(ax+t*dx)**2+(ay+t*dy)**2;if(v<m){m=v;w=p[2]+t*(q[2]-p[2])}}
-    m=Math.sqrt(m)*111195;if(m>HOT)continue;const beside=f=>{const b=f.b||[f.x,f.y,f.x,f.y],s=.03+(f.g&&!f.c?0:Math.sqrt((f.ha||0)*1e4/Math.PI)/111195);return inBox(b,h[0],h[1],s/kx,s)&&dist(f,h)<3e3};if(out.fires.some(x=>m>=x.d&&beside(x.f)))continue;H.push([w,m,h[2],h])}
+    m=Math.sqrt(m)*111195;if(m>HOT)continue;const inside=f=>{if(f.st==='ctrl'||f.pc>=100)return false;const b=f.b||[f.x,f.y,f.x,f.y],s=.03+(f.g&&!f.c?0:Math.sqrt((f.ha||0)*1e4/Math.PI)/111195);return inBox(b,h[0],h[1],s/kx,s)&&dist(f,h)===0};if(out.fires.some(x=>inside(x.f)))continue;H.push([w,m,h[2],h])}
   if(H.length){const b=H.reduce((a,x)=>x[1]<a[1]?x:a);H.sort((a,b)=>a[0]-b[0]);const by=near.filter(f=>dist(f,b[3])<3e3)[0];out.heat={n:H.length,d:b[1],at:H[0][0],t:H.reduce((a,x)=>Math.max(a,x[2]),0),L:H.map(x=>[x[0],x[1]]),by:by||null,byIn:!!by&&dist(by,b[3])===0}}
   const k=Math.max(1,Math.floor(P.length/100));for(let i=0;i<P.length;i+=k){const s=smokeOf(smk,P[i]);if(s&&(s.d>out.smoke||s.d===out.smoke&&s.t>out.st)){out.smoke=s.d;out.st=s.t}}return out}
 
 /* ---- which list covers a place ---- */
 /* Rough borders, good to some 10 km. */
 const edge=(E,x)=>{for(let i=1;i<E.length;i++)if(x<=E[i][0]){const[a,b]=[E[i-1],E[i]];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]||1)}return null};
-const NORTH=[[-125,49],[-95.16,49],[-95.15,49.38],[-94.6,48.72],[-93,48.6],[-92,48.3],[-90.8,48.2],[-89.6,48],[-88.4,48.3],[-84.9,46.9],[-84.6,46.45],[-83.95,46.05],[-83.5,45.8],[-82.5,45.3],[-82.42,43],[-82.41,41.68],[-78.9,42.85],[-79.05+.16,43.27],[-76.8,43.63],[-76.3,44.2],[-75,44.95],[-74.7,45],[-71.5,45],[-71.1,45.3],[-70.4,45.8],[-70.3,46.2],[-70,46.7],[-69.23,47.46],[-68.33,47.36],[-67.8,47.07],[-67.78,45.6],[-67.43,45.5],[-66.9,44.8]],
-SOUTH=[[-125,32.53],[-117.12,32.53],[-114.72,32.72],[-114.7,32.5],[-111.07,31.33],[-108.21,31.33],[-108.2,31.78],[-106.5,31.78],[-105,30.65],[-104.5,29.6],[-103.2,28.98],[-102.4,29.77],[-101.4,29.77],[-100.3,28.3],[-99.5,27.5],[-99.1,26.4],[-97.14,25.9],[-97.1,24],[-66.9,24]],
+const NORTH=[[-125,49],[-95.16,49],[-95.15,49.38],[-94.6,48.72],[-93,48.6],[-92,48.3],[-90.8,48.2],[-89.6,48],[-88.4,48.3],[-84.9,46.9],[-84.6,46.45],[-83.95,46.05],[-83.5,45.8],[-82.5,45.3],[-82.42,43],[-82.41,41.68],[-78.9,42.85],[-79.05+.16,43.27],[-76.8,43.63],[-76.3,44.2],[-75,44.95],[-74.7,45],[-71.5,45],[-71.1,45.3],[-70.4,45.8],[-70.3,46.2],[-70,46.7],[-69.23,47.46],[-68.33,47.36],[-67.8,47.07],[-67.78,45.6],[-67.45,45.55],[-67.42,45.25],[-67.28,45.187],[-66.97,44.9],[-66.9,44.8]],
+SOUTH=[[-125,32.53],[-117.12,32.53],[-114.72,32.72],[-114.7,32.45],[-111.07,31.3],[-108.21,31.33],[-108.2,31.78],[-106.5,31.78],[-105,30.65],[-104.5,29.6],[-103.2,28.98],[-102.4,29.77],[-101.4,29.77],[-100.3,28.3],[-99.5,27.5],[-99.1,26.4],[-97.5,25.86],[-97.14,25.93],[-97.1,24],[-66.9,24]],
 COAST=[[54.7,-130.6],[55.3,-130],[56.1,-130.1],[57,-132],[58.4,-133.4],[59.2,-134.9],[59.7,-135.5],[60,-139.1],[60.3,-141]],DIVIDE=[[48.2,-114.07],[49,-114.07],[50,-114.7],[51,-115.9],[51.7,-116.8],[52.9,-118.4],[53.8,-120],[60,-120]];
 let qc;const inQc=(x,y)=>{if(!qc){const c=C.PHOTOS.qc.cut;qc=[];for(let i=0;i<c.length;i+=2)qc.push([c[i],c[i+1]]);qc.push(qc[0])}return inRing(qc,x,y)};
 /* us, bc, ab, on, or null where no open list exists. */
