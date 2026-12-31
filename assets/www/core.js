@@ -231,6 +231,12 @@ const match=(q,name)=>{if(!q.length)return null;const w=typeof name==='string'?w
       if(c<best){best=c;at=j}}
     if(at>=0){cost+=best;used[at]=1}else if(PLAIN.has(t)){if(!rare)return null;cost+=30}else{miss++;cost+=100}}
   if(rare&&(miss*2>rare||miss===rare))return null;return{cost:cost+Math.min(45,w.reduce((s,x,j)=>s+(used[j]?0:PLAIN.has(x)?3:15),0)),miss}};
+/* A quick look at the letters, so that match() only has to read the few names that could fit. It may let a wrong name through but never stops a right one. Match.java does the same.
+   A name is boiled down to two sets of letters: all it has, and those its words start with. A slip changes one letter, so a word with k slips allowed can miss at most k of its letters. Only plain letters and digits count. */
+const bit=c=>c>96&&c<123?1<<c-97:c>47&&c<58?1<<26+c%6:0,pop=n=>{let c=0;for(;n;n&=n-1)c++;return c};
+const marks=(s,o,i,from=0,to=s.length)=>{let all=0,first=0,gap=true;for(let j=from;j<to;j++){const b=bit(s.charCodeAt(j));if(b){all|=b;if(gap)first|=b}gap=!b}o.a[i]=all;o.f[i]=first};
+const sift=q=>{const t=q.map(w=>{let m=0;for(let i=0;i<w.length;i++)m|=bit(w.charCodeAt(i));const c=w.charCodeAt(0),b=bit(c);return{m,b,odd:!b,k:w.length<4||/^\p{Nd}/u.test(w)?0:w.length<6?1:2,plain:PLAIN.has(w)}}),rare=t.filter(x=>!x.plain).length;
+  return(all,first)=>{let miss=0;for(const x of t){if(rare&&x.plain)continue;const n=x.m&~all;if(!n||x.k&&(x.odd||first&x.b)&&pop(n)<=x.k)continue;if(!rare)return false;miss++}return t.length>0&&!(rare&&(miss*2>rare||miss===rare))}};
 const far=m=>Math.min(30,m/5e4);
 /* Takes "dark sky", "stargazing" and the like out of a search. Returns null if there was nothing like that, else the words left over. */
 const darkWords=q=>{const o=[];let hit=false;for(let i=0;i<q.length;i++){const t=q[i],n=q[i+1]||'';if(/^(dark|night)?sk(y|ys|ies|yes)$/.test(n)&&(slips(t,'dark',1)<2||t==='night')||t==='star'&&/^gaz(e|ing)$/.test(n)){hit=true;i++}else if(/^(darksk(y|ies)|stargaz(e|ing)|astronomy)$/.test(t))hit=true;else o.push(t)}
@@ -271,5 +277,5 @@ const ask=(q,names)=>{q=q.slice();while(q.length>1&&/^(show|find|list|all|any|th
   /* A name, then its province or state: Moab Utah. */
   for(let n=Math.min(4,q.length-1);n>0;n--){const area=areaOf(q.slice(-n),names,true);if(area)return{want:null,head:q.slice(0,-n),area,near:null,soft:true}}
   return null};
-G.Core={ask,wanted,areaOf,plain:t=>PLAIN.has(t),fold,words,slips,match,far,darkWords,sosNumber,landHere,PHOTOS,photoHere,smooth,cutTile,hav,bearing,length,cellsFor,cellBox,tilesFor,countTiles,boxesAlong,tilesAlong,cellsAlong,thin,can,kind,grade,tagAccess,overpassQL,parseOverpass,mergeCells,landEdges,lineCoords,clipPolys,buildGraph,route,join,turns,label,along,nearest,boxDist,cumul,climb,trip,sum,parts,gpx,parseCoord,Q};
+G.Core={ask,wanted,areaOf,plain:t=>PLAIN.has(t),fold,words,slips,match,marks,sift,far,darkWords,sosNumber,landHere,PHOTOS,photoHere,smooth,cutTile,hav,bearing,length,cellsFor,cellBox,tilesFor,countTiles,boxesAlong,tilesAlong,cellsAlong,thin,can,kind,grade,tagAccess,overpassQL,parseOverpass,mergeCells,landEdges,lineCoords,clipPolys,buildGraph,route,join,turns,label,along,nearest,boxDist,cumul,climb,trip,sum,parts,gpx,parseCoord,Q};
 if(typeof module!=='undefined')module.exports=G.Core})(typeof window!=='undefined'?window:globalThis);
