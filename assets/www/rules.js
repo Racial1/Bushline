@@ -57,6 +57,10 @@ function status(g,mode,d){const t=g.t||{},who=g.who||'';
   if(/^BC forest road/.test(who))return unk('BC gives no season dates here, and doesn\'t say who may drive it.');
   if(/^BC /.test(who))return unk('BC gives no season dates here, and doesn\'t say who may use it.');
   return unk('No dates are given.')}
+/* The season one government line gives for a vehicle, in words, or '' when it gives none that can be read. */
+function season(g,mode){const t=g.t||{},who=g.who||'',say=x=>{const m=Math.floor(x/100);return MON[m-1].replace(/^./,c=>c.toUpperCase())+' '+x%100},span=w=>w.map(([a,b])=>a===101&&b===1231?'':say(a)+' to '+say(b)),out=(w,what)=>{const s=span(w);return s.includes('')?what==='Open'?'Open all year':'':what+' '+s.join(' and ')};
+  if(/Forest Service/.test(who)){if(mode==='hike')return'';const c=fsClasses(t),k=mode==='truck'?c.high||c.fourwd||c.car:c[mode];if(!k||k.v!=='open')return'';const w=k.d?windows(k.d):null,rule=String(t.Rule||t.mvum_symbol_name||''),seasonal=/seasonal/i.test(rule);if(!w)return!k.d&&!k.raw&&/yearlong/i.test(rule)?'Open all year':'';const s=out(w,'Open');return s==='Open all year'&&seasonal?'':s}
+  if(/Land Management/.test(who)&&mode!=='hike'){const s=seasonText(t.Details);return s?out(s.w,s.open?'Open':'Closed'):''}return''}
 /* Which vehicles a line is worth offering to. Paddling routes run over water, so they never count as a way to walk. */
 function usable(g,mode){const s=status(g,mode,new Date(2025,6,1)).s;if(s==='no')return false;const who=g.who||'';
   if(/Forest Service/.test(who))return mode!=='hike'&&!!Object.keys(fsClasses(g.t||{})).length;
@@ -135,5 +139,5 @@ function nearBlocked(blocked,p,max=40){let b=null;for(const x of blocked){const 
 /* The government lines that run along an OpenStreetMap trail, longest first, with what each says. */
 function beside(w,gs,mode,day,shut=()=>0){const kx=scale([w]),R=rate(uniq(gs),mode,day,shut),grid=new Grid(kx),by=new Map;for(const r of R)if(!(ROADISH(w.t)&&trailLayer(r.g)))grid.add(r.g.g,r);
   for(const p of stretches(w.g,kx,grid,(l,ds)=>firstBad(l,ds,()=>true)||l.find(r=>!r.bad)||l[0]))if(p.o)by.set(p.o,(by.get(p.o)||0)+metres(p.g,kx));return[...by].map(([r,len])=>({g:r.g,st:r.st,len})).sort((a,b)=>b.len-a.len)}
-G.Rules={beside,windows,inside,seasonText,status,usable,dated,network,vet,nearBlocked,stretches,VN};
+G.Rules={season,beside,windows,inside,seasonText,status,usable,dated,network,vet,nearBlocked,stretches,VN};
 if(typeof module!=='undefined')module.exports=G.Rules})(typeof window!=='undefined'?window:globalThis);
