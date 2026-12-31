@@ -50,7 +50,7 @@
 
 **Why is satellite sharp in some places and blurry in others?** Ontario, southern Quebec and the lower 48 US states have government aerial photos, which take over when zoomed in. Quebec's need a connection and can't be saved for offline use. Ontario's far north and every other region only have satellite images with 10 m detail.
 
-**Can parts of the map be hidden?** Yes. The layers button has a switch for each part, including roads and road names, plus **Show all** and **Hide all**. Closed and private markings disappear with the trails they belong to, so an orange dot on the button shows when trails, roads, water, waypoints or hazards are hidden.
+**Can parts of the map be hidden?** Yes. The layers button has a switch for each part, including roads and road names (buildings start off), plus **Show all** and **Hide all**. Closed and private markings disappear with the trails they belong to, so an orange dot on the button shows when trails, roads, water, waypoints or hazards are hidden.
 
 **Can it use miles?** Yes. **Settings > Units** switches distances, heights, contour lines, speeds, weather and spoken directions to miles, feet, mph and °F. **Custom** sets distance, height and temperature separately. Settings also has the coordinate format, text size, left-handed buttons, keeping the screen on, where the map opens and which way it points on a route.
 
