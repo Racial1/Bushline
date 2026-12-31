@@ -30,6 +30,7 @@ final class Net {
       return o.toByteArray();
     } finally { c.disconnect(); }
   }
+  static byte[] all(InputStream i,int max) throws IOException { ByteArrayOutputStream o=new ByteArrayOutputStream(); byte[] b=new byte[16384]; int n; while((n=i.read(b))>0){ o.write(b,0,n); if(o.size()>max) throw new Http(413,"Response too large"); } return o.toByteArray(); }
   interface Tick { boolean at(long done); }
   /** Downloads a big file, picking up where a dropped connection left off, and checks its fingerprint at the end. */
   static void file(String url,File part,long size,String sha,Tick t) throws Exception { IOException last=null;
