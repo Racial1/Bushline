@@ -5,7 +5,7 @@ import android.content.*; import android.net.*; import java.io.*; import java.ne
 final class Net {
   static final String UA="Bushline/1.0 (personal offline trail map; Android)";
   private static final java.util.List<String> HOSTS=java.util.Arrays.asList("tiles.openfreemap.org","s3.amazonaws.com","tiles.maps.eox.at",
-    "overpass-api.de","overpass.private.coffee","ws.lioservices.lrc.gov.on.ca","basemap.nationalmap.gov","servicesmatriciels.mern.gouv.qc.ca","apps.fs.usda.gov","gis.blm.gov","api.open-meteo.com","api.github.com","datacube.services.geo.ca","github.com","objects.githubusercontent.com","release-assets.githubusercontent.com");
+    "overpass-api.de","overpass.private.coffee","ws.lioservices.lrc.gov.on.ca","basemap.nationalmap.gov","servicesmatriciels.mern.gouv.qc.ca","apps.fs.usda.gov","gis.blm.gov","api.open-meteo.com","api.github.com","raw.githubusercontent.com","nominatim.openstreetmap.org","datacube.services.geo.ca","github.com","objects.githubusercontent.com","release-assets.githubusercontent.com");
   private static String base; private static long baseAt;
   static class Http extends IOException { final int code; Http(int c,String m){ super(m); code=c; } }
 
