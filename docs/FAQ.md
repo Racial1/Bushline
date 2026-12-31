@@ -64,6 +64,13 @@
 
 **Where does the height come from?** The saved terrain map. Without it, the phone's GPS height is shown and marked rough, because it can be tens of metres off.
 
+**How do I find free camping?** Tap Search, then Free camping, or type "free camping near" and a town. The list holds three things, nearest first:
+- **Free:** campsites whose source says there is no fee.
+- **Usually free:** Ontario Crown land, Bureau of Land Management land and national forest, at the closest point where a mapped track or unpaved road runs through it, plus backcountry campsites on that land.
+- **Price not listed:** hidden until you ask for them, because most campsites on the map have no price.
+
+You can also ask for a dark or very dark sky. Being on the list doesn't make a spot legal to camp on: private lots inside Crown land aren't shown, and signs, stay limits and fire bans always win. Public land is loaded with one tap while you have a signal, and works offline after that. In BC the list has recreation sites and other campsites, but not which land is Crown land. Everywhere else it has campsites only.
+
 **How far does Near me look?** From 1 km up to any distance, set with the slider. Trails, camping and activities come only from the trail regions on the phone, so a search of a whole country needs its regions downloaded. The list says which ones it covers. Dark sky places are built in and need no region.
 
 ## Fixing a trail

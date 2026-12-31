@@ -12,6 +12,7 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 - 4x4, ATV, dirt bike, hiking, cycling and snowmobile trails
 - Trails near me, filtered by vehicle, type, difficulty and distance
 - A facts page for every trail: length, climb, steepest part, surface, water crossings, season, and the closest camping and fuel
+- Free camping: campsites with their price where it is known, public land you can drive to, and how dark the sky is
 - Campsites, fuel, water, viewpoints and other stops
 - Offline topo, satellite, 3D terrain, steepness and light pollution shading
 - The standard OpenStreetMap look as an extra map style, online only
