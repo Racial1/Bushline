@@ -95,11 +95,13 @@ You can also ask for a dark or very dark sky. Being on the list doesn't make a s
 
 ## Privacy and cost
 
-**How are waypoints, routes and tracks backed up?** **Settings > Automatic backup** saves them every day or week to a folder of your choice, with photos and trail reports. Each file is encrypted with your password, and the last 5 are kept. They are on the phone, so send a copy somewhere else now and then in case it is lost. Saved maps are not included, and a track is included once it is stopped and saved.
+**What can be saved to My Places?** Trails, campsites, parks, search results and any other spot: open it, then tap **Save**. For a spot with nothing on it, hold a finger on the map (right-click on the website). A trail is saved whole, with its line, so it still shows if its region is deleted. Its closures are not saved with it, because they change. Routes, recorded tracks and trail reports are in the same list. My Places on the website and in the app are separate: **Export all** and **Import GPX** copy them across, without photos.
+
+**How are saved places, routes and tracks backed up?** **Settings > Automatic backup** saves them every day or week to a folder of your choice, with photos and trail reports. Each file is encrypted with your password, and the last 5 are kept. They are on the phone, so send a copy somewhere else now and then in case it is lost. Saved maps are not included, and a track is included once it is stopped and saved.
 
 **How do I move to a new phone?** Copy the newest backup file to it, then use **Settings > Automatic backup > Choose a backup file**. Without the password the file can't be opened by anyone.
 
-**What leaves the phone?** There are no accounts, ads or tracking. Tracks, waypoints and reports stay on the phone unless exported, shared, sent as a backup copy or copied by Android's own backup. The map, trail, weather and avalanche servers see the areas requested. Wildfire, heat and smoke data is loaded for the whole US and Canada at once, so those servers learn nothing about the place. The air quality server gets a spot rounded to about 10 km: where Weather is opened, the middle of a saved area, and up to three points along a route or track that is opened.
+**What leaves the phone?** There are no accounts, ads or tracking. Tracks, saved places and reports stay on the phone unless exported, shared, sent as a backup copy or copied by Android's own backup. The map, trail, weather and avalanche servers see the areas requested. Wildfire, heat and smoke data is loaded for the whole US and Canada at once, so those servers learn nothing about the place. The air quality server gets a spot rounded to about 10 km: where Weather is opened, the middle of a saved area, and up to three points along a route or track that is opened.
 
 **Will it stay free?** The released code is GPL-3.0, which cannot be taken back, so anyone may copy it and carry on. Open-Meteo's free weather service is for non-commercial use, so a paid version would need another source. The same goes for air quality, and for the worldwide satellite photos, whose 2016 edition could be used instead.
 
