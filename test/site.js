@@ -59,7 +59,7 @@ const ok=(n,v,x='')=>console.log((v?'PASS ':'FAIL ')+n+(v?'':' '+x)),wait=ms=>ne
   /* Photos that may be kept are, for a month; the rest aren't, and "is the server back?" always asks the server. */
   const asks=async(u,f)=>{out.length=0;await E(async u=>{const r=await fetch(u);await r.arrayBuffer();await sleep(300)},u);return out.length};
   await asks('/tile/dem/9/140/180');ok('a photo looked at before comes from the browser',await asks('/tile/dem/9/140/180')===0);ok('but not when asking if the server is back',await asks('/tile/dem/9/140/180?fresh')===1);
-  await asks('/tile/osm/9/140/180');ok('OpenStreetMap and Swiss pictures aren\'t kept',await asks('/tile/osm/9/140/180')===1&&await E(()=>!N.shelf.may('osm')&&!N.shelf.may('ch')&&!N.shelf.may('base')&&!N.shelf.may('lidar')&&N.shelf.may('on')));
+  await asks('/tile/osm/9/140/180');ok('OpenStreetMap and Swiss pictures aren\'t kept',await asks('/tile/osm/9/140/180')===1&&await E(()=>!N.shelf.may('osm')&&!N.shelf.may('ch')&&!N.shelf.may('base')&&!N.shelf.may('lidar')&&!N.shelf.may('nasa-L-2026-12-24')&&N.shelf.may('on')));
   await E(()=>N.shelf.DAYS=-1);ok('after a month it is asked for again',await asks('/tile/dem/9/140/180')===1);await E(()=>N.shelf.DAYS=30);
   ok('and the longest kept go first when there are many',await E(async()=>{const c=await N.shelf.open(),m=N.shelf.MAX;for(const q of await c.keys())await c.delete(q);for(let i=0;i<10;i++)await c.put('https://x.test/'+i,new Response('x'));N.shelf.MAX=5;await N.shelf.trim(c);N.shelf.MAX=m;const k=(await c.keys()).map(q=>q.url.slice(-1)).join('');return k==='6789'}));
   ok('mobile data is noticed',await E(()=>typeof N.metered()==='boolean'));
