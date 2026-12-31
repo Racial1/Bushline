@@ -105,7 +105,7 @@ You can also ask for a dark or very dark sky. Being on the list doesn't make a s
 
 **How do I move to a new phone?** Copy the newest backup file to it, then use **Settings > Automatic backup > Choose a backup file**. Without the password the file can't be opened by anyone.
 
-**What leaves the phone?** There are no accounts, ads or tracking. Tracks, saved places and reports stay on the phone unless exported, shared, sent as a backup copy or copied by Android's own backup. The map, trail, weather and avalanche servers see the areas requested. Wildfire, heat and smoke data is loaded for the whole US and Canada at once, so those servers learn nothing about the place. The air quality server gets a spot rounded to about 10 km: where Weather is opened, the middle of a saved area, and up to three points along a route or track that is opened.
+**What leaves the phone?** There are no accounts, ads or tracking. Tracks, saved places and reports stay on the phone unless exported, shared or sent as a backup copy. Android's own backup to Google Drive is turned off for Bushline, and so are the reports that Android's web view can send Google. The rest is under **Settings > About Bushline > Privacy**. The map, trail, weather and avalanche servers see the areas requested. Wildfire, heat and smoke data is loaded for the whole US and Canada at once, so those servers learn nothing about the place. The air quality server gets a spot rounded to about 10 km: where Weather is opened, the middle of a saved area, and up to three points along a route or track that is opened.
 
 **Will it stay free?** The released code is GPL-3.0, which cannot be taken back, so anyone may copy it and carry on. Open-Meteo's free weather service is for non-commercial use, so a paid version would need another source. The same goes for air quality, and for the worldwide satellite photos, whose 2016 edition could be used instead.
 
@@ -131,6 +131,6 @@ You can also ask for a dark or very dark sky. Being on the list doesn't make a s
 
 **Who maintains it?** OpenStreetMap volunteers and government agencies look after the trail data. The app is a small open project with no guaranteed schedule. Problems can be reported under [Issues](https://github.com/Racial1/Bushline/issues).
 
-**How are app updates installed?** The app checks GitHub each time you open it or come back to it while online, or weekly or only when asked, as set in **Settings**. When there is a new version, a popup shows what changed and downloads it there, then Android asks to confirm. **Later** puts that version off for a day. **Settings > App updates** opens it any time.
+**How are app updates installed?** The app checks GitHub each time you open it or come back to it while online, or weekly or only when asked, as set in **Settings**. When there is a new version, a popup shows what changed and downloads it there. Tap **Install** when it is done, then confirm when Android asks. A finished download is kept, so you can install it later without downloading again. **Later** puts that version off for a day. **Settings > App updates** opens it any time.
 
 **Does it show Meshtastic radios?** No.
