@@ -101,6 +101,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     @JavascriptInterface public String rec(){ return ""+RecService.prefs(MainActivity.this).getLong("rec",0); }
     @JavascriptInterface public void recStart(){ runOnUiThread(new Runnable(){ public void run(){ startRec(); }}); }
     @JavascriptInterface public void recStop(){ RecService.prefs(MainActivity.this).edit().putLong("rec",0).commit(); stopService(new Intent(MainActivity.this,RecService.class)); }
+    @JavascriptInterface public void recPause(boolean on){ RecService.pause(MainActivity.this,on); }
     @JavascriptInterface public void recDrop(String rec){ db.user.delete("pts","rec=?",new String[]{""+Long.parseLong(rec)}); }
     @JavascriptInterface public void say(final String t){ runOnUiThread(new Runnable(){ public void run(){
       if(tts==null) tts=new TextToSpeech(MainActivity.this,new TextToSpeech.OnInitListener(){ public void onInit(int s){ if(s==0&&tts!=null) tts.speak(t,TextToSpeech.QUEUE_ADD,null,"a"); }});
@@ -153,7 +154,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
   void startRec(){
     if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)!=PackageManager.PERMISSION_GRANTED){ wantRec=true; requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION},1); return; }
     if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED) requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},4);
-    SharedPreferences p=RecService.prefs(this); if(p.getLong("rec",0)==0) p.edit().putLong("rec",System.currentTimeMillis()).commit();
+    SharedPreferences p=RecService.prefs(this); if(p.getLong("rec",0)==0) p.edit().putLong("rec",System.currentTimeMillis()).remove("paused").commit();
     startForegroundService(new Intent(this,RecService.class)); js("nat.recOn()"); }
   public void onRequestPermissionsResult(int c,String[] p,int[] g){ if(c!=1) return; listen();
     if(wantRec){ wantRec=false; if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED) startRec(); else js("toast('Recording needs precise location')"); } }

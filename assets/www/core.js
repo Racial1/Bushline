@@ -135,13 +135,36 @@ const cumul=c=>{const o=[0];for(let i=1;i<c.length;i++)o.push(o[i-1]+hav(c[i-1],
 /* Climb with a 5 m threshold so sensor noise is not counted as hills. */
 function climb(e){let up=0,dn=0,r=e[0];for(const v of e){if(v-r>=5){up+=v-r;r=v}else if(r-v>=5){dn+=r-v;r=v}}return{up,dn}}
 
+/* ---- recorded tracks ----
+   A track is a list of [lon, lat, height, time]. A fifth value of 1 starts a new piece after a pause, and nothing is counted across that gap. */
+const HOT=.4; // m/s. Phones report less than this when standing still
+/* Turns the raw GPS log into a track, one point at a time. The log on disk is never thinned, so this can always be worked out again.
+   Parked means 5 minutes within 25 m of one spot with no real speed. Only then is GPS wander dropped, so a slow crawl keeps its line and its time. */
+function trip(){const o={pts:[],paused:0,off:0,top:0,still:0};let brk=0,ai=0,hot=null,cold=0,stay=false,ls=null;const P=o.pts;
+  o.add=([,t,lon,lat,ele,spd,acc])=>{
+    if(acc<0){if(acc===-1)o.paused=o.paused||t;else if(o.paused){o.off+=t-o.paused;o.paused=0}brk=1;stay=false;hot=ls=null;return}
+    if(o.paused)return;const l=P[P.length-1],p=[lon,lat,ele,t],dt=l?(t-l[3])/1000:1,s=l?hav(l,p):0,put=q=>{P.push(q);o.still=q[3]};if(dt<=0)return;
+    if(!l||brk){if(l)p.push(1);brk=0;put(p);ai=P.length-1;cold=t;return}
+    if(s/dt>70)return;
+    if(ls&&t-ls[0]<=15e3)o.top=Math.max(o.top,Math.min(spd,ls[1]));ls=[t,spd]; // two readings in a row, so one bad one can't set the record
+    const a=P[ai],fast=spd>=HOT,far=hav(a,p)>Math.max(25,acc);
+    if(far||(fast&&hot)){if(stay&&hot)put(hot);stay=false;if(fast||hav(P[P.length-1],p)>=12)put(p);ai=P.length-1;hot=fast?p:null;cold=t;return}
+    hot=fast?p:null;if(!fast)cold=t;
+    if(t-a[3]>=3e5){stay=true;P.length=ai+1;if(cold>a[3])P.push([a[0],a[1],a[2],cold]);o.still=a[3];return}
+    if(fast||s>=12)put(p)};
+  return o}
+/* Distance, time and moving time. A stop is over a minute at under 0.1 m/s; a hard crawl is several times faster than that. */
+function sum(pts){let d=0,s=0,mv=0;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if(b[4])continue;const m=hav(a,b),dt=a[3]&&b[3]>a[3]?(b[3]-a[3])/1000:0;d+=m;s+=dt;if(dt<=60||m/dt>=.1)mv+=dt}return{d,s,mv}}
+/* The pieces of a track as lines to draw. */
+const parts=pts=>{const o=[];for(const p of pts){if(p[4]||!o.length)o.push([]);o[o.length-1].push(p.slice(0,2))}return o.filter(c=>c.length>1)};
+
 /* ---- GPX ---- */
 const esc=s=>String(s==null?'':s).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]));
 function gpx({wps=[],routes=[],tracks=[]}){const P=(n,p)=>`<${n} lat="${p[1].toFixed(6)}" lon="${p[0].toFixed(6)}">`;
   return`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Bushline" xmlns="http://www.topografix.com/GPX/1/1">\n`+
   wps.map(w=>`${P('wpt',[w.x,w.y])}<name>${esc(w.name)}</name><desc>${esc(w.note)}</desc><sym>${esc(w.type)}</sym></wpt>\n`).join('')+
   routes.map(r=>`<rte><name>${esc(r.name)}</name>${r.c.map(p=>P('rtept',p)+'</rtept>').join('')}</rte>\n`).join('')+
-  tracks.map(t=>`<trk><name>${esc(t.name)}</name><trkseg>${t.pts.map(p=>`${P('trkpt',p)}<ele>${(p[2]||0).toFixed(1)}</ele>${p[3]?`<time>${new Date(p[3]).toISOString()}</time>`:''}</trkpt>`).join('')}</trkseg></trk>\n`).join('')+'</gpx>\n'}
+  tracks.map(t=>`<trk><name>${esc(t.name)}</name><trkseg>${t.pts.map((p,i)=>`${p[4]&&i?'</trkseg><trkseg>':''}${P('trkpt',p)}<ele>${(p[2]||0).toFixed(1)}</ele>${p[3]?`<time>${new Date(p[3]).toISOString()}</time>`:''}</trkpt>`).join('')}</trkseg></trk>\n`).join('')+'</gpx>\n'}
 /* Accepts decimal pairs, N/W letters, and degrees-minutes(-seconds). */
 function parseCoord(s){const m=s.trim().toUpperCase().replace(/[°º'′"″,;]/g,' ').match(/^([NS])?\s*(-?[\d.]+)(?:\s+([\d.]+))?(?:\s+([\d.]+))?\s*([NS])?\s+([EW])?\s*(-?[\d.]+)(?:\s+([\d.]+))?(?:\s+([\d.]+))?\s*([EW])?$/);if(!m)return null;
   if((m[3]===undefined)!==(m[8]===undefined))return null;
@@ -161,5 +184,5 @@ const PHOTOS={on:{b:[-95.2,41.6,-74.3,56.9],z0:13,z1:19},us:{b:[-125,24,-66.8,49
 const cutTile=(cut,z,x,y)=>{const n=2**z*256,p=[];for(let i=0;i<cut.length;i+=2)p.push([(cut[i]+180)/360*n-x*256,(1-Math.asinh(Math.tan(cut[i+1]*Math.PI/180))/Math.PI)/2*n-y*256]);
   let inn=0;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[c,d]=p[j];let t0=0,t1=1,hit=1;for(const[q,e]of[[a-c,-c],[b-d,-d]]){if(!q){if(e>0||e< -256)hit=0;continue}let u=e/q,w=(e+256)/q;if(u>w)[u,w]=[w,u];t0=Math.max(t0,u);t1=Math.min(t1,w)}if(hit&&t0<=t1)return{p,at:2};if(b>128!==d>128&&128<(c-a)*(128-b)/(d-b)+a)inn^=1}return{p,at:inn}};
 const photoHere=(s,b)=>{const p=PHOTOS[s].b;return b[2]>p[0]&&b[0]<p[2]&&b[3]>p[1]&&b[1]<p[3]};
-G.Core={sosNumber,landHere,PHOTOS,photoHere,cutTile,hav,bearing,length,cellsFor,cellBox,tilesFor,countTiles,can,kind,grade,tagAccess,overpassQL,parseOverpass,mergeCells,lineCoords,clipPolys,buildGraph,route,join,turns,label,along,nearest,cumul,climb,gpx,parseCoord,Q};
+G.Core={sosNumber,landHere,PHOTOS,photoHere,cutTile,hav,bearing,length,cellsFor,cellBox,tilesFor,countTiles,can,kind,grade,tagAccess,overpassQL,parseOverpass,mergeCells,lineCoords,clipPolys,buildGraph,route,join,turns,label,along,nearest,cumul,climb,trip,sum,parts,gpx,parseCoord,Q};
 if(typeof module!=='undefined')module.exports=G.Core})(typeof window!=='undefined'?window:globalThis);

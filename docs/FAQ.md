@@ -28,6 +28,14 @@
 
 **How is it kept up to date?** Region files are set to rebuild monthly, and **Offline > Trail regions > Update** fetches the new copy. Regions over three months old are flagged. A new copy date does not mean the trail was rechecked.
 
+## Recording a track
+
+**What happens when I park?** Moving time stops and starts again by itself. GPS keeps logging the whole time, so nothing needs to be tapped. A stop is over a minute at under 0.1 metres a second (0.36 km/h), which is slower than a hard crawl, so slow sections still count.
+
+**What does Pause do?** It turns GPS off until **Resume**, here or in the notification. The track shows a gap, and nothing across it is counted.
+
+**Where does the height come from?** The saved terrain map. Without it, the phone's GPS height is shown and marked rough, because it can be tens of metres off.
+
 ## Fixing a trail
 
 **How is a mistake corrected?** Tapping the trail, then **Something wrong here?**, shows who the data came from. OpenStreetMap trails can be edited by anyone with a free account, from first-hand knowledge and never by copying another map. Government data can only be changed by the agency that owns it, so the app shares the details to send there.
