@@ -178,7 +178,7 @@ const parts=pts=>{const o=[];for(const p of pts){if(p[4]||!o.length)o.push([]);o
 const esc=s=>String(s==null?'':s).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]));
 function gpx({wps=[],routes=[],tracks=[]}){const P=(n,p)=>`<${n} lat="${p[1].toFixed(6)}" lon="${p[0].toFixed(6)}">`;
   return`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Bushline" xmlns="http://www.topografix.com/GPX/1/1">\n`+
-  wps.map(w=>`${P('wpt',[w.x,w.y])}<name>${esc(w.name)}</name><desc>${esc(w.note)}</desc><sym>${esc(w.type)}</sym></wpt>\n`).join('')+
+  wps.map(w=>`${P('wpt',[w.x,w.y])}<name>${esc(w.name)}</name><desc>${esc(w.note)}</desc><sym>${esc(w.type)}</sym>${w.tr?`<extensions><trail xmlns="https://github.com/Racial1/Bushline">${esc(JSON.stringify(w.tr))}</trail></extensions>`:''}</wpt>\n`).join('')+
   routes.map(r=>`<rte><name>${esc(r.name)}</name>${r.c.map(p=>P('rtept',p)+'</rtept>').join('')}</rte>\n`).join('')+
   tracks.map(t=>`<trk><name>${esc(t.name)}</name><trkseg>${t.pts.map((p,i)=>`${p[4]&&i?'</trkseg><trkseg>':''}${P('trkpt',p)}<ele>${(p[2]||0).toFixed(1)}</ele>${p[3]?`<time>${new Date(p[3]).toISOString()}</time>`:''}</trkpt>`).join('')}</trkseg></trk>\n`).join('')+'</gpx>\n'}
 /* Accepts decimal pairs, N/W letters, and degrees-minutes(-seconds). */
