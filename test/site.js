@@ -30,14 +30,18 @@ const ok=(n,v,x='')=>console.log((v?'PASS ':'FAIL ')+n+(v?'':' '+x)),wait=ms=>ne
   ok('route offers print, not guidance',await E(()=>!!$('#pr').offsetParent&&!$('#gn').offsetParent));
   await E(()=>{put('rte/t',{id:'t',name:'Kept <i>route</i>',c:route.coords(),tn:C.turns(route.legs.flat()),d:1,t:1});put('wp/w',{id:'w',name:'Camp & view',type:'camp',note:'By the lake',x:route.coords()[3][0],y:route.coords()[3][1],t:1})});await wait(300);await open();
   ok('saved things survive a reload',await E(async()=>(await kv('rte/t')).name)==='Kept <i>route</i>');
-  await E(async()=>{showRoute(await kv('rte/t'))});await wait(1500);await E(()=>$('#pr').click());await wait(1200);
+  await E(async(a,b)=>{await route.add(a);await route.add(b)},R.t2[0],R.t2[6]);await E(async()=>{S.show.hike=0;showRoute(await kv('rte/t'))});await wait(1500);await E(()=>$('#pr').click());await wait(1200);
+  ok('prints the route that was opened, not the one still being built',await E(()=>route.coords().length>1&&print.line().n==='Kept <i>route</i>'&&print.title===''));
   const f=await E(()=>({s:print.o.scale,inside:print.line().c.every(p=>p[0]>print.f.b[0]&&p[0]<print.f.b[2]&&p[1]>print.f.b[1]&&p[1]<print.f.b[3]),n:print.f.n,b:print.f.b}));ok('the paper holds the whole route',f.s==='route'&&f.inside,JSON.stringify(f));
   /* 1 to n: metres on the ground over metres on paper, measured independently. */
   const got=await E(()=>C.hav([print.f.b[0],print.f.mid[1]],[print.f.b[2],print.f.mid[1]])/(print.size().mw/1000));ok('scale is true',Math.abs(got/f.n-1)<.01,got+' '+f.n);
   await E(()=>$('#pg').click());await pp.waitForFunction(()=>window.__printed,{timeout:60000}).catch(()=>{});
   const p=await E(()=>({n:__printed,pages:document.querySelectorAll('#paper .pg').length,t:$('#paper').textContent,tags:document.querySelectorAll('#paper i').length-document.querySelectorAll('#paper .k i').length,img:$('#paper img')?$('#paper img').naturalWidth:0}));
-  ok('prints a map page and a list page',p.n===1&&p.pages===2&&p.img>1500,JSON.stringify({...p,t:0}));ok('names are printed as text',/Kept <i>route<\/i>/.test(p.t)&&p.tags===0&&/Camp & view/.test(p.t));ok('credits are on the paper',/OpenStreetMap contributors/.test(p.t));
+  ok('prints a map page and a list page',p.n===1&&p.pages===2&&p.img>1500,JSON.stringify({...p,t:0}));ok('names are printed as text',/Kept <i>route<\/i>/.test(p.t)&&p.tags===0&&/Camp & view/.test(p.t));ok('the paper says what it leaves out',/Not shown: hiking trails/.test(p.t),p.t.slice(0,900));ok('credits are on the paper',/OpenStreetMap contributors/.test(p.t));
   const pdf=await pp.pdf({preferCSSPageSize:true,printBackground:true}),n=(Buffer.from(pdf).toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length;ok('two sheets come out',n===2,n);
+  /* A trail square that doesn't load must stop the print, not leave a hole in it. */
+  await E(async()=>{const f=cells.load;cells.mem.clear();cells.load=async()=>null;await print.go();cells.load=f});ok('no print with trails missing',await E(()=>__printed===1&&/Not printed: some trails/.test($('#toast').textContent)));
+  await E(()=>{put('wp/n',{id:'n',name:'Spring',type:'water',note:'The tap is stiff, on your phone and tap twice',x:0,y:0,t:1})});await E(async()=>wps.show(await kv('wp/n')));await wait(300);ok('own notes are never reworded',/The tap is stiff, on your phone and tap twice/.test(await E(()=>$('#sb').innerText)));
   await E(()=>{close();map.jumpTo({center:[-100,60],zoom:12})});await wait(1200);ok('offers trails online where there is no region',/Click to load them/.test(await E(()=>$('#hint').innerText)));
   ok('nothing is asked of trail servers unasked',!out.some(u=>/overpass|nominatim|api\.github/.test(u)));
   ok('no errors',!errs.length,errs.join(' | '));await rig.b.close();rig.srv.close();srv.close();process.exit()})().catch(e=>{console.log('FAIL site '+e.stack);process.exit(1)});

@@ -9,22 +9,27 @@ on:
     branches: [main]
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency: site
 jobs:
   ready:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' || (github.event.workflow_run.name == 'Build trail regions' && github.event.workflow_run.conclusion == 'failure'))
     runs-on: ubuntu-latest
     outputs:
       on: ${{ steps.p.outputs.on }}
     steps:
-      # Until Pages is turned on, the automatic runs do nothing instead of failing.
+      # The automatic runs do nothing until Pages is on and someone has published by hand once. One failed region still leaves a new list of regions, so that counts too.
       - id: p
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           ON=$(gh api "repos/$GITHUB_REPOSITORY" -q .has_pages)
+          if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]; then
+            N=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/site.yml/runs?event=workflow_dispatch&status=success&per_page=1" -q .total_count)
+            [ "$N" -gt 0 ] || ON=false
+          fi
           echo "on=$ON" >> "$GITHUB_OUTPUT"
           [ "$ON" = true ] || [ "$GITHUB_EVENT_NAME" != workflow_dispatch ] || { echo "::error::Turn on Pages first: Settings > Pages > Source: GitHub Actions"; exit 1; }
   publish:
