@@ -42,7 +42,7 @@ python packer/build_pack.py work ontario utah
 
 ## Publishing a version
 1. Raise `versionCode` and `versionName` in `AndroidManifest.xml`.
-2. Write what changed in `docs/releases/v<version>.md` (for example `v3.5.md`). The app shows the first 900 characters.
+2. Write what changed in `docs/releases/v<version>.md` (for example `v3.5.md`). The app's update popup shows the first 2,000 characters. Use plain lines and `-` bullets.
 3. On `main`, run the **Publish app** workflow in the Actions tab. It builds and signs the app, checks that the signing key is the usual one, and publishes the release as `Bushline.apk`.
 
 The workflow needs two repository secrets (**Settings > Secrets and variables > Actions**):
