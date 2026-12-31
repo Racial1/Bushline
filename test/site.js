@@ -4,7 +4,7 @@ const ok=(n,v,x='')=>console.log((v?'PASS ':'FAIL ')+n+(v?'':' '+x)),wait=ms=>ne
 (async()=>{
   /* Nothing the app asks of a phone may be forgotten: it is answered on the web, or listed here as having no use there. */
   const js=fs.readdirSync(www).filter(f=>f.endsWith('.js')&&!/^(maplibre-gl|contour)\.js$/.test(f)).map(f=>fs.readFileSync(www+f,'utf8')).join('\n'),nat=fs.readFileSync(root+'/web/native.js','utf8'),java=fs.readFileSync(root+'/src/app/bushline/MainActivity.java','utf8');
-  const phone=['appGet','appInstall','buzz','cancel','dial','dl','exit','free','keepOn','recDrop','recPause','recStart','recStop','say','sms'],bridge=[...java.matchAll(/@JavascriptInterface public \w+ (\w+)\(/g)].map(m=>m[1]),act=nat.slice(nat.indexOf('const act='));
+  const phone=['appGet','appInstall','buzz','cancel','dial','dl','exit','free','keepOn','mapDel','mapGet','recDrop','recPause','recStart','recStop','say','sms'],bridge=[...java.matchAll(/@JavascriptInterface public \w+ (\w+)\(/g)].map(m=>m[1]),act=nat.slice(nat.indexOf('const act='));
   const lost=bridge.filter(n=>new RegExp(`\\bN\\.${n}\\(`).test(js)&&!phone.includes(n)&&!new RegExp(`\\b${n}(:|\\()`).test(act));ok('every phone action has a web answer',!lost.length,lost.join());
   const D=T+'/webregions',O=T+'/site',cat=JSON.parse(fs.readFileSync(T+'/catalog.json','utf8'));for(const d of[D,O])fs.rmSync(d,{recursive:true,force:true});fs.mkdirSync(D);fs.copyFileSync(T+'/catalog.json',D+'/catalog.json');for(const r of cat.regions)fs.copyFileSync(`${T}/out/${r.id}.blp`,`${D}/${r.file}`);
   execFileSync('python3',[root+'/web/build.py',O,'--regions',D,'--repo','example-org/bushline']);
@@ -44,4 +44,5 @@ const ok=(n,v,x='')=>console.log((v?'PASS ':'FAIL ')+n+(v?'':' '+x)),wait=ms=>ne
   await E(()=>{put('wp/n',{id:'n',name:'Spring',type:'water',note:'The tap is stiff, on your phone and tap twice',x:0,y:0,t:1})});await E(async()=>wps.show(await kv('wp/n')));await wait(300);ok('own notes are never reworded',/The tap is stiff, on your phone and tap twice/.test(await E(()=>$('#sb').innerText)));
   await E(()=>{close();map.jumpTo({center:[-100,60],zoom:12})});await wait(1200);ok('offers trails online where there is no region',/Click to load them/.test(await E(()=>$('#hint').innerText)));
   ok('nothing is asked of trail servers unasked',!out.some(u=>/overpass|nominatim|api\.github/.test(u)));
+  await E(()=>regions.show());await wait(500);ok('no map pictures are offered',await E(()=>!/map picture/i.test($('#sb').innerText)&&/marked Ready/.test($('#sb').innerText)),await E(()=>$('#sb').innerText.slice(0,300)));
   ok('no errors',!errs.length,errs.join(' | '));await rig.b.close();rig.srv.close();srv.close();process.exit()})().catch(e=>{console.log('FAIL site '+e.stack);process.exit(1)});

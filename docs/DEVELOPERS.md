@@ -44,6 +44,16 @@ pip install osmium numpy
 python packer/build_pack.py work ontario utah
 ```
 
+## Map pictures
+The **Build background maps** workflow makes one `.pmtiles` file per region (roads, lakes, names, forest, buildings) and puts it on the `maps` release. The app then offers **Map picture** with that region. It only runs by hand, for the regions named when it is started. Regions without a file are simply not offered one.
+
+`packer/build_map.py` does the work with [Planetiler](https://github.com/onthegomap/planetiler) from the same Geofabrik extracts as the trails. Nothing is copied from OpenFreeMap, whose terms allow 3,000 tiles and 50 MB per download. One file has to stay under GitHub's 2 GiB limit. The build stops if the extract cuts lakes at its border, because they would be missing from the map. Geofabrik keeps them complete, other sources may not.
+
+```sh
+pip install osmium numpy
+PLANETILER=planetiler.jar python packer/build_map.py work ontario   # needs Java 25
+```
+
 ## Publishing a version
 1. Raise `versionCode` and `versionName` in `AndroidManifest.xml`.
 2. Write what changed in `docs/releases/v<version>.md` (for example `v3.5.md`). The app's update popup shows the first 2,000 characters. Use plain lines and `-` bullets.
@@ -55,7 +65,7 @@ The workflow needs two repository secrets (**Settings > Secrets and variables > 
 
 To publish by hand instead, build with the same signing key and make a GitHub release tagged with the version, marked as latest, with the file attached as `Bushline.apk`.
 
-The app finds the new version by itself. The `trails` release stays a pre-release so that it is never picked as the latest.
+The app finds the new version by itself. The `trails` and `maps` releases stay pre-releases so that neither is ever picked as the latest.
 
 ## The website
 The website is the app's own screens with `web/native.js` in place of the Android code, so a change to `assets/www/` reaches both. Map servers are read from `Net.java`. When you add an action to `MainActivity.java` that the screens use, answer it in `native.js`, or list it in `test/site.js` as having no use on the web.
