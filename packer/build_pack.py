@@ -38,10 +38,10 @@ def fetch(url,out,tries=12):
         except OSError as e: say('  retrying:',e); time.sleep(min(300,10*2**n))
     raise SystemExit('Could not download '+url)
 
-def get_province(p,src):
+def get_province(p,src,ext='-latest.osm.pbf'):
     path=regions.ALL[p][2] if p in regions.ALL else p; b=os.environ.get('BL_GEO','https://download.geofabrik.de')+('/' if path[0]=='/' else '/north-america/'); path=path.strip('/')
-    try: fetch(f'{b}{path}/{path.split("/")[-1]}-latest.osm.pbf',src)
-    except urllib.error.HTTPError: fetch(f'{b}{path}-latest.osm.pbf',src)   # the older address
+    try: fetch(f'{b}{path}/{path.split("/")[-1]}{ext}',src)
+    except urllib.error.HTTPError: fetch(f'{b}{path}{ext}',src)   # the older address
 
 def keep_way(t):
     h=t.get('highway')
