@@ -14,6 +14,8 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 - Campsites, fuel, water, viewpoints and other stops
 - Offline topo, satellite, 3D terrain, steepness and light pollution shading
 - The standard OpenStreetMap look as an extra map style, online only
+- The US government topo map as an extra map style, online or saved
+- Contour lines down to every 5 m or 20 ft up close, with no signal
 - Snap-to-trail routes, spoken directions and Backtrack
 - Measure distance, area, climb and the steepest part of a line, with no signal
 - One tap saves the map, hills and trails along a planned route, up to 25 km to each side
@@ -41,7 +43,7 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 | Australia | OpenStreetMap | Geoscience Australia |
 | New Zealand | OpenStreetMap | Land Information New Zealand |
 
-All regions also use OpenFreeMap (background map), Sentinel-2 satellite images by EOX, and Open-Meteo (weather). Ontario, southern Quebec and the lower 48 states also get sharper government aerial photos when zoomed in. Every trail shows its source and date. [Full list and licences](DATA.md)
+All regions also use OpenFreeMap (background map), Sentinel-2 satellite images by EOX, and Open-Meteo (weather). The US also has the government's own topo map as a style. Ontario, southern Quebec and the lower 48 states also get sharper government aerial photos when zoomed in. Every trail shows its source and date. [Full list and licences](DATA.md)
 
 The code was written with AI help. The trail data was not.
 

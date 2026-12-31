@@ -79,6 +79,7 @@ final class Net {
     else if(s.equals("sat")) t="https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg";
     else if(s.equals("on")) t="https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/LIO_Imagery/Ontario_Imagery_Web_Map_Service/MapServer/tile/{z}/{y}/{x}";
     else if(s.equals("us")) t="https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}";
+    else if(s.equals("ustopo")) t="https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}";
     else if(s.equals("qc")) t="https://servicesmatriciels.mern.gouv.qc.ca/erdas-iws/ogc/wmts/Inventaire_Ecoforestier?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=Inventaire_Ecoforestier&STYLE=default&FORMAT=image/jpeg&TILEMATRIXSET=GoogleMapsCompatibleExt2:epsg:3857&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}";
     else if(s.equals("lidar")){ double w=40075016.68557849/(1<<z),l=-20037508.342789244+x*w,u=20037508.342789244-y*w;
       byte[] b=get(String.format(java.util.Locale.US,"https://datacube.services.geo.ca/ows/elevation?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=dtm-hillshade&STYLES=&CRS=EPSG:3857&BBOX=%.3f,%.3f,%.3f,%.3f&WIDTH=256&HEIGHT=256&FORMAT=image/png&TRANSPARENT=TRUE",l,u-w,l+w,u),20000,4<<20);
