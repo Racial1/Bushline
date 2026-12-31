@@ -83,6 +83,8 @@ The website shows the listed fires only, because NASA's and NOAA's servers don't
 
 You can also ask for a dark or very dark sky. Being on the list doesn't make a spot legal to camp on: private lots inside Crown land aren't shown, and signs, stay limits and fire bans always win. Public land is loaded with one tap while you have a signal, and works offline after that. In BC the list has recreation sites and other campsites, but not which land is Crown land. Everywhere else it has campsites only.
 
+**Can I set my location by hand?** Yes. Open **Settings > My location**, or tap **Set my location by hand** in Near me, and type a place or coordinates. You can also press and hold a spot on the map and tap **Set as my location**. A blue ring marks it. Distances, Near me and the start of new routes use it until you tap **Use GPS again**. SOS, track recording, spoken directions and Share my position always use GPS. It is kept on your phone, or in your browser on the website.
+
 **How far does Near me look?** From 1 km up to any distance, set with the slider. Trails, camping and activities come only from the trail regions on the phone, so a search of a whole country needs its regions downloaded. The list says which ones it covers. Dark sky places are built in and need no region.
 
 ## Fixing a trail
