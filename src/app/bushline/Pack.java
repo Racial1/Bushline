@@ -29,14 +29,14 @@ final class Pack {
   synchronized String install(File part) throws Exception { R t=new R(part); String id=t.id; t.ch.close(); File f=new File(dir,id+".blp"); R old=regs.remove(id); if(old!=null) old.ch.close();
     if(!part.renameTo(f)) throw new IOException("could not save"); regs.put(id,new R(f)); return id; }
   synchronized void remove(String id) throws IOException { R r=regs.remove(id); if(r!=null){ r.ch.close(); r.f.delete(); } }
-  /** Reads through every name in the downloaded regions. A newer search stops an older one. */
-  String find(String q,double lon,double lat){ final int t=++turn; List<Object[]> hits=new ArrayList<>(); double k=Math.cos(Math.toRadians(lat));
+  /** Reads through every name in the downloaded regions and keeps the 80 closest fits. A newer search stops an older one. */
+  String find(String q,double lon,double lat){ final int t=++turn; List<Object[]> hits=new ArrayList<>(); double k=Math.cos(Math.toRadians(lat)); Match m=new Match(q);
     Comparator<Object[]> by=new Comparator<Object[]>(){ public int compare(Object[] a,Object[] b){ return Double.compare((Double)a[0],(Double)b[0]); }};
     for(R g:regs.values()) try{ BufferedReader r=new BufferedReader(new InputStreamReader(new GZIPInputStream(new ByteArrayInputStream(g.read(g.no,g.nl).array()),65536),"UTF-8"),65536); String l; int n=0;
       while((l=r.readLine())!=null){ if((++n&4095)==0&&t!=turn) return "[]";
-        int e=l.indexOf('\t'),i=l.indexOf(q); if(i<0||i+q.length()>e) continue;
-        String[] p=l.split("\t"); double x=Integer.parseInt(p[3])/1e5,y=Integer.parseInt(p[4])/1e5,d=Math.hypot((x-lon)*k,y-lat);
-        hits.add(new Object[]{d+(i==0?0:200),p}); if(hits.size()>2000){ Collections.sort(hits,by); hits.subList(80,hits.size()).clear(); } }
+        int c=m.cost(l.substring(0,l.indexOf('\t'))); if(c<0) continue;
+        String[] p=l.split("\t"); double x=Integer.parseInt(p[3])/1e5,y=Integer.parseInt(p[4])/1e5;
+        hits.add(new Object[]{c+Match.far(Math.hypot((x-lon)*k,y-lat)*111.2),p}); if(hits.size()>2000){ Collections.sort(hits,by); hits.subList(80,hits.size()).clear(); } }
     }catch(IOException e){}
     Collections.sort(hits,by); org.json.JSONArray o=new org.json.JSONArray();
     for(Object[] h:hits.subList(0,Math.min(80,hits.size()))){ String[] p=(String[])h[1]; o.put(new org.json.JSONArray().put(p[1]).put(p[2]).put(Integer.parseInt(p[3])).put(Integer.parseInt(p[4]))); }

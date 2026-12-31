@@ -76,8 +76,9 @@ def poi_kind(t):
     if t.get('place') in('city','town','village','hamlet','locality'): return 'place'
     if 'name' in t:
         if t.get('natural')=='water': return 'lake'
-        if t.get('leisure') in('park','nature_reserve'): return 'park'
+        if t.get('leisure') in('park','nature_reserve') or t.get('boundary') in PROTECTED: return 'park'
     return ''
+PROTECTED=('national_park','protected_area')   # many big parks and national forests have only this tag
 KEYS=('highway','tourism','amenity','natural','leisure','ford','barrier','place','sport','information','canoe','whitewater')
 
 def filter_province(p):
@@ -90,6 +91,9 @@ def filter_province(p):
             t=dict(o.tags)
             if (o.is_way() and keep_way(t)) or poi_kind(t): w.add(o)
         for o in osmium.FileProcessor(src).with_filter(osmium.filter.TagFilter(('waterway','waterfall'))): w.add(o)   # on their own: the waterway key alone would drag in every creek
+        for o in osmium.FileProcessor(src).with_filter(osmium.filter.TagFilter(*[('boundary',v) for v in PROTECTED])):   # and the boundary key every town limit
+            t=dict(o.tags)
+            if 'name' in t and not any(k in t for k in KEYS): w.add(o)
     os.replace(tmp,out)
     gc.collect()
     if '--keep' not in sys.argv:
