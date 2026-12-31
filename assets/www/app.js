@@ -730,14 +730,14 @@ const search={ix:null,dark:null,parks:null,states:[],areas:[],at:{},
       if(typed){if(!o.h.length)r.innerHTML=o.none===''?'':`<p>${E(o.none||'Nothing on this phone fits that.')}</p>`;
         const web=S.web&&N.online();if(!o.good)says('sy',(o.reg||!web?why(v,o.reg):'')+(web?`<p class="dim">${sends}</p>`:''))}
       return o.good};
-    const sends='Pressing Search on your keyboard also looks online for addresses and businesses. That sends what you typed, and roughly where the map is, to an address service. Settings says which ones, and can turn it off.';
+    const sends='Pressing Search on your keyboard also looks online for addresses and businesses. That sends what you typed, and roughly where the map is (or where you are, for "near me"), to an address service. Settings says which ones, and can turn it off.';
     const online=async()=>{const v=$('#sq').value.trim(),turn=++seq,w=$('#sw'),lost=go.lost;$('#sq').blur();says('sy','');w.innerHTML='<p class="dim">Looking online</p>';let l=[],no='Nothing online fits that either. For an address, add the town.';
       try{l=await(lost?nomi.ask(lost,c0):Addr.ask(v,c0))}catch(e){no=e.message==='off'?'Online search is switched off for now. Results from your phone still work.':'Online search is busy. Results from your phone still work. Try again later.'}
       if(turn!==seq||!w.isConnected)return;
       /* Only the town was missing, so now the phone can answer the rest. */
       if(lost&&l.length){search.at[lost]={n:l[0].n,p:l[0].p,reg:search.region(l[0].full)};await go();return}
       if(!l.length){w.innerHTML=`<p>${no}</p>`;says('sy',why(v));return}
-      const no1=Addr.read(v),miss=no1.sure&&!l.some(x=>x.num===no1.n);
+      const no1=Addr.read(v),miss=no1.sure&&l[0].num!=null&&!l.some(x=>x.num===no1.n);
       list(w,l.map(x=>({...x,reg:search.region(x.full),sub:x.ty.replace(/^./,c=>c.toUpperCase())+' · '+(x.rest!=null?x.rest:x.full.split(', ').slice(1).join(', ')),d:C.hav(c0,x.p)})));if(miss)w.prepend(el('<p class="dim">That house number wasn\'t found. These are the closest.</p>'));w.prepend(el('<h3>Online</h3>'));w.append(el(`<p class="dim">${E([...new Set(l.map(x=>x.src||'© OpenStreetMap contributors'))].join('. '))}</p>`));if($('#sr .li'))$('#sr').prepend(el('<h3>On this phone</h3>'));else $('#sr').innerHTML=''};
     $('#sq').oninput=go;
     $('#sq').onkeydown=async e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();$('#sq').blur();const xy=to&&C.parseCoord($('#sq').value);if(xy)return pick({k:'Coordinates',p:xy});const good=await go();if(good!=null&&(!good||!go.exact||Addr.read($('#sq').value).sure)&&S.web&&N.online())online()};
