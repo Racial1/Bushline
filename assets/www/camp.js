@@ -38,7 +38,7 @@ const camp={
 
   /* ---- in the Camping list ---- */
   /* Called once for each square as it is read: prices for its campsites, and an entry for each piece of public land a vehicle can reach. */
-  take(X,x,e,P){const A=camp.areas(x.l||[]);const miss=(x.miss||[]).some(m=>camp.LAND.test(m));if(miss||x.noland&&!(x.l||[]).length)X.bare.push({...e,miss});
+  take(X,x,e,P){const A=camp.areas(x.l||[]);const miss=(x.miss||[]).some(m=>camp.LAND.test(m));if(miss||e.half&&camp.source(e.id)==='on'||x.noland&&!(x.l||[]).length)X.bare.push({...e,miss}); // half: the region brought US land, but Ontario's side isn't here yet
     for(const s of P){if(!camp.SITE.test(s.p.k))continue;s.cost=camp.cost(s.p);if(s.cost!=='unk')continue;if(A.park.some(a=>camp.hit(a,...s.q)))s.cost='park';else if(s.p.k==='camp_wild'&&A.ok.some(a=>camp.hit(a,...s.q))&&!A.no.some(a=>camp.hit(a,...s.q)))s.cost='likely'}
     if(!A.ok.length)return;const V=['truck','atv','moto'],W=x.w.filter(w=>{const k=C.kind(w.t);return k!=='road'&&!reps.shut(w)&&V.some(m=>C.can(w.t,m))}).concat(x.g.filter(w=>!w.x&&!reps.shut(w)&&V.some(m=>Rules.usable(w,m))));
     for(const r of camp.reach(A,W,X.c)){const n=r.w.t&&(r.w.t.name||r.w.t.ref)||r.w.n||'';X.P.push({p:{k:'land',i:r.key,t:{name:r.l.n||camp.type(r.l)}},q:r.q,d:C.hav(X.c,r.q),cost:'likely',land:r.key,r:e.id+'|l|'+r.i,ty:camp.type(r.l),s:r.l.s,by:n||'an unnamed '+(r.w.t&&C.kind(r.w.t)==='gravel'?'road':'track')})}},
@@ -70,7 +70,7 @@ const camp={
     return`<div class="cov"><span>${e.miss?`Some public land ${e.d?`from about ${km(e.d)} away`:'near here'} couldn\'t be loaded.`:e.d?`Public land is only listed up to about ${km(e.d)} away.`:'Public land near here isn\'t on this phone yet.'}${on?mb<2?'':` ${e.miss?'That':e.d?'Loading more':'Loading it'} takes about ${Math.round(mb)} MB.`:' You can load it when you have a signal.'}</span>${on?`<button data-g="land">${go}</button>`:''}</div>`},
   /* Which government server has land for a square: the same split as fetchCell, less the squares of regions that lie elsewhere. */
   source(id){const b=C.cellBox(id),m=(b[0]+b[2])/2,top=usTop(m),own=cells.regs.filter(r=>r.set.has(id)),all=f=>own.length&&own.every(f);
-    if(b[1]<top&&m>-125&&m<-66.8&&b[3]>24&&!all(r=>/^(Canada|Mexico)$/.test(r.country)))return'us';
+    if(b[1]<top&&m>-125&&m<-66.8&&b[3]>24&&!usLand.has(id)&&!all(r=>/^(Canada|Mexico)$/.test(r.country)))return'us';
     return b[2]>-95.2&&b[0]<-74.3&&b[3]>41.6&&b[1]<56.9&&b[3]>top-.6&&!all(r=>r.country!=='Canada'||/^(quebec|manitoba)$/.test(r.id))?'on':''},
   /* The closest squares without land, a few at a time. */
   near:X=>X.bare.filter(e=>e.d<=Math.min(finder.lim(),1e5)&&camp.source(e.id)).slice(0,9),

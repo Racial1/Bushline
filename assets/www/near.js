@@ -43,7 +43,7 @@ const finder={o:{from:'me',w:'trail',any:false,k:'',d:'',r:50,rd:0,u:'',s:'near'
     const fetchAt=j=>{const e=X.q[j];if(!e)return null;if(!X.pre.has(j))X.pre.set(j,(e.d<=finder.BASE?cells.load(e.id):cells.read(e.id)).catch(()=>null));return X.pre.get(j)};
     if(finder.o.w==='camp'){await camp.skies(X);if(!on())return}
     let last=X.i?finder.draw():(finder.chips(),0),at=Date.now(),rest=at;
-    while(!finder.enough(X)){const j=X.i,p=fetchAt(j);fetchAt(j+1);const x=await p;if(!on())return;X.pre.delete(j);X.i++;X.R=X.i<X.q.length?X.q[X.i].d:1/0;X.read=X.q[j].d;if(x)finder.take(X,x,X.q[j]);if(finder.o.w==='camp'){await camp.skies(X);if(!on())return}
+    while(!finder.enough(X)){const j=X.i,p=fetchAt(j);fetchAt(j+1);const x=await p;if(!on())return;X.pre.delete(j);X.i++;X.R=X.i<X.q.length?X.q[X.i].d:1/0;X.read=X.q[j].d;if(x){X.q[j].half=await usLand.half(X.q[j].id);if(!on())return;finder.take(X,x,X.q[j])}if(finder.o.w==='camp'){await camp.skies(X);if(!on())return}
       if(Date.now()-at>Math.max(400,6*last)){while(Date.now()-finder.hold<400)await sleep(100);if(!on())return;last=finder.draw();at=Date.now()}
       /* A short rest now and then keeps the slider and the list answering. */
       if(Date.now()-rest>50){await sleep(0);rest=Date.now();if(!on())return}}
