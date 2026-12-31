@@ -85,7 +85,11 @@ You can also ask for a dark or very dark sky. Being on the list doesn't make a s
 
 ## Privacy and cost
 
-**What leaves the phone?** There are no accounts, ads or tracking. Tracks, waypoints and reports stay on the phone unless exported, shared or copied by Android's own backup. The map, trail, weather and avalanche servers see the areas requested.
+**How are waypoints, routes and tracks backed up?** **Settings > Automatic backup** saves them every day or week to a folder of your choice, with photos and trail reports. Each file is encrypted with your password, and the last 5 are kept. They are on the phone, so send a copy somewhere else now and then in case it is lost. Saved maps are not included, and a track is included once it is stopped and saved.
+
+**How do I move to a new phone?** Copy the newest backup file to it, then use **Settings > Automatic backup > Choose a backup file**. Without the password the file can't be opened by anyone.
+
+**What leaves the phone?** There are no accounts, ads or tracking. Tracks, waypoints and reports stay on the phone unless exported, shared, sent as a backup copy or copied by Android's own backup. The map, trail, weather and avalanche servers see the areas requested.
 
 **Will it stay free?** The released code is GPL-3.0, which cannot be taken back, so anyone may copy it and carry on. Open-Meteo's free weather service is for non-commercial use, so a paid version would need another source.
 

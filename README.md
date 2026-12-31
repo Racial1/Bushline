@@ -25,6 +25,7 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 - One tap saves the map, hills and trails along a planned route, up to 25 km to each side
 - Track recording with pause, moving time, top speed and height
 - Waypoints, GPX import and export
+- Automatic backup to a folder on the phone, locked with a password, that loads on another phone
 - Metric, imperial or mixed units, three coordinate formats, larger text and left-handed buttons
 
 **Coverage:** Canada, the US, Mexico, Australia and New Zealand, downloaded by region.

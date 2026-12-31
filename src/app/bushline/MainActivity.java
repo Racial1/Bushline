@@ -31,6 +31,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
         try{ return serve(r.getUrl()); }catch(Exception e){ return resp(504,"text/plain",new byte[0]); } }});
     w.loadUrl(ORIGIN+"/index.html");
     net.execute(new Runnable(){ public void run(){ try{ db.trim(); }catch(Exception e){} }});
+    Backup.copy(this).delete(); Backup.plan(this,false);
     if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)!=PackageManager.PERMISSION_GRANTED)
       requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION},1);
   }
@@ -73,6 +74,12 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     try{ return resp(200,a.endsWith(".js")?"application/javascript":a.endsWith(".css")?"text/css":a.endsWith(".txt")?"text/plain":a.endsWith(".json")?"application/json":"text/html",getAssets().open("www/"+a)); }
     catch(FileNotFoundException e){ return resp(404,"text/plain",new byte[0]); }
   }
+  static final Backup.Halt never=new Backup.Halt(){ public boolean now(){ return false; }};
+  static final ExecutorService bk=Executors.newSingleThreadExecutor(); static byte[] bkKey; static long tried=-3600000;
+  /** The app can stay open in the background for days, so this is looked at each time it comes back, at most once an hour. */
+  void catchUp(){ long n=SystemClock.elapsedRealtime(); if(n-tried<3600000||!Backup.due(this)) return; tried=n; w.postDelayed(new Runnable(){ public void run(){ if(w!=null) backUp(); }},4000); }
+  void backUp(){ bk.execute(new Runnable(){ public void run(){ Backup.run(getApplicationContext(),never); js("nat.bk('state')"); }}); }
+  void bkErr(Throwable e){ js("nat.bk('err',"+org.json.JSONObject.quote(Backup.full(e)?"Not enough free space on this phone":e instanceof Vault.Wrong?e.getMessage():e instanceof OutOfMemoryError?"Not enough memory to open this backup":"That file couldn't be opened")+")"); }
   void js(final String s){ runOnUiThread(new Runnable(){ public void run(){ if(w!=null) w.evaluateJavascript(s,null); }}); }
 
   class Bridge {
@@ -146,6 +153,20 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     @JavascriptInterface public void share(String t){ startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,t),"Share")); }
     @JavascriptInterface public void save(final String name,final String text){ runOnUiThread(new Runnable(){ public void run(){ exportText=text;
       try{ startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/gpx+xml").putExtra(Intent.EXTRA_TITLE,name),3); }catch(Exception e){ js("toast('No file app found')"); } }}); }
+    @JavascriptInterface public String bkState(){ return Backup.state(MainActivity.this); }
+    @JavascriptInterface public String bkTake(){ return Backup.take(); }
+    /** Opens at Documents: Android doesn't allow picking the top of the storage or Download itself. */
+    @JavascriptInterface public void bkFolder(){ runOnUiThread(new Runnable(){ public void run(){ try{ startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI,android.provider.DocumentsContract.buildDocumentUri("com.android.externalstorage.documents","primary:Documents")),6); }catch(Exception e){ js("toast('No file app found')"); } }}); }
+    @JavascriptInterface public void bkOn(final String pass,final int days){
+      if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED) runOnUiThread(new Runnable(){ public void run(){ requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},4); }}); // to tell when a backup fails
+      bk.execute(new Runnable(){ public void run(){ try{ Backup.on(getApplicationContext(),pass,days); }catch(Exception e){ js("nat.bk('state')"); return; } backUp(); }}); }
+    @JavascriptInterface public void bkEvery(int days){ Backup.every(MainActivity.this,days); }
+    @JavascriptInterface public void bkNow(){ backUp(); }
+    @JavascriptInterface public void bkOff(){ bk.execute(new Runnable(){ public void run(){ Backup.off(getApplicationContext()); js("nat.bk('state')"); }}); }
+    @JavascriptInterface public void bkShare(){ Uri u=Backup.last(Backup.prefs(MainActivity.this)); if(u==null||!Backup.there(getContentResolver(),u)){ js("toast('That file is gone. Tap Back up now first.')"); return; } open(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("application/octet-stream").putExtra(Intent.EXTRA_STREAM,u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),"Send a copy")); }
+    @JavascriptInterface public void bkOpen(){ runOnUiThread(new Runnable(){ public void run(){ try{ startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),7); }catch(Exception e){ js("toast('No file app found')"); } }}); }
+    @JavascriptInterface public void bkRead(final String pass){ bk.execute(new Runnable(){ public void run(){ try{ byte[] k=Backup.key(getApplicationContext(),pass); String o=Backup.look(getApplicationContext(),k).toString(); bkKey=k; js("nat.bk('read',"+o+")"); }catch(Throwable e){ bkErr(e); } }}); }
+    @JavascriptInterface public void bkLoad(){ bk.execute(new Runnable(){ public void run(){ try{ String o=Backup.load(getApplicationContext(),bkKey).toString(); bkKey=null; js("nat.bk('done',"+o+")"); }catch(Throwable e){ bkErr(e); } }}); }
     @JavascriptInterface public void askLoc(){ runOnUiThread(new Runnable(){ public void run(){ requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION},1); }}); }
     @JavascriptInterface public String gps(){ return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)!=PackageManager.PERMISSION_GRANTED?"denied":lm.isProviderEnabled(LocationManager.GPS_PROVIDER)?"ok":"off"; }
     @JavascriptInterface public void exit(){ runOnUiThread(new Runnable(){ public void run(){ moveTaskToBack(true); }}); }
@@ -176,6 +197,8 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     if(q==2&&picker!=null){ picker.onReceiveValue(u==null?null:new Uri[]{u}); picker=null; }
     if(q==3&&u!=null&&exportText!=null) try{ OutputStream o=getContentResolver().openOutputStream(u,"wt"); o.write(exportText.getBytes("UTF-8")); o.close(); js("toast('Saved')"); }catch(Exception e){ js("toast('Could not save the file')"); }
     if(q==3) exportText=null;
+    if(q==6&&u!=null){ final Uri t=u; bk.execute(new Runnable(){ public void run(){ try{ Backup.folder(getApplicationContext(),t); }catch(Exception e){ js("toast("+org.json.JSONObject.quote(e instanceof IOException?e.getMessage():"That folder can't be used")+")"); return; } js("nat.bk('folder')"); if(Backup.prefs(getApplicationContext()).getBoolean("on",false)) backUp(); }}); }
+    if(q==7&&u!=null){ final Uri t=u; js("nat.bk('open')"); bk.execute(new Runnable(){ public void run(){ try{ Backup.fetch(getApplicationContext(),t); js("window.nat&&nat.bk('file')"); }catch(Throwable e){ bkErr(e); } }}); }
     if(q==5&&r==RESULT_OK&&d!=null){ final List<Uri> l=new ArrayList<>(); if(d.getClipData()!=null) for(int i=0;i<d.getClipData().getItemCount();i++) l.add(d.getClipData().getItemAt(i).getUri()); else if(d.getData()!=null) l.add(d.getData());
       js("toast('Loading')"); pk.execute(new Runnable(){ public void run(){ int ok=0; for(Uri x:l){ File t=new File(Pack.get(MainActivity.this).dir,"load.part");
         try{ InputStream i=getContentResolver().openInputStream(x); OutputStream o=new FileOutputStream(t); try{ byte[] b=new byte[65536]; int n; while((n=i.read(b))>0) o.write(b,0,n); }finally{ o.close(); i.close(); } Pack.get(MainActivity.this).install(t); ok++; }catch(Exception e){ t.delete(); } }
@@ -185,7 +208,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     try{ lm.requestLocationUpdates(LocationManager.GPS_PROVIDER,1000,0,this); Location l=lm.getLastKnownLocation(LocationManager.GPS_PROVIDER); if(l!=null) loc(l,true); }catch(Exception e){} }
   protected void onResume(){ super.onResume(); w.onResume(); listen(); Sensor s=sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR); if(s!=null) sm.registerListener(this,s,SensorManager.SENSOR_DELAY_UI);
     if(RecService.prefs(this).getLong("rec",0)!=0) try{ startForegroundService(new Intent(this,RecService.class)); }catch(Exception e){}
-    js("window.nat&&nat.resume()"); }
+    catchUp(); js("window.nat&&nat.resume()"); }
   protected void onPause(){ super.onPause(); sm.unregisterListener(this); lm.removeUpdates(this); }
   protected void onDestroy(){ gone=true; if(installed!=null) unregisterReceiver(installed); if(tts!=null) tts.shutdown(); net.shutdownNow(); dl.shutdownNow(); find.shutdownNow(); pk.shutdownNow(); WebView v=w; w=null; v.destroy(); super.onDestroy(); }
   void loc(Location l,boolean old){ decl=new GeomagneticField((float)l.getLatitude(),(float)l.getLongitude(),(float)l.getAltitude(),System.currentTimeMillis()).getDeclination(); js("window.nat&&nat.loc("+l.getLongitude()+","+l.getLatitude()+","+(l.hasAltitude()?l.getAltitude():"null")+","+l.getSpeed()+","+(l.hasBearing()?l.getBearing():"null")+","+l.getAccuracy()+","+l.getTime()+","+old+")"); }
