@@ -52,13 +52,13 @@ const call=async(id,q)=>{const key='sys/addr-'+id,o=await kv(key)||{};if(o.til>D
 const where=(v,c)=>{const ca=id=>/^(alberta|british-columbia|manitoba|new-brunswick|newfoundland-and-labrador|nova-scotia|northwest-territories|nunavut|ontario|prince-edward-island|quebec|saskatchewan|yukon)$/.test(id),of=id=>ca(id)?'ca':/^(mexico|australia|new-zealand)$/.test(id)?'xx':'us';
   let b=null;const T=search.T;if(T)for(let i=0;i<T.s.length;i++){const y=T.y[i]-c[1];if(y>1||y<-1)continue;const d=y*y+((T.x[i]-c[0])*Math.cos(c[1]*Math.PI/180))**2;if(d<1&&(!b||d<b.d))b={d,i}}
   const t=b&&{n:T.n[b.i],s:T.A[T.a[b.i]].n,c:of(T.A[T.a[b.i]].id)},l=land(v,search.states.map(([n,id])=>[n,of(id)]));return{c:l||(t?t.c:''),town:t&&(!l||l===t.c)?t:null}};
-/* Government addresses. When the words alone fit nothing, the town in the middle of the map is added: "12 Main St" usually means here. */
-const gov=async(v,c)=>{const r=read(v),w=where(v,c);if(!r.n||w.c!=='ca'&&w.c!=='us')return[];const one=t=>w.c==='ca'?call('ca',{q:t,lang:/^fr/i.test(navigator.language)?'fr':'en',keys:'locate'}).then(canada):call('us',{address:t.slice(0,100),benchmark:'Public_AR_Current',format:'json'}).then(census);
-  const good=l=>l.filter(x=>x.num===r.n&&lack(v,x.full)<2);let l=await one(v);if(!good(l).length&&w.town&&!words(v).includes(words(w.town.n)[0]))l=l.concat(await one(`${v}, ${w.town.n}, ${w.town.s}`));return l};
+/* Government addresses. When the words alone fit nothing, the town in the middle of the map is added: "12 Main St" usually means here. Not for "near me": that town would come from the person's own position, and the privacy note says it never does. */
+const gov=async(v,c,me)=>{const r=read(v),w=where(v,c);if(!r.n||w.c!=='ca'&&w.c!=='us')return[];const one=t=>w.c==='ca'?call('ca',{q:t,lang:/^fr/i.test(navigator.language)?'fr':'en',keys:'locate'}).then(canada):call('us',{address:t.slice(0,100),benchmark:'Public_AR_Current',format:'json'}).then(census);
+  const good=l=>l.filter(x=>x.num===r.n&&lack(v,x.full)<2);let l=await one(v);if(!good(l).length&&!me&&w.town&&!words(v).includes(words(w.town.n)[0]))l=l.concat(await one(`${v}, ${w.town.n}, ${w.town.s}`));return l};
 /* Everything online for one press of Search. Answers are kept for a month, so asking again sends nothing. */
 const ask=async(v,c)=>{const far=p=>C.hav(c,p),r=read(v),me2=here.at(),mid=/\s+near\s+me\s*$/i.test(v)&&me2?me2:c,q=v.replace(/\s+near\s+me\s*$/i,'').replace(/\s+(near|close to|around)\s+/i,' ').trim(),key=words(q).join(' ')+'|'+mid.map(x=>Math.round(x*4)).join(),m=await kv('sys/addrq')||{};if(m[key]&&Date.now()-m[key].t<2592e6)return m[key].r;
   if(!await nomi.allowed())throw Error('off');let down=null;
-  const[osm,g]=await Promise.all([call('photon',{q,limit:20,lat:mid[1].toFixed(1),lon:mid[0].toFixed(1),zoom:9}).then(photon).catch(e=>{down=e;return[]}),gov(q,mid).catch(()=>[])]);let l=merge(q,osm,g,far);
+  const[osm,g]=await Promise.all([call('photon',{q,limit:20,lat:mid[1].toFixed(1),lon:mid[0].toFixed(1),zoom:9}).then(photon).catch(e=>{down=e;return[]}),gov(q,mid,mid!==c).catch(()=>[])]);let l=merge(q,osm,g,far);
   if(!l.length){try{return await nomi.ask(q,c)}catch(e){if(down)throw e;return[]}}
   if(!down){m[key]={t:Date.now(),r:l};const k=Object.keys(m).sort((a,b)=>m[b].t-m[a].t);for(const x of k.slice(20))delete m[x];put('sys/addrq',m)}return l};
 return{read,land,lack,photon,canada,census,merge,ask}})();

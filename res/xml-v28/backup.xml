@@ -1,0 +1,2 @@
+<!-- Android 9 to 11: only straight to a new phone, never to Google Drive. -->
+<full-backup-content><include domain="database" path="user.db" requireFlags="deviceToDeviceTransfer"/><include domain="database" path="user.db-wal" requireFlags="deviceToDeviceTransfer"/></full-backup-content>
