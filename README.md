@@ -16,6 +16,7 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 - Free camping: campsites with their price where it is known, public land you can drive to, and how dark the sky is
 - US public land offline, with the agency, acreage and its camping rules page
 - Campsites, fuel, water, viewpoints and other stops
+- Search for street addresses and businesses when online, with nothing sent to Google
 - Offline topo, satellite, 3D terrain, steepness, slope direction and light pollution shading
 - Official avalanche forecasts for Canada, the US, Norway, Switzerland and parts of the Alps
 - The standard OpenStreetMap look as an extra map style, online only
