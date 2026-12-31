@@ -27,6 +27,13 @@ No trail data is AI-generated, and none is taken from onX or other trail apps. B
 | Parks list (`assets/www/parks.json`) | Made by `packer/parks.py` from [Wikidata](https://www.wikidata.org). State and province outlines used to sort it: Natural Earth. | CC0 and public domain. Copied December 2026. |
 | Online search | © OpenStreetMap contributors, live from [Nominatim](https://nominatim.org) on OpenStreetMap's own server | ODbL 1.0 and the [usage policy](https://operations.osmfoundation.org/policies/nominatim/): when the person taps the button, or presses Search and nothing on the phone fits. Never while typing, at most one request a second from each phone, answers kept on the phone, and no requests for at least 10 minutes after a refusal. Setting `on` to `false` in `docs/search.json` turns it off in every installed app within a day. Modified versions should follow the same rules. |
 | Weather | Open-Meteo.com | CC BY 4.0. The free service is for non-commercial use. |
+| Air quality | Open-Meteo.com, from CAMS (Copernicus Atmosphere Monitoring Service) | CC BY 4.0. The free service is for non-commercial use. A computer forecast on a grid of about 45 km, shown as the US index. |
+| Wildfires, US | [National Interagency Fire Center](https://data-nifc.opendata.arcgis.com), WFIGS current locations and outlines | US government data |
+| Wildfires, BC | BC Wildfire Service, active fires and outlines | Contains information licensed under the [Open Government Licence – British Columbia](https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc) |
+| Wildfires, Alberta | Alberta Wildfire, fire status | Contains information licensed under the [Open Government Licence – Alberta](https://open.alberta.ca/licence) |
+| Wildfires, Ontario | Ontario Ministry of Natural Resources, active fires map and in-year outlines | Outlines: contains information licensed under the [Open Government Licence – Ontario](https://www.ontario.ca/page/open-government-licence-ontario). The active fires map service states no licence of its own. |
+| Satellite heat | NASA [FIRMS](https://firms.modaps.eosdis.nasa.gov), VIIRS on NOAA-21, or NOAA-20 if that stops | We acknowledge the use of data from NASA's Fire Information for Resource Management System (FIRMS), part of NASA's Earth Science Data and Information System (ESDIS). [Disclaimer](https://www.earthdata.nasa.gov/data/tools/firms/faq) |
+| Smoke | NOAA [Hazard Mapping System](https://www.ospo.noaa.gov/products/land/hms.html) | US government data |
 | MapLibre GL JS, maplibre-contour | Their authors | BSD 3-Clause, texts in `assets/www/` |
 
 ## Terrain credits
@@ -52,6 +59,13 @@ The app shows the day each piece was copied from its source. That is not the day
 - OpenStreetMap: private and no-access tags. No season dates.
 
 Government lines and OpenStreetMap trails that run within 25 m of each other in the same direction are treated as the same trail, so a closure in one applies to both.
+
+## Wildfires
+- Loaded for the whole US and Canada at once, about every 3 hours while the app is open. The last copy stays on the phone, and each source shows its own age.
+- Fire outlines are simplified to about 100 m. Fires under an acre, or with no size, are left out after a week.
+- Satellite heat leaves out weak readings and keeps one spot for every 500 m or so. It also sees planned burns, farm fires and factories.
+- Canada's national fire service (CWFIS) was offline when this was built, so the provinces are read directly. Outside BC, Alberta and Ontario, Canadian fires show only as satellite heat.
+- None of these agencies made, checked or endorse Bushline.
 
 ## Not used
 PAD-US, USGS trail or topo maps, and NOAA forecasts or charts.

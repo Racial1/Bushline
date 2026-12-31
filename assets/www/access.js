@@ -61,4 +61,4 @@ const acc={MO:{truck:'4x4s',atv:'ATVs',moto:'dirt bikes',hike:'walking'},IC:{ope
     const n=C.join(r.legs),len=C.length(n),q=acc.sum(r.legs);nav.c=n.concat(r.rest.filter((x,i)=>i||C.hav(x,n[n.length-1])>.5));nav.cum=C.cumul(nav.c);nav.tn=C.turns(r.legs).concat(r.tn.map(t=>({...t,d:t.d+len})));nav.last=0;nav.bad=0;nav.off=false;nav.said={};nav.msg='';nav.shuts=[];nav.newAt=Date.now();if(r.via)nav.o={...nav.o,via:r.via};nav.keep();route.draw();
     nav.warn='New route. '+(q.lim>30?km(q.lim)+' has a restriction. ':'')+(q.none>200?km(q.none)+' has no open or closed information.':'');
     let i=1;while(i<n.length-1&&nav.cum[i]<30)i++;const back=me.spd>1.5&&me.brg!=null&&Math.abs((C.bearing(n[0],n[i])-me.brg+540)%360-180)>120;
-    nav.say('New route.'+(back?' Turn around when it is safe.':'')+(q.lim>30?' Part of it has a restriction.':q.none>200?' Part of it has no open or closed information.':''));nav.at();acc.check()}};
+    nav.say('New route.'+(back?' Turn around when it is safe.':'')+(q.lim>30?' Part of it has a restriction.':q.none>200?' Part of it has no open or closed information.':''));nav.at();acc.check();haz.check()}};
