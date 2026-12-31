@@ -36,7 +36,8 @@ const pinfo={cur:null,run:0,seen:new Map,told:new Map,MIN:10,
   /* The topmost photo with something at p. want: the zoom the map would like for this screen. end: nothing finer exists, as far as every server answered. */
   async top(p,zoom,ids){const b=[...p,...p];let sure=true;for(const s of[...ids].reverse()){const o=pinfo.of(s);if(s!=='sat'&&!C.photoHere(s,b))continue;const want=Math.round(zoom+Math.log2(512/((o.px||256)*photoSize()/256)));if(want<o.z0)continue;
       let z=Math.min(o.z1,want),miss=false;for(;z>=o.z0;z--){const h=await pinfo.has(s,z,p);if(h)return{s,z,want,end:sure&&(z===o.z1||miss)};if(h==null)sure=false;miss=true}}return null},
-  async ask(s,p){if(!pinfo.ASK[s]||!N.online())return null;const k=s+'/'+pinfo.spot(15,p).k;if(!pinfo.told.has(k)){const v=pinfo.ASK[s](p.map(v=>+v.toFixed(5))).catch(()=>{pinfo.told.delete(k);return null});pinfo.told.set(k,v);if(pinfo.told.size>200)pinfo.told.delete(pinfo.told.keys().next().value)}return pinfo.told.get(k)},
+  /* The spot is rounded to about 100 m, because nobody needs to know it better for a date. */
+  async ask(s,p){if(!pinfo.ASK[s]||!N.online())return null;const k=s+'/'+pinfo.spot(15,p).k;if(!pinfo.told.has(k)){const v=pinfo.ASK[s](p.map(v=>+v.toFixed(3))).catch(()=>{pinfo.told.delete(k);return null});pinfo.told.set(k,v);if(pinfo.told.size>200)pinfo.told.delete(pinfo.told.keys().next().value)}return pinfo.told.get(k)},
   /* Areas saved before 3.18 keep the satellite photos of that time. */
   async old(t,p){if(t.s!=='sat'||!saver.can())return null;for(const k of keys('area/')){const a=await kv(k);if(a&&a.b&&a.opt&&a.opt.sat&&a.t<Date.UTC(2026,11,31,21,30)&&t.z<=(a.z&&a.z.sat||14)&&p[0]>=a.b[0]&&p[0]<=a.b[2]&&p[1]>=a.b[1]&&p[1]<=a.b[3])return{when:'2016 and 2017',c:'EOxCloudless 2016, EOX IT Services GmbH'}}return null},
   /* Everything known about the photo in the middle of the map. */
