@@ -60,15 +60,23 @@ const box=(z,x,y)=>{const w=40075016.68557849/2**z,l=-20037508.342789244+x*w,t=2
 const limit=s=>AbortSignal.any?AbortSignal.any([AbortSignal.timeout(2e4),...(s?[s]:[])]):s;
 /* The same wait can serve many pictures, so giving up on one only ends its own. */
 const until=(p,s)=>s?Promise.race([p,new Promise((_,no)=>{const f=()=>no(new DOMException('Not needed','AbortError'));s.aborted?f():s.addEventListener('abort',f,{once:true})})]):p;
-/* Czechia's terms ask not to overload its server, so it is asked for four pictures at a time. One that is no longer needed isn't asked for. */
-let asking=0;const line=[];
-const gently=async(get,s)=>{if(asking<4)asking++;else await new Promise((ok,no)=>{line.push(ok);if(s)s.addEventListener('abort',()=>{const i=line.indexOf(ok);if(i>=0){line.splice(i,1);no(new DOMException('Not needed','AbortError'))}},{once:true})});
-  try{const r=await get();return r.ok&&r.status!==204?new Response(await r.blob(),{headers:r.headers}):r}finally{line.length?line.shift()():asking--}};
+/* Photos and hills hardly ever change, but most servers let a browser keep them for a day only. Those that may be saved for offline use are kept here for a month instead. The rest (OpenStreetMap, OpenFreeMap, Switzerland, and NASA's recent images, which are filled in over the day) stay with the browser's own rules.
+   A browser short of space can throw out everything a site has, waypoints too, so this never takes more than a tenth of what it offers. */
+const shelf={DAYS:30,MAX:3e8,n:0,may:s=>/^(sat|dem|weld|ustopo)$/.test(s)||!!Core.PHOTOS[s]&&!Core.PHOTOS[s].web,
+  /* Looking in the store takes a moment, so what is in it is remembered, and a photo it doesn't have is asked for straight away. */
+  has:null,open:()=>shelf.p=shelf.p||(window.caches?caches.open('photos'):Promise.reject()).then(async c=>{shelf.has=new Set((await c.keys()).map(q=>q.url));return c}).catch(()=>{shelf.has=new Set;return null}),
+  async get(u){if(shelf.has&&!shelf.has.has(new URL(u).href))return null;try{const c=await shelf.open(),r=c&&await c.match(u);return r?{r,old:!(Date.now()-r.headers.get('x-kept')<shelf.DAYS*864e5)}:null}catch(e){return null}},
+  async put(u,r){try{const c=await shelf.open(),b=await r.blob();if(!c)return;await c.put(u,new Response(b,{headers:{'x-kept':Date.now(),'Content-Type':b.type}}));shelf.has.add(new URL(u).href);if(shelf.n++%200===0)await shelf.trim(c)}catch(e){}},
+  /* The longest kept go first. Browsers don't tell the size of each, so it is worked out from a few dozen spread over them all. */
+  async trim(c){const e=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():{},k=await c.keys();if(!k.length)return;let sum=0,n=0;for(let i=0;i<k.length;i+=Math.ceil(k.length/40)){const r=await c.match(k[i]);if(r){sum+=(await r.arrayBuffer()).byteLength;n++}}const max=Math.floor(Math.min(shelf.MAX,(e.quota||2e9)*.1)/Math.max(1,sum/Math.max(1,n)));if(k.length>max)for(const q of k.slice(0,k.length-Math.floor(max*.9))){shelf.has.delete(q.url);await c.delete(q)}}};
+shelf.open();
 const tile=async(s,z,x,y,o,fresh)=>{let u;if(s==='base')u=await until(planet(),o&&o.signal);else if(s==='osm')u='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
   else if(s==='lidar')u=LIDAR+box(z,x,y);
   else if(/^nasa-[LS]-\d{4}-\d\d-\d\d$/.test(s))u=`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/HLS_${s[5]}30_Nadir_BRDF_Adjusted_Reflectance/default/${s.slice(7)}/GoogleMapsCompatible_Level12/{z}/{y}/{x}.png`;
   else u=SITE.tiles[s];if(!u)return none();
-  const get=()=>web(u.replace('{box}',box(z,x,y)).replace('{z}',z).replace('{x}',x).replace('{y}',y),{signal:limit(o&&o.signal),...(fresh?{cache:'no-cache'}:{})}),r=await(s==='cz'?gently(get,o&&o.signal):get());if(r.status===404||r.status===204)return s==='base'?new Response(new ArrayBuffer(0)):none();
+  u=u.replace('{box}',box(z,x,y)).replace('{z}',z).replace('{x}',x).replace('{y}',y);const may=shelf.may(s),had=may&&!fresh?await shelf.get(u):null;if(had&&!had.old)return had.r;
+  let r;try{r=await web(u,{signal:limit(o&&o.signal),...(fresh?{cache:'no-cache'}:{}),...(o&&o.priority?{priority:o.priority}:{})})}catch(e){if(had&&!(o&&o.signal&&o.signal.aborted))return had.r;throw e}
+  if(may&&r.status===200&&/image/.test(r.headers.get('Content-Type'))){shelf.put(u,r.clone());return r}if(had&&r.status>=500)return had.r;if(r.status===404||r.status===204)return s==='base'?new Response(new ArrayBuffer(0)):none();
   return r.ok&&(!/f=image|GetMap|lidar/.test(u)||/image/.test(r.headers.get('Content-Type')))?r:none(r.status<400?502:r.status)};
 
 /* ---- the addresses the screens ask for ---- */
@@ -91,7 +99,7 @@ const follow=ok=>{if(watch||!navigator.geolocation)return;watch=navigator.geoloc
   e=>{if(e.code===1){loc='denied';navigator.geolocation.clearWatch(watch);watch=0}if(ok&&e.code===1&&!here.v&&(!sheet.id||sheet.id==='find'))here.show();if(ok)toast(e.code===1?'Your browser isn\'t sharing your location with this page. You can type it here instead.':'Your browser couldn\'t work out where you are.')},{enableHighAccuracy:true,maximumAge:3e4,timeout:3e4})};
 if(navigator.permissions)navigator.permissions.query({name:'geolocation'}).then(p=>{if(p.state==='granted'){loc='ok';addEventListener('load',()=>follow())}}).catch(()=>{});
 const measureRoom=()=>navigator.storage&&navigator.storage.estimate&&navigator.storage.estimate().then(e=>room=[e.usage||0,(e.quota||0)-(e.usage||0)]).catch(()=>{});measureRoom();
-const act={mine:new Set,missed:false,put:(k,v)=>keep(k,v),del:k=>keep(k,null),keys:p=>JSON.stringify([...names].filter(k=>k.startsWith(p)).sort()),online:()=>navigator.onLine!==false,space:()=>room.join(),version:()=>SITE.version,country:()=>'',
+const act={mine:new Set,missed:false,put:(k,v)=>keep(k,v),del:k=>keep(k,null),keys:p=>JSON.stringify([...names].filter(k=>k.startsWith(p)).sort()),online:()=>navigator.onLine!==false,/* Safari and Firefox don't tell. There, a touch screen counts as a phone on mobile data. */metered:()=>{const c=navigator.connection;return!c?matchMedia('(pointer:coarse)').matches:!!(c.saveData||c.type==='cellular'||/2g|3g/.test(c.effectiveType||''))},space:()=>room.join(),version:()=>SITE.version,country:()=>'',
   /* The list of regions is on this site, because GitHub's download server doesn't answer web pages. */
   async fetch(id,u){if(/\/releases\/download\/trails\/catalog\.json$/.test(u))u=BASE+'catalog.json';try{const r=await web(u,{signal:AbortSignal.timeout(12e4)});r.ok?got(id,200,await r.text()):got(id,r.status)}catch(e){got(id,0)}},
   async seek(id,...a){let v=[];try{v=await find(...a)}catch(e){}got(id,200,JSON.stringify(v))},
@@ -104,5 +112,5 @@ const act={mine:new Set,missed:false,put:(k,v)=>keep(k,v),del:k=>keep(k,null),ke
   save(n,t){give(new Blob([t],{type:'application/gpx+xml'}),n)},
   gps:()=>navigator.geolocation?loc:'off',askLoc:()=>follow(()=>me.follow('on')),rec:()=>'0'};
 /* Whatever else the app may ask of a phone does nothing here. */
-window.Native=new Proxy(act,{get:(o,k)=>o[k]||(()=>{})});
+act.shelf=shelf;window.Native=new Proxy(act,{get:(o,k)=>o[k]||(()=>{})});
 })();
