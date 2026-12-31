@@ -30,7 +30,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
       public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
         try{ return serve(r.getUrl()); }catch(Exception e){ return resp(504,"text/plain",new byte[0]); } }});
     w.loadUrl(ORIGIN+"/index.html");
-    net.execute(new Runnable(){ public void run(){ try{ db.trim(); }catch(Exception e){} }});
+    net.execute(new Runnable(){ public void run(){ try{ db.trim(getFilesDir().getUsableSpace()<2L<<30); }catch(Exception e){} }});
     Backup.copy(this).delete(); Backup.plan(this,false);
     if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)!=PackageManager.PERMISSION_GRANTED)
       requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION},1);
@@ -41,7 +41,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
   static WebResourceResponse resp(int code,String mime,byte[] b){ return resp(code,mime,new ByteArrayInputStream(b)); }
 
   /** The background map, and what stands in for a map that isn't loading, have threads of their own, so that one server that hangs can't hold up the others. */
-  static final ExecutorService tiles=Executors.newFixedThreadPool(6), vector=Executors.newFixedThreadPool(4), pics=Executors.newFixedThreadPool(4), slow=Executors.newFixedThreadPool(2), sharp=Executors.newFixedThreadPool(4);
+  static final ExecutorService tiles=Executors.newFixedThreadPool(8), vector=Executors.newFixedThreadPool(4), pics=Executors.newFixedThreadPool(4), slow=Executors.newFixedThreadPool(2), sharp=Executors.newFixedThreadPool(4);
   /** A tile still on its way from the internet. The page's requests share a few threads, so waiting inside serve() would also hold up trails and maps that are already on the phone. */
   static class Coming extends InputStream { final Future<byte[]> f; final byte[] spare; InputStream i;
     /** The spare is what a downloaded map has of a tile on its edge. It is shown if the internet can't deliver within a few seconds. */
@@ -63,6 +63,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
       if(b==null){ if(!Net.online(this)) return m!=null?resp(200,type,m.b):resp(404,"text/plain",new byte[0]);
         return resp(200,type,new Coming((s.equals("lidar")?slow:s.startsWith("h")?sharp:base?vector:s.equals("weld")?pics:tiles).submit(new Callable<byte[]>(){ public byte[] call() throws Exception {
           byte[] n; try{ n=Net.tile(MainActivity.this,s,z,x,y); }catch(IOException e){ if(m!=null) throw e; return Net.refused(e); } if(!Net.blank(s,n)) db.putTile(s,z,x,y,n,false); return n; }}),m==null?null:m.b)); }
+      if(!fresh) net.execute(new Runnable(){ public void run(){ try{ db.touch(s,z,x,y); }catch(Exception e){} }});
       if(b.length==0&&!base) return resp(404,"text/plain",b);
       return resp(200,type,b); }
     if(a.equals("kv")){ InputStream i=db.kv(u.getQueryParameter("k")); return i==null?resp(404,"text/plain",new byte[0]):resp(200,"application/json",Pack.all(i)); }
@@ -88,6 +89,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     @JavascriptInterface public void del(String k){ db.del(k); }
     @JavascriptInterface public String keys(String p){ return db.keys(p); }
     @JavascriptInterface public boolean online(){ return Net.online(MainActivity.this); }
+    @JavascriptInterface public boolean metered(){ return Net.metered(MainActivity.this); }
     @JavascriptInterface public String space(){ return db.mapBytes(MainActivity.this)+","+getFilesDir().getUsableSpace(); }
     @JavascriptInterface public void fetch(final int id,final String url){ net.execute(new Runnable(){ public void run(){
       int c=200; try{ results.put(id,Net.get(url,120000,90<<20)); }catch(Net.Http e){ c=e.code; }catch(Throwable e){ c=0; }

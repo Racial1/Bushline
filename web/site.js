@@ -5,8 +5,8 @@
 const touch=matchMedia('(pointer:coarse)').matches;
 document.documentElement.classList.toggle('touch',touch);
 
-/* A computer screen needs 50 or more pieces of map at a time, and MapLibre asks for 16. */
-maplibregl.setMaxParallelImageRequests(32);
+/* A computer screen needs 50 or more pieces of map at a time. */
+lineup.max=32;ahead.MAX=24;
 
 /* ---- tabs ---- */
 /* Recording needs the phone app, and offline areas are replaced by printing. Their buttons stay in the page, hidden, because the app keeps them up to date. */
