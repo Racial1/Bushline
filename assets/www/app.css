@@ -8,6 +8,7 @@ header{position:fixed;top:10px;left:10px;right:10px}
 #side{position:fixed;right:10px;top:70px;display:grid;gap:8px}
 #side button{width:48px;height:48px;border-radius:10px;background:var(--bg);display:grid;place-items:center;box-shadow:0 2px 8px #0006}
 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}#compass svg{stroke:none}
+#layersB{position:relative}#layersB.off:after{content:"";position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--acc)}.nopins .pin{display:none}
 #loc.on{color:var(--acc)}#loc.head{background:var(--acc);color:#16231c}
 #tabs{position:fixed;bottom:0;left:0;right:0;height:64px;background:var(--bg);display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);z-index:5}
 #tabs button{display:grid;place-items:center;align-content:center;gap:2px;font-size:12.500px;color:var(--dim)}#tabs button.on{color:var(--acc)}
