@@ -52,7 +52,7 @@ def main():
     p=argparse.ArgumentParser(); p.add_argument('out'); p.add_argument('--regions'); p.add_argument('--limit',type=float,default=900); p.add_argument('--repo',default=''); a=p.parse_args()
     if os.path.exists(a.out) and os.listdir(a.out): sys.exit(f'{a.out} is not empty')
     shutil.copytree(A,a.out,dirs_exist_ok=True); tiles,hosts=sources()
-    for f in ('native.js','print.js','site.js','site.css','icon.svg'): shutil.copy(f'{W}/{f}',a.out)
+    for f in ('native.js','print.js','site.js','site.css','icon.svg','census.html'): shutil.copy(f'{W}/{f}',a.out)
     open(f'{a.out}/index.html','w',encoding='utf8').write(page(hosts))
     v=re.search(r'versionName="([^"]+)"',read(f'{R}/AndroidManifest.xml'))[1]
     open(f'{a.out}/config.js','w',encoding='utf8').write('window.SITE='+json.dumps({'version':v,'tiles':tiles})+';\n')
