@@ -129,6 +129,8 @@ function turns(legs){const o=[];let d=0;const at=(c,m,fromEnd)=>{const r=fromEnd
 /* Nearest point on a line, searching near the last known position first so that crossing tracks do not jump. */
 function along(c,cum,p,last){const kx=Math.cos(p[1]*rad),m=111195;const scan=(lo,hi)=>{let b={d:Infinity};for(let i=1;i<c.length;i++){if(cum[i]<lo||cum[i-1]>hi)continue;const ax=(c[i-1][0]-p[0])*kx,ay=c[i-1][1]-p[1],dx=(c[i][0]-c[i-1][0])*kx,dy=c[i][1]-c[i-1][1],l=dx*dx+dy*dy,f=l?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l)):0,d=Math.hypot(ax+f*dx,ay+f*dy)*m;if(d<b.d)b={d,at:cum[i-1]+f*(cum[i]-cum[i-1])}}return b};
   if(last!=null){const b=scan(last-150,last+600);if(b.d<50)return b}return scan(-1,Infinity)}
+/* Closest point of a stored line (whole numbers, as in the squares) to a place. */
+function nearest(g,p){const kx=Math.cos(p[1]*rad),X=p[0]*Q,Y=p[1]*Q;let b=Infinity,x=g[0],y=g[1];for(let i=2;i<g.length;i+=2){const ax=(g[i-2]-X)*kx,ay=g[i-1]-Y,dx=(g[i]-g[i-2])*kx,dy=g[i+1]-g[i-1],l=dx*dx+dy*dy,f=l?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l)):0,e=(ax+f*dx)**2+(ay+f*dy)**2;if(e<b){b=e;x=g[i-2]+f*(g[i]-g[i-2]);y=g[i-1]+f*dy}}const q=[x/Q,y/Q];return{d:hav(p,q),q}}
 const cumul=c=>{const o=[0];for(let i=1;i<c.length;i++)o.push(o[i-1]+hav(c[i-1],c[i]));return o};
 /* Climb with a 5 m threshold so sensor noise is not counted as hills. */
 function climb(e){let up=0,dn=0,r=e[0];for(const v of e){if(v-r>=5){up+=v-r;r=v}else if(r-v>=5){dn+=r-v;r=v}}return{up,dn}}
@@ -159,5 +161,5 @@ const PHOTOS={on:{b:[-95.2,41.6,-74.3,56.9],z0:13,z1:19},us:{b:[-125,24,-66.8,49
 const cutTile=(cut,z,x,y)=>{const n=2**z*256,p=[];for(let i=0;i<cut.length;i+=2)p.push([(cut[i]+180)/360*n-x*256,(1-Math.asinh(Math.tan(cut[i+1]*Math.PI/180))/Math.PI)/2*n-y*256]);
   let inn=0;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[c,d]=p[j];let t0=0,t1=1,hit=1;for(const[q,e]of[[a-c,-c],[b-d,-d]]){if(!q){if(e>0||e< -256)hit=0;continue}let u=e/q,w=(e+256)/q;if(u>w)[u,w]=[w,u];t0=Math.max(t0,u);t1=Math.min(t1,w)}if(hit&&t0<=t1)return{p,at:2};if(b>128!==d>128&&128<(c-a)*(128-b)/(d-b)+a)inn^=1}return{p,at:inn}};
 const photoHere=(s,b)=>{const p=PHOTOS[s].b;return b[2]>p[0]&&b[0]<p[2]&&b[3]>p[1]&&b[1]<p[3]};
-G.Core={sosNumber,landHere,PHOTOS,photoHere,cutTile,hav,bearing,length,cellsFor,cellBox,tilesFor,countTiles,can,kind,grade,tagAccess,overpassQL,parseOverpass,mergeCells,lineCoords,clipPolys,buildGraph,route,join,turns,label,along,cumul,climb,gpx,parseCoord,Q};
+G.Core={sosNumber,landHere,PHOTOS,photoHere,cutTile,hav,bearing,length,cellsFor,cellBox,tilesFor,countTiles,can,kind,grade,tagAccess,overpassQL,parseOverpass,mergeCells,lineCoords,clipPolys,buildGraph,route,join,turns,label,along,nearest,cumul,climb,gpx,parseCoord,Q};
 if(typeof module!=='undefined')module.exports=G.Core})(typeof window!=='undefined'?window:globalThis);
