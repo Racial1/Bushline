@@ -26,6 +26,8 @@ The app checks GitHub once a day for a new version and can download and install 
 ## Trail regions
 The **Build trail regions** workflow (Actions tab) builds the region files in GitHub's cloud and puts them on the `trails` release, where the app finds them. Run it once with `all`, then it refreshes monthly. GitHub pauses scheduled runs after 60 days without activity in the repo; press **Run workflow** to wake it. The repo must be public for the app to reach the files.
 
+The **Build background maps** workflow makes one background map file per region (roads, lakes, names) and puts it on the `maps` release. It only runs by hand. A region's page in the app then offers **Background map**.
+
 To build regions on a Windows PC instead, open `packer` and double-click **BUILD TRAIL PACKS.bat**, copy the `.blp` files to your phone, and use **Trail regions > Load from file**.
 
 ## For developers
