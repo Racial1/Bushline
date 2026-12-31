@@ -1,0 +1,94 @@
+/* The website's stand-in for the Android side (src/). The app's screens ask for the same things in the same way:
+   window.Native for actions, and addresses such as /tile/…, /cell/… and /kv for data. Here they are answered by the browser.
+   Loaded before everything else. Its own files are found next to this one, so the site works in any folder. */
+(()=>{'use strict';
+const BASE=new URL('.',document.currentScript.src).href,web=window.fetch.bind(window),none=(s=404)=>new Response('',{status:s}),json=t=>new Response(t,{headers:{'Content-Type':'application/json'}});
+
+/* ---- storage: waypoints, routes, tracks and settings, in this browser ---- */
+/* The names are kept in memory because the app asks for them without waiting. mem holds what is still being written, or all of it when the browser refuses to store anything. */
+const names=new Set,mem=new Map,local=new Map;let db=null,told=false;
+const ask=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const store=(s,m='readonly')=>db.transaction(s,m).objectStore(s);
+const ready=(async()=>{try{const r=indexedDB.open('bushline',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('packs')};db=await ask(r);db.onversionchange=()=>db.close();
+  for(const k of await ask(store('kv').getAllKeys()))names.add(k);
+  for(const f of await ask(store('packs').getAll()))try{const p=await head(f);local.set(p.id,p)}catch(e){}}catch(e){db=null}})();
+const lost=()=>{if(told)return;told=true;if(window.toast)toast('This browser isn\'t keeping what you save. Export it before you close the page.')};
+/* Other open tabs hear about changes, so an old list there doesn't hide or bring back something. */
+const others=window.BroadcastChannel?new BroadcastChannel('bushline'):null;if(others)others.onmessage=e=>{const[k,on]=e.data;on?names.add(k):names.delete(k)};
+const keep=(k,v)=>{const own=/^(wp|rte|trk|rep)\//.test(k);if(v==null){names.delete(k);mem.delete(k)}else{names.add(k);mem.set(k,v)}if(!db)return own&&lost();
+  try{const t=db.transaction('kv','readwrite');v==null?t.objectStore('kv').delete(k):t.objectStore('kv').put(v,k);t.oncomplete=()=>{if(mem.get(k)===v)mem.delete(k);if(others)others.postMessage([k,v!=null])};t.onabort=lost}catch(e){lost()}
+  if(own&&!keep.asked&&navigator.storage&&navigator.storage.persist){keep.asked=1;navigator.storage.persist().catch(()=>{})}};
+const kv=async k=>{await ready;if(mem.has(k))return mem.get(k);return db&&names.has(k)?ask(store('kv').get(k)).catch(()=>null):null};
+
+/* ---- trail regions: read a square at a time out of the .blp files on this site, or out of one opened from the computer ---- */
+const unzip=async b=>new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+/* Part of a file on this site. A server that ignores the range would send the whole region, so that is refused. */
+const part=async(u,at,n)=>{const r=await web(u,{headers:{Range:`bytes=${at}-${at+n-1}`}});if(r.status!==206){if(r.body)r.body.cancel();throw Error('No part of '+u)}const b=await r.arrayBuffer();if(b.byteLength!==n)throw Error('Short answer');return b};
+async function head(f){const b=await f.slice(0,8).arrayBuffer(),v=new DataView(b);if(b.byteLength<8||v.getUint32(0)!==0x424C5033)throw Error('not a trail region');const n=v.getUint32(4);if(!n||n>5e7||n>f.size)throw Error('damaged');
+  const h=JSON.parse(await unzip(await f.slice(8,8+n).arrayBuffer()));if(!/^[a-z0-9-]{1,40}$/.test(h.id)||8+n+h.names[0]+h.names[1]!==f.size)throw Error('incomplete');
+  return{...h,bytes:f.size,read:(at,l)=>f.slice(8+n+at,8+n+at+l).arrayBuffer()}}
+let hosted=null;
+const site=()=>hosted=hosted||web(BASE+'packs.json').then(async r=>{if(!r.ok)throw Error('HTTP '+r.status);return new Map((await r.json()).map(({base,file,...p})=>[p.id,{...p,read:(at,n)=>part(BASE+'trails/'+file,base+at,n)}]))}).catch(()=>{hosted=null;return new Map});
+/* A file opened from the computer wins over the site's copy of the same region. */
+const packs=async()=>{await ready;return new Map([...await site(),...local])};
+let gapAt=0;const gap=()=>{setTimeout(()=>{try{cells.key=''}catch(e){}},50);if(Date.now()-gapAt>8e3){gapAt=Date.now();toast('Some trails couldn\'t be loaded. Move the map to try again, or reload the page.')}};
+const cell=async id=>{const o=[],own=await kv('cell/'+id);if(own)o.push(`{"id":"","c":${own}}`);
+  try{o.push(...await Promise.all([...(await packs()).values()].filter(p=>p.cells[id]).map(async p=>`{"id":"${p.id}","c":${await unzip(await p.read(...p.cells[id]))}}`)))}catch(e){gap();return none()}
+  return o.length?json('['+o.join()+']'):none()};
+
+/* ---- searching the names in region files, by the rules of Pack.java ---- */
+const lists=new Map;let turn=0;
+const listOf=p=>{if(!lists.has(p.id)){const l=(async()=>(await unzip(await p.read(...p.names))).split('\n').filter(Boolean).map(l=>l.split('\t')))();l.catch(()=>lists.delete(p.id));lists.set(p.id,l);while(lists.size>6)lists.delete(lists.keys().next().value)}return lists.get(p.id)};
+/* Kilometres from a place to the nearest square a region has. */
+const away=(p,x,y)=>{let b=1e9;const k=Math.cos(y*Math.PI/180);if(!p.at)p.at=Object.keys(p.cells).map(c=>c.split('_').map(v=>+v/4));for(const[a,c]of p.at){const d=Math.hypot(Math.max(a-x,0,x-a-.25)*k,Math.max(c-y,0,y-c-.25));if(d<b)b=d}return b*111.2};
+/* Every region's names together are tens of megabytes, so only the regions around the place are read, or the closest of those asked for. */
+const find=async(q,x,y,kinds,has,ids,max)=>{const t=++turn,C=Core,ks=kinds.split(',').filter(Boolean),gs=ids.split(',').filter(Boolean),re=has?RegExp(has):null,w=C.words(q),near=!w.length,h=[],k=Math.cos(y*Math.PI/180);let rest=performance.now();
+  const L=[...(await packs()).values()].filter(p=>!gs.length||gs.includes(p.id)).map(p=>({p,d:away(p,x,y)})).filter(e=>gs.length||e.d<120).sort((a,b)=>a.d-b.d).slice(0,4);
+  for(const{p}of L){let l;try{l=await listOf(p)}catch(e){continue}for(const n of l){if(performance.now()-rest>25){await new Promise(r=>setTimeout(r));if(t!==turn)return[];rest=performance.now()}
+      if(ks.length&&!ks.includes(n[2])||re&&!re.test(n[0]))continue;const d=Math.hypot((n[3]/1e5-x)*k,n[4]/1e5-y)*111.2;let r=d;if(!near){const m=C.match(w,n[0]);if(!m)continue;r=m.cost+C.far(d*1e3)}h.push([r,n])}}
+  return h.sort((a,b)=>a[0]-b[0]).slice(0,Math.min(500,max)).map(([,n])=>[n[1],n[2],+n[3],+n[4]])};
+
+/* ---- map pictures, straight from the public servers named in Net.java ---- */
+let plan=null;const planet=()=>plan=plan||(async()=>{try{const t=(await(await web('https://tiles.openfreemap.org/planet')).json()).tiles[0];keep('sys/base',JSON.stringify(t));return t}catch(e){const o=await kv('sys/base');setTimeout(()=>plan=null,6e4);if(o)return JSON.parse(o);throw e}})().catch(e=>{plan=null;throw e});
+const LIDAR='https://datacube.services.geo.ca/wrapper/ogc/elevation-hrdem-mosaic?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=dtm-hillshade&STYLES=&CRS=EPSG:3857&WIDTH=256&HEIGHT=256&FORMAT=image/png&TRANSPARENT=TRUE&BBOX='; // the address in Net.java forwards to this one, but without the permission a web page needs
+const tile=async(s,z,x,y,o)=>{let u;if(s==='base')u=await planet();else if(s==='osm')u='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  else if(s==='lidar'){const w=40075016.68557849/2**z,l=-20037508.342789244+x*w,t=20037508.342789244-y*w;u=LIDAR+[l,t-w,l+w,t].map(v=>v.toFixed(3)).join()}
+  else u=SITE.tiles[s];if(!u)return none();
+  const r=await web(u.replace('{z}',z).replace('{x}',x).replace('{y}',y),{signal:o&&o.signal});if(r.status===404||r.status===204)return s==='base'?new Response(new ArrayBuffer(0)):none();
+  return r.ok&&(s!=='lidar'||/image/.test(r.headers.get('Content-Type')))?r:none(502)};
+
+/* ---- the addresses the screens ask for ---- */
+const results=new Map;
+window.fetch=async(u,o)=>{let p=String(u.url||u);if(p.startsWith(location.origin+'/'))p=p.slice(location.origin.length);if(p[0]!=='/'||p[1]==='/')return web(u,o);
+  const s=p.split('?')[0].split('/').slice(1);
+  if(s[0]==='tile')return tile(s[1],+s[2],+s[3],+s[4],o||(u.url?u:null));
+  if(s[0]==='kv'){const v=await kv(new URLSearchParams(p.split('?')[1]).get('k'));return v==null?none():json(v)}
+  if(s[0]==='cell')return cell(s[1]);
+  if(s[0]==='packs')return json(JSON.stringify([...(await packs()).values()].map(({at,...p})=>p)));
+  if(s[0]==='result'){const v=results.get(+s[1]);results.delete(+s[1]);return v==null?none():json(v)}
+  if(s[0]==='pts')return json('[]');
+  return web(BASE+p.slice(1),o)};
+
+/* ---- actions ---- */
+const got=(id,c,v)=>{if(v!=null)results.set(id,v);nat.got(id,c)};
+const give=(blob,name)=>{const a=document.createElement('a');a.href=typeof blob==='string'?blob:URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();if(typeof blob!=='string')setTimeout(()=>URL.revokeObjectURL(a.href),6e4)};
+let loc='denied',watch=0,room=[0,0];
+const follow=ok=>{if(watch||!navigator.geolocation)return;watch=navigator.geolocation.watchPosition(g=>{const c=g.coords;loc='ok';nat.loc(c.longitude,c.latitude,c.altitude,c.speed||0,c.heading,c.accuracy,g.timestamp,false);if(ok){ok();ok=null}},
+  e=>{if(e.code===1){loc='denied';navigator.geolocation.clearWatch(watch);watch=0}if(ok)toast(e.code===1?'Your browser isn\'t sharing your location with this page.':'Your browser couldn\'t work out where you are.')},{enableHighAccuracy:true,maximumAge:3e4,timeout:3e4})};
+if(navigator.permissions)navigator.permissions.query({name:'geolocation'}).then(p=>{if(p.state==='granted'){loc='ok';addEventListener('load',()=>follow())}}).catch(()=>{});
+const measureRoom=()=>navigator.storage&&navigator.storage.estimate&&navigator.storage.estimate().then(e=>room=[e.usage||0,(e.quota||0)-(e.usage||0)]).catch(()=>{});measureRoom();
+const act={put:(k,v)=>keep(k,v),del:k=>keep(k,null),keys:p=>JSON.stringify([...names].filter(k=>k.startsWith(p)).sort()),online:()=>navigator.onLine!==false,space:()=>room.join(),version:()=>SITE.version,country:()=>'',
+  /* The list of regions is on this site, because GitHub's download server doesn't answer web pages. */
+  async fetch(id,u){if(/\/releases\/download\/trails\/catalog\.json$/.test(u))u=BASE+'catalog.json';try{const r=await web(u,{signal:AbortSignal.timeout(12e4)});r.ok?got(id,200,await r.text()):got(id,r.status)}catch(e){got(id,0)}},
+  async seek(id,...a){let v=[];try{v=await find(...a)}catch(e){}got(id,200,JSON.stringify(v))},
+  /* A region that isn't on the site: the browser saves its file, and "Load from file" opens it. */
+  packGet(j,u){give(u,'');setTimeout(()=>nat.pk(j,'err','your browser is saving the file. When it\'s done, use Load from file.'),0)},
+  packOpen(){const i=document.createElement('input');i.type='file';i.multiple=true;i.accept='.blp';i.onchange=async()=>{const l=[...i.files];let n=0;if(l.length)toast('Loading');for(const f of l)try{const p=await head(f);local.set(p.id,p);lists.delete(p.id);n++;try{await ask(store('packs','readwrite').put(f,p.id))}catch(e){lost()}}catch(e){}if(l.length)nat.pkLoaded(n,l.length);measureRoom()};i.click()},
+  packDel(id){local.delete(id);lists.delete(id);if(db)store('packs','readwrite').delete(id)},
+  own:id=>local.has(id),
+  async share(t){if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{return await navigator.share({text:t})}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);toast('Copied. Paste it into a message.')}catch(e){prompt('Copy this:',t)}},
+  save(n,t){give(new Blob([t],{type:'application/gpx+xml'}),n)},
+  gps:()=>navigator.geolocation?loc:'off',askLoc:()=>follow(()=>me.follow('on')),rec:()=>'0'};
+/* Whatever else the app may ask of a phone does nothing here. */
+window.Native=new Proxy(act,{get:(o,k)=>o[k]||(()=>{})});
+})();
