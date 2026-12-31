@@ -141,6 +141,8 @@ function along(c,cum,p,last){const kx=Math.cos(p[1]*rad),m=111195;const scan=(lo
   if(last!=null){const b=scan(last-150,last+600);if(b.d<50)return b}return scan(-1,Infinity)}
 /* Closest point of a stored line (whole numbers, as in the squares) to a place. */
 function nearest(g,p){const kx=Math.cos(p[1]*rad),X=p[0]*Q,Y=p[1]*Q;let b=Infinity,x=g[0],y=g[1];for(let i=2;i<g.length;i+=2){const ax=(g[i-2]-X)*kx,ay=g[i-1]-Y,dx=(g[i]-g[i-2])*kx,dy=g[i+1]-g[i-1],l=dx*dx+dy*dy,f=l?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l)):0,e=(ax+f*dx)**2+(ay+f*dy)**2;if(e<b){b=e;x=g[i-2]+f*(g[i]-g[i-2]);y=g[i-1]+f*dy}}const q=[x/Q,y/Q];return{d:hav(p,q),q}}
+/* Shortest distance from a place to a box of latitudes and longitudes, 0 inside it. Along a side, the closest point is a little poleward of the place itself. */
+function boxDist(p,b){let x=p[0];const mid=(b[0]+b[2])/2;if(x-mid>180)x-=360;if(mid-x>180)x+=360;const lon=Math.max(b[0],Math.min(b[2],x)),d=Math.abs(lon-x),y=d>=90?(p[1]>=0?90:-90):Math.atan(Math.tan(p[1]*rad)/Math.cos(d*rad))/rad;return hav([x,p[1]],[lon,Math.max(b[1],Math.min(b[3],y))])}
 const cumul=c=>{const o=[0];for(let i=1;i<c.length;i++)o.push(o[i-1]+hav(c[i-1],c[i]));return o};
 /* Climb with a 5 m threshold so sensor noise is not counted as hills. */
 function climb(e){let up=0,dn=0,r=e[0];for(const v of e){if(v-r>=5){up+=v-r;r=v}else if(r-v>=5){dn+=r-v;r=v}}return{up,dn}}
@@ -214,5 +216,5 @@ const far=m=>Math.min(30,m/5e4);
 /* Takes "dark sky", "stargazing" and the like out of a search. Returns null if there was nothing like that, else the words left over. */
 const darkWords=q=>{const o=[];let hit=false;for(let i=0;i<q.length;i++){const t=q[i],n=q[i+1]||'';if(/^(dark|night)?sk(y|ys|ies|yes)$/.test(n)&&(slips(t,'dark',1)<2||t==='night')||t==='star'&&/^gaz(e|ing)$/.test(n)){hit=true;i++}else if(/^(darksk(y|ies)|stargaz(e|ing)|astronomy)$/.test(t))hit=true;else o.push(t)}
   return hit?o.filter(t=>!PLAIN.has(t)&&!/^(sanctuary|community|places?|spots?|near|me|in|international|preserves|parks|reserves)$/.test(t)):null};
-G.Core={fold,words,slips,match,far,darkWords,sosNumber,landHere,PHOTOS,photoHere,cutTile,hav,bearing,length,cellsFor,cellBox,tilesFor,countTiles,boxesAlong,tilesAlong,cellsAlong,thin,can,kind,grade,tagAccess,overpassQL,parseOverpass,mergeCells,lineCoords,clipPolys,buildGraph,route,join,turns,label,along,nearest,cumul,climb,trip,sum,parts,gpx,parseCoord,Q};
+G.Core={fold,words,slips,match,far,darkWords,sosNumber,landHere,PHOTOS,photoHere,cutTile,hav,bearing,length,cellsFor,cellBox,tilesFor,countTiles,boxesAlong,tilesAlong,cellsAlong,thin,can,kind,grade,tagAccess,overpassQL,parseOverpass,mergeCells,lineCoords,clipPolys,buildGraph,route,join,turns,label,along,nearest,boxDist,cumul,climb,trip,sum,parts,gpx,parseCoord,Q};
 if(typeof module!=='undefined')module.exports=G.Core})(typeof window!=='undefined'?window:globalThis);
