@@ -15,7 +15,7 @@ let d=await detail();ok('height in feet',/ · 1,?\d{3} ft/.test(d),d);
 const con=await ev(async()=>{map.jumpTo({center:me.p,zoom:13});await new Promise(r=>map.once('idle',r));return map.querySourceFeatures('cont',{sourceLayer:'contours'}).map(f=>f.properties.ele)});ok('contours every 80 ft',con.length>3&&con.every(e=>e%80===0)&&Math.max(...con)>900,con.slice(0,9).join());
 ok('contour labels say ft',await ev(()=>JSON.stringify(map.getLayoutProperty('contt','text-field')).includes('ft')));
 await ev(()=>weather(me.p));await zz(800);const w=await txt('#sb');ok('weather in °F, mph and inches',/21°F/.test(w)&&/mph wind/.test(w)&&/1\.6 in snow/.test(w)&&!/km|cm/.test(w.replace('.com','')),w);await shot('weather');
-await ev(()=>{Object.assign(finder.o,{from:'me',w:'trail',r:'50'});finder.show()});await zz(1200);ok('finder in miles',/Within 30 mi/.test(await txt('#ff'))&&/ mi/.test(await txt('#fl'))&&!/ km/.test(await txt('#sb')),await txt('#sb'));
+await ev(()=>{Object.assign(finder.o,{from:'me',w:'trail',r:50});finder.show()});await zz(1200);ok('finder in miles',/Within 50 mi/.test(await txt('#fro'))&&/ mi/.test(await txt('#fl'))&&!/ km/.test(await txt('#sb')),await txt('#sb'));
 await clk('[data-s=offline]');await zz(600);ok('save area in miles',/\d × \d+ mi/.test(await txt('#est')),await txt('#est'));
 ok('tags without a unit get one',await ev(()=>/1312 ft/.test(rows({ele:'400'}))&&/8\.2 ft/.test(rows({width:'2.5'}))&&/31 mph/.test(rows({maxspeed:'50'}))&&/30 mph/.test(rows({maxspeed:'30 mph'}))));
 /* each unit on its own */

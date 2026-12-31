@@ -16,7 +16,7 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 - The standard OpenStreetMap look as an extra map style, online only
 - Snap-to-trail routes, spoken directions and Backtrack
 - Measure distance, area, climb and the steepest part of a line, with no signal
-- One tap saves the map, hills and trails along a planned route
+- One tap saves the map, hills and trails along a planned route, up to 25 km to each side
 - Track recording with pause, moving time, top speed and height
 - Waypoints, GPX import and export
 - Metric, imperial or mixed units, three coordinate formats, larger text and left-handed buttons
