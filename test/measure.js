@@ -31,5 +31,5 @@ await save(8,[a,c]);await go();ok('rough hills are refused',/too coarse/.test(aw
 const mid=[(a[0]+c[0])/2,(a[1]+c[1])/2],e=[a[0]-.09,a[1]];await save(12,[a]);await ev((a,e)=>{elev.c.clear();measure.pts=[e,a];measure.show()},a,e);await zz(900);ok('half saved hills are refused',/only part of this line/.test(await txt('#mh'))&&await txt('#mu')==='–',await txt('#mh'));
 await save(12,[a,mid,c]);await go();await shot('offline');ok('saved hills work with no signal',Math.abs(await num('#mu')-T.up)<T.up*.05+3,await txt('#sb'));
 /* The units setting is not in this version. Its two helpers are enough to switch the tool over. */
-ok('switches to miles with the units helpers',await ev(()=>{window.imp=()=>true;window.hgt=m=>Math.round(m/.3048)+' ft';measure.show();const r=[measure.dist(3218.7),measure.dist(100),measure.size(4046.86*20),measure.hgt(100)];delete window.imp;delete window.hgt;return r.join()})==='2.00 mi,328 ft,20.0 acres,328 ft');
+ok('follows the units in Settings',await ev(()=>{S.units='imp';measure.show();const r=[measure.dist(3218.7),measure.dist(100),measure.size(4046.86*20),measure.hgt(100)];S.units='met';return r.join()})==='2.00 mi,328 ft,20.0 acres,328 ft');
 const E=await ev(()=>T.errs);ok('no errors',!E.length,E.join())}catch(e){console.log('ERR',e.stack);await shot('err')}await b.close();srv.close()})();

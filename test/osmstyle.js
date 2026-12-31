@@ -6,7 +6,7 @@ await ev(q=>{close();map.jumpTo({center:q,zoom:12.2})},R.t1[15]);await clk('#lay
 ok('no OpenStreetMap pictures are asked for in the other styles',!R.ctl.osm);ok('the note stays out of the other styles',await ev(()=>vo.hidden));
 await clk('[data-k=theme] [data-v=osm]');await zz(3500);
 ok('picture is drawn',R.ctl.osm>0&&await ev(()=>!!map.getLayer('osm')&&S.theme==='osm'));ok('only what is on screen is asked for',R.ctl.osm<40,R.ctl.osm);
-ok('the base map is not drawn over it',await ev(()=>!map.getStyle().layers.some(l=>l.source==='base')));ok('trails and places are still on top',await drawn('t_track')>0&&await drawn('tname')>0);
+ok('the base map is not drawn over it',await ev(()=>!map.getStyle().layers.some(l=>l.source==='base'&&(l.layout||{}).visibility!=='none')));ok('trails and places are still on top',await drawn('t_track')>0&&await drawn('tname')>0);
 ok('its switches are greyed out, others are not',await ev(()=>{const d=k=>document.querySelector(`[data-k="${k}"]`).disabled;return!vo.hidden&&['vis.roads','vis.place','vis.water','vis.bnd'].every(d)&&!['vis.tname','vis.pins','show.track','contours','sky'].some(d)}));await shot('sheet');
 ok('credit is shown and linked',await ev(()=>{const a=document.querySelector('#attr a'),r=a.getBoundingClientRect();close();return a.textContent==='© OpenStreetMap contributors'&&a.href==='https://www.openstreetmap.org/copyright'&&getComputedStyle(a).pointerEvents==='auto'&&r.width>50&&r.left>=0}));await zz(600);
 ok('credit is not covered',await ev(()=>{const r=document.querySelector('#attr a').getBoundingClientRect();return document.elementFromPoint(r.left+r.width/2,r.top+r.height/2).closest('#attr')!=null}));ok('no hint with signal',await hint()==='',await hint());await shot('map');
