@@ -398,7 +398,7 @@ const update={repo:'',r:null,job:0,st:'',got:0,err:'',msg:'',on:false,busy:false
   install(){if(rec.id)return update.say('Stop and save your recording first.');update.msg='';update.draw();const b=$('#ui');if(b){b.disabled=true;b.textContent='Opening';setTimeout(()=>{b.disabled=false;b.textContent='Install'},4000)}N.appInstall()}}; // one tap, one install prompt
 nat.ap=(j,s,x)=>{if(j&&j!==update.job)return;
   if(s==='p'){update.got=x;const b=$('#ub'),pc=Math.min(100,Math.round(100*x/update.r.size));if(b){b.style.width=pc+'%';$('#ut').textContent=`Downloading: ${pc}%`}}
-  else if(s==='ok'){update.st='ok';update.msg='';put('sys/apk',update.r);if($('#pop').hidden&&(nav.on||rec.id))update.offer();else{$('#pop').hidden=false;update.draw()}} // hidden during a drive: Install is offered once the drive is over
+  else if(s==='ok'){update.st='ok';update.msg='';put('sys/apk',update.r);if($('#pop').hidden&&(nav.on||rec.id))update.offer();else{$('#toast').classList.remove('on');$('#pop').hidden=false;update.draw()}} // hidden during a drive: Install is offered once the drive is over
   else if(s==='err'){update.st='';if(x==='Stopped')update.draw();else update.say(x)}
   else if(s==='allow'){put('sys/upd',{t:0});N.del('sys/later');update.later=null;update.say('Turn on "Allow from this source", then come back here.')} // some phones restart the app on that switch, so the next start offers the install again
   else if(s==='go'){update.msg='';if(!$('#pop').hidden)update.draw()} // allowed, so the install goes on by itself
