@@ -1,0 +1,42 @@
+name: Publish app
+# Run by hand from main. Builds and signs the app, checks it, and publishes it as the latest release, where the app finds its updates.
+# Needs two repository secrets: BUSHLINE_KEYSTORE_BASE64 and BUSHLINE_PASS, see docs/DEVELOPERS.md.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: release
+env:
+  # Public fingerprint of the signing certificate. Updates only install over an app signed with the same one.
+  CERT_SHA256: d767e3612eb1c43c3bece7116ac8c95e79e0a9fb4d663b17baf4326f4be6bd44
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq aapt dalvik-exchange zipalign apksigner
+          [ -f "$ANDROID_HOME/platforms/android-34/android.jar" ] || (set +o pipefail; yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" >/dev/null)
+      - name: Build and sign
+        env:
+          KEYSTORE: ${{ secrets.BUSHLINE_KEYSTORE_BASE64 }}
+          BUSHLINE_PASS: ${{ secrets.BUSHLINE_PASS }}
+        run: |
+          # build.sh makes a new key when there is none, which would break updates, so stop first
+          [ -n "$KEYSTORE" ] && [ -n "$BUSHLINE_PASS" ] || { echo "::error::Add the BUSHLINE_KEYSTORE_BASE64 and BUSHLINE_PASS secrets first"; exit 1; }
+          trap 'rm -f bushline.keystore' EXIT
+          printf %s "$KEYSTORE" | base64 -d > bushline.keystore
+          JAR="$ANDROID_HOME/platforms/android-34/android.jar" BUSHLINE_REPO="$GITHUB_REPOSITORY" sh build.sh
+      - name: Check signature and version
+        run: sh .github/check-apk.sh Bushline.apk "$CERT_SHA256"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(aapt dump badging Bushline.apk | sed -n "s/^package:.* versionName='\([^']*\)'.*/\1/p")
+          # Fails if this version is already published. The file is attached before the release goes public.
+          gh release create "v$V" Bushline.apk -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Bushline $V" --notes-file "docs/releases/v$V.md" --latest
