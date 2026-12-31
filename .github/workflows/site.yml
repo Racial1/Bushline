@@ -1,0 +1,50 @@
+name: Publish website
+# Builds the website from main and puts it on GitHub Pages. Pages has to be turned on once, by hand: Settings > Pages > Source: GitHub Actions.
+# Started by hand the first time. After that it also follows each new app version and each monthly rebuild of the trail regions.
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Publish app', 'Build trail regions']
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency: site
+jobs:
+  ready:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' || (github.event.workflow_run.name == 'Build trail regions' && github.event.workflow_run.conclusion == 'failure'))
+    runs-on: ubuntu-latest
+    outputs:
+      on: ${{ steps.p.outputs.on }}
+    steps:
+      # The automatic runs do nothing until Pages is on and someone has published by hand once. One failed region still leaves a new list of regions, so that counts too.
+      - id: p
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ON=$(gh api "repos/$GITHUB_REPOSITORY" -q .has_pages)
+          if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]; then
+            N=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/site.yml/runs?event=workflow_dispatch&status=success&per_page=1" -q .total_count)
+            [ "$N" -gt 0 ] || ON=false
+          fi
+          echo "on=$ON" >> "$GITHUB_OUTPUT"
+          [ "$ON" = true ] || [ "$GITHUB_EVENT_NAME" != workflow_dispatch ] || { echo "::error::Turn on Pages first: Settings > Pages > Source: GitHub Actions"; exit 1; }
+  publish:
+    needs: ready
+    if: needs.ready.outputs.on == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 web/build.py out/site --repo "$GITHUB_REPOSITORY" --regions "https://github.com/$GITHUB_REPOSITORY/releases/download/trails"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out/site
+      - id: d
+        uses: actions/deploy-pages@v4
