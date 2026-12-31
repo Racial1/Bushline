@@ -14,6 +14,7 @@ No trail data is AI-generated, and none is taken from onX or other trail apps. B
 | US recreation sites | US Forest Service | US government data |
 | US public land, lower 48 states | Bureau of Land Management national map, which also covers other agencies' land | US government data |
 | Background map | OpenFreeMap, © OpenMapTiles, © OpenStreetMap contributors | At most 3,000 tiles and 50 MB per download, 4 at a time. The app enforces this, and modified versions should too. |
+| OpenStreetMap map style | Map pictures from OpenStreetMap's own servers, © OpenStreetMap contributors | [Tile usage policy](https://operations.osmfoundation.org/policies/tiles/). Online viewing only: the app never downloads these in bulk or saves them for offline use, and modified versions must not either. |
 | Terrain | Mapzen terrain tiles on AWS, made from the national sources below | Attribution required |
 | Lidar ground detail | Natural Resources Canada, HRDEM Mosaic | Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada) |
 | Satellite | [EOxCloudless](https://cloudless.eox.at) 2016 by EOX IT Services GmbH, contains modified Copernicus Sentinel data 2016 and 2017 | CC BY 4.0 |
