@@ -56,7 +56,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
       String type=base?"application/x-protobuf":s.equals("dem")?"image/png":"image/jpeg"; byte[] b=db.tile(s,z,x,y);
       if(b==null){ if(!Net.online(this)) return resp(404,"text/plain",new byte[0]);
         return resp(200,type,new Coming((s.equals("lidar")?slow:tiles).submit(new Callable<byte[]>(){ public byte[] call() throws Exception {
-          byte[] n=Net.tile(MainActivity.this,s,z,x,y); db.putTile(s,z,x,y,n,false); if(n.length==0&&!base) throw new IOException("No tile here"); return n; }}))); }
+          byte[] n=Net.tile(MainActivity.this,s,z,x,y); if(!s.equals("qc")) db.putTile(s,z,x,y,n,false); /* Quebec offers its photos for viewing only, so they are not kept */ if(n.length==0&&!base) throw new IOException("No tile here"); return n; }}))); }
       if(b.length==0&&!base) return resp(404,"text/plain",b);
       return resp(200,type,b); }
     if(a.equals("kv")){ InputStream i=db.kv(u.getQueryParameter("k")); return i==null?resp(404,"text/plain",new byte[0]):resp(200,"application/json",Pack.all(i)); }
