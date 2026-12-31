@@ -1,0 +1,41 @@
+/* The website's own look: what a phone needs and a browser doesn't is hidden, wide screens get a side panel, and paper gets its pages. */
+.site #sos,.site #gn,.site #tf,.site #tb,.site #rs.btn,.site #au,.site .o:has([data-k=upd]),.site .o:has([data-k=dir]),.site label.t:has([data-k=voice],[data-k=rr],[data-k=buzz],[data-k=awake]){display:none}
+.site #tabs>[hidden]{display:none!important}
+html.site:not(.touch) #ad{display:none}#app{display:none}#hint[data-load]{cursor:pointer;background:var(--acc);color:#16231c;font-weight:600}
+.site #sb,.site #pb{user-select:text;-webkit-user-select:text}.site button{cursor:pointer}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+label.t select{min-height:42px;max-width:58%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:4px 10px}label.t select option{background:var(--bg)}
+@media(max-width:899px){.touch #zin,.touch #zout{display:none}}
+#paper{display:none}
+.site #attr a{color:inherit;pointer-events:auto}
+
+@media(hover:hover){.site .btn:hover:not(:disabled),.site .li:hover,.site #side button:hover,.site #q:hover{filter:brightness(1.18)}.site #tabs button:hover,#app:hover{color:var(--fg)}}
+
+@media(min-width:900px){
+  .site #map{inset:0}
+  .site #tabs{top:0;right:auto;width:84px;height:auto;grid-template-columns:1fr;grid-auto-rows:72px;align-content:start;padding-top:8px;border-top:0;border-right:1px solid var(--line)}
+  .site #tabs:before{display:none}.site #tabs button.on{background:var(--bg2)}
+  #app{display:grid;place-items:center;align-content:center;gap:2px;position:absolute;bottom:10px;left:0;right:0;height:72px;font-size:12.5px;color:var(--dim);text-decoration:none;text-align:center}
+  .site header{left:96px;right:auto;width:380px}
+  .site #sheet,.site #sheet.find,.site #sheet.route,.site #sheet.measure,.site #sheet.mark,.site #sheet.detail{left:96px;right:auto;top:70px;bottom:auto;width:380px;height:auto;max-height:calc(100vh - 100px);border-radius:14px;box-shadow:0 2px 14px #0008}
+  .site #sheet:after,.site #sheet:before,.site #grab{display:none}
+  .site #side,.site.left #side{left:auto;right:10px;top:10px}.site .o:has([data-k=dir]),.site label.t:has([data-k=left]){display:none}
+  .site #cross{left:calc(50% + 42px)}.site.panel #cross{left:calc(50% + 238px)}
+  .site #attr{left:96px;bottom:6px;right:10px}.site.panel #attr{left:488px}.site #hint{bottom:30px;left:calc(50% + 42px)}.site.panel #hint{left:calc(50% + 238px)}
+  .site #hud,.site.left #hud{left:auto;right:10px;bottom:30px}.site #toast{top:20px;left:calc(50% + 238px);max-width:44vw}
+  .site #safe,.site.left #safe{left:96px;right:auto;width:380px;bottom:30px}
+}
+
+/* ---- paper ---- */
+@media print{
+  html,body{height:auto!important;overflow:visible!important;background:#fff!important}
+  body>*:not(#paper){display:none!important}#paper{display:block;color:#111;font:9pt/1.35 system-ui,sans-serif}
+  #paper *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pg{box-sizing:border-box;overflow:hidden;break-after:page}.pg:last-child{break-after:auto}.pg.more{overflow:visible;page:list}
+  #paper header{position:static;display:flex;justify-content:space-between;align-items:baseline;height:11mm;width:auto}#paper header b{font-size:15pt}
+  .mp{position:relative;outline:.3mm solid #111}.mp img,.mp svg{position:absolute;inset:0;width:100%;height:100%;stroke:none}
+  #paper svg text{font:11px system-ui,sans-serif;fill:#111;stroke:none}#paper .mp svg text{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}#paper .mp svg .wp{font-weight:600;font-size:12px}#paper .mp svg .via{text-anchor:middle;font-weight:700;stroke:none}
+  .g path{stroke:#1a1a1a;stroke-width:.7;stroke-opacity:.45;fill:none}
+  #paper footer .n{display:block;font-size:7pt;line-height:1.25}#paper footer{height:25mm;padding-top:2mm;font-size:7.5pt}#paper footer .l{display:flex;align-items:center;gap:5mm;height:7mm}#paper footer .l svg{width:auto;flex:none;stroke:none}#paper footer .l svg text{font-size:2.8px}
+  #paper .k{display:flex;flex-wrap:wrap;gap:0 4mm}#paper .k i{display:inline-block;width:6mm;height:1.2mm;margin-right:1.2mm;vertical-align:middle}#paper footer p{margin:.6mm 0 0;font-size:5.8pt;line-height:1.25;color:#333}
+  #paper h2{font-size:11pt;margin:5mm 0 1mm}#paper td,#paper th{padding:1mm 2mm 1mm 0;border-bottom:.2mm solid #bbb;text-align:left;font-size:9pt;color:#111;width:auto}#paper tr{break-inside:avoid}#paper .hill{width:100%;height:28mm;stroke:none}
+}
