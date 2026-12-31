@@ -28,6 +28,8 @@
 
 **How is it kept up to date?** Region files are set to rebuild monthly, and **Offline > Trail regions > Update** fetches the new copy. Regions over three months old are flagged. A new copy date does not mean the trail was rechecked.
 
+**How exact is the measuring tool?** It is under **Route > Measure distance or area**, or **Measure from here** after holding a finger on the map. Lines are straight and measured flat. Climb comes from terrain data with one height about every 20 to 35 m on the ground, and steepness is averaged over 100 m or more, so ledges and washouts don't show. Without saved hills for the whole line, it gives the distance and says the climb isn't available.
+
 ## Fixing a trail
 
 **How is a mistake corrected?** Tapping the trail, then **Something wrong here?**, shows who the data came from. OpenStreetMap trails can be edited by anyone with a free account, from first-hand knowledge and never by copying another map. Government data can only be changed by the agency that owns it, so the app shares the details to send there.
