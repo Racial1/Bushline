@@ -17,6 +17,8 @@ No trail data is AI-generated, and none is taken from onX or other trail apps. B
 | Terrain | Mapzen terrain tiles on AWS, made from the national sources below | Attribution required |
 | Lidar ground detail | Natural Resources Canada, HRDEM Mosaic | Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada) |
 | Satellite | [EOxCloudless](https://cloudless.eox.at) 2016 by EOX IT Services GmbH, contains modified Copernicus Sentinel data 2016 and 2017 | CC BY 4.0 |
+| Ontario aerial photos | [Ontario Imagery Web Map Service](https://geohub.lio.gov.on.ca/maps/lio::ontario-imagery-web-map-service-oiwms/about), Ontario Ministry of Natural Resources, © King's Printer for Ontario | Used with permission. Listed under the [Open Government Licence – Ontario](https://www.ontario.ca/page/open-government-licence-ontario). At most 3,000 tiles per download. |
+| US aerial photos, lower 48 states | USDA, USGS The National Map: Orthoimagery | US government data. Alaska is left out because its images are licensed. |
 | Weather | Open-Meteo.com | CC BY 4.0. The free service is for non-commercial use. |
 | MapLibre GL JS, maplibre-contour | Their authors | BSD 3-Clause, texts in `assets/www/` |
 

@@ -22,7 +22,7 @@
 
 **Does anything come from onX or other trail apps?** No. The sources used publish their data for reuse.
 
-**Are PAD-US, USGS or NOAA used?** PAD-US is not. USGS elevation and NOAA sea floor data are included in the terrain tiles, but nothing else from either is used. US public land shading comes from the Bureau of Land Management's national map, which also covers other agencies' land.
+**Are PAD-US, USGS or NOAA used?** PAD-US is not. USGS elevation and NOAA sea floor data are included in the terrain tiles. The US aerial photos come from USGS. US public land shading comes from the Bureau of Land Management's national map, which also covers other agencies' land.
 
 **How is it kept up to date?** Region files are set to rebuild monthly, and **Offline > Trail regions > Update** fetches the new copy. Regions over three months old are flagged. A new copy date does not mean the trail was rechecked.
 
@@ -37,6 +37,8 @@
 **What leaves the phone?** There are no accounts, ads or tracking. Tracks, waypoints and reports stay on the phone unless exported, shared or copied by Android's own backup. The map, trail and weather servers see the areas requested.
 
 **Will it stay free?** The released code is GPL-3.0, which cannot be taken back, so anyone may copy it and carry on. Open-Meteo's free weather service is for non-commercial use, so a paid version would need another source.
+
+**Why is satellite sharp in some places and blurry in others?** Ontario and the lower 48 US states have government aerial photos, which take over when zoomed in. Ontario's far north and every other region only have satellite images with 10 m detail.
 
 **What does it depend on?** Free outside services: GitHub, OpenFreeMap, Overpass, terrain tiles on AWS, EOX, Natural Resources Canada, Open-Meteo, and Ontario and US government servers. Any of them could change or stop. Maps already saved on the phone would keep working.
 

@@ -151,5 +151,8 @@ function sosNumber(net,p){let c=/^[a-z]{2}$/i.test(net)?net.toLowerCase():'';con
   if(!c&&s)c=s[1].toLowerCase();return String(SOS[c]||112)}
 /* Crown and public land shading comes from Ontario and US servers only. */
 const landHere=b=>(b[2]>-95.2&&b[0]<-74.3&&b[3]>41.6&&b[1]<56.9)||(b[2]>-125&&b[0]<-66.8&&b[3]>24&&b[1]<49.6);
-G.Core={sosNumber,landHere,hav,bearing,length,cellsFor,cellBox,tilesFor,countTiles,can,kind,grade,tagAccess,overpassQL,parseOverpass,mergeCells,lineCoords,clipPolys,buildGraph,route,join,turns,label,along,cumul,climb,gpx,parseCoord,Q};
+/* Where the government aerial photos are: a box, and the zooms worth using. Below z0 the Sentinel-2 images are just as sharp. Alaska is left out because its images are licensed. */
+const PHOTOS={on:{b:[-95.2,41.6,-74.3,56.9],z0:13,z1:19},us:{b:[-125,24,-66.8,49.6],z0:13,z1:16}};
+const photoHere=(s,b)=>{const p=PHOTOS[s].b;return b[2]>p[0]&&b[0]<p[2]&&b[3]>p[1]&&b[1]<p[3]};
+G.Core={sosNumber,landHere,PHOTOS,photoHere,hav,bearing,length,cellsFor,cellBox,tilesFor,countTiles,can,kind,grade,tagAccess,overpassQL,parseOverpass,mergeCells,lineCoords,clipPolys,buildGraph,route,join,turns,label,along,cumul,climb,gpx,parseCoord,Q};
 if(typeof module!=='undefined')module.exports=G.Core})(typeof window!=='undefined'?window:globalThis);
