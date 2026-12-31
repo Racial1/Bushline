@@ -37,7 +37,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     return new WebResourceResponse(mime,mime.startsWith("text")||mime.contains("json")||mime.contains("javascript")?"utf-8":null,code,code==200?"OK":"Unavailable",h,in); }
   static WebResourceResponse resp(int code,String mime,byte[] b){ return resp(code,mime,new ByteArrayInputStream(b)); }
 
-  static final ExecutorService tiles=Executors.newFixedThreadPool(6), slow=Executors.newFixedThreadPool(2);
+  static final ExecutorService tiles=Executors.newFixedThreadPool(6), slow=Executors.newFixedThreadPool(2), sharp=Executors.newFixedThreadPool(4);
   /** A tile still on its way from the internet. The page's requests share a few threads, so waiting inside serve() would also hold up trails and maps that are already on the phone. */
   static class Coming extends InputStream { final Future<byte[]> f; InputStream i;
     Coming(Future<byte[]> f){ this.f=f; }
@@ -56,7 +56,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
       if(s.equals("osm")) return resp(200,"image/png",new Coming(tiles.submit(new Callable<byte[]>(){ public byte[] call() throws Exception { return Net.osm(MainActivity.this,z,x,y); }}))); // kept out of the map database, so it can't be saved for offline
       String type=base?"application/x-protobuf":s.equals("dem")?"image/png":"image/jpeg"; byte[] b=db.tile(s,z,x,y);
       if(b==null){ if(!Net.online(this)) return resp(404,"text/plain",new byte[0]);
-        return resp(200,type,new Coming((s.equals("lidar")?slow:tiles).submit(new Callable<byte[]>(){ public byte[] call() throws Exception {
+        return resp(200,type,new Coming((s.equals("lidar")?slow:s.startsWith("h")?sharp:tiles).submit(new Callable<byte[]>(){ public byte[] call() throws Exception {
           byte[] n=Net.tile(MainActivity.this,s,z,x,y); db.putTile(s,z,x,y,n,false); if(n.length==0&&!base) throw new IOException("No tile here"); return n; }}))); }
       if(b.length==0&&!base) return resp(404,"text/plain",b);
       return resp(200,type,b); }

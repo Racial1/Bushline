@@ -1,0 +1,23 @@
+const A=require('../assets/www/avy.js'),S=require('../assets/www/steep.js'),assert=require('assert'),T=Date.UTC(2027,0,2,12),H=36e5,F=require('./avy.fix.js')(T),t=(n,f)=>{try{f();console.log('PASS',n)}catch(e){console.log('FAIL',n,e.message.split('\n').slice(0,6).join(' '));process.exitCode=1}},eq=assert.deepStrictEqual;
+const ca=A.read.ca([F.areas,F.products]),us=A.read.us([F.us],T),no=A.read.no([F.no],T,[F.noGeo]),ch=A.read.ch([F.ch]),eu=A.read.eu([F.eu],T,[F.euGeo]),at=(z,h=0)=>{const n=A.now(z,T+h*H);return[n.st,n.v]};
+t('Canada: the worst part of today counts',()=>eq(at(ca[0]),['lv',4]));
+t('Canada: the colour goes when the forecast runs out',()=>{eq(at(ca[0],19.1),['old',0]);eq(at(ca[1]),['old',0])});
+t('Canada: the evening before, the first day counts',()=>eq(at(ca[0],-13),['lv',4]));
+t('Canada: tomorrow uses its own day',()=>eq(at(ca[0],13),['lv',2]));
+t('Canada: an early season notice stays a notice',()=>{eq(at(ca[2]),['info',0]);eq(A.now(ca[2],T).l[0].w,'Early Season')});
+t('Canada: a dated rating past its last day is old even inside the long validity',()=>eq(at({...ca[0],to:T+900*H},72),['old',0]));
+t('Canada: words come through as plain text',()=>{eq(ca[0].tx.hi,'Wind slabs near ridges & rolls.\nT.hacked=1');eq(ca[0].tx.prob[0],{n:'Wind Slab',at:'Alpine, Treeline',as:'N, NE, E',ch:'Likely to possible',sz:'1 to 2.5',tx:'Up to 40 cm deep.'})});
+t('US: rating, no rating, off season and run out',()=>{eq(us.map(z=>at(z)),[['lv',5],['info',0],['none',0],['old',0]]);eq(us[0].warn,true);eq(us[0].url,'https://example.org/f')});
+t('US: times are UTC',()=>eq(us[0].to,T+20*H));t('US: a zone with no end time still goes out of date',()=>eq(at(us[1],25),['old',0]));
+t('Norway: one rating a day, and quiet regions have none',()=>{eq(at(no[0]),['lv',2]);eq(at(no[0],24),['lv',3]);eq(at(no[0],60),['old',0]);eq(at(no[1]),['none',0]);eq(no[0].g[0][0][0],[20,69.5])});
+t('Switzerland: level with its plus, and regions with nothing',()=>{eq(at(ch[0]),['lv',3]);eq(ch[0].r[0].s,'+');eq(at(ch[1]),['none',0]);eq(ch[1].n,'Jura')});
+t('Alps: only the provinces that allow it, highest rating counts, named the European way',()=>{eq(eu.map(z=>z.id),['AT-07-19']);eq(at(eu[0]),['lv',5]);eq(A.name(5,1),'Very high');eq(A.name(5),'Extreme');eq(eu[0].r[0].p,[['Below',{m:2400}]]);eq(eu[0].tx.prob[0].at,[['Above','the treeline']]);eq(eu[0].tx.prob[0].as,'all directions')});
+t('links are https or nothing',()=>{eq(A.link('javascript:alert(1)'),'');eq(A.link('http://a.org/x '),'https://a.org/x')});
+t('a place is found in its zone',()=>{assert(A.inside(ca[0].g,[-78.1,45.05]));assert(!A.inside(ca[0].g,[-78.3,45.05]))});
+/* steepness */
+const pic=(f,n)=>{const d=new Uint8ClampedArray(n*n*4);for(let j=0;j<n;j++)for(let i=0;i<n;i++){const h=f(i,j),k=(j*n+i)*4;if(h==null)continue;const v=Math.round((h+32768)*256);d[k]=v>>16;d[k+1]=v>>8&255;d[k+2]=v&255}return d},near=(a,b,e)=>assert(Math.abs(a-b)<e,a+' is not '+b);
+t('a 45 degree slope reads 45, up to the tile edge',()=>{const g=S.grad(pic((i,j)=>i*10,258),258,1,10,true);for(const k of[0,255,65280,65535])near(S.deg(g.p[k],g.q[k]),45,.01)});
+t('slopes face downhill',()=>{const F2=(a,b)=>{const g=S.grad(pic((i,j)=>2000+i*a+j*b,258),258,1,10,true);return S.FACE[S.face(g.p[300],g.q[300])][0]};eq([F2(0,5),F2(-5,5),F2(-5,0),F2(-5,-5),F2(0,-5),F2(5,-5),F2(5,0),F2(5,5)],S.FACE.map(f=>f[0]))});
+t('unknown heights give no slope, not a cliff or flat ground',()=>{const g=S.grad(pic((i,j)=>i<100?null:300,258),258,1,10,true);assert(isNaN(g.p[50])&&isNaN(g.p[99])&&g.p[120]===0);eq(S.face(NaN,NaN),-1);const o=new Uint8ClampedArray(262144);S.paint({p:new Float32Array(65536).fill(NaN),q:new Float32Array(65536)},'deg',o);assert(!o.some(Boolean));eq(S.grad(pic(()=>null,258),258,1,10,true),null)});
+t('a coarse tile enlarged keeps its slope and lines up',()=>{const s=S.grad(pic((i,j)=>i*i/20,256),256,0,10),z=S.zoomed(s,3,5,2);near(z.p[128*256+128],s.p[2*32*256+5*32+16],.02);for(let i=1;i<256;i++)assert(z.p[i]>=z.p[i-1])});
+t('sources are only asked where they can have data',()=>{assert(S.covers('hca',[-79,45,-78.9,45.1]));assert(!S.covers('hca',[-109.6,38.5,-109.5,38.6]));assert(S.covers('hus',[-109.6,38.5,-109.5,38.6]));assert(!S.covers('hus',[7,46,7.1,46.1]))});

@@ -17,6 +17,8 @@ No trail data is AI-generated, and none is taken from onX or other trail apps. B
 | OpenStreetMap map style | Map pictures from OpenStreetMap's own servers, © OpenStreetMap contributors | [Tile usage policy](https://operations.osmfoundation.org/policies/tiles/). Online viewing only: the app never downloads these in bulk or saves them for offline use, and modified versions must not either. |
 | Terrain | Mapzen terrain tiles on AWS, made from the national sources below | Attribution required |
 | Lidar ground detail | Natural Resources Canada, HRDEM Mosaic | Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada) |
+| Sharp steepness, Canada | Natural Resources Canada, HRDEM Mosaic, 1 m lidar heights | Open Government Licence – Canada, as above. Steepness and direction are worked out on the phone. |
+| Sharp steepness, US | USGS 3D Elevation Program (3DEP) | Public domain |
 | Satellite | [EOxCloudless](https://cloudless.eox.at) 2016 by EOX IT Services GmbH, contains modified Copernicus Sentinel data 2016 and 2017 | CC BY 4.0 |
 | Ontario aerial photos | [Ontario Imagery Web Map Service](https://geohub.lio.gov.on.ca/maps/lio::ontario-imagery-web-map-service-oiwms/about), Ontario Ministry of Natural Resources, © King's Printer for Ontario | Used with permission. Listed under the [Open Government Licence – Ontario](https://www.ontario.ca/page/open-government-licence-ontario). At most 3,000 tiles per download. |
 | Quebec aerial photos | Inventaire écoforestier, Ministère des Ressources naturelles et des Forêts, Gouvernement du Québec, [Imagerie orthorectifiée du Québec](https://www.donneesquebec.ca/recherche/dataset/imagerie-orthorectifiee-du-quebec) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Saved offline with permission. Cropped to the province. At most 3,000 tiles per download. |
@@ -27,6 +29,11 @@ No trail data is AI-generated, and none is taken from onX or other trail apps. B
 | Parks list (`assets/www/parks.json`) | Made by `packer/parks.py` from [Wikidata](https://www.wikidata.org). State and province outlines used to sort it: Natural Earth. | CC0 and public domain. Copied December 2026. |
 | Online search | © OpenStreetMap contributors, live from [Nominatim](https://nominatim.org) on OpenStreetMap's own server | ODbL 1.0 and the [usage policy](https://operations.osmfoundation.org/policies/nominatim/): when the person taps the button, or presses Search and nothing on the phone fits. Never while typing, at most one request a second from each phone, answers kept on the phone, and no requests for at least 10 minutes after a refusal. Setting `on` to `false` in `docs/search.json` turns it off in every installed app within a day. Modified versions should follow the same rules. |
 | Weather | Open-Meteo.com | CC BY 4.0. The free service is for non-commercial use. |
+| Avalanche forecasts, Canada | [Avalanche Canada](https://avalanche.ca), with Parks Canada, Kananaskis Country and Avalanche Québec | Shown with credit and a link to the full forecast. The site's terms ask for written consent to copy. |
+| Avalanche forecasts, US | [avalanche.org](https://avalanche.org) and the avalanche center named on each zone | Open to other apps if ratings are shown as published and removed when they run out |
+| Avalanche forecasts, Norway | [Varsom](https://www.varsom.no/en/), NVE | Norwegian Licence for Open Government Data |
+| Avalanche bulletin, Switzerland | [WSL Institute for Snow and Avalanche Research SLF](https://www.slf.ch) | CC BY 4.0 |
+| Avalanche bulletins, Tyrol, South Tyrol, Trentino and Carinthia | [avalanche.report](https://avalanche.report) and the regional avalanche warning services | CC BY 4.0, shortened. Outlines CC0 |
 | MapLibre GL JS, maplibre-contour | Their authors | BSD 3-Clause, texts in `assets/www/` |
 
 ## Terrain credits

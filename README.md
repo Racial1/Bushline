@@ -12,7 +12,8 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 - 4x4, ATV, dirt bike, hiking, cycling and snowmobile trails
 - Trails near me, filtered by vehicle, type, difficulty and distance
 - Campsites, fuel, water, viewpoints and other stops
-- Offline topo, satellite, 3D terrain, steepness and light pollution shading
+- Offline topo, satellite, 3D terrain, steepness, slope direction and light pollution shading
+- Official avalanche forecasts for Canada, the US, Norway, Switzerland and parts of the Alps
 - The standard OpenStreetMap look as an extra map style, online only
 - Snap-to-trail routes, spoken directions and Backtrack
 - Measure distance, area, climb and the steepest part of a line, with no signal

@@ -2,7 +2,8 @@
 
 ## Layout
 - `src/`: Android side (storage, downloads, GPS, background recording)
-- `assets/www/`: the app. `core.js` handles routing, access rules and GPX, `rules.js` who may use a trail on which day and the road network built from that, `near.js` the distance slider and the Near me list, `access.js` how that is shown and new routes after a missed turn, `style.js` the map look, `app.js` the screens, `measure.js` the measuring tool.
+- `assets/www/`: the app. `core.js` handles routing, access rules and GPX, `rules.js` who may use a trail on which day and the road network built from that, `near.js` the distance slider and the Near me list, `access.js` how that is shown and new routes after a missed turn, `style.js` the map look, `app.js` the screens, `measure.js` the measuring tool, `steep.js` steepness and slope direction, `avy.js` avalanche forecasts. To drop or add a forecast service, change its line in `SRC` in `avy.js` and its host in `Net.java`.
+- `src/app/bushline/Dem.java`: reads sharp heights out of the lidar files of Natural Resources Canada and from the USGS service. `NET=1 node test/dem.js` tries it on the real ones.
 - `packer/`: turns OpenStreetMap and government data into one `.blp` file per region. `regions.py` lists the regions, `gov.py` the government sources.
 - `packer/sky.py`: makes the light pollution layer, `assets/www/sky.bin`. It only needs running again to use newer satellite images.
 - `packer/towns.py`: makes the built-in towns list, `assets/www/towns.json`.
