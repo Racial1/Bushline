@@ -5,7 +5,7 @@ import android.content.*; import android.net.*; import java.io.*; import java.ne
 final class Net {
   static final String UA="Bushline/1.0 (personal offline trail map; Android)";
   private static final java.util.List<String> HOSTS=java.util.Arrays.asList("tiles.openfreemap.org","s3.amazonaws.com","tiles.maps.eox.at",
-    "overpass-api.de","overpass.private.coffee","ws.lioservices.lrc.gov.on.ca","basemap.nationalmap.gov","servicesmatriciels.mern.gouv.qc.ca","apps.fs.usda.gov","gis.blm.gov","api.open-meteo.com","api.github.com","datacube.services.geo.ca","github.com","objects.githubusercontent.com","release-assets.githubusercontent.com");
+    "overpass-api.de","overpass.private.coffee","ws.lioservices.lrc.gov.on.ca","basemap.nationalmap.gov","servicesmatriciels.mern.gouv.qc.ca","apps.fs.usda.gov","gis.blm.gov","api.open-meteo.com","api.github.com","raw.githubusercontent.com","nominatim.openstreetmap.org","datacube.services.geo.ca","github.com","objects.githubusercontent.com","release-assets.githubusercontent.com");
   private static String base; private static long baseAt;
   static class Http extends IOException { final int code; Http(int c,String m){ super(m); code=c; } }
 
@@ -19,7 +19,7 @@ final class Net {
     if(!"https".equals(url.getProtocol())||!HOSTS.contains(url.getHost())) throw new Http(403,"Host not allowed");
     HttpURLConnection c=(HttpURLConnection)url.openConnection();
     try{
-      c.setInstanceFollowRedirects(false); c.setConnectTimeout(12000); c.setReadTimeout(timeout);
+      c.setUseCaches(false); c.setInstanceFollowRedirects(false); c.setConnectTimeout(12000); c.setReadTimeout(timeout);
       c.setRequestProperty("User-Agent",UA); c.setRequestProperty("Accept-Encoding","gzip");
       int s=c.getResponseCode();
       if(s>=301&&s<=308&&s!=304&&hops>0&&c.getHeaderField("Location")!=null) return get(new URL(url,c.getHeaderField("Location")).toString(),timeout,max,hops-1); // the new address is checked against the list too
@@ -36,7 +36,7 @@ final class Net {
   static void file(String url,File part,long size,String sha,Tick t) throws Exception { IOException last=null;
     for(int n=0;n<6&&part.length()<size;n++) try{ if(n>0) Thread.sleep(2000L*n); String u=url; HttpURLConnection c=null;
       for(int hop=0;hop<5;hop++){ URL a=new URL(u); if(!"https".equals(a.getProtocol())||!HOSTS.contains(a.getHost())) throw new Http(403,"Host not allowed");
-        c=(HttpURLConnection)a.openConnection(); c.setInstanceFollowRedirects(false); c.setConnectTimeout(15000); c.setReadTimeout(30000); c.setRequestProperty("User-Agent",UA); if(part.length()>0) c.setRequestProperty("Range","bytes="+part.length()+"-");
+        c=(HttpURLConnection)a.openConnection(); c.setUseCaches(false); c.setInstanceFollowRedirects(false); c.setConnectTimeout(15000); c.setReadTimeout(30000); c.setRequestProperty("User-Agent",UA); if(part.length()>0) c.setRequestProperty("Range","bytes="+part.length()+"-");
         int s=c.getResponseCode(); if(s>=301&&s<=308&&s!=304&&c.getHeaderField("Location")!=null){ u=new URL(a,c.getHeaderField("Location")).toString(); c.disconnect(); c=null; continue; } break; }
       if(c==null) throw new IOException("Too many redirects");
       try{ int s=c.getResponseCode(); if(s==404) throw new Http(404,"That file isn't there any more. Reopen Trail regions and try again."); if(s==416){ part.delete(); throw new IOException("Starting over"); } if(s!=200&&s!=206) throw new IOException("Server said "+s);
@@ -54,6 +54,26 @@ final class Net {
       base=t; baseAt=now; p.edit().putString("base",t).apply(); return t;
     }catch(Exception e){ String t=p.getString("base",null); if(t!=null){ base=t; baseAt=now-5*3600000L; return t; } throw new IOException("Map server not reachable"); }
   }
+  /** OpenStreetMap's own map pictures, under https://operations.osmfoundation.org/policies/tiles/ : only what is on screen, never for offline saving, with the app named in each request.
+      Android's HTTP cache keeps them for as long as the server says and then asks only whether they changed. It is used for nothing else. */
+  static byte[] osm(Context c,int z,int x,int y) throws IOException { String u="https://tile.openstreetmap.org/"+z+"/"+x+"/"+y+".png";
+    if(!online(c)) return osm(c,u,true);
+    try{ return osm(c,u,false); }catch(IOException e){ try{ return osm(c,u,true); }catch(IOException none){ throw e; } } }
+  private static byte[] osm(Context c,String u,boolean kept) throws IOException {
+    synchronized(Net.class){ if(android.net.http.HttpResponseCache.getInstalled()==null) android.net.http.HttpResponseCache.install(new File(c.getCacheDir(),"osm"),100<<20); }
+    HttpURLConnection h=(HttpURLConnection)new URL(u).openConnection();
+    try{ h.setInstanceFollowRedirects(false); h.setConnectTimeout(12000); h.setReadTimeout(20000); h.setRequestProperty("User-Agent",name(c));
+      if(kept) h.setRequestProperty("Cache-Control","only-if-cached, max-stale=2419200"); // looks at the phone's own copy and sends nothing
+      int s=h.getResponseCode(); if(s!=200) throw new Http(s,"HTTP "+s);
+      InputStream i=h.getInputStream(); ByteArrayOutputStream o=new ByteArrayOutputStream(); byte[] b=new byte[16384]; int n; while((n=i.read(b))>0){ o.write(b,0,n); if(o.size()>4<<20) throw new Http(413,"Response too large"); }
+      i.close(); return o.toByteArray(); // reading to the end is what puts it in the cache
+    } finally { h.disconnect(); } }
+  private static String name;
+  /** App name, version and project page, so that OpenStreetMap can tell who is asking. */
+  private static synchronized String name(Context c){ if(name!=null) return name; String v="?",r="";
+    try{ v=c.getPackageManager().getPackageInfo(c.getPackageName(),0).versionName; }catch(Exception e){}
+    try{ InputStream i=c.getAssets().open("www/repo.txt"); try{ r=new BufferedReader(new InputStreamReader(i,"UTF-8")).readLine().trim(); }finally{ i.close(); } }catch(Exception e){}
+    return name="Bushline/"+v+(r.matches("[\\w.-]+/[\\w.-]+")?" (+https://github.com/"+r+")":" (Android)"); }
   static byte[] tile(Context c,String s,int z,int x,int y) throws IOException {
     String t; if(s.equals("base")) t=base(c);
     else if(s.equals("dem")) t="https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";

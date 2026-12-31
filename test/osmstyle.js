@@ -1,0 +1,22 @@
+/* The online OpenStreetMap style: what is drawn, its credit, no signal, and staying out of offline saving. */
+const R=require('./rig'),zz=ms=>new Promise(r=>setTimeout(r,ms)),ok=(n,v,x='')=>console.log(v?'PASS':'FAIL',n,v?'':x);
+(async()=>{R.ctl.inst=['testland'];const{b,p,srv}=await R.start(),ev=(f,...a)=>p.evaluate(f,...a),clk=s=>p.$eval(s,e=>e.click()),shot=n=>p.screenshot({path:`${__dirname}/tmp/o_${n}.png`});try{await zz(3500);
+const drawn=(...l)=>ev(l=>map.queryRenderedFeatures({layers:l.filter(i=>map.getLayer(i))}).length,l),net=on=>{R.ctl.online=on;return ev(on=>{T.online=on},on)},hint=()=>ev(()=>document.querySelector('#hint').hidden?'':document.querySelector('#hint').textContent);
+await ev(q=>{close();map.jumpTo({center:q,zoom:12.2})},R.t1[15]);await clk('#layersB');await zz(400);
+ok('no OpenStreetMap pictures are asked for in the other styles',!R.ctl.osm);ok('the note stays out of the other styles',await ev(()=>vo.hidden));
+await clk('[data-k=theme] [data-v=osm]');await zz(3500);
+ok('picture is drawn',R.ctl.osm>0&&await ev(()=>!!map.getLayer('osm')&&S.theme==='osm'));ok('only what is on screen is asked for',R.ctl.osm<40,R.ctl.osm);
+ok('the base map is not drawn over it',await ev(()=>!map.getStyle().layers.some(l=>l.source==='base'&&(l.layout||{}).visibility!=='none')));ok('trails and places are still on top',await drawn('t_track')>0&&await drawn('tname')>0);
+ok('its switches are greyed out, others are not',await ev(()=>{const d=k=>document.querySelector(`[data-k="${k}"]`).disabled;return!vo.hidden&&['vis.roads','vis.place','vis.water','vis.bnd'].every(d)&&!['vis.tname','vis.pins','show.track','contours','sky'].some(d)}));await shot('sheet');
+ok('credit is shown and linked',await ev(()=>{const a=document.querySelector('#attr a'),r=a.getBoundingClientRect();close();return a.textContent==='© OpenStreetMap contributors'&&a.href==='https://www.openstreetmap.org/copyright'&&getComputedStyle(a).pointerEvents==='auto'&&r.width>50&&r.left>=0}));await zz(600);
+ok('credit is not covered',await ev(()=>{const r=document.querySelector('#attr a').getBoundingClientRect();return document.elementFromPoint(r.left+r.width/2,r.top+r.height/2).closest('#attr')!=null}));ok('no hint with signal',await hint()==='',await hint());await shot('map');
+await ev(()=>{S.sky=S.slope=S.contours=true;restyle()});await zz(3000);ok('light pollution, steepness and contours go on top',await ev(()=>{const l=map.getStyle().layers.map(x=>x.id),i=l.indexOf('osm');return['sky','slope','cont','t_track'].every(k=>l.indexOf(k)>i)})&&await drawn('cont')>0);await shot('overlays');
+await ev(()=>{S.sky=S.slope=false;restyle()});await zz(2000);await ev(()=>view3d(true));await zz(4000);ok('3D works',await ev(()=>!!map.getTerrain()&&map.getPitch()>20)&&await drawn('t_track')>0);await shot('3d');await ev(()=>view3d(false));await zz(1500);
+await clk('#tabs [data-s=offline]');await zz(700);ok('offline says it can\'t be saved',await ev(()=>/can't be saved/.test(sb.textContent)&&!('osm'in RES)));await ev(()=>close());await zz(400);
+await net(false);await ev(()=>map.jumpTo({center:[-77.2,45.6],zoom:12}));await zz(1500);ok('no signal is said plainly',/^No signal\..*Topo/.test(await hint()),await hint());await shot('nosignal');
+const n=R.ctl.osm;await net(true);await zz(7500);ok('picture comes back with the signal',R.ctl.osm>n&&await hint()==='',await hint());
+await net(false);await ev(()=>map.jumpTo({center:[-76.6,45.9],zoom:12}));await zz(1500);await clk('#hint');await zz(2500);ok('one tap goes back to Topo',await ev(()=>S.theme==='topo'&&!!map.getLayer('water')&&!/OpenStreetMap style/.test(document.querySelector('#hint').textContent))&&await ev(()=>/OpenFreeMap/.test(document.querySelector('#attr').textContent)));
+await clk('#layersB');await zz(400);ok('switches work again in Topo',await ev(()=>vo.hidden&&!document.querySelector('[data-k="vis.roads"]').disabled));
+await clk('[data-k=theme] [data-v=osm]');await zz(300);ok('choosing it with no signal warns',await ev(()=>/No signal/.test(document.querySelector('#toast').textContent)));
+await net(true);await zz(1500);await p.reload();await zz(3500);ok('the style is remembered',await ev(()=>S.theme==='osm'&&!!map.getLayer('osm')&&/Report a map issue/.test(document.querySelector('#attr').textContent)));
+const e=await ev(()=>T.errs);ok('no errors',!e.length,e.join())}catch(e){console.log('ERR',e.stack);await shot('err')}await b.close();srv.close()})();

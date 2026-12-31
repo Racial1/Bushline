@@ -9,6 +9,14 @@ const cellBox=id=>{const[x,y]=id.split('_').map(Number);return[x/CELL,y/CELL,(x+
 const tx=(lon,z)=>Math.floor((lon+180)/360*2**z),ty=(lat,z)=>Math.floor((1-Math.asinh(Math.tan(lat*rad))/Math.PI)/2*2**z);
 const tilesFor=(b,z0,z1)=>{const o=[];for(let z=z0;z<=z1;z++)for(let x=tx(b[0],z);x<=tx(b[2],z);x++)for(let y=ty(b[3],z);y<=ty(b[1],z);y++)o.push(z+'/'+x+'/'+y);return o};
 const countTiles=(b,z0,z1)=>{let n=0;for(let z=z0;z<=z1;z++)n+=(tx(b[2],z)-tx(b[0],z)+1)*(ty(b[1],z)-ty(b[3],z)+1);return n};
+/* Boxes that follow a line and reach m metres to each side and past both ends. Together they cover the ground beside the line without the empty corners of one big box. */
+const boxesAlong=(c,m)=>{const o=[],put=p=>{const y=m/111195,x=y/Math.cos(Math.min(85,Math.abs(p[1]))*rad),k=(v,l)=>Math.max(-l,Math.min(l,v));o.push([k(p[0]-x,179.9999),k(p[1]-y,85),k(p[0]+x,179.9999),k(p[1]+y,85)])};put(c[0]);
+  let left=m/2;for(let i=1;i<c.length;i++){const a=c[i-1],b=c[i],d=hav(a,b);let at=left;for(;at<d;at+=m/2)put([a[0]+(b[0]-a[0])*at/d,a[1]+(b[1]-a[1])*at/d]);left=at-d}
+  put(c[c.length-1]);return o};
+const tilesAlong=(bs,z0,z1)=>{const o=new Set;for(let z=z0;z<=z1;z++)for(const b of bs)for(const t of tilesFor(b,z,z))o.add(t);return[...o]};
+const cellsAlong=bs=>[...new Set(bs.flatMap(cellsFor))];
+/* Drops points closer than m metres to the last one kept. The ends always stay. */
+const thin=(c,m)=>{const o=[c[0]];for(const p of c)if(hav(o[o.length-1],p)>=m)o.push(p);const e=c[c.length-1],l=o[o.length-1];if(l[0]!==e[0]||l[1]!==e[1])o.push(e);return o.map(p=>[+p[0].toFixed(5),+p[1].toFixed(5)])};
 
 /* ---- access and class ---- */
 const NO=/^(no|private|agricultural|forestry|delivery|customers|discouraged|use_sidepath)$/,YES=/^(yes|designated|permissive|official|permit|destination)$/;
@@ -82,17 +90,18 @@ function clipPolys(geom,b){const ps=geom.type==='Polygon'?[geom.coordinates]:geo
 const key=(x,y)=>(x+18e6)*4e7+(y+9e6);
 const SPEED={motorway:95,trunk:85,primary:75,secondary:70,tertiary:60,unclassified:50,residential:35,living_street:15,service:20,road:40,track:22};
 function buildGraph(ways,mode){const use=new Map(),ok=[],seen=new Set();
-  for(const w of ways){if(seen.has(w.i)||!can(w.t,mode))continue;seen.add(w.i);ok.push(w);
+  for(const w of ways){const u=w.k||w.i;if(seen.has(u)||!w.ok&&!can(w.t,mode))continue;seen.add(u);ok.push(w); // k: one of several pieces of a way, ok: access already checked
+   
     for(let i=0;i<w.g.length;i+=2){const k=key(w.g[i],w.g[i+1]);use.set(k,(use.get(k)||0)+(i===0||i===w.g.length-2?2:1))}}
   const node=new Map(),pos=[],adj=[],edges=[],nid=(x,y)=>{const k=key(x,y);let n=node.get(k);if(n===undefined){n=pos.length;node.set(k,n);pos.push([x/Q,y/Q]);adj.push([])}return n};
   for(const w of ok){const c=lineCoords(w.g),ow=mode==='hike'?0:w.t.oneway==='yes'||w.t.junction==='roundabout'?1:w.t.oneway==='-1'?-1:0;let s=0;
     for(let i=1;i<c.length;i++)if(i===c.length-1||use.get(key(w.g[2*i],w.g[2*i+1]))>1){
       const seg=c.slice(s,i+1),a=nid(w.g[2*s],w.g[2*s+1]),b=nid(w.g[2*i],w.g[2*i+1]),e={a,b,w,c:seg,len:length(seg),ow},id=edges.push(e)-1;adj[a].push(id);if(a!==b)adj[b].push(id);s=i}}
   return{pos,adj,edges,mode}}
-function factor(w,mode,pref){const k=kind(w.t);
-  if(pref==='short')return 1;
-  if(pref==='trail')return k==='road'?4:k==='gravel'?1.4:1;
-  const v=mode==='hike'?4.5:(SPEED[(w.t.highway||'').replace('_link','')]||12)*(k==='gravel'?0.8:1)/(grade(w.t)>=3&&k!=='road'?2:1);return 95/v}
+function factor(w,mode,pref){const k=kind(w.t),x=w.pen||1; // pen: a stated restriction, so other ways come first
+  if(pref==='short')return x;
+  if(pref==='trail')return x*(k==='road'?4:k==='gravel'?1.4:1);
+  const v=mode==='hike'?4.5:(SPEED[(w.t.highway||'').replace('_link','')]||12)*(k==='gravel'?0.8:1)/(grade(w.t)>=3&&k!=='road'?2:1);return x*95/v}
 function near(g,p,max=2000){const kx=Math.cos(p[1]*rad),m=111195,out=[],lim=max/m;
   for(let id=0;id<g.edges.length;id++){const c=g.edges[id].c;let bd=Infinity,bi=0,bf=0;
     for(let i=1;i<c.length;i++){const ax=(c[i-1][0]-p[0])*kx,ay=c[i-1][1]-p[1],bx=(c[i][0]-p[0])*kx,by=c[i][1]-p[1];
@@ -103,7 +112,7 @@ function near(g,p,max=2000){const kx=Math.cos(p[1]*rad),m=111195,out=[],lim=max/
 class Heap{constructor(){this.a=[]}push(k,v){const a=this.a;let i=a.push([k,v])-1;while(i){const p=(i-1)>>1;if(a[p][0]<=a[i][0])break;[a[p],a[i]]=[a[i],a[p]];i=p}}
   pop(){const a=this.a,t=a[0],l=a.pop();if(a.length){a[0]=l;let i=0;for(;;){let c=2*i+1;if(c>=a.length)break;if(c+1<a.length&&a[c+1][0]<a[c][0])c++;if(a[i][0]<=a[c][0])break;[a[c],a[i]]=[a[i],a[c]];i=c}}return t}get size(){return this.a.length}}
 /* Returns {legs:[{w,c,len}]} or null. Off-line distance is penalised so the closest usable way wins. */
-function route(g,from,to,pref='trail'){const S=near(g,from),T=near(g,to);if(!S.length||!T.length)return null;
+function route(g,from,to,pref='trail',max=2000){const[ms,mt]=[].concat(max,max),S=near(g,from,ms),T=near(g,to,mt);if(!S.length||!T.length)return null;
   const head=(e,s)=>e.c.slice(0,s.i).concat([s.q]),tail=(e,s)=>[s.q].concat(e.c.slice(s.i)),rev=c=>c.slice().reverse(),F=e=>factor(e.w,g.mode,pref),PEN=6;
   let best=Infinity,end=null;const dist=new Map(),prev=new Map(),h=new Heap(),goal=new Map(),H=n=>hav(g.pos[n],to)*1;
   for(const s of S)for(const t of T)if(s.id===t.id){const e=g.edges[s.id],fwd=t.i>s.i||t.i===s.i&&hav(e.c[s.i-1],t.q)>=hav(e.c[s.i-1],s.q);
@@ -121,7 +130,8 @@ function route(g,from,to,pref='trail'){const S=near(g,from),T=near(g,to);if(!S.l
 const label=t=>t.name||t.ref||({track:'unnamed track',path:'unnamed path',service:'service road'}[t.highway]||'unnamed road');
 function join(legs){const c=[];for(const l of legs)for(const p of l.c){const q=c[c.length-1];if(!q||q[0]!==p[0]||q[1]!==p[1])c.push(p)}return c}
 /* Turn list: distance along the route and what to do there. */
-function turns(legs){const o=[];let d=0;const at=(c,m,fromEnd)=>{const r=fromEnd?c.slice().reverse():c;let s=0;for(let i=1;i<r.length;i++){s+=hav(r[i-1],r[i]);if(s>=m)return r[i]}return r[r.length-1]};
+function turns(legs){const o=[];let d=0;{const m=[];let pre=null;for(const l of legs){if(l.w&&l.w.link){pre=pre?{...pre,c:pre.c.concat(l.c),len:pre.len+l.len}:l;continue}m.push(pre?{...l,c:pre.c.concat(l.c),len:l.len+pre.len}:l);pre=null}legs=m} // a link of a few metres is part of the way it leads onto
+  const at=(c,m,fromEnd)=>{const r=fromEnd?c.slice().reverse():c;let s=0;for(let i=1;i<r.length;i++){s+=hav(r[i-1],r[i]);if(s>=m)return r[i]}return r[r.length-1]};
   for(let i=1;i<legs.length;i++){const a=legs[i-1],b=legs[i];d+=a.len;if(!a.w||!b.w)continue;const p=b.c[0],t=((bearing(p,at(b.c,25))-bearing(at(a.c,25,true),p)+540)%360)-180,m=Math.abs(t),ch=label(a.w.t)!==label(b.w.t);
     if(!(m>35&&(ch||a.j))&&!(ch&&b.w.t.name&&m>20))continue;const side=t<0?'left':'right';
     o.push({d,p,say:(m>150?'Make a U-turn':m>100?`Sharp ${side}`:m>45?`Turn ${side}`:`Bear ${side}`)+` onto ${label(b.w.t)}`,t})}
@@ -135,13 +145,36 @@ const cumul=c=>{const o=[0];for(let i=1;i<c.length;i++)o.push(o[i-1]+hav(c[i-1],
 /* Climb with a 5 m threshold so sensor noise is not counted as hills. */
 function climb(e){let up=0,dn=0,r=e[0];for(const v of e){if(v-r>=5){up+=v-r;r=v}else if(r-v>=5){dn+=r-v;r=v}}return{up,dn}}
 
+/* ---- recorded tracks ----
+   A track is a list of [lon, lat, height, time]. A fifth value of 1 starts a new piece after a pause, and nothing is counted across that gap. */
+const HOT=.4; // m/s. Phones report less than this when standing still
+/* Turns the raw GPS log into a track, one point at a time. The log on disk is never thinned, so this can always be worked out again.
+   Parked means 5 minutes within 25 m of one spot with no real speed. Only then is GPS wander dropped, so a slow crawl keeps its line and its time. */
+function trip(){const o={pts:[],paused:0,off:0,top:0,still:0};let brk=0,ai=0,hot=null,cold=0,stay=false,ls=null;const P=o.pts;
+  o.add=([,t,lon,lat,ele,spd,acc])=>{
+    if(acc<0){if(acc===-1)o.paused=o.paused||t;else if(o.paused){o.off+=t-o.paused;o.paused=0}brk=1;stay=false;hot=ls=null;return}
+    if(o.paused)return;const l=P[P.length-1],p=[lon,lat,ele,t],dt=l?(t-l[3])/1000:1,s=l?hav(l,p):0,put=q=>{P.push(q);o.still=q[3]};if(dt<=0)return;
+    if(!l||brk){if(l)p.push(1);brk=0;put(p);ai=P.length-1;cold=t;return}
+    if(s/dt>70)return;
+    if(ls&&t-ls[0]<=15e3)o.top=Math.max(o.top,Math.min(spd,ls[1]));ls=[t,spd]; // two readings in a row, so one bad one can't set the record
+    const a=P[ai],fast=spd>=HOT,far=hav(a,p)>Math.max(25,acc);
+    if(far||(fast&&hot)){if(stay&&hot)put(hot);stay=false;if(fast||hav(P[P.length-1],p)>=12)put(p);ai=P.length-1;hot=fast?p:null;cold=t;return}
+    hot=fast?p:null;if(!fast)cold=t;
+    if(t-a[3]>=3e5){stay=true;P.length=ai+1;if(cold>a[3])P.push([a[0],a[1],a[2],cold]);o.still=a[3];return}
+    if(fast||s>=12)put(p)};
+  return o}
+/* Distance, time and moving time. A stop is over a minute at under 0.1 m/s; a hard crawl is several times faster than that. */
+function sum(pts){let d=0,s=0,mv=0;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if(b[4])continue;const m=hav(a,b),dt=a[3]&&b[3]>a[3]?(b[3]-a[3])/1000:0;d+=m;s+=dt;if(dt<=60||m/dt>=.1)mv+=dt}return{d,s,mv}}
+/* The pieces of a track as lines to draw. */
+const parts=pts=>{const o=[];for(const p of pts){if(p[4]||!o.length)o.push([]);o[o.length-1].push(p.slice(0,2))}return o.filter(c=>c.length>1)};
+
 /* ---- GPX ---- */
 const esc=s=>String(s==null?'':s).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]));
 function gpx({wps=[],routes=[],tracks=[]}){const P=(n,p)=>`<${n} lat="${p[1].toFixed(6)}" lon="${p[0].toFixed(6)}">`;
   return`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Bushline" xmlns="http://www.topografix.com/GPX/1/1">\n`+
   wps.map(w=>`${P('wpt',[w.x,w.y])}<name>${esc(w.name)}</name><desc>${esc(w.note)}</desc><sym>${esc(w.type)}</sym></wpt>\n`).join('')+
   routes.map(r=>`<rte><name>${esc(r.name)}</name>${r.c.map(p=>P('rtept',p)+'</rtept>').join('')}</rte>\n`).join('')+
-  tracks.map(t=>`<trk><name>${esc(t.name)}</name><trkseg>${t.pts.map(p=>`${P('trkpt',p)}<ele>${(p[2]||0).toFixed(1)}</ele>${p[3]?`<time>${new Date(p[3]).toISOString()}</time>`:''}</trkpt>`).join('')}</trkseg></trk>\n`).join('')+'</gpx>\n'}
+  tracks.map(t=>`<trk><name>${esc(t.name)}</name><trkseg>${t.pts.map((p,i)=>`${p[4]&&i?'</trkseg><trkseg>':''}${P('trkpt',p)}<ele>${(p[2]||0).toFixed(1)}</ele>${p[3]?`<time>${new Date(p[3]).toISOString()}</time>`:''}</trkpt>`).join('')}</trkseg></trk>\n`).join('')+'</gpx>\n'}
 /* Accepts decimal pairs, N/W letters, and degrees-minutes(-seconds). */
 function parseCoord(s){const m=s.trim().toUpperCase().replace(/[°º'′"″,;]/g,' ').match(/^([NS])?\s*(-?[\d.]+)(?:\s+([\d.]+))?(?:\s+([\d.]+))?\s*([NS])?\s+([EW])?\s*(-?[\d.]+)(?:\s+([\d.]+))?(?:\s+([\d.]+))?\s*([EW])?$/);if(!m)return null;
   if((m[3]===undefined)!==(m[8]===undefined))return null;
@@ -157,9 +190,29 @@ const landHere=b=>(b[2]>-95.2&&b[0]<-74.3&&b[3]>41.6&&b[1]<56.9)||(b[2]>-125&&b[
 const PHOTOS={on:{b:[-95.2,41.6,-74.3,56.9],z0:13,z1:19},us:{b:[-125,24,-66.8,49.6],z0:13,z1:16},
   /* Quebec's service fills everything past its own photos with a very coarse picture, so it is cut to this outline: the province up to where the photos end. Border from Natural Earth. */
   qc:{b:[-79.55,44.999,-61.4,52.0],z0:13,z1:19,cut:[-79.55,47.517,-79.517,47.566,-79.513,47.597,-79.521,47.82,-79.521,50.455,-78.2,50.7,-77.2,50.9,-75.202,50.85,-73.705,50.95,-73.2,51.25,-71.899,51.45,-69.702,51.65,-68.9,52.0,-68.1,52.0,-67.101,51.401,-66.202,50.951,-64.6,50.75,-64.001,50.5,-64.0,50.1,-61.4,49.5,-61.4,48.9,-64.2,48.0,-64.48,48.0,-64.484,48.02,-64.511,48.034,-64.526,48.021,-64.534,48.0,-65.4,48.0,-66.0,48.05,-66.271,48.084,-66.279,48.067,-66.29,48.065,-66.307,48.078,-66.325,48.081,-66.331,48.091,-66.487,48.116,-66.517,48.102,-66.543,48.059,-66.579,48.059,-66.6,48.045,-66.635,48.051,-66.663,48.034,-66.698,48.024,-66.785,48.006,-66.827,48.005,-66.843,47.997,-66.868,47.998,-66.919,47.981,-66.939,47.968,-66.949,47.949,-66.939,47.917,-66.942,47.902,-66.962,47.895,-67.03,47.927,-67.05,47.929,-67.095,47.921,-67.145,47.896,-67.187,47.885,-67.234,47.894,-67.32,47.896,-67.334,47.889,-67.351,47.85,-67.364,47.839,-67.391,47.85,-67.402,47.871,-67.415,47.881,-67.521,47.92,-67.606,47.938,-67.613,47.998,-68.113,47.998,-68.113,47.928,-68.378,47.928,-68.379,47.589,-68.387,47.558,-68.408,47.536,-68.552,47.437,-68.585,47.422,-68.765,47.363,-68.983,47.315,-69.064,47.291,-69.066,47.33,-69.054,47.418,-69.07,47.432,-69.222,47.46,-69.251,47.453,-70.008,46.704,-70.024,46.661,-70.062,46.445,-70.074,46.42,-70.188,46.358,-70.202,46.306,-70.224,46.301,-70.236,46.288,-70.281,46.212,-70.285,46.192,-70.263,46.183,-70.249,46.163,-70.244,46.141,-70.25,46.121,-70.264,46.107,-70.313,46.08,-70.292,46.049,-70.306,46.035,-70.316,45.983,-70.304,45.969,-70.263,45.957,-70.257,45.95,-70.263,45.922,-70.283,45.891,-70.312,45.868,-70.39,45.825,-70.415,45.804,-70.417,45.794,-70.404,45.771,-70.402,45.75,-70.419,45.717,-70.439,45.706,-70.485,45.7,-70.59,45.652,-70.687,45.573,-70.73,45.508,-70.732,45.492,-70.723,45.471,-70.707,45.456,-70.65,45.427,-70.641,45.409,-70.654,45.396,-70.697,45.389,-70.772,45.43,-70.795,45.43,-70.813,45.423,-70.834,45.393,-70.835,45.31,-70.87,45.283,-70.874,45.246,-70.892,45.235,-70.907,45.246,-70.952,45.332,-70.968,45.345,-70.993,45.348,-71.017,45.343,-71.054,45.31,-71.095,45.301,-71.142,45.252,-71.16,45.246,-71.209,45.255,-71.293,45.292,-71.334,45.289,-71.395,45.242,-71.449,45.227,-71.407,45.205,-71.413,45.186,-71.442,45.151,-71.457,45.111,-71.505,45.053,-71.504,45.014,-74.713,44.999,-74.633,45.015,-74.471,45.068,-74.438,45.086,-74.412,45.11,-74.4,45.145,-74.347,45.166,-74.335,45.19,-74.346,45.221,-74.478,45.317,-74.394,45.573,-74.457,45.595,-74.504,45.598,-74.544,45.609,-74.644,45.656,-74.665,45.656,-74.692,45.643,-74.775,45.633,-74.938,45.638,-74.966,45.633,-75.053,45.596,-75.284,45.577,-75.361,45.544,-75.592,45.48,-75.683,45.469,-75.707,45.456,-75.753,45.407,-75.776,45.394,-75.841,45.387,-75.869,45.393,-75.925,45.434,-75.959,45.469,-76.01,45.488,-76.023,45.505,-76.049,45.515,-76.128,45.53,-76.223,45.52,-76.235,45.513,-76.251,45.491,-76.289,45.474,-76.355,45.477,-76.402,45.503,-76.404,45.511,-76.433,45.522,-76.596,45.556,-76.647,45.58,-76.666,45.621,-76.698,45.662,-76.707,45.708,-76.715,45.722,-76.754,45.741,-76.765,45.759,-76.778,45.799,-76.786,45.862,-76.797,45.876,-76.818,45.886,-76.878,45.896,-76.923,45.884,-76.93,45.868,-76.918,45.811,-76.936,45.794,-76.964,45.788,-76.994,45.79,-77.138,45.839,-77.227,45.891,-77.271,45.929,-77.282,45.947,-77.289,46.0,-77.358,46.059,-77.407,46.078,-77.469,46.115,-77.658,46.184,-77.921,46.236,-78.046,46.238,-78.111,46.263,-78.244,46.272,-78.321,46.266,-78.345,46.289,-78.423,46.294,-78.693,46.336,-78.72,46.347,-78.737,46.386,-78.754,46.401,-78.891,46.47,-78.964,46.532,-78.992,46.574,-79.014,46.638,-79.073,46.676,-79.096,46.704,-79.164,46.824,-79.25,46.889,-79.291,46.928,-79.356,47.015,-79.431,47.087,-79.447,47.132,-79.436,47.225,-79.439,47.257,-79.456,47.29,-79.55,47.388]}};
-/* An outline in the pixels of one 256-pixel tile, and whether the tile is inside it (1), outside (0) or across its edge (2). */
+/* Whether a box is inside an outline (1), outside (0) or across its edge (2). */
+const inOutline=(p,x0,y0,x1,y1)=>{const mx=(x0+x1)/2,my=(y0+y1)/2;let inn=0;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[c,d]=p[j];let t0=0,t1=1,hit=1;for(const[q,lo,hi]of[[a-c,x0-c,x1-c],[b-d,y0-d,y1-d]]){if(!q){if(lo>0||hi<0)hit=0;continue}let u=lo/q,w=hi/q;if(u>w)[u,w]=[w,u];t0=Math.max(t0,u);t1=Math.min(t1,w)}if(hit&&t0<=t1)return 2;if(b>my!==d>my&&mx<(c-a)*(my-b)/(d-b)+a)inn^=1}return inn};
+/* The same for one tile, with the outline in that tile's 256 pixels. */
 const cutTile=(cut,z,x,y)=>{const n=2**z*256,p=[];for(let i=0;i<cut.length;i+=2)p.push([(cut[i]+180)/360*n-x*256,(1-Math.asinh(Math.tan(cut[i+1]*Math.PI/180))/Math.PI)/2*n-y*256]);
-  let inn=0;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[c,d]=p[j];let t0=0,t1=1,hit=1;for(const[q,e]of[[a-c,-c],[b-d,-d]]){if(!q){if(e>0||e< -256)hit=0;continue}let u=e/q,w=(e+256)/q;if(u>w)[u,w]=[w,u];t0=Math.max(t0,u);t1=Math.min(t1,w)}if(hit&&t0<=t1)return{p,at:2};if(b>128!==d>128&&128<(c-a)*(128-b)/(d-b)+a)inn^=1}return{p,at:inn}};
-const photoHere=(s,b)=>{const p=PHOTOS[s].b;return b[2]>p[0]&&b[0]<p[2]&&b[3]>p[1]&&b[1]<p[3]};
-G.Core={sosNumber,landHere,PHOTOS,photoHere,cutTile,hav,bearing,length,cellsFor,cellBox,tilesFor,countTiles,can,kind,grade,tagAccess,overpassQL,parseOverpass,mergeCells,lineCoords,clipPolys,buildGraph,route,join,turns,label,along,nearest,cumul,climb,gpx,parseCoord,Q};
+  return{p,at:inOutline(p,0,0,256,256)}};
+const photoHere=(s,b)=>{const{b:p,cut}=PHOTOS[s];if(!(b[2]>p[0]&&b[0]<p[2]&&b[3]>p[1]&&b[1]<p[3]))return false;if(!cut)return true;const o=[];for(let i=0;i<cut.length;i+=2)o.push([cut[i],cut[i+1]]);return inOutline(o,...b)>0};
+/* ---- matching names to what was typed ---- */
+const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),words=s=>s.replace(/['\u2019.]/g,'').split(/[^\p{L}\p{Nd}]+/u).filter(Boolean);
+/* Words that say what a place is rather than which one, so a wrong one costs little. */
+const PLAIN=new Set('park parc national provincial regional state county conservation reserve preserve area lake lac river road trail forest place the of and de du la'.split(' '));
+/* Single-letter slips between two words, counting a swapped pair as one. Anything over k comes back as k+1. */
+const slips=(a,b,k)=>{const n=a.length,m=b.length;if(Math.abs(n-m)>k)return k+1;let p2=[],p=Array.from({length:m+1},(_,j)=>j);for(let i=1;i<=n;i++){const c=[i];let lo=i;for(let j=1;j<=m;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],p2[j-2]+1);lo=Math.min(lo,c[j])}if(lo>k)return k+1;p2=p;p=c}return Math.min(p[m],k+1)};
+/* How well a folded name fits the typed words: cost 0 is perfect, null is no match, miss counts typed words that were not found. Match.java holds the same rules for names in region files: change both together. */
+const match=(q,name)=>{if(!q.length)return null;const w=words(name),used=[],rare=q.filter(t=>!PLAIN.has(t)).length;let cost=0,miss=0;
+  for(let i=0;i<q.length;i++){const t=q[i],n=t.length,last=i===q.length-1,k=n<4||/^\p{Nd}/u.test(t)?0:n<6?1:2;let best=999,at=-1;
+    for(let j=0;j<w.length&&best>0;j++){const x=w[j];let c=999,d;if(x===t)c=0;else if(x.startsWith(t)&&(last||n>2))c=last?5:10;else if(n>2&&x.includes(t))c=30;
+      else if(k&&x[0]===t[0]){d=slips(t,x,k);if(d<=k)c=35*d;else if(last&&n>4&&x.length>n&&(d=slips(t,x.slice(0,n),k))<=k)c=35*d+10}
+      if(c<best){best=c;at=j}}
+    if(at>=0){cost+=best;used[at]=1}else if(PLAIN.has(t)){if(!rare)return null;cost+=30}else{miss++;cost+=100}}
+  if(rare&&(miss*2>rare||miss===rare))return null;return{cost:cost+Math.min(45,w.reduce((s,x,j)=>s+(used[j]?0:PLAIN.has(x)?3:15),0)),miss}};
+const far=m=>Math.min(30,m/5e4);
+/* Takes "dark sky", "stargazing" and the like out of a search. Returns null if there was nothing like that, else the words left over. */
+const darkWords=q=>{const o=[];let hit=false;for(let i=0;i<q.length;i++){const t=q[i],n=q[i+1]||'';if(/^(dark|night)?sk(y|ys|ies|yes)$/.test(n)&&(slips(t,'dark',1)<2||t==='night')||t==='star'&&/^gaz(e|ing)$/.test(n)){hit=true;i++}else if(/^(darksk(y|ies)|stargaz(e|ing)|astronomy)$/.test(t))hit=true;else o.push(t)}
+  return hit?o.filter(t=>!PLAIN.has(t)&&!/^(sanctuary|community|places?|spots?|near|me|in|international|preserves|parks|reserves)$/.test(t)):null};
+G.Core={fold,words,slips,match,far,darkWords,sosNumber,landHere,PHOTOS,photoHere,cutTile,hav,bearing,length,cellsFor,cellBox,tilesFor,countTiles,boxesAlong,tilesAlong,cellsAlong,thin,can,kind,grade,tagAccess,overpassQL,parseOverpass,mergeCells,lineCoords,clipPolys,buildGraph,route,join,turns,label,along,nearest,cumul,climb,trip,sum,parts,gpx,parseCoord,Q};
 if(typeof module!=='undefined')module.exports=G.Core})(typeof window!=='undefined'?window:globalThis);
