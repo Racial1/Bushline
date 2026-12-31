@@ -33,7 +33,7 @@ document.body.append(el('<div id="paper"></div>'));
 /* Right-click is the mouse's long press. It counts when the button comes up in the same spot, because a right drag turns the map. */
 {let at=null;const m=$('#map');m.addEventListener('contextmenu',e=>e.preventDefault());m.addEventListener('mousedown',e=>at=e.button===2?[e.clientX,e.clientY]:null,true);
   addEventListener('mouseup',e=>{if(e.button!==2||!at)return;const far=Math.hypot(e.clientX-at[0],e.clientY-at[1])>4;at=null;if(far||!window.map||['route','mark','measure','print'].includes(sheet.id))return;const p=map.unproject([e.clientX,e.clientY]);detail([p.lng,p.lat],[])},true)}
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#pop').hidden)update.hide();else if(sheet.id)close()}else if(e.key==='/'&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();search.show()}});
+addEventListener('keydown',e=>{if(!share.box.hidden){if(e.key==='Escape')share.hide()}else if(e.key==='Escape'){if(!$('#pop').hidden)update.hide();else if(sheet.id)close()}else if(e.key==='/'&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();search.show()}});
 
 /* While saving a waypoint, a click brings that spot under the cross. */
 $('#map').addEventListener('click',e=>{if(touch||!window.map||sheet.id!=='mark'||$('#cross').hidden)return;const r=$('#cross').getBoundingClientRect();map.panBy([e.clientX-r.left-18,e.clientY-r.top-18])});
@@ -63,6 +63,12 @@ strip.show=(c,name)=>{const x=$('#al');if(!x||c.length<2)return;const n=name||'R
 finder.o.from='map';
 /* Where no region reaches, one click asks OpenStreetMap for the trails in the middle of the map. */
 $('#hint').addEventListener('click',()=>{if($('#hint').dataset.load){if(live.busy)return toast('Still loading the last place');const p=map.getCenter().toArray();if(!live.cells(p).length)return toast('No trails are mapped right here. Move the map and try again.');toast('Loading trails from OpenStreetMap. This can take a minute.');live.go({n:'the middle of the map',p})}});
+
+/* A shared link ends in #at=latitude,longitude. That part of an address stays in the browser, so the web host never sees the spot. */
+{const go=()=>{const m=/^#at=(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)$/.exec(location.hash),p=m&&[+m[2],+m[1]];if(!p||Math.abs(p[0])>180||Math.abs(p[1])>85)return;
+  if(!map||!map.style||!map.style._loaded)return void setTimeout(go,100); // not isStyleLoaded(), which also waits for every slow picture
+  me.start=0;if(me.mode)me.follow('');history.replaceState(null,'',location.pathname+location.search);map.jumpTo({center:p,zoom:14});detail(p,[],{t:'Shared place',h:'',icon:'flag'});if(sharedPin)sharedPin.remove();sharedPin=new maplibregl.Marker({color:'#e8622c'}).setLngLat(p).addTo(map)};let sharedPin=null;go();addEventListener('hashchange',go)}
+share.site=()=>location.origin+location.pathname.replace(/[^/]*$/,'');
 
 /* ---- words ---- */
 /* The app's sentences are written for a phone. These are changed as they appear, so new screens are covered too. */
