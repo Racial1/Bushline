@@ -10,7 +10,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
   static final ExecutorService mk=Executors.newSingleThreadExecutor(); // one for the whole app, so two screens never write the same map file
   volatile boolean gone;
   final ConcurrentHashMap<Integer,byte[]> results=new ConcurrentHashMap<>(); final Set<Integer> cancelled=Collections.newSetFromMap(new ConcurrentHashMap<Integer,Boolean>());
-  ValueCallback<Uri[]> picker; String exportText; long lastHead; float decl; boolean wantRec;
+  ValueCallback<Uri[]> picker; String exportText; long lastHead; float decl; boolean wantRec, wantInstall;
 
   public void onCreate(Bundle b){
     super.onCreate(b); db=Store.get(this); lm=(LocationManager)getSystemService(LOCATION_SERVICE); sm=(SensorManager)getSystemService(SENSOR_SERVICE);
@@ -144,6 +144,9 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
         if(p==null||!getPackageName().equals(p.packageName)) throw new IOException("That file isn't a Bushline update"); if(p.versionCode<=m.getPackageInfo(getPackageName(),0).versionCode) throw new IOException("You already have this version");
         File f=new File(getCacheDir(),"update.apk"); f.delete(); if(!part.renameTo(f)) throw new IOException("Could not save the update"); js("nat.ap("+job+",'ok')");
       }catch(Exception e){ js("nat.ap("+job+",'err',"+org.json.JSONObject.quote(e.getMessage()==null?"Download failed":e.getMessage())+")"); } }}); }
+    /** The version that is downloaded and waiting to be installed, or nothing. A file that has been installed since is cleared away. */
+    @JavascriptInterface public String appReady(){ try{ File f=new File(getCacheDir(),"update.apk"); if(!f.exists()) return ""; PackageManager m=getPackageManager(); android.content.pm.PackageInfo p=m.getPackageArchiveInfo(f.getPath(),0);
+      if(p!=null&&getPackageName().equals(p.packageName)&&p.versionCode>m.getPackageInfo(getPackageName(),0).versionCode) return p.versionName; f.delete(); }catch(Exception e){} return ""; }
     @JavascriptInterface public void appInstall(){ runOnUiThread(new Runnable(){ public void run(){ install(); }}); }
     @JavascriptInterface public void packDel(String id){ try{ Pack.get(MainActivity.this).remove(id); }catch(IOException e){} }
     @JavascriptInterface public void packOpen(){ runOnUiThread(new Runnable(){ public void run(){ try{ startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true),5); }catch(Exception e){ js("toast('No file app found')"); } }}); }
@@ -176,7 +179,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
   }
   BroadcastReceiver installed;
   void install(){
-    if(!getPackageManager().canRequestPackageInstalls()){ js("nat.ap(0,'allow')"); try{ startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+getPackageName()))); }catch(Exception e){} return; }
+    if(!getPackageManager().canRequestPackageInstalls()){ wantInstall=true; js("nat.ap(0,'allow')"); try{ startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+getPackageName()))); }catch(Exception e){} return; }
     final String done="app.bushline.INSTALL";
     if(installed==null){ installed=new BroadcastReceiver(){ public void onReceive(Context c,Intent i){ int s=i.getIntExtra(android.content.pm.PackageInstaller.EXTRA_STATUS,-99);
         if(s==android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION){ Intent ask=i.getParcelableExtra(Intent.EXTRA_INTENT); if(ask!=null) try{ startActivity(ask); }catch(Exception e){ js("nat.ap(0,'fail','Android could not open the installer')"); } }
@@ -211,7 +214,8 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     try{ lm.requestLocationUpdates(LocationManager.GPS_PROVIDER,1000,0,this); Location l=lm.getLastKnownLocation(LocationManager.GPS_PROVIDER); if(l!=null) loc(l,true); }catch(Exception e){} }
   protected void onResume(){ super.onResume(); w.onResume(); listen(); Sensor s=sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR); if(s!=null) sm.registerListener(this,s,SensorManager.SENSOR_DELAY_UI);
     if(RecService.prefs(this).getLong("rec",0)!=0) try{ startForegroundService(new Intent(this,RecService.class)); }catch(Exception e){}
-    catchUp(); js("window.nat&&nat.resume()"); }
+    catchUp(); js("window.nat&&nat.resume()");
+    if(wantInstall){ wantInstall=false; if(getPackageManager().canRequestPackageInstalls()){ js("nat.ap(0,'go')"); install(); } } } // back from the "Allow from this source" switch
   protected void onPause(){ super.onPause(); sm.unregisterListener(this); lm.removeUpdates(this); }
   protected void onDestroy(){ gone=true; if(installed!=null) unregisterReceiver(installed); if(tts!=null) tts.shutdown(); net.shutdownNow(); dl.shutdownNow(); find.shutdownNow(); pk.shutdownNow(); WebView v=w; w=null; v.destroy(); super.onDestroy(); }
   void loc(Location l,boolean old){ decl=new GeomagneticField((float)l.getLatitude(),(float)l.getLongitude(),(float)l.getAltitude(),System.currentTimeMillis()).getDeclination(); js("window.nat&&nat.loc("+l.getLongitude()+","+l.getLatitude()+","+(l.hasAltitude()?l.getAltitude():"null")+","+l.getSpeed()+","+(l.hasBearing()?l.getBearing():"null")+","+l.getAccuracy()+","+l.getTime()+","+old+")"); }
