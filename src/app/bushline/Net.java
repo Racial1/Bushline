@@ -74,9 +74,9 @@ final class Net {
     try{ v=c.getPackageManager().getPackageInfo(c.getPackageName(),0).versionName; }catch(Exception e){}
     try{ InputStream i=c.getAssets().open("www/repo.txt"); try{ r=new BufferedReader(new InputStreamReader(i,"UTF-8")).readLine().trim(); }finally{ i.close(); } }catch(Exception e){}
     return name="Bushline/"+v+(r.matches("[\\w.-]+/[\\w.-]+")?" (+https://github.com/"+r+")":" (Android)"); }
-  /** Sharp heights for the steepness layer. A missing file, which this server reports as 403 or 404, means no lidar there. */
+  /** Sharp heights for the steepness layer. A missing file, which this server reports as 404, means no lidar there. */
   private static final Dem DEM=new Dem(new Dem.Web(){ public byte[] get(String u,long from,int len) throws IOException {
-    try{ return len==0?Net.get(u,45000,8<<20):Net.get(u,20000,8<<20,3,"bytes="+from+"-"+(from+len-1)); }catch(Http e){ if(len>0&&(e.code==404||e.code==403)) throw new FileNotFoundException(u); throw e; } }});
+    try{ return len==0?Net.get(u,45000,8<<20):Net.get(u,20000,8<<20,3,"bytes="+from+"-"+(from+len-1)); }catch(Http e){ if(len>0&&e.code==404) throw new FileNotFoundException(u); throw e; } }});
   static byte[] tile(Context c,String s,int z,int x,int y) throws IOException {
     if(s.equals("hca")||s.equals("hus")) return DEM.tile(s,z,x,y);
     String t; if(s.equals("base")) t=base(c);

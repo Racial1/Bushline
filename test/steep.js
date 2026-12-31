@@ -14,8 +14,13 @@ await clk('[data-k=slopeBy] [data-v=deg]');await zz(800);
 /* a slow service: the hills first, the sharp ones when they come */
 R.ctl.sharpSlow=4500;await ev(()=>{steep.got.clear();steep.mem.clear()});const t0=Date.now();ok('a slow service doesn\'t hold up the shading',await ev(async(a,b)=>{const s=await steep.tile(15,a,b);return s.sharp===0&&!s.p.some(isNaN)},X,Y)&&Date.now()-t0<4200);
 ok('the sharp heights are used once they arrive',await till(async(a,b)=>{const s=await steep.tile(15,a,b);return s.sharp>3e4},X,Y));R.ctl.sharpSlow=0;
-R.ctl.sharpNone=1;await ev(()=>{steep.got.clear();steep.mem.clear()});ok('with no sharp heights the hills still shade',await ev(async(a,b)=>{const s=await steep.tile(15,a,b);return s&&s.sharp===0},X,Y));R.ctl.sharpNone=0;
-await ev(()=>{steep.got.clear();steep.mem.clear()});await ev(q=>{close();spot(q)},bank).catch(()=>{});await zz(600);
+const wipe=()=>ev(()=>{steep.got.clear();steep.mem.clear();steep.bad.clear()});
+await wipe();R.ctl.sharpFail='hus';R.ctl.fails=0;ok('a US service in trouble doesn\'t hold back Canada\'s lidar',await ev(async(a,b)=>(await steep.tile(15,a,b)).sharp>3e4,X,Y));
+await ev(()=>{let n=0;const f=steep.redo;T.redo=()=>n;steep.redo=()=>{n++;f()};restyle()});await till(()=>!steep.busy&&!steep.q.length);await zz(2500);const f1=R.ctl.fails,r1=await ev(()=>T.redo());await ev(()=>steep.redo());await zz(3000);ok('and isn\'t asked over and over',R.ctl.fails===f1&&f1<=24&&await ev(()=>T.redo())<=r1+1,[f1,R.ctl.fails,r1,await ev(()=>T.redo())]);R.ctl.sharpFail='';
+await wipe();R.ctl.sharpMax=13;await ev(()=>{T.online=false});ok('with no signal, a coarser saved tile is used close in',await ev(async(a,b)=>(await steep.tile(15,a,b)).sharp>3e4,X,Y));await ev(()=>{T.online=true});R.ctl.sharpMax=0;
+R.ctl.sharpNone=1;await wipe();ok('with no sharp heights the hills still shade',await ev(async(a,b)=>{const s=await steep.tile(15,a,b);return s&&s.sharp===0},X,Y));
+ok('hills that are too coarse give no number',await ev(async q=>{const f=elev.tile;elev.tile=(z,x,y)=>z>10?null:f(z,x,y);steep.mem.clear();const a=await steep.at(q);S.slope=false;const b=await steep.at(q);S.slope=true;elev.tile=f;steep.mem.clear();return a===null&&b===null},bank));R.ctl.sharpNone=0;await wipe();
+await ev(q=>{close();spot(q)},bank).catch(()=>{});await zz(600);
 const c=R.ctl.sharp;await go(...bank,11);await zz(1500);ok('sharp heights are only fetched close in',R.ctl.sharp===c);
 /* avalanche forecasts */
 await go(-77.8,44.95,9);await zz(500);ok('nothing is asked of the avalanche services while the switch is off',!R.ctl.log.some(u=>/avalanche/.test(u)));
@@ -26,7 +31,12 @@ const look=()=>ev(()=>avy.all().map(z=>[z.n,Avy.now(z,Date.now()).st]).join(';')
 const tap=async q=>{await go(...q,9);await zz(900);const a=await ev(q=>{const p=map.project(q);return[p.x,p.y]},q);await p.touchscreen.tap(...a);await zz(900);return ev(()=>document.querySelector('#sb').textContent)};
 let t=await tap([-78.12,45.07]);ok('a tapped zone shows its danger',/Avalanche danger: 4 High/.test(t),t.slice(0,300));await shot('tap');
 await clk('[data-d=av]');await zz(500);t=await txt('#sb');ok('the forecast opens',/4 High/.test(t)&&/Wind slabs near ridges/.test(t)&&/Treeline/.test(t)&&/Be careful with wind-loaded/.test(t)&&/Avalanche Canada/.test(t),t.slice(0,500));
-ok('it links to the full forecast',await ev(()=>[...document.querySelectorAll('#sb a')].some(a=>a.href==='https://avalanche.ca/forecasts/a')));ok('nothing in a forecast can run as code',await ev(()=>!T.hacked&&!document.querySelector('#sb script')));await shot('zone');await clk('[data-d=back]');await zz(500);ok('back goes to the place',/Avalanche danger/.test(await txt('#sb')));
+ok('it links to the full forecast',await ev(()=>[...document.querySelectorAll('#sb a')].some(a=>a.href==='https://avalanche.ca/forecasts/a')));ok('nothing in a forecast can run as code',await ev(()=>!T.hacked&&!document.querySelector('#sb script')));await shot('zone');
+/* time passes with the forecast open and the map moving: the timer is sped up, and the zones are made to end now */
+await ev(()=>{const f=Date.now;T.now=f;clearInterval(avy.tm);avy.tm=setInterval(()=>avy.sync(),1000);T.online=false;Date.now=()=>f()+36e5*22});for(let i=0;i<8;i++){await ev(i=>map.jumpTo({center:[-78.12+i*.001,45.07]}),i);await zz(300)}
+ok('ratings lose their colour while the map keeps moving',await ev(async()=>(await map.getSource('avy').getData()).features.filter(f=>f.properties.s==='lv').length===0));t=await txt('#sb');ok('an open forecast says it has run out',/This forecast is out of date/.test(t),t.slice(0,200));
+await ev(()=>{Date.now=()=>T.now()-864e5});await zz(1500);t=await txt('#sb');ok('a phone clock that is behind is not trusted',/clock looks wrong/.test(t),t.slice(0,200));await ev(()=>{Date.now=T.now;T.online=true;clearInterval(avy.tm);avy.tm=0;avy.sync()});await zz(500);
+await clk('[data-d=back]');await zz(500);ok('back goes to the place',/Avalanche danger/.test(await txt('#sb')));
 t=await tap([-77.9,45.07]);await clk('[data-d=av]');await zz(400);t=await txt('#sb');ok('a forecast that ran out says so before anything else',/^.{0,60}This forecast is out of date/.test(t)&&!/good until/.test(t),t.slice(0,200));await shot('old');
 /* no signal: the saved copy, with its age */
 await p.reload();await ev(()=>{T.online=false});await zz(3500);await ev(()=>avy.sync());ok('the last copy is there without a signal',await till(()=>avy.all().length===7));

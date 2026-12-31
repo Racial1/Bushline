@@ -2,7 +2,7 @@ const A=require('../assets/www/avy.js'),S=require('../assets/www/steep.js'),asse
 const ca=A.read.ca([F.areas,F.products]),us=A.read.us([F.us],T),no=A.read.no([F.no],T,[F.noGeo]),ch=A.read.ch([F.ch]),eu=A.read.eu([F.eu],T,[F.euGeo]),at=(z,h=0)=>{const n=A.now(z,T+h*H);return[n.st,n.v]};
 t('Canada: the worst part of today counts',()=>eq(at(ca[0]),['lv',4]));
 t('Canada: the colour goes when the forecast runs out',()=>{eq(at(ca[0],19.1),['old',0]);eq(at(ca[1]),['old',0])});
-t('Canada: the evening before, the first day counts',()=>eq(at(ca[0],-13),['lv',4]));
+t('Canada: the evening before, the first day counts',()=>eq(at({...ca[0],at:T-20*H},-13),['lv',4]));
 t('Canada: tomorrow uses its own day',()=>eq(at(ca[0],13),['lv',2]));
 t('Canada: an early season notice stays a notice',()=>{eq(at(ca[2]),['info',0]);eq(A.now(ca[2],T).l[0].w,'Early Season')});
 t('Canada: a dated rating past its last day is old even inside the long validity',()=>eq(at({...ca[0],to:T+900*H},72),['old',0]));
@@ -10,6 +10,8 @@ t('Canada: words come through as plain text',()=>{eq(ca[0].tx.hi,'Wind slabs nea
 t('US: rating, no rating, off season and run out',()=>{eq(us.map(z=>at(z)),[['lv',5],['info',0],['none',0],['old',0]]);eq(us[0].warn,true);eq(us[0].url,'https://example.org/f')});
 t('US: times are UTC',()=>eq(us[0].to,T+20*H));t('US: a zone with no end time still goes out of date',()=>eq(at(us[1],25),['old',0]));
 t('Norway: one rating a day, and quiet regions have none',()=>{eq(at(no[0]),['lv',2]);eq(at(no[0],24),['lv',3]);eq(at(no[0],60),['old',0]);eq(at(no[1]),['none',0]);eq(no[0].g[0][0][0],[20,69.5])});
+t('Norway: summer time counts',()=>{const j=JSON.parse(JSON.stringify(F.no).replace(/"\d{4}-\d\d-\d\dT/g,'"2027-04-10T'));eq(A.read.no([j],T,[F.noGeo])[0].to,Date.parse('2027-04-10T21:59:59Z'))});
+t('a phone clock that is behind gives no rating',()=>eq(at(ca[0],-7),['old',0]));
 t('Switzerland: level with its plus, and regions with nothing',()=>{eq(at(ch[0]),['lv',3]);eq(ch[0].r[0].s,'+');eq(at(ch[1]),['none',0]);eq(ch[1].n,'Jura')});
 t('Alps: only the provinces that allow it, highest rating counts, named the European way',()=>{eq(eu.map(z=>z.id),['AT-07-19']);eq(at(eu[0]),['lv',5]);eq(A.name(5,1),'Very high');eq(A.name(5),'Extreme');eq(eu[0].r[0].p,[['Below',{m:2400}]]);eq(eu[0].tx.prob[0].at,[['Above','the treeline']]);eq(eu[0].tx.prob[0].as,'all directions')});
 t('links are https or nothing',()=>{eq(A.link('javascript:alert(1)'),'');eq(A.link('http://a.org/x '),'https://a.org/x')});

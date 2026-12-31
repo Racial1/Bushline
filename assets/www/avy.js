@@ -1,5 +1,5 @@
 'use strict';
-/* Avalanche forecasts from the services that allow it. Avy turns each service's answer into the same shape and works out which rating counts right now; it runs under node for tests. `avy` is the map layer and the screen.
+/* Avalanche forecasts from the official services. DATA.md lists the terms of each. Avy turns each service's answer into the same shape and works out which rating counts right now; it runs under node for tests. `avy` is the map layer and the screen.
    A zone is {id,n name,who,url,at issued,to runs out,tz,r ratings,tx texts,g outlines}. A rating is {v 1 to 5, or 0 for none given, w words, p part of the mountain, d day}. With no day it counts for as long as the zone does.
    Ratings are shown as published, never averaged or worked out from anything else, and lose their colour the moment they run out: avalanche.org asks for exactly that, and an old rating is dangerous. */
 const Avy=(()=>{
@@ -15,6 +15,9 @@ const Avy=(()=>{
   const when=p=>p==='earlier'?'Earlier in the day':p==='later'?'Later in the day':'';
   const day=(t,tz)=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(t)}catch(e){return new Date(t).toISOString().slice(0,10)}};
 
+  /* Norway's times come without a zone, and its season runs into summer time. */
+  const oslo=t=>{const g=Date.parse(t+'Z'),h=+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Oslo',hour:'2-digit',hourCycle:'h23'}).format(g);return g-(h-new Date(g).getUTCHours()+24)%24*H};
+
   const read={
     /* Avalanche Canada, with Parks Canada, Kananaskis and Avalanche Québec. */
     ca([areas,list]){const G=new Map(areas.features.map(f=>[f.id,f.geometry])),V={low:1,moderate:2,considerable:3,high:4,extreme:5};return list.filter(x=>x.report&&x.area).map(x=>{const r=x.report,tz=r.timezone||'America/Vancouver';return{id:x.area.id.slice(0,16),n:text(r.title),who:r.forecaster||'Avalanche Canada',url:link(x.url),at:Date.parse(r.dateIssued),to:Date.parse(r.validUntil),tz,
@@ -24,7 +27,7 @@ const Avy=(()=>{
     /* avalanche.org gives one rating for each zone and a line of advice. Its times are UTC. */
     us([j],now){return j.features.map(f=>{const p=f.properties,v=p.danger_level>0&&p.danger_level<6?p.danger_level:0,T=t=>t?Date.parse(t+(/Z|[+-]\d\d:?\d\d$/.test(t)?'':'Z')):null;return{id:'us'+f.id,n:text(p.name),who:p.center,url:link(p.link)||link(p.center_link),at:T(p.start_date),to:T(p.end_date)||now+24*H,tz:p.timezone,off:!!p.off_season,warn:!!(p.warning&&p.warning.product),r:p.off_season?[]:[{v,w:v?'':'Information only, no rating'}],tx:{adv:v&&p.travel_advice?[text(p.travel_advice)]:[]},g:polys(f.geometry)}})},
     /* Norway: a rating and a sentence for today and the next two days. "Regions B" only get a forecast on dangerous days. */
-    no([list],now,geo){return list.map(z=>{const l=z.AvalancheWarningList||[],T=t=>Date.parse(t+'+01:00'),R=geo[0].find(g=>g.Id===z.Id),n=l.length;return{id:'no'+z.Id,n:z.Name,who:'Varsom, the Norwegian Avalanche Warning Service (NVE)',url:link('https://www.varsom.no/en/snow/forecast/warning/'+encodeURIComponent(z.Name)+'/'),at:n?T(l[0].PublishTime):null,to:n?T(l[Math.min(1,n-1)].ValidTo):now,tz:'Europe/Oslo',eu:1,none:!l.some(w=>+w.DangerLevel>0),
+    no([list],now,geo){return list.map(z=>{const l=z.AvalancheWarningList||[],T=oslo,R=geo[0].find(g=>g.Id===z.Id),n=l.length;return{id:'no'+z.Id,n:z.Name,who:'Varsom, the Norwegian Avalanche Warning Service (NVE)',url:link('https://www.varsom.no/en/snow/forecast/warning/'+encodeURIComponent(z.Name)+'/'),at:n?T(l[0].PublishTime):null,to:n?T(l[Math.min(1,n-1)].ValidTo):now,tz:'Europe/Oslo',eu:1,none:!l.some(w=>+w.DangerLevel>0),
       r:l.map(w=>({v:+w.DangerLevel||0,w:'',p:'',d:w.ValidFrom.slice(0,10),tx:+w.DangerLevel?text(w.MainText):''})),tx:{},g:R?R.Polygon.map(s=>[s.trim().split(/\s+/).map(q=>{const[a,b]=q.split(',');return[+(+b).toFixed(4),+(+a).toFixed(4)]})]):[]}})},
     /* Switzerland, on the European CAAML format with the outlines included. */
     ch([j]){return j.features.flatMap(f=>{const p=f.properties;return caaml(p,p.regions||[],()=>f.geometry,()=>'WSL Institute for Snow and Avalanche Research SLF',()=>'https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/')})},
@@ -36,7 +39,8 @@ const Avy=(()=>{
     tx:{hi:text([a.highlights,a.comment].filter(Boolean).join('\n')),adv:[],prob:(b.avalancheProblems||[]).map(p=>({n:words(p.problemType),at:height(p.elevation),as:aspects(p.aspects),t:when(p.validTimePeriod),ch:p.frequency?words(p.frequency)+' places':'',sz:p.avalancheSize||'',tx:text(p.comment)}))},g:polys(geo(r.regionID))}))};
 
   /* What a zone says at this moment. st is 'lv' with a rating v from 1 to 5, 'info' when the service gives no rating, 'none' when it has nothing for this zone, and 'old' once the forecast has run out. l holds the ratings behind it. */
-  const now=(z,t)=>{if(z.off||z.none)return{st:z.to&&t>z.to&&!z.off?'old':'none',v:0,l:[]};if(!z.r.length)return{st:'none',v:0,l:[]};if(!(z.to>t))return{st:'old',v:0,l:[]};
+  /* A forecast from the future means this phone's clock is behind, so there is no telling what has run out. */
+  const now=(z,t)=>{if(!z.off&&!z.none&&Math.max(z.at||0,z.got||0)>t+H)return{st:'old',v:0,l:[],clock:1};if(z.off||z.none)return{st:z.to&&t>z.to&&!z.off?'old':'none',v:0,l:[]};if(!z.r.length)return{st:'none',v:0,l:[]};if(!(z.to>t))return{st:'old',v:0,l:[]};
     let l=z.r,d='';if(l[0].d){const today=day(t,z.tz),days=[...new Set(l.map(r=>r.d))].sort();d=days.find(x=>x>=today)||'';l=l.filter(r=>r.d===d);if(!d)return z.r.some(r=>r.v)?{st:'old',v:0,l:[]}:{st:'info',v:0,l:z.r.slice(-1),d}}
     const v=Math.max(...l.map(r=>r.v));return{st:v?'lv':'info',v,l,d}};
   const name=(v,eu)=>v===5&&eu?'Very high':LV[v][0];
@@ -56,14 +60,18 @@ const avy={z:{},st:{},bad:{},
   near(){const b=map.getBounds();return Object.keys(avy.SRC).filter(k=>{const a=avy.SRC[k].b;return b.getEast()>a[0]&&b.getWest()<a[2]&&b.getNorth()>a[1]&&b.getSouth()<a[3]})},
   /* The last copy stays on the phone. It is shown with its age, and its colours go when it runs out. */
   async load(k){const s=avy.SRC[k],key='wx/avy/'+k;if(avy.st[k])return;avy.st[k]='busy';let o=avy.z[k]||await kv(key),bad='';if(o)avy.z[k]=o;
-    if(N.online()&&(!o||!(Math.abs(Date.now()-o.t)<avy.FRESH)))try{avy.say();const[d,geo]=await Promise.all([Promise.all(s.u.map(get)),avy.geo(k,s)]),z=Avy.read[s.read||k](d,Date.now(),geo).filter(q=>q.g.length);if(!z.length)throw Error('empty');o=avy.z[k]={t:Date.now(),z};put(key,o)}catch(e){bad='bad';avy.bad[k]=Date.now()}
+    if(N.online()&&(!o||!(Math.abs(Date.now()-o.t)<avy.FRESH)))try{avy.draw();const[d,geo]=await Promise.all([Promise.all(s.u.map(get)),avy.geo(k,s)]),z=Avy.read[s.read||k](d,Date.now(),geo).filter(q=>q.g.length);if(!z.length)throw Error('empty');for(const q of z)q.got=Date.now();o=avy.z[k]={t:Date.now(),z};put(key,o)}catch(e){bad='bad';avy.bad[k]=Date.now()}
     avy.st[k]='';if(o)o.bad=bad;avy.draw()},
   async geo(k,s){if(!s.geo)return[];const key='wx/avyg/'+k,o=await kv(key);if(o&&Date.now()-o.t<30*864e5)return o.g;try{const g=await Promise.all(s.geo.map(get));put(key,{t:Date.now(),g});return g}catch(e){if(o)return o.g;throw e}},
-  /* Called when the switch goes on, when the map stops moving, on coming back to the app, and every few minutes while it is on. */
-  sync(moved){if(!S.avy||!map)return;clearInterval(avy.tm);avy.tm=setInterval(()=>S.avy?avy.sync():clearInterval(avy.tm),3e5);
+  /* Called when the switch goes on, when the map stops moving, on coming back to the app, and every minute while it is on, so that ratings go when they run out. */
+  sync(moved){if(!S.avy||!map)return;if(!avy.tm)avy.tm=setInterval(()=>{if(S.avy)return avy.sync();clearInterval(avy.tm);avy.tm=0},6e4); // moving the map must not put this off, or old colours would stay on a long drive
+   
     for(const k of avy.near()){const o=avy.z[k];if(!(Date.now()-avy.bad[k]<6e4)&&(!o||N.online()&&!(Math.abs(Date.now()-o.t)<avy.FRESH)))avy.load(k)}if(moved){avy.say();credit()}else avy.draw()},
   all:()=>Object.values(avy.z).flatMap(o=>o.z),
-  draw(){if(!map)return;const t=Date.now();src('avy',S.avy?avy.all().map(z=>{const n=Avy.now(z,t);return{type:'Feature',properties:{s:n.st,v:n.v,c:Avy.LV[n.v][1]},geometry:{type:'MultiPolygon',coordinates:z.g}}}):[]);avy.say()},
+  draw(){if(!map)return;const t=Date.now();src('avy',S.avy?avy.all().map(z=>{const n=Avy.now(z,t);return{type:'Feature',properties:{s:n.st,v:n.v,c:Avy.LV[n.v][1]},geometry:{type:'MultiPolygon',coordinates:z.g}}}):[]);avy.say();avy.still()},
+  /* A forecast that is open, or the row in an open place, changes when its rating does. */
+  key:(z,n=avy.now(z))=>[z.id,z.at,n.st,n.v,n.d,n.clock].join(),
+  still(){const c=avy.cur,r=$('#sb [data-d=av]');if(sheet.id==='avy'&&c){const z=avy.all().find(z=>z.id===c.z.id)||c.z;if(avy.key(z)!==c.k)avy.show(z,c.back)}else if(r&&avy.p)r.outerHTML=avy.row(avy.p)},
   at:p=>S.avy?avy.all().find(z=>Avy.inside(z.g,p)):null,
   age(t){const m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<2?'just now':m<60?m+' minutes ago':m<2880?Math.round(m/60)+(m<90?' hour ago':' hours ago'):Math.round(m/1440)+' days ago'},
   time:t=>new Date(t).toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),
@@ -77,11 +85,11 @@ const avy={z:{},st:{},bad:{},
   now(z){const n=Avy.now(z,Date.now()),early=z.from&&z.from>Date.now();return{...n,t:n.st==='lv'?`${n.v} ${Avy.name(n.v,z.eu)}`:n.st==='old'?'Out of date':n.st==='info'?n.l.map(r=>r.w).find(Boolean)||'No rating given':'No forecast here now',d:n.d?avy.dayName(n.d):early?'From '+avy.time(z.from):''}},
   sw:n=>`<i class="sw" style="background:${n.st==='lv'||n.st==='info'?Avy.LV[n.v][1]:'none'};${n.v===5?'box-shadow:0 0 0 2px #e32321':n.st==='lv'?'':'border:2px dashed #aaa'}"></i>`,
   /* A row in the sheet of a tapped place. */
-  row(p){const z=avy.at(p);if(!z)return'';const n=avy.now(z);return`<button class="li" data-d="av">${avy.sw(n)}<div>Avalanche danger: ${E(n.t)}<small>${E([n.d,z.n].filter(Boolean).join(' · '))}</small></div>›</button>`},
-  show(z,back){const n=avy.now(z),x=z.tx||{},br=s=>E(s).replace(/\n/g,'<br>'),old=n.st==='old',days=[...new Set(z.r.map(r=>r.d).filter(Boolean))],off=n.st==='none';
+  row(p){const z=avy.at(p);avy.p=p;if(!z)return'';const n=avy.now(z);return`<button class="li" data-d="av">${avy.sw(n)}<div>Avalanche danger: ${E(n.t)}<small>${E([n.d,z.n].filter(Boolean).join(' · '))}</small></div>›</button>`},
+  show(z,back){const n=avy.now(z),x=z.tx||{},br=s=>E(s).replace(/\n/g,'<br>'),old=n.st==='old',days=[...new Set(z.r.map(r=>r.d).filter(Boolean))],off=n.st==='none';avy.cur={z,back,k:avy.key(z,n)};
     const cell=r=>`<td><i class="sw" style="background:${Avy.LV[r.v][1]};${r.v===5?'box-shadow:0 0 0 2px #e32321':''}"></i>${r.v?`${r.v}${r.s||''} ${E(Avy.name(r.v,z.eu))}`:E(r.w||'No rating')}</td>`;
     const table=off?'':days.length?days.map(d=>`<h3>${E(avy.dayName(d))}</h3><table>${z.r.filter(r=>r.d===d).map(r=>`<tr>${r.p?`<td>${E(r.p)}</td>`:''}${cell(r)}</tr>${r.tx?`<tr><td colspan="2">${br(r.tx)}</td></tr>`:''}`).join('')}</table>`).join(''):z.eu||z.r.length>1?`<table>${z.r.map(r=>`<tr><td>${E([avy.part(r.p)||'All heights',r.t].filter(Boolean).join('. '))}</td>${cell(r)}</tr>`).join('')}</table>`:'';
-    const b=open('avy',z.n,(old?`<div class="warn"><b>This forecast is out of date.</b> It ran out ${E(avy.time(z.to))}. Don't go by it. Get the current one before you go.</div>`:'')+(z.warn&&!old?'<div class="warn"><b>An avalanche warning or watch is out for this zone.</b> Open the full forecast.</div>':'')+
+    const b=open('avy',z.n,(n.clock?'<div class="warn"><b>This phone\'s clock looks wrong,</b> so Bushline can\'t tell if this forecast is still good. Don\'t go by it. Set the right date and time, or open the full forecast.</div>':old?`<div class="warn"><b>This forecast is out of date.</b> It ran out ${E(avy.time(z.to))}. Don't go by it. Get the current one before you go.</div>`:'')+(z.warn&&!old?'<div class="warn"><b>An avalanche warning or watch is out for this zone.</b> Open the full forecast.</div>':'')+
       (old?'':`<div class="avh">${avy.sw(n)}<div><b>${E(n.t)}</b><small>${E(n.d||'Avalanche danger')}</small></div></div>`)+`<p class="dim">${E(z.who)}${z.at?'. Issued '+E(avy.time(z.at)):''}${!old&&!off&&z.at?', good until '+E(avy.time(z.to)):''}.</p>`+
       (z.url?`<a class="btn a" href="${E(z.url)}">Open the full forecast</a>`:'')+(old?'<h3>What it said</h3>':'')+table+(x.hi?`<h3>In short</h3><p>${br(x.hi)}</p>`:'')+((x.adv||[]).length?`<h3>Advice</h3>${x.adv.map(a=>`<p>${br(a)}</p>`).join('')}`:'')+
       ((x.prob||[]).length?'<h3>Avalanche problems</h3>'+x.prob.map(q=>`<p><b>${E(q.n)}</b>${[q.t,avy.part(q.at),q.as&&'Facing '+q.as,q.ch,q.sz&&'Size '+q.sz].filter(Boolean).map(v=>`<br><span class="dim">${E(v)}</span>`).join('')}${q.tx?'<br>'+br(q.tx):''}</p>`).join(''):'')+(x.conf?`<p class="dim">Forecaster's confidence: ${E(x.conf)}</p>`:'')+

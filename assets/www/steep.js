@@ -26,29 +26,36 @@ const Steep=(()=>{
   return{BANDS,FACE,FLAT,pixel,grad,zoomed,deg,face,paint,covers}})();
 if(typeof module!=='undefined')module.exports=Steep;
 
-const steep={LO:9,HI:15,SHARP:13,WAIT:2500,got:new Map,mem:new Map,q:[],busy:0,
+const steep={LO:9,HI:15,SHARP:13,WAIT:2500,got:new Map,bad:new Map,mem:new Map,q:[],busy:0,us:0,
   box:(z,x,y)=>{const n=2**z,la=v=>Math.atan(Math.sinh(Math.PI*(1-2*v/n)))*180/Math.PI;return[x/n*360-180,la(y+1),(x+1)/n*360-180,la(y)]},
   /* Is this tile still on the screen? The US service can be slow, so tiles that have been scrolled past are not asked for. */
-  seen(z,x,y){const b=map.getBounds(),t=steep.box(z,x,y);return Math.abs(steep.z()-z)<2&&t[2]>b.getWest()&&t[0]<b.getEast()&&t[3]>b.getSouth()&&t[1]<b.getNorth()},
+  seen(z,x,y){const b=map.getBounds(),t=steep.box(z,x,y);return z-steep.z()<2&&steep.z()-z<3&&t[2]>b.getWest()&&t[0]<b.getEast()&&t[3]>b.getSouth()&&t[1]<b.getNorth()},
   z:()=>Math.max(steep.LO,Math.min(steep.HI,Math.round(map.getZoom()+1))),
-  /* Sharp slopes of one tile from one source, or null. At most four at a time, newest first. */
-  sharp(s,z,x,y){const k=[s,z,x,y].join('/');let r=steep.got.get(k);if(r)return r;r=new Promise(ok=>steep.q.push({k,s,z,x,y,ok}));steep.got.set(k,r);while(steep.got.size>36)steep.got.delete(steep.got.keys().next().value);r.then(v=>{if(!v&&steep.got.get(k)===r)steep.got.delete(k)});steep.next();return r},
-  next(){while(steep.busy<4&&steep.q.length){const t=steep.q.pop();if(!steep.seen(t.z,t.x,t.y)){t.ok(null);continue}steep.busy++;steep.read(t).catch(()=>null).then(v=>{steep.busy--;t.ok(v);steep.next()})}},
-  async read({k,z,y}){const r=await fetch('/tile/'+k);if(!r.ok)return null;const i=await createImageBitmap(await r.blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'}),n=i.width,g=new OffscreenCanvas(n,n).getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0);i.close();return Steep.grad(g.getImageData(0,0,n,n).data,n,(n-256)/2,Steep.pixel(z,y),true)},
-  async rough(z,x,y){for(let u=Math.min(z,12);u>=8;u--){const k=z-u,X=x>>k,Y=y>>k,d=await elev.tile(u,X,Y);if(d)return Steep.zoomed(Steep.grad(d,256,0,Steep.pixel(u,Y)),k,x,y)}return null},
-  /* Slopes of one tile: {p,q} and in `sharp` how much of it came from sharp heights. When those are slow the rough ones are shown first, and the layer is drawn again once they are in. */
-  async tile(z,x,y){const key=z+'/'+x+'/'+y,old=steep.mem.get(key);if(old)return old;const L=z<steep.SHARP?[]:['hca','hus'].filter(s=>Steep.covers(s,steep.box(z,x,y))),all=Promise.all(L.map(s=>steep.sharp(s,z,x,y))),low=steep.rough(z,x,y);
-    const f=L.length?await Promise.race([all,sleep(steep.WAIT).then(()=>0)]):[];if(f===0)all.then(v=>{if(v.some(Boolean))steep.redo()});
-    const best=(f||[]).filter(Boolean),r=await low;if(!best.length&&!r)return null;const o={p:new Float32Array(65536),q:new Float32Array(65536),sharp:0};
+  /* Sharp slopes of one tile from one source, or null. At most four at a time, newest first, and one of the four is kept free for Canada's files, because the US service can hang. "Nothing here" is remembered, and a failure for a minute, so that a service in trouble isn't asked over and over. */
+  sharp(s,z,x,y){const k=[s,z,x,y].join('/');let r=steep.got.get(k);if(r)return r;if(Date.now()-steep.bad.get(k)<6e4)return Promise.resolve(null);r=new Promise(ok=>steep.q.push({k,s,z,x,y,ok}));steep.got.set(k,r);
+    r.then(v=>{r.done=1;if(!v&&steep.got.get(k)===r&&steep.bad.get(k)!==Infinity)steep.got.delete(k);for(const[i,o]of steep.got){if(steep.got.size<=48)break;if(o.done)steep.got.delete(i)}});steep.next();return r},
+  next(){while(steep.busy<4&&steep.q.length){const i=steep.us<3?steep.q.length-1:steep.q.map(t=>t.s).lastIndexOf('hca');if(i<0)return;const t=steep.q.splice(i,1)[0],us=t.s==='hus';if(!steep.seen(t.z,t.x,t.y)){steep.missed=1;t.ok(null);continue}steep.busy++;steep.us+=us;const on=N.online();steep.read(t).catch(()=>null).then(v=>{if(steep.bad.size>3000)steep.bad.clear();if(!v&&on)steep.bad.set(t.k,v===0?Infinity:Date.now());steep.busy--;steep.us-=us;t.ok(v||null);steep.next()})}},
+  /* A saved area may hold only the coarser sharp tiles. With no signal those are better than the old hills. */
+  async near(s,z,x,y){for(let u=z;u>=steep.SHARP;u--){const k=z-u,v=await steep.sharp(s,u,x>>k,y>>k);if(v)return Steep.zoomed(v,k,x,y);if(N.online())break}return null},
+  async read({k,z,y}){const r=await fetch('/tile/'+k);if(!r.ok)return r.status===404?0:null;const i=await createImageBitmap(await r.blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'}),n=i.width,g=new OffscreenCanvas(n,n).getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0);i.close();return Steep.grad(g.getImageData(0,0,n,n).data,n,(n-256)/2,Steep.pixel(z,y),true)},
+  /* From the hills. One zoom coarser at most: further up, a 50 degree face reads as 30. */
+  async rough(z,x,y,lo=Math.min(z,12)-1){for(let u=Math.min(z,12);u>=lo;u--){const k=z-u,X=x>>k,Y=y>>k,d=await elev.tile(u,X,Y);if(d)return Object.assign({...Steep.zoomed(Steep.grad(d,256,0,Steep.pixel(u,Y)),k,x,y)},{low:u<Math.min(z,12)})}return null},
+  /* Slopes of one tile: {p,q}, in `sharp` how much of it came from sharp heights, and `low` if the hills behind it were coarser than they should be. The US is only asked for what Canada left open. When sharp heights are slow, the tile is shown with what is there and drawn again once more has come. */
+  async tile(z,x,y){const key=z+'/'+x+'/'+y,old=steep.mem.get(key);if(old)return old;const L=z<steep.SHARP?[]:['hca','hus'].filter(s=>Steep.covers(s,steep.box(z,x,y))),got=[],low=steep.rough(z,x,y);let used=0,end=0,miss=0;
+    const all=(async()=>{for(const s of L){const v=await steep.near(s,z,x,y);if(v){got.push(v);if(v.p.every((a,i)=>a===a||got[0].p[i]===got[0].p[i]))break}else miss|=steep.bad.get([s,z,x,y].join('/'))!==Infinity}end=1})();
+    if(L.length)await Promise.race([all,sleep(steep.WAIT)]);const r=await low,best=got.slice();used=best.length;if(!end)all.then(()=>{if(got.length>used)steep.redo()});
+    if(!used&&!r)return null;const o={p:new Float32Array(65536),q:new Float32Array(65536),sharp:0,low:!!(r&&r.low)};
     for(let i=0;i<65536;i++){const s=best.find(b=>b.p[i]===b.p[i]);if(s)o.sharp++;const t=s||r;o.p[i]=t?t.p[i]:NaN;o.q[i]=t?t.q[i]:NaN}
-    if(f!==0&&best.length===L.length){steep.mem.set(key,o);while(steep.mem.size>16)steep.mem.delete(steep.mem.keys().next().value)}return o},
+    if(end&&!miss&&r&&!r.low){steep.mem.set(key,o);while(steep.mem.size>16)steep.mem.delete(steep.mem.keys().next().value)}return o},
+  /* Tiles that were scrolled past before their turn get another go when the map comes to rest on them. */
+  moved(){if(S.slope&&steep.missed){steep.missed=0;steep.redo()}},
   redo(){clearTimeout(steep.rt);steep.rt=setTimeout(()=>{const s=S.slope&&map.getSource('slope');if(s)s.setTiles(s.tiles);steep.here()},900)},
-  /* Slope at a place, from the tile on the screen when the layer is on, otherwise from the hills on the phone. */
-  async at(p){const z=S.slope?steep.z():12,n=2**z,X=(p[0]+180)/360*n,Y=(1-Math.asinh(Math.tan(p[1]*Math.PI/180))/Math.PI)/2*n,x=Math.floor(X),y=Math.floor(Y),t=S.slope?await steep.tile(z,x,y):await steep.rough(z,x,y);if(!t)return null;const k=Math.floor(Y%1*256)*256+Math.floor(X%1*256),d=Steep.deg(t.p[k],t.q[k]);return isNaN(d)?null:{deg:Math.round(d),face:Steep.face(t.p[k],t.q[k])}},
+  /* Slope at a place, always from hills at their finest or better, or null. It uses the tile on the screen when the layer is on. */
+  async at(p){const z=S.slope?Math.max(12,steep.z()):12,n=2**z,X=(p[0]+180)/360*n,Y=(1-Math.asinh(Math.tan(p[1]*Math.PI/180))/Math.PI)/2*n,x=Math.floor(X),y=Math.floor(Y),t=S.slope?await steep.tile(z,x,y):await steep.rough(z,x,y,12);if(!t||t.low&&!t.sharp)return null;const k=Math.floor(Y%1*256)*256+Math.floor(X%1*256),d=Steep.deg(t.p[k],t.q[k]);return isNaN(d)?null:{deg:Math.round(d),face:Steep.face(t.p[k],t.q[k])}},
   say:s=>s.face<0?(s.deg<3?'about flat':`about ${s.deg}°`):`about ${s.deg}°, facing ${Steep.FACE[s.face][0]}`,
   async here(){const e=$('#slh');if(!e||!S.slope)return;const s=await steep.at(map.getCenter().toArray());if(e.isConnected)e.textContent='Middle of the map: '+(s?steep.say(s):'no hills loaded')},
   key:()=>S.slopeBy==='dir'?Steep.FACE.map(([n,c])=>`<span><i style="background:${c}"></i>${n[0].toUpperCase()+n.slice(1)}</span>`).join(''):Steep.BANDS.map(([d,c])=>`<span><i style="background:${c}"></i>${d}° and up</span>`).join(''),
   /* The rows under the switch in Map layers. */
   html:()=>`<div id="slk" ${S.slope?'':'hidden'}>${seg('slopeBy',[['deg','How steep'],['dir','Which way it faces']],S.slopeBy)}<div class="key" style="padding:10px 0"><span id="sll" style="display:contents">${steep.key()}</span><b id="slh" style="width:100%"></b></div></div>`,
-  note:()=>'Worked out from heights, so short ledges are missed. Zoomed in, it uses lidar where Canada has it and USGS heights in the US, about '+(imp()?'15 to 50 ft':'5 to 15 m')+' detail. Elsewhere about '+(imp()?'200 ft':'60 m')+'. Not an avalanche forecast.',
+  note:()=>'Worked out from heights, so short ledges are missed. Close in, it uses lidar where Canada has it, for slopes about '+(imp()?'30 ft':'10 m')+' long, and USGS heights in the US, '+(imp()?'30 to 100 ft':'10 to 30 m')+'. Elsewhere about '+(imp()?'200 ft':'60 m')+'. Zoomed out, slopes read gentler than they are. Not an avalanche forecast.',
   sync(){const k=$('#slk');if(!k)return;k.hidden=!S.slope;$('#sll').innerHTML=steep.key();steep.here()}};
