@@ -5,7 +5,7 @@ import android.content.*; import android.net.*; import java.io.*; import java.ne
 final class Net {
   static final String UA="Bushline/1.0 (personal offline trail map; Android)";
   private static final java.util.List<String> HOSTS=java.util.Arrays.asList("tiles.openfreemap.org","s3.amazonaws.com","tiles.maps.eox.at",
-    "overpass-api.de","overpass.private.coffee","ws.lioservices.lrc.gov.on.ca","basemap.nationalmap.gov","servicesmatriciels.mern.gouv.qc.ca","apps.fs.usda.gov","gis.blm.gov","geonb.snb.ca","maps.six.nsw.gov.au","data.geopf.fr","www.ign.es","service.pdok.nl","mapsneu.wien.gv.at","wmts.geo.admin.ch","mapservices.gov.yk.ca","gis.saskatchewan.ca","spatial-img.information.qld.gov.au","services.thelist.tas.gov.au","gibs.earthdata.nasa.gov","api.open-meteo.com","air-quality-api.open-meteo.com","services3.arcgis.com","services6.arcgis.com","geospatial.alberta.ca","firms.modaps.eosdis.nasa.gov","satepsanone.nesdis.noaa.gov","api.github.com","raw.githubusercontent.com","nominatim.openstreetmap.org","datacube.services.geo.ca","github.com","objects.githubusercontent.com","release-assets.githubusercontent.com",
+    "overpass-api.de","overpass.private.coffee","ws.lioservices.lrc.gov.on.ca","basemap.nationalmap.gov","servicesmatriciels.mern.gouv.qc.ca","apps.fs.usda.gov","gis.blm.gov","geonb.snb.ca","maps.six.nsw.gov.au","data.geopf.fr","www.ign.es","service.pdok.nl","mapsneu.wien.gv.at","wmts.geo.admin.ch","ags.cuzk.gov.cz","geo.dgterritorio.gov.pt","tiles.maaamet.ee","mapservices.gov.yk.ca","gis.saskatchewan.ca","spatial-img.information.qld.gov.au","services.thelist.tas.gov.au","gibs.earthdata.nasa.gov","api.open-meteo.com","air-quality-api.open-meteo.com","services3.arcgis.com","services6.arcgis.com","geospatial.alberta.ca","firms.modaps.eosdis.nasa.gov","satepsanone.nesdis.noaa.gov","api.github.com","raw.githubusercontent.com","nominatim.openstreetmap.org","datacube.services.geo.ca","github.com","objects.githubusercontent.com","release-assets.githubusercontent.com",
     "canelevation-dem.s3.ca-central-1.amazonaws.com","elevation.nationalmap.gov","api.avalanche.ca","api.avalanche.org","aws.slf.ch","api01.nve.no","avalanche.report","regions.avalanches.org");
   private static String base; private static long baseAt;
   static class Http extends IOException { final int code; Http(int c,String m){ super(m); code=c; } }
@@ -88,6 +88,8 @@ final class Net {
     try{ return len==0?Net.get(u,45000,8<<20):Net.get(u,20000,8<<20,3,"bytes="+from+"-"+(from+len-1)); }catch(Http e){ if(len>0&&e.code==404) throw new FileNotFoundException(u); throw e; } }});
   /** Servers that draw each picture on request report their errors as text with status 200. That must not be kept as a photo. */
   static void picture(byte[] b) throws IOException { if(b.length<8||!((b[0]&255)==0x89&&b[1]=='P'||(b[0]&255)==0xFF&&(b[1]&255)==0xD8)) throw new Http(502,"Not a picture"); }
+  /** Czechia's terms ask not to overload its server, so the map and a download together ask for four pictures at a time. */
+  private static final java.util.concurrent.Semaphore CZ=new java.util.concurrent.Semaphore(4,true);
   static byte[] tile(Context c,String s,int z,int x,int y) throws IOException {
     if(s.equals("hca")||s.equals("hus")) return DEM.tile(s,z,x,y);
     String t; if(s.equals("base")) t=base(c);
@@ -104,6 +106,9 @@ final class Net {
     else if(s.equals("nl")) t="https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_orthoHR/EPSG:3857/{z}/{x}/{y}.jpeg";
     else if(s.equals("at")) t="https://mapsneu.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/{z}/{y}/{x}.jpeg";
     else if(s.equals("ch")) t="https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/{z}/{x}/{y}.jpeg";
+    else if(s.equals("cz")) t="https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer/tile/{z}/{y}/{x}";
+    else if(s.equals("pt")) t="https://geo.dgterritorio.gov.pt/wms/ortos2025?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=Ortos2025-RGB&STYLES=&CRS=EPSG:3857&FORMAT=image/jpeg&WIDTH=256&HEIGHT=256&BBOX="+box(z,x,y)+"";
+    else if(s.equals("ee")) t="https://tiles.maaamet.ee/tm/wmts/1.0.0/foto/default/GMC/{z}/{y}/{x}.jpg";
     else if(s.equals("nb")) t="https://geonb.snb.ca/arcgis/rest/services/GeoNB_Basemap_Imagery/MapServer/export?bbox="+box(z,x,y)+"&bboxSR=3857&imageSR=3857&size=256,256&format=jpg&f=image";
     else if(s.equals("yk")) t="https://mapservices.gov.yk.ca/imagery/rest/services/Satellites/Yukon_Composite_150cm_WebMercator/ImageServer/exportImage?bbox="+box(z,x,y)+"&bboxSR=3857&imageSR=3857&size=256,256&format=jpgpng&f=image";
     // Only the colour photos of 1 m or finer: Category=1 AND LowPS<=1. The rest are coarser than the satellite photos under them, and some are nearly white.
@@ -116,8 +121,10 @@ final class Net {
       byte[] b=get(String.format(java.util.Locale.US,"https://datacube.services.geo.ca/ows/elevation?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=dtm-hillshade&STYLES=&CRS=EPSG:3857&BBOX=%.3f,%.3f,%.3f,%.3f&WIDTH=256&HEIGHT=256&FORMAT=image/png&TRANSPARENT=TRUE",l,u-w,l+w,u),20000,4<<20);
       if(b.length<8||(b[0]&255)!=0x89||b[1]!='P') throw new Http(502,"Not a picture"); return b; } // the server reports its errors as text with status 200
     else throw new Http(404,"Unknown map");
+    boolean cz=s.equals("cz"); if(cz) CZ.acquireUninterruptibly();
     try{ byte[] b=get(t.replace("{z}",""+z).replace("{x}",""+x).replace("{y}",""+y),20000,8<<20);
-      if(t.endsWith("f=image")||s.equals("yka")) picture(b); return b; }
+      if(t.endsWith("f=image")||s.equals("yka")||s.equals("pt")) picture(b); return b; }
     catch(Http e){ if(e.code==404||e.code==204) return new byte[0]; throw e; }
+    finally{ if(cz) CZ.release(); }
   }
 }

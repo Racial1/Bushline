@@ -60,12 +60,16 @@ const box=(z,x,y)=>{const w=40075016.68557849/2**z,l=-20037508.342789244+x*w,t=2
 const limit=s=>AbortSignal.any?AbortSignal.any([AbortSignal.timeout(2e4),...(s?[s]:[])]):s;
 /* The same wait can serve many pictures, so giving up on one only ends its own. */
 const until=(p,s)=>s?Promise.race([p,new Promise((_,no)=>{const f=()=>no(new DOMException('Not needed','AbortError'));s.aborted?f():s.addEventListener('abort',f,{once:true})})]):p;
+/* Czechia's terms ask not to overload its server, so it is asked for four pictures at a time. One that is no longer needed isn't asked for. */
+let asking=0;const line=[];
+const gently=async(get,s)=>{if(asking<4)asking++;else await new Promise((ok,no)=>{line.push(ok);if(s)s.addEventListener('abort',()=>{const i=line.indexOf(ok);if(i>=0){line.splice(i,1);no(new DOMException('Not needed','AbortError'))}},{once:true})});
+  try{const r=await get();return r.ok&&r.status!==204?new Response(await r.blob(),{headers:r.headers}):r}finally{line.length?line.shift()():asking--}};
 const tile=async(s,z,x,y,o,fresh)=>{let u;if(s==='base')u=await until(planet(),o&&o.signal);else if(s==='osm')u='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
   else if(s==='lidar')u=LIDAR+box(z,x,y);
   else if(/^nasa-[LS]-\d{4}-\d\d-\d\d$/.test(s))u=`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/HLS_${s[5]}30_Nadir_BRDF_Adjusted_Reflectance/default/${s.slice(7)}/GoogleMapsCompatible_Level12/{z}/{y}/{x}.png`;
   else u=SITE.tiles[s];if(!u)return none();
-  const r=await web(u.replace('{box}',box(z,x,y)).replace('{z}',z).replace('{x}',x).replace('{y}',y),{signal:limit(o&&o.signal),...(fresh?{cache:'no-cache'}:{})});if(r.status===404||r.status===204)return s==='base'?new Response(new ArrayBuffer(0)):none();
-  return r.ok&&(!/f=image|lidar|elevation-hrdem/.test(u)||/image/.test(r.headers.get('Content-Type')))?r:none(r.status<400?502:r.status)};
+  const get=()=>web(u.replace('{box}',box(z,x,y)).replace('{z}',z).replace('{x}',x).replace('{y}',y),{signal:limit(o&&o.signal),...(fresh?{cache:'no-cache'}:{})}),r=await(s==='cz'?gently(get,o&&o.signal):get());if(r.status===404||r.status===204)return s==='base'?new Response(new ArrayBuffer(0)):none();
+  return r.ok&&(!/f=image|GetMap|lidar/.test(u)||/image/.test(r.headers.get('Content-Type')))?r:none(r.status<400?502:r.status)};
 
 /* ---- the addresses the screens ask for ---- */
 const results=new Map;
