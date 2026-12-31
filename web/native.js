@@ -53,21 +53,25 @@ const find=async(q,x,y,kinds,has,ids,max)=>{const t=++turn,C=Core,ks=kinds.split
   return h.sort((a,b)=>a[0]-b[0]).slice(0,Math.min(500,max)).map(([,n])=>[n[1],n[2],+n[3],+n[4]])};
 
 /* ---- map pictures, straight from the public servers named in Net.java ---- */
-let plan=null;const planet=()=>plan=plan||(async()=>{try{const t=(await(await web('https://tiles.openfreemap.org/planet')).json()).tiles[0];keep('sys/base',JSON.stringify(t));return t}catch(e){const o=await kv('sys/base');setTimeout(()=>plan=null,6e4);if(o)return JSON.parse(o);throw e}})().catch(e=>{plan=null;throw e});
+let plan=null;const planet=()=>plan=plan||(async()=>{try{const t=(await(await web('https://tiles.openfreemap.org/planet',{signal:limit()})).json()).tiles[0];keep('sys/base',JSON.stringify(t));return t}catch(e){const o=await kv('sys/base');setTimeout(()=>plan=null,6e4);if(o)return JSON.parse(o);throw e}})().catch(e=>{plan=null;throw e});
 const LIDAR='https://datacube.services.geo.ca/wrapper/ogc/elevation-hrdem-mosaic?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=dtm-hillshade&STYLES=&CRS=EPSG:3857&WIDTH=256&HEIGHT=256&FORMAT=image/png&TRANSPARENT=TRUE&BBOX='; // the address in Net.java forwards to this one, but without the permission a web page needs
 const box=(z,x,y)=>{const w=40075016.68557849/2**z,l=-20037508.342789244+x*w,t=20037508.342789244-y*w;return[l,t-w,l+w,t].map(v=>v.toFixed(3)).join()};
-const tile=async(s,z,x,y,o)=>{let u;if(s==='base')u=await planet();else if(s==='osm')u='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+/* A browser waits minutes for a server that says nothing. Twenty seconds is plenty for a picture. */
+const limit=s=>AbortSignal.any?AbortSignal.any([AbortSignal.timeout(2e4),...(s?[s]:[])]):s;
+/* The same wait can serve many pictures, so giving up on one only ends its own. */
+const until=(p,s)=>s?Promise.race([p,new Promise((_,no)=>{const f=()=>no(new DOMException('Not needed','AbortError'));s.aborted?f():s.addEventListener('abort',f,{once:true})})]):p;
+const tile=async(s,z,x,y,o,fresh)=>{let u;if(s==='base')u=await until(planet(),o&&o.signal);else if(s==='osm')u='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
   else if(s==='lidar')u=LIDAR+box(z,x,y);
   else if(/^nasa-[LS]-\d{4}-\d\d-\d\d$/.test(s))u=`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/HLS_${s[5]}30_Nadir_BRDF_Adjusted_Reflectance/default/${s.slice(7)}/GoogleMapsCompatible_Level12/{z}/{y}/{x}.png`;
   else u=SITE.tiles[s];if(!u)return none();
-  const r=await web(u.replace('{box}',box(z,x,y)).replace('{z}',z).replace('{x}',x).replace('{y}',y),{signal:o&&o.signal});if(r.status===404||r.status===204)return s==='base'?new Response(new ArrayBuffer(0)):none();
-  return r.ok&&(s!=='lidar'||/image/.test(r.headers.get('Content-Type')))?r:none(502)};
+  const r=await web(u.replace('{box}',box(z,x,y)).replace('{z}',z).replace('{x}',x).replace('{y}',y),{signal:limit(o&&o.signal),...(fresh?{cache:'no-cache'}:{})});if(r.status===404||r.status===204)return s==='base'?new Response(new ArrayBuffer(0)):none();
+  return r.ok&&(s!=='lidar'||/image/.test(r.headers.get('Content-Type')))?r:none(r.status<400?502:r.status)};
 
 /* ---- the addresses the screens ask for ---- */
 const results=new Map;
 window.fetch=async(u,o)=>{let p=String(u.url||u);if(p.startsWith(location.origin+'/'))p=p.slice(location.origin.length);if(p[0]!=='/'||p[1]==='/')return web(u,o);
   const s=p.split('?')[0].split('/').slice(1);
-  if(s[0]==='tile')return tile(s[1],+s[2],+s[3],+s[4],o||(u.url?u:null));
+  if(s[0]==='tile')return tile(s[1],+s[2],+s[3],+s[4],o||(u.url?u:null),/\?fresh$/.test(p));
   if(s[0]==='kv'){const v=await kv(new URLSearchParams(p.split('?')[1]).get('k'));return v==null?none():json(v)}
   if(s[0]==='cell')return cell(s[1]);
   if(s[0]==='packs')return json(JSON.stringify([...(await packs()).values()].map(({at,...p})=>p)));

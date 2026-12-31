@@ -5,6 +5,9 @@
 const touch=matchMedia('(pointer:coarse)').matches;
 document.documentElement.classList.toggle('touch',touch);
 
+/* A computer screen needs 50 or more pieces of map at a time, and MapLibre asks for 16. */
+maplibregl.setMaxParallelImageRequests(32);
+
 /* ---- tabs ---- */
 /* Recording needs the phone app, and offline areas are replaced by printing. Their buttons stay in the page, hidden, because the app keeps them up to date. */
 (()=>{const t=$('#tabs'),add=(s,n,d)=>{const b=el(`<button data-s="${s}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg>${n}</button>`);t.append(b)};
@@ -36,6 +39,8 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#pop').hidden)update.
 $('#map').addEventListener('click',e=>{if(touch||!window.map||sheet.id!=='mark'||$('#cross').hidden)return;const r=$('#cross').getBoundingClientRect();map.panBy([e.clientX-r.left-18,e.clientY-r.top-18])});
 
 /* ---- screens ---- */
+/* The paper's map is loaded with great care, so nothing is swapped while it is. */
+stand.hold=()=>print.busy;
 update.quiet=async()=>{};
 /* Squares that failed to load are asked for again on the next move, but only after this round has drawn the rest. */
 {const f=cells.view;cells.view=async()=>{await f();if(Native.missed){Native.missed=false;cells.key=''}}}

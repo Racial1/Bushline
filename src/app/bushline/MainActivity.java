@@ -40,7 +40,8 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     return new WebResourceResponse(mime,mime.startsWith("text")||mime.contains("json")||mime.contains("javascript")?"utf-8":null,code,code==200?"OK":"Unavailable",h,in); }
   static WebResourceResponse resp(int code,String mime,byte[] b){ return resp(code,mime,new ByteArrayInputStream(b)); }
 
-  static final ExecutorService tiles=Executors.newFixedThreadPool(6), slow=Executors.newFixedThreadPool(2), sharp=Executors.newFixedThreadPool(4);
+  /** The background map, and what stands in for a map that isn't loading, have threads of their own, so that one server that hangs can't hold up the others. */
+  static final ExecutorService tiles=Executors.newFixedThreadPool(6), vector=Executors.newFixedThreadPool(4), pics=Executors.newFixedThreadPool(4), slow=Executors.newFixedThreadPool(2), sharp=Executors.newFixedThreadPool(4);
   /** A tile still on its way from the internet. The page's requests share a few threads, so waiting inside serve() would also hold up trails and maps that are already on the phone. */
   static class Coming extends InputStream { final Future<byte[]> f; final byte[] spare; InputStream i;
     /** The spare is what a downloaded map has of a tile on its edge. It is shown if the internet can't deliver within a few seconds. */
@@ -56,12 +57,12 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     if(!"bushline.local".equals(u.getHost())) return resp(403,"text/plain",new byte[0]);
     List<String> p=u.getPathSegments(); String a=p.isEmpty()?"index.html":p.get(0);
     if(a.equals("tile")){
-      final String s=p.get(1); final int z=Integer.parseInt(p.get(2)),x=Integer.parseInt(p.get(3)),y=Integer.parseInt(p.get(4)); final boolean base=s.equals("base");
-      if(s.equals("osm")) return resp(200,"image/png",new Coming(tiles.submit(new Callable<byte[]>(){ public byte[] call() throws Exception { return Net.osm(MainActivity.this,z,x,y); }}),null)); // kept out of the map database, so it can't be saved for offline
-      String type=base?"application/x-protobuf":s.equals("dem")?"image/png":"image/jpeg"; final Maps.Hit m=base?Maps.get(this).tile(z,x,y):null; if(m!=null&&m.whole) return resp(200,type,m.b); byte[] b=db.tile(s,z,x,y);
+      final String s=p.get(1); final int z=Integer.parseInt(p.get(2)),x=Integer.parseInt(p.get(3)),y=Integer.parseInt(p.get(4)); final boolean base=s.equals("base"),fresh=u.getQueryParameterNames().contains("fresh"); // fresh: is the server back? (standby.js)
+      if(s.equals("osm")) return resp(200,"image/png",new Coming(pics.submit(new Callable<byte[]>(){ public byte[] call() throws Exception { try{ return fresh?Net.osmNow(MainActivity.this,z,x,y):Net.osm(MainActivity.this,z,x,y); }catch(IOException e){ return Net.refused(e); } }}),null)); // kept out of the map database, so it can't be saved for offline
+      String type=base?"application/x-protobuf":s.equals("dem")?"image/png":"image/jpeg"; final Maps.Hit m=base&&!fresh?Maps.get(this).tile(z,x,y):null; if(m!=null&&m.whole) return resp(200,type,m.b); byte[] b=fresh?null:db.tile(s,z,x,y);
       if(b==null){ if(!Net.online(this)) return m!=null?resp(200,type,m.b):resp(404,"text/plain",new byte[0]);
-        return resp(200,type,new Coming((s.equals("lidar")?slow:s.startsWith("h")?sharp:tiles).submit(new Callable<byte[]>(){ public byte[] call() throws Exception {
-          byte[] n=Net.tile(MainActivity.this,s,z,x,y); if(!Net.blank(s,n)) db.putTile(s,z,x,y,n,false); if(n.length==0&&!base) throw new IOException("No tile here"); return n; }}),m==null?null:m.b)); }
+        return resp(200,type,new Coming((s.equals("lidar")?slow:s.startsWith("h")?sharp:base?vector:s.equals("weld")?pics:tiles).submit(new Callable<byte[]>(){ public byte[] call() throws Exception {
+          byte[] n; try{ n=Net.tile(MainActivity.this,s,z,x,y); }catch(IOException e){ if(m!=null) throw e; return Net.refused(e); } if(!Net.blank(s,n)) db.putTile(s,z,x,y,n,false); return n; }}),m==null?null:m.b)); }
       if(b.length==0&&!base) return resp(404,"text/plain",b);
       return resp(200,type,b); }
     if(a.equals("kv")){ InputStream i=db.kv(u.getQueryParameter("k")); return i==null?resp(404,"text/plain",new byte[0]):resp(200,"application/json",Pack.all(i)); }

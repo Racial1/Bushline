@@ -57,13 +57,16 @@ final class Net {
   /** OpenStreetMap's own map pictures, under https://operations.osmfoundation.org/policies/tiles/ : only what is on screen, never for offline saving, with the app named in each request.
       Android's HTTP cache keeps them for as long as the server says and then asks only whether they changed. It is used for nothing else. */
   static byte[] osm(Context c,int z,int x,int y) throws IOException { String u="https://tile.openstreetmap.org/"+z+"/"+x+"/"+y+".png";
-    if(!online(c)) return osm(c,u,true);
-    try{ return osm(c,u,false); }catch(IOException e){ try{ return osm(c,u,true); }catch(IOException none){ throw e; } } }
-  private static byte[] osm(Context c,String u,boolean kept) throws IOException {
+    if(!online(c)) return osm(c,u,KEPT);
+    try{ return osm(c,u,null); }catch(IOException e){ try{ return osm(c,u,KEPT); }catch(IOException none){ throw e; } } }
+  /** Straight from the server, to see whether it is back. The phone's own copy doesn't count. */
+  static byte[] osmNow(Context c,int z,int x,int y) throws IOException { return osm(c,"https://tile.openstreetmap.org/"+z+"/"+x+"/"+y+".png","max-age=0"); }
+  private static final String KEPT="only-if-cached, max-stale=2419200"; // looks at the phone's own copy and sends nothing
+  private static byte[] osm(Context c,String u,String cache) throws IOException {
     synchronized(Net.class){ if(android.net.http.HttpResponseCache.getInstalled()==null) android.net.http.HttpResponseCache.install(new File(c.getCacheDir(),"osm"),100<<20); }
     HttpURLConnection h=(HttpURLConnection)new URL(u).openConnection();
     try{ h.setInstanceFollowRedirects(false); h.setConnectTimeout(12000); h.setReadTimeout(20000); h.setRequestProperty("User-Agent",name(c));
-      if(kept) h.setRequestProperty("Cache-Control","only-if-cached, max-stale=2419200"); // looks at the phone's own copy and sends nothing
+      if(cache!=null) h.setRequestProperty("Cache-Control",cache);
       int s=h.getResponseCode(); if(s!=200) throw new Http(s,"HTTP "+s);
       InputStream i=h.getInputStream(); ByteArrayOutputStream o=new ByteArrayOutputStream(); byte[] b=new byte[16384]; int n; while((n=i.read(b))>0){ o.write(b,0,n); if(o.size()>4<<20) throw new Http(413,"Response too large"); }
       i.close(); return o.toByteArray(); // reading to the end is what puts it in the cache
@@ -76,6 +79,8 @@ final class Net {
     return name="Bushline/"+v+(r.matches("[\\w.-]+/[\\w.-]+")?" (+https://github.com/"+r+")":" (Android)"); }
   /** A tile's edges in web map metres: west, south, east, north. */
   private static String box(int z,int x,int y){ double w=40075016.68557849/(1<<z),l=-20037508.342789244+x*w,u=20037508.342789244-y*w; return String.format(java.util.Locale.US,"%.3f,%.3f,%.3f,%.3f",l,u-w,l+w,u); }
+  /** One byte in place of a picture tells the page that the server refused, because by then the page has already been told 200. Anything else that went wrong breaks off the answer. */
+  static byte[] refused(IOException e) throws IOException { if(e instanceof Http&&((Http)e).code>=400&&((Http)e).code<500) return new byte[]{4}; throw e; }
   /** A NASA tile with nothing in it, because no satellite passed or the day isn't published yet. Not kept, since it can fill in later. */
   static boolean blank(String s,byte[] b){ return s.startsWith("nasa-")&&b.length<400; }
   /** Sharp heights for the steepness layer. A missing file, which this server reports as 404, means no lidar there. */
@@ -86,6 +91,7 @@ final class Net {
     String t; if(s.equals("base")) t=base(c);
     else if(s.equals("dem")) t="https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
     else if(s.equals("sat")) t="https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg";
+    else if(s.equals("weld")) t="https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual/default/2000-12-01/GoogleMapsCompatible_Level12/{z}/{y}/{x}.jpg";
     else if(s.equals("on")) t="https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/LIO_Imagery/Ontario_Imagery_Web_Map_Service/MapServer/tile/{z}/{y}/{x}";
     else if(s.equals("us")) t="https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}";
     else if(s.equals("ustopo")) t="https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}";
