@@ -44,6 +44,6 @@
 
 **Who maintains it?** OpenStreetMap volunteers and government agencies look after the trail data. The app is a small open project with no guaranteed schedule. Problems can be reported under [Issues](https://github.com/Racial1/Bushline/issues).
 
-**How are app updates installed?** The app checks GitHub about once a day when online. **Settings > App updates** downloads and installs a new version.
+**How are app updates installed?** The app checks GitHub about once a day when online. When there is a new version, a popup shows what changed and downloads it there, then Android asks to confirm. **Settings > App updates** opens it any time.
 
 **Does it show Meshtastic radios?** No.

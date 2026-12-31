@@ -12,7 +12,7 @@ const saveS=()=>put('set/ui',S);
 /* ---- native callbacks ---- */
 const wait={},jobs={};let jid=1;
 const nat=window.nat={got(id,c){const w=wait[id];delete wait[id];if(w)w(c)},prog(j,...a){jobs[j]&&jobs[j](...a)},recOn(){rec.sync()},resume(){rec.sync()},
-  back(){if(sheet.id)close();else N.exit()},head(h){me.head=h;me.draw()},
+  back(){if(!$('#pop').hidden)update.hide();else if(sheet.id)close();else N.exit()},head(h){me.head=h;me.draw()},
   loc(x,y,ele,spd,brg,acc,t,old){me.p=[x,y];me.ele=ele;me.spd=spd;me.brg=brg;me.acc=acc;me.t=t;me.old=old;me.draw();if(!old)nav.at()}};
 const get=u=>new Promise((ok,no)=>{const id=jid++;wait[id]=async c=>{if(c!==200)return no(Object.assign(Error('HTTP '+c),{code:c}));try{ok(await(await fetch('/result/'+id)).json())}catch(e){no(e)}};N.fetch(id,u)});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -219,20 +219,35 @@ nat.pk=(j,s,x)=>{if(j!==regions.job)return;if(s==='p'){regions.got=x;const r=reg
 nat.pkLoaded=async(ok,n)=>{await cells.sync();cells.view();toast(ok===n?`${ok} region${ok>1?'s':''} loaded`:`${n-ok} of ${n} files weren't Bushline trail regions`);if(sheet.id==='regions')regions.list()};
 
 /* ---- updating the app itself from the GitHub release this copy came from ---- */
-const update={repo:'',r:null,job:0,st:'',got:0,err:'',
+const update={repo:'',r:null,job:0,st:'',got:0,err:'',msg:'',seen:false,
   newer(a,b){const p=v=>String(v).replace(/^v/i,'').split('.').map(x=>parseInt(x)||0),x=p(a),y=p(b);for(let i=0;i<Math.max(x.length,y.length);i++)if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0);return false},
   async check(){if(!update.repo||!N.online())return;update.err='';try{const j=await get(`https://api.github.com/repos/${update.repo}/releases/latest`),a=(j.assets||[]).find(x=>/\.apk$/i.test(x.name)&&x.browser_download_url.startsWith('https://github.com/')&&x.size>0);put('sys/upd',{t:Date.now()});
-      update.r=a?{v:String(j.tag_name).replace(/^v/i,''),url:a.browser_download_url,size:a.size,sha:/^sha256:[0-9a-f]{64}$/.test(a.digest||'')?a.digest.slice(7):'',notes:String(j.body||'').slice(0,900)}:null;if(!a)update.err='No app has been published yet.'}catch(e){update.err=e.code===404?'No app has been published yet.':'GitHub couldn\'t be reached. Try again in a few minutes.'}},
+      update.r=a?{v:String(j.tag_name).replace(/^v/i,''),url:a.browser_download_url,size:a.size,sha:/^sha256:[0-9a-f]{64}$/.test(a.digest||'')?a.digest.slice(7):'',notes:String(j.body||'').slice(0,2000)}:null;if(!a)update.err='No app has been published yet.'}catch(e){update.err=e.code===404?'No app has been published yet.':'GitHub couldn\'t be reached. Try again in a few minutes.'}},
   has:()=>update.r&&update.newer(update.r.v,N.version()),
-  /* Once a day at most, and never while following a route or recording. */
-  async quiet(){const l=await kv('sys/upd');if(l&&Date.now()-l.t<864e5)return;await update.check();if(update.has()&&!nav.on&&!rec.id){const b=$('#upd');b.textContent=`Bushline ${update.r.v} is ready. Tap to update.`;b.hidden=false;b.onclick=()=>{b.hidden=true;update.show()}}},
-  async show(look){$('#upd').hidden=true;update.draw(look?'Checking':'');if(look&&update.st!=='get'){await update.check();if(sheet.id==='update')update.draw()}},
-  draw(wait){const r=update.r,h=update.has(),s=update.st,b=open('update','App update',`<p>You have Bushline ${E(N.version())}.</p>`+(wait?`<p class="dim">${wait}</p>`:!update.repo?'<p>This copy wasn\'t made for a GitHub repo, so it can\'t update itself.</p>':update.err?`<p>${E(update.err)}</p>`:!N.online()&&!r?'<p>Connect to the internet to check for updates.</p>':!h?'<p>You\'re up to date.</p>':
-      `<p><b>Bushline ${E(r.v)} is available</b> (${mb(r.size)})</p>${r.notes?`<p class="dim" style="white-space:pre-line">${E(r.notes)}</p>`:''}`+(s==='get'?`<p id="ut">Downloading</p><div class="bar"><i id="ub" style="width:${100*update.got/r.size}%"></i></div><button class="btn r" id="us">Stop</button>`:s==='ok'?`<div class="bar"><i style="width:100%"></i></div><p id="ut">Downloaded. Android will ask you to confirm.</p><button class="btn a" id="ui">Install</button>`:`<button class="btn a" id="ug">Download update</button>`)+'<p class="dim">Your tracks, waypoints, regions and saved maps stay on your phone.</p>'));
-    const on=(q,f)=>{if($(q))$(q).onclick=f};on('#ug',()=>{if(!N.online())return toast('Connect to the internet to download');update.st='get';update.got=0;update.job=jid++;N.appGet(update.job,r.url,r.size,r.sha);update.draw()});on('#us',()=>N.cancel(update.job));on('#ui',update.install)},
-  install(){if(rec.id)return toast('Stop and save your recording first');N.appInstall()}};
-nat.ap=(j,s,x)=>{if(j&&j!==update.job)return;const again=()=>{if(sheet.id==='update')update.draw()};if(s==='p'){update.got=x;const b=$('#ub'),t=$('#ut');if(b){b.style.width=100*x/update.r.size+'%';t.textContent=`Downloading: ${Math.round(100*x/update.r.size)}%`}}
-  else if(s==='ok'){update.st='ok';again();update.install()}else if(s==='err'){update.st='';again();toast(x==='Stopped'?'Stopped':x)}else if(s==='allow')toast('Turn on "Allow from this source", come back, then tap Install');else if(s==='fail'){if(/again/.test(x)){update.st='';again()}toast(x)}};
+  /* Once a day at most. It waits for a free moment: not over a route, a recording, a map download, an open screen or the first safety note. */
+  async quiet(){const l=await kv('sys/upd');if(l&&Date.now()-l.t<864e5)return;await update.check();if(!update.has())return;
+    const offer=()=>{if(update.seen)return;if(nav.on||rec.id||sheet.id||offline.busy||regions.q.length||!$('#safe').hidden||document.hidden)return void setTimeout(offer,3000);update.show()};offer()},
+  /* GitHub release notes are Markdown. Only bullets are laid out, the rest is shown as plain text. */
+  notes(t){let h='',ul=false;for(const x of t.split(/\r?\n/)){const l=x.trim(),b=/^[-*+]\s+/.test(l);if(b!==ul&&(b||l)){h+=b?'<ul>':'</ul>';ul=b}if(l)h+=(b?'<li>':'<p>')+E(l.replace(/^([-*+]|#+)\s+/,'').replace(/\*\*(.+?)\*\*/g,'$1'))+(b?'</li>':'</p>')}return h+(ul?'</ul>':'')},
+  async show(look){look=look&&update.st!=='get';update.seen=true;update.msg='';$('#pop').hidden=false;update.draw(look?'Checking for a new version':'');$('#pt').focus();if(look){await update.check();if(!$('#pop').hidden)update.draw()}},
+  hide(){$('#pop').hidden=true;if(update.st==='get')toast('Still downloading. Progress is under Settings, App updates.')},
+  say(m){update.msg=m;if($('#pop').hidden)toast(m);else update.draw()},
+  draw(wait){const r=update.r,s=update.st,pc=r?Math.min(100,Math.round(100*update.got/r.size)):0,offer=!wait&&!update.err&&update.has(),
+      why=wait||(!update.repo?'This copy wasn\'t made for a GitHub repo, so it can\'t update itself.':update.err||(!N.online()&&!r?'Connect to the internet to check for updates.':'You\'re up to date.'));
+    $('#pb').innerHTML=offer?`<h2 id="pt" tabindex="-1">Bushline ${E(r.v)} is available</h2><p class="dim">You have ${E(N.version())} · ${mb(r.size)} download</p><div id="pn">${r.notes?'<h3>What\'s new</h3>'+update.notes(r.notes):''}</div>`+(update.msg?`<div class="warn" role="alert">${E(update.msg)}</div>`:'')+
+        (s==='get'?`<p id="ut">Downloading: ${pc}%</p><div class="bar"><i id="ub" style="width:${pc}%"></i></div><div class="row"><button class="btn r" id="us">Stop</button></div>`:
+        s==='ok'?'<p id="ut">Downloaded. Android will ask you to confirm.</p><div class="bar"><i style="width:100%"></i></div><div class="row"><button class="btn" id="ul">Later</button><button class="btn a" id="ui">Install</button></div>':
+        `<div class="row"><button class="btn" id="ul">Later</button><button class="btn a" id="ug">${update.msg?'Try again':'Update now'}</button></div>`)+'<p class="dim">Your tracks, waypoints, regions and saved maps stay on your phone.</p>':
+      `<h2 id="pt" tabindex="-1">App updates</h2><p>${E(why)}</p><p class="dim">You have Bushline ${E(N.version())}.</p><button class="btn" id="ul">Close</button>`;
+    const on=(q,f)=>{if($(q))$(q).onclick=f};on('#ug',update.start);on('#us',()=>N.cancel(update.job));on('#ui',update.install);on('#ul',update.hide)},
+  start(){if(!N.online())return update.say('Connect to the internet to download.');update.st='get';update.got=0;update.msg='';update.job=jid++;N.appGet(update.job,update.r.url,update.r.size,update.r.sha);update.draw()},
+  install(){if(rec.id)return update.say('Stop and save your recording first.');update.msg='';update.draw();N.appInstall()}};
+nat.ap=(j,s,x)=>{if(j&&j!==update.job)return;
+  if(s==='p'){update.got=x;const b=$('#ub'),pc=Math.min(100,Math.round(100*x/update.r.size));if(b){b.style.width=pc+'%';$('#ut').textContent=`Downloading: ${pc}%`}}
+  else if(s==='ok'){update.st='ok';if($('#pop').hidden&&(nav.on||rec.id))return;$('#pop').hidden=false;update.install()} // hidden during a drive: it stays ready under Settings instead of interrupting
+  else if(s==='err'){update.st='';if(x==='Stopped')update.draw();else update.say(x)}
+  else if(s==='allow'){put('sys/upd',{t:0});update.say('Turn on "Allow from this source", come back, then tap Install.')} // some phones restart the app on that switch, so the next start offers the update again
+  else if(s==='fail'){if(/again/.test(x))update.st='';update.say(x)}};
 
 /* ---- elevation from saved terrain: phone GPS height is about 35 m off in Ontario ---- */
 const elev={c:new Map,async tile(z,x,y){const k=z+'/'+x+'/'+y;if(!elev.c.has(k)){elev.c.set(k,(async()=>{const r=await fetch('/tile/dem/'+k);if(!r.ok)return null;const i=await createImageBitmap(await r.blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'}),v=new OffscreenCanvas(256,256).getContext('2d',{willReadFrequently:true});v.drawImage(i,0,0);return v.getImageData(0,0,256,256).data})().catch(()=>null));if(elev.c.size>40)elev.c.delete(elev.c.keys().next().value)}const d=await elev.c.get(k);if(!d)elev.c.delete(k);return d},
