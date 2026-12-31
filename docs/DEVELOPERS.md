@@ -42,8 +42,14 @@ python packer/build_pack.py work ontario utah
 
 ## Publishing a version
 1. Raise `versionCode` and `versionName` in `AndroidManifest.xml`.
-2. Build with the same signing key.
-3. Make a GitHub release tagged with the version (for example `v3.5`), marked as latest, with the file attached as `Bushline.apk`.
+2. Write what changed in `docs/releases/v<version>.md` (for example `v3.5.md`). The app shows the first 900 characters.
+3. On `main`, run the **Publish app** workflow in the Actions tab. It builds and signs the app, checks that the signing key is the usual one, and publishes the release as `Bushline.apk`.
+
+The workflow needs two repository secrets (**Settings > Secrets and variables > Actions**):
+- `BUSHLINE_KEYSTORE_BASE64`: the file `bushline.keystore`, encoded as base64
+- `BUSHLINE_PASS`: the password of that file
+
+To publish by hand instead, build with the same signing key and make a GitHub release tagged with the version, marked as latest, with the file attached as `Bushline.apk`.
 
 The app finds the new version by itself. The `trails` release stays a pre-release so that it is never picked as the latest.
 
