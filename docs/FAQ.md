@@ -4,7 +4,15 @@
 
 **Can it be relied on alone?** No. Trails can be wrong, closed, washed out or on private land, and nobody has driven them to check them for Bushline. A backup way to navigate and to call for help is needed, and signs and gates on the ground always win.
 
-**How does it know if a trail is open today?** The US Forest Service lists opening dates for each kind of vehicle, and some Bureau of Land Management routes have a clear seasonal note. Bushline compares those with the day and the vehicle that is chosen. Anything without readable dates says **Not known**, never open. Fire, storm and emergency closures are not in this data.
+**How does it know if a trail is open today?** The US Forest Service lists opening dates for each kind of vehicle, and some Bureau of Land Management routes have a clear seasonal note. Bushline compares those with the day and the vehicle that is chosen. Anything without readable dates says **Not known**, never open. Fire, storm and emergency closures are not in this data. Wildfires themselves are shown, see below.
+
+**Does it show wildfires?** Yes, for the US and Canada: fires listed by the US National Interagency Fire Center, BC, Alberta and Ontario, with outlines where they exist, and heat seen by NASA satellites everywhere. In the rest of Canada only the satellite heat shows, because the national fire service was offline when this was built. Smoke is a layer of its own, and air quality is in **Weather**.
+
+The website shows the listed fires only, because NASA's and NOAA's servers don't answer web pages.
+
+**Will it warn about a fire on a route?** Yes, when a route is planned, opened or started, and again out loud as the fire gets close. A big fire counts within 20 km, others within 10 km, and small ones or those under control within 2 km. It is not an emergency alert: new fires can take hours to appear, outlines can be days old, and evacuation orders are not included. Follow officials first. **Settings > Warn about wildfires** turns it off.
+
+**Does that work with no signal?** It uses the last copy saved on the phone and shows how old it is. Older than a day, it says so in a warning. With nothing saved, it says the route was not checked. It also says how much of a route lies where no fire list exists, such as Quebec, the Prairies east of Alberta or Mexico.
 
 **What about closures in Canada?** Ontario marks some forest roads as closed, private or restricted, and Bushline uses that. Neither Ontario nor BC publishes season dates with this data, so closures such as spring thaw do not show, and trails there say **Not known**.
 
@@ -14,7 +22,9 @@
 
 **How is difficulty worked out?** It is estimated from OpenStreetMap tags, not surveyed. Government trails are not rated.
 
-**Does Crown land shading mean camping is allowed?** Not by itself. The shading includes private lots that are not marked, and posted signs or local policy can restrict camping. Crown land shading covers Ontario only, and US public land shading covers the lower 48 states only.
+**Where do the trail facts come from?** The phone works them out from the saved map and terrain, with no signal needed once the hills are saved. Nobody has driven the trail to check. Pieces with the same name and no more than 500 m apart count as one trail. Steepness is averaged over at least 100 m, so short ledges don't show, and a road along a cliff can read wrong. Water crossings are only the ones on the map, and distances to camping and fuel are straight lines, not driving distances.
+
+**Does Crown land shading mean camping is allowed?** Not by itself. The shading includes private lots that are not marked, and posted signs or local policy can restrict camping. Crown land shading covers Ontario only. US public land comes with every US region, and tapping it shows the agency, the acreage and a link to the agency's camping page. The link needs a signal, the rest doesn't.
 
 **What does the SOS button do?** It shows the GPS position and opens the dialer with the local emergency number, or 112 where that is unknown. The number is picked from the mobile network, GPS position or SIM and could be wrong, so it is worth checking before a trip. It cannot call without a cell or satellite connection.
 
@@ -46,13 +56,17 @@
 
 **Does anything come from onX or other trail apps?** No. The sources used publish their data for reuse.
 
-**Are PAD-US, USGS or NOAA used?** PAD-US is not. USGS elevation and NOAA sea floor data are included in the terrain tiles. The US aerial photos come from USGS. US public land shading comes from the Bureau of Land Management's national map, which also covers other agencies' land.
+**Are PAD-US, USGS or NOAA used?** Yes. US public land in downloaded regions comes from the USGS database PAD-US 4.1. USGS elevation and NOAA sea floor data are included in the terrain tiles. Smoke outlines come from NOAA. The US aerial photos come from USGS. Outside a downloaded region, US public land comes from the Bureau of Land Management's national map, which also covers other agencies' land.
 
 **Why does the map still load inside a downloaded region?** A region holds trails, camps and search. The roads, lakes and names underneath are its **Map picture**, a separate and larger download offered with the region or later from its page. Hills and satellite are never part of it. They are saved for a trip area on the **Offline** screen. On a region's border, the last few kilometres of the picture can be cut off.
 
 **How is it kept up to date?** Region files are set to rebuild monthly, and **Offline > Trail regions > Update** fetches the new copy. Regions over three months old are flagged. A new copy date does not mean the trail was rechecked.
 
 **How exact is the measuring tool?** It is under **Route > Measure distance or area**, or **Measure from here** after holding a finger on the map. Lines are straight and measured flat. Climb comes from terrain data with one height about every 20 to 35 m on the ground, and steepness is averaged over 100 m or more, so ledges and washouts don't show. Without saved hills for the whole line, it gives the distance and says the climb isn't available.
+
+**How good is the steepness shading?** Zoomed in, it uses lidar where Canada has it and USGS heights in the US, so it shows slopes about 10 m long in Canada and 10 to 30 m in the US. Elsewhere it uses coarser hills, about 60 m, and misses anything short. Zoomed out, slopes read gentler than they are, so zoom in to judge one. It can also colour slopes by the way they face. To have the sharp heights without a signal, add **Sharp steepness** when you save an offline area.
+
+**Can I go by the avalanche forecasts?** Read them in full on the service's own page, which every zone links to. Bushline shows the official rating as published and takes its colour away when it runs out. A rating covers a whole region and can't say whether one slope is safe. New Zealand, Scotland, Sweden, France and other countries are missing for now, because it isn't clear that their services allow it. [DATA.md](../DATA.md) lists the terms of each source.
 
 ## Recording a track
 
@@ -61,6 +75,13 @@
 **What does Pause do?** It turns GPS off until **Resume**, here or in the notification. The track shows a gap, and nothing across it is counted.
 
 **Where does the height come from?** The saved terrain map. Without it, the phone's GPS height is shown and marked rough, because it can be tens of metres off.
+
+**How do I find free camping?** Tap Search, then Free camping, or type "free camping near" and a town. The list holds three things, nearest first:
+- **Free:** campsites whose source says there is no fee.
+- **Usually free:** Ontario Crown land, Bureau of Land Management land and national forest, at the closest point where a mapped track or unpaved road runs through it, plus backcountry campsites on that land.
+- **Price not listed:** hidden until you ask for them, because most campsites on the map have no price.
+
+You can also ask for a dark or very dark sky. Being on the list doesn't make a spot legal to camp on: private lots inside Crown land aren't shown, and signs, stay limits and fire bans always win. Public land is loaded with one tap while you have a signal, and works offline after that. In BC the list has recreation sites and other campsites, but not which land is Crown land. Everywhere else it has campsites only.
 
 **How far does Near me look?** From 1 km up to any distance, set with the slider. Trails, camping and activities come only from the trail regions on the phone, so a search of a whole country needs its regions downloaded. The list says which ones it covers. Dark sky places are built in and need no region.
 
@@ -72,11 +93,17 @@
 
 ## Privacy and cost
 
-**What leaves the phone?** There are no accounts, ads or tracking. Tracks, waypoints and reports stay on the phone unless exported, shared or copied by Android's own backup. The map, trail and weather servers see the areas requested.
+**How are waypoints, routes and tracks backed up?** **Settings > Automatic backup** saves them every day or week to a folder of your choice, with photos and trail reports. Each file is encrypted with your password, and the last 5 are kept. They are on the phone, so send a copy somewhere else now and then in case it is lost. Saved maps are not included, and a track is included once it is stopped and saved.
 
-**Will it stay free?** The released code is GPL-3.0, which cannot be taken back, so anyone may copy it and carry on. Open-Meteo's free weather service is for non-commercial use, so a paid version would need another source.
+**How do I move to a new phone?** Copy the newest backup file to it, then use **Settings > Automatic backup > Choose a backup file**. Without the password the file can't be opened by anyone.
 
-**Why is satellite sharp in some places and blurry in others?** Ontario, southern Quebec and the lower 48 US states have government aerial photos, which take over when zoomed in. All of them can be saved under **Offline**. Ontario's far north and every other region only have satellite images with 10 m detail.
+**What leaves the phone?** There are no accounts, ads or tracking. Tracks, waypoints and reports stay on the phone unless exported, shared, sent as a backup copy or copied by Android's own backup. The map, trail, weather and avalanche servers see the areas requested. Wildfire, heat and smoke data is loaded for the whole US and Canada at once, so those servers learn nothing about the place. The air quality server gets a spot rounded to about 10 km: where Weather is opened, the middle of a saved area, and up to three points along a route or track that is opened.
+
+**Will it stay free?** The released code is GPL-3.0, which cannot be taken back, so anyone may copy it and carry on. Open-Meteo's free weather service is for non-commercial use, so a paid version would need another source. The same goes for air quality.
+
+**Why is satellite sharp in some places and blurry in others?** Some governments share sharp aerial photos, which take over when zoomed in: Ontario, southern Quebec, New Brunswick, the lower 48 US states, New South Wales, France, Spain, the Netherlands, Austria and Switzerland. All but Switzerland's can be saved under **Offline**. Ontario's far north and everywhere else only have satellite images with 10 m detail.
+
+**How recent is the satellite picture?** The normal one is from 2016 and 2017, and the aerial photos are often a few years old. For something newer, turn on **Recent images from NASA** under **Map layers** with Satellite selected, and pick a day from the last three weeks. They are usually 2 to 4 days behind and show about 30 m detail: enough for snow, floods and burned areas, not for trails. Clouds often hide the ground.
 
 **Can parts of the map be hidden?** Yes. The layers button has a switch for each part, including roads and road names (buildings start off), plus **Show all** and **Hide all**. Closed and private markings disappear with the trails they belong to, so an orange dot on the button shows when trails, roads, water, waypoints or hazards are hidden.
 
@@ -84,7 +111,11 @@
 
 **Why can't the OpenStreetMap style be saved or changed?** Its pictures come from OpenStreetMap's own servers, which are paid for by donations and don't allow saving areas for offline use. Each one is a flat picture with its roads and names already drawn in, so the switches for those parts are greyed out. Trails and overlays still work on top. With no signal, a message offers a switch to Topo.
 
-**What does it depend on?** Free outside services: GitHub, OpenStreetMap, OpenFreeMap, Overpass, terrain tiles on AWS, EOX, Natural Resources Canada, Open-Meteo, and Ontario, Quebec and US government servers. Any of them could change or stop. Maps already saved on the phone would keep working.
+**What is the US topo style?** The US Geological Survey's own topographic map, with its contour lines in feet. It can be saved under **Offline**, but **Save map along route** doesn't include it. Zoomed out it reaches into Canada and Mexico, but close up it stops at about the US border, and a message offers a switch to Topo.
+
+**How exact are the contour lines?** Up close there is one every 5 m, or 20 ft. Against government survey heights at seven test sites in Ontario and the US, the heights behind them were typically 1 to 3 m off, and 3 to 8 m in the worst tenth. The overall shape of a hill is right, but a small ledge or ditch can be missing.
+
+**What does it depend on?** Free outside services: GitHub, OpenStreetMap, OpenFreeMap, Overpass, terrain tiles on AWS, EOX, Natural Resources Canada, Open-Meteo, the avalanche services, and Ontario, Quebec and US government servers. Any of them could change or stop. Maps already saved on the phone would keep working.
 
 **Who maintains it?** OpenStreetMap volunteers and government agencies look after the trail data. The app is a small open project with no guaranteed schedule. Problems can be reported under [Issues](https://github.com/Racial1/Bushline/issues).
 

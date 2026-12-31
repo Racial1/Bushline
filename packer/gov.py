@@ -1,14 +1,14 @@
 """Ontario and British Columbia government trails and forest roads, one JSON line per trail piece."""
 import hashlib, html, http.client, json, os, re, time, urllib.request, urllib.parse
 LIO=os.environ.get('BL_LIO','https://ws.lioservices.lrc.gov.on.ca')+'/arcgis2/rest/services/LIO_OPEN_DATA/'; BC=os.environ.get('BL_BC','https://openmaps.gov.bc.ca')+'/geo/pub/'
-def get(u):
-    for n in range(8):
+def get(u,tries=8,wait=180):
+    for n in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Bushline trail pack builder (+https://github.com/Racial1/Bushline)'}),timeout=180) as r: j=json.load(r)
+            with urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Bushline trail pack builder (+https://github.com/Racial1/Bushline)'}),timeout=wait) as r: j=json.load(r)
             if 'error' in j: raise IOError(j['error'].get('message','server error'))
             return j
         except (OSError,ValueError,http.client.HTTPException) as e:   # HTTPException covers downloads cut off part-way
-            if n==7: raise
+            if n==tries-1: raise
             print('   connection cut off, trying again',flush=True); time.sleep(4*(n+1))
 MV=os.environ.get('BL_US','https://apps.fs.usda.gov')+'/arcx/rest/services/EDW/EDW_MVUM_01/MapServer/'
 BLM=os.environ.get('BL_BLM','https://gis.blm.gov')+'/arcgis/rest/services/transportation/BLM_Natl_GTLF_Public_Display/MapServer/'

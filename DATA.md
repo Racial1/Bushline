@@ -12,22 +12,47 @@ No trail data is AI-generated, and none is taken from onX or other trail apps. B
 | BC trails, forest roads and recreation sites | Province of British Columbia | Contains information licensed under the [Open Government Licence – British Columbia](https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc) |
 | US motor routes and trails | US Forest Service, Bureau of Land Management | US government data |
 | US recreation sites | US Forest Service | US government data |
-| US public land, lower 48 states | Bureau of Land Management national map, which also covers other agencies' land | US government data |
+| US public land in downloaded regions | U.S. Geological Survey (USGS) Gap Analysis Project, 2025, [Protected Areas Database of the United States (PAD-US) 4.1](https://doi.org/10.5066/P96WBCHS). Changed by `packer/land.py`: private, non-profit and tribal land left out, easements, land with no known owner that a city or county looks after, and land Alaska has disposed of left out, city and county land under 40 acres left out, older duplicates of an area removed, outlines simplified to about 5 m (20 m in Alaska). | Public domain |
+| Camping links on US public land (`packer/camping.json`) | Links to each agency's own pages, collected in December 2026. Some state sites block automated checks, so not every link could be tested. | |
+| US public land outside downloaded regions, lower 48 states | Bureau of Land Management national map, which also covers other agencies' land | US government data |
 | Background map | OpenFreeMap, © OpenMapTiles, © OpenStreetMap contributors | At most 3,000 tiles and 50 MB per download, 4 at a time. The app enforces this, and modified versions should too. |
 | Background map of a whole region (`.pmtiles`) | © OpenMapTiles, © OpenStreetMap contributors via Geofabrik and osmdata.openstreetmap.de, Natural Earth | ODbL 1.0 for the data, CC BY for the OpenMapTiles layout. Made by `packer/build_map.py` with [Planetiler](https://github.com/onthegomap/planetiler) (Apache 2.0). Nothing is taken from OpenFreeMap's server. |
 | OpenStreetMap map style | Map pictures from OpenStreetMap's own servers, © OpenStreetMap contributors | [Tile usage policy](https://operations.osmfoundation.org/policies/tiles/). Online viewing only: the app never downloads these in bulk or saves them for offline use, and modified versions must not either. |
 | Terrain | Mapzen terrain tiles on AWS, made from the national sources below | Attribution required |
 | Lidar ground detail | Natural Resources Canada, HRDEM Mosaic | Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada) |
+| Sharp steepness, Canada | Natural Resources Canada, HRDEM Mosaic, 1 m lidar heights | Open Government Licence – Canada, as above. Steepness and direction are worked out on the phone. |
+| Sharp steepness, US | USGS 3D Elevation Program (3DEP) | Public domain |
 | Satellite | [EOxCloudless](https://cloudless.eox.at) 2016 by EOX IT Services GmbH, contains modified Copernicus Sentinel data 2016 and 2017 | CC BY 4.0 |
 | Ontario aerial photos | [Ontario Imagery Web Map Service](https://geohub.lio.gov.on.ca/maps/lio::ontario-imagery-web-map-service-oiwms/about), Ontario Ministry of Natural Resources, © King's Printer for Ontario | Used with permission. Listed under the [Open Government Licence – Ontario](https://www.ontario.ca/page/open-government-licence-ontario). At most 3,000 tiles per download. |
 | Quebec aerial photos | Inventaire écoforestier, Ministère des Ressources naturelles et des Forêts, Gouvernement du Québec, [Imagerie orthorectifiée du Québec](https://www.donneesquebec.ca/recherche/dataset/imagerie-orthorectifiee-du-quebec) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Saved offline with permission. Cropped to the province. At most 3,000 tiles per download. |
 | US aerial photos, lower 48 states | USDA, USGS The National Map: Orthoimagery | US government data. Alaska is left out because its images are licensed. |
+| US topo map style | USGS The National Map: [USGS Topo](https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer) | US government data. Up close it covers the US only. At most 3,000 tiles per download. |
+| New Brunswick aerial photos | [GeoNB](https://geonb.snb.ca) imagery basemap, Government of New Brunswick | Contains information licenced under the [GeoNB Open Data Licence](https://geonb.snb.ca/documents/license/geonb-odl_en.pdf). Cropped to the province. At most 3,000 tiles per download. |
+| New South Wales aerial photos | [NSW Imagery](https://data.nsw.gov.au/data/dataset/nsw-imagery), © State of New South Wales (Spatial Services, a business unit of the Department of Customer Service) | Listed as Creative Commons Attribution. The service also holds some images from AAM, Jacobs and Landsat. Cropped to the state. At most 3,000 tiles per download. |
+| France aerial photos | BD ORTHO, © [IGN](https://cartes.gouv.fr), Géoplateforme | [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Cropped to mainland France and Corsica. At most 3,000 tiles per download. |
+| Spain aerial photos | PNOA máxima actualidad, Instituto Geográfico Nacional | CC BY 4.0 scne.es. Cropped to the country. At most 3,000 tiles per download. |
+| Netherlands aerial photos | [Beeldmateriaal.nl](https://www.beeldmateriaal.nl), via PDOK | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Cropped to the country. At most 3,000 tiles per download. |
+| Austria aerial photos | [basemap.at](https://basemap.at) Orthofoto | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Cropped to the country. At most 3,000 tiles per download. |
+| Switzerland aerial photos | SWISSIMAGE, © [swisstopo](https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices) | Free with source credit. Not offered for offline saving: the [service terms](https://www.geo.admin.ch/en/general-terms-of-use-fsdi) point offline use to the download files. Cropped to the country. |
+| Recent satellite images | NASA [Harmonized Landsat and Sentinel-2](https://www.earthdata.nasa.gov/data/projects/hls) (HLSL30, HLSS30), from [GIBS](https://nasa-gibs.github.io/gibs-api-docs/). Contains modified Copernicus Sentinel data. | No restrictions on use. We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS). |
 | Light pollution | Made by `packer/sky.py` from VIIRS Day/Night Band monthly composites (NOAA, Earth Observation Group), in the World Bank's [Light Every Night](https://registry.opendata.aws/wb-light-every-night/) archive. Changed: combined, cleaned and turned into sky glow with the method of [Duriscoe et al. 2018](https://doi.org/10.1016/j.jqsrt.2018.04.028). | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Dark sky places (`assets/www/dark.json`) | Names and designations from Wikipedia, [Dark-sky preserve](https://en.wikipedia.org/wiki/Dark-sky_preserve) and [DarkSky International](https://en.wikipedia.org/wiki/DarkSky_International), checked in Canada against the [RASC list](https://rasc.ca/lpa/dark-sky-sites). Positions from Wikidata (CC0) and © OpenStreetMap contributors (ODbL). Changed: merged, revoked places removed, some positions set by hand. | This file is offered under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), and its OpenStreetMap positions under ODbL 1.0. Copied December 2026. |
 | Towns list (`assets/www/towns.json`) | Made by `packer/towns.py` from [GeoNames](https://www.geonames.org). Changed: filtered, shortened, sorted by province or state. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Copied December 2026. |
 | Parks list (`assets/www/parks.json`) | Made by `packer/parks.py` from [Wikidata](https://www.wikidata.org). State and province outlines used to sort it: Natural Earth. | CC0 and public domain. Copied December 2026. |
 | Online search | © OpenStreetMap contributors, live from [Nominatim](https://nominatim.org) on OpenStreetMap's own server | ODbL 1.0 and the [usage policy](https://operations.osmfoundation.org/policies/nominatim/): when the person taps the button, or presses Search and nothing on the phone fits. Never while typing, at most one request a second from each phone, answers kept on the phone, and no requests for at least 10 minutes after a refusal. Setting `on` to `false` in `docs/search.json` turns it off in every installed app within a day. Modified versions should follow the same rules. |
 | Weather | Open-Meteo.com | CC BY 4.0. The free service is for non-commercial use. |
+| Avalanche forecasts, Canada | [Avalanche Canada](https://avalanche.ca), with Parks Canada, Kananaskis Country and Avalanche Québec | Used with permission, with credit and a link to the full forecast |
+| Avalanche forecasts, US | [avalanche.org](https://avalanche.org) and the avalanche center named on each zone | Open to other apps if ratings are shown as published and removed when they run out |
+| Avalanche forecasts, Norway | [Varsom](https://www.varsom.no/en/), NVE | Norwegian Licence for Open Government Data |
+| Avalanche bulletin, Switzerland | [WSL Institute for Snow and Avalanche Research SLF](https://www.slf.ch) | CC BY 4.0 |
+| Avalanche bulletins, Tyrol, South Tyrol, Trentino and Carinthia | [avalanche.report](https://avalanche.report) and the regional avalanche warning services | CC BY 4.0, shortened. Outlines CC0 |
+| Air quality | Open-Meteo.com, from CAMS (Copernicus Atmosphere Monitoring Service) | CC BY 4.0. The free service is for non-commercial use. A computer forecast on a grid of about 45 km, shown as the US index. |
+| Wildfires, US | [National Interagency Fire Center](https://data-nifc.opendata.arcgis.com), WFIGS current locations and outlines | US government data |
+| Wildfires, BC | BC Wildfire Service, active fires and outlines | Contains information licensed under the [Open Government Licence – British Columbia](https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc) |
+| Wildfires, Alberta | Alberta Wildfire, fire status | Contains information licensed under the [Open Government Licence – Alberta](https://open.alberta.ca/licence) |
+| Wildfires, Ontario | Ontario Ministry of Natural Resources, active fires map and in-year outlines | Outlines: contains information licensed under the [Open Government Licence – Ontario](https://www.ontario.ca/page/open-government-licence-ontario). The active fires map service states no licence of its own. |
+| Satellite heat | NASA [FIRMS](https://firms.modaps.eosdis.nasa.gov), VIIRS on NOAA-21, or NOAA-20 if that stops | We acknowledge the use of data from NASA's Fire Information for Resource Management System (FIRMS), part of NASA's Earth Science Data and Information System (ESDIS). [Disclaimer](https://www.earthdata.nasa.gov/data/tools/firms/faq) |
+| Smoke | NOAA [Hazard Mapping System](https://www.ospo.noaa.gov/products/land/hms.html) | US government data |
 | MapLibre GL JS, maplibre-contour | Their authors | BSD 3-Clause, texts in `assets/www/` |
 
 ## Terrain credits
@@ -40,7 +65,7 @@ From the [terrain tiles' own source list](https://github.com/tilezen/joerd/blob/
 - Arctic: ArcticDEM, created from DigitalGlobe, Inc., imagery and funded under National Science Foundation awards 1043681, 1559691 and 1542736
 - Global ETOPO1: U.S. National Oceanic and Atmospheric Administration
 
-The Quebec outline used for cropping comes from Natural Earth (public domain).
+The outlines used for cropping photos come from Natural Earth (public domain). `packer/outlines.py` makes them, except the older one for Quebec.
 
 ## Dates
 The app shows the day each piece was copied from its source. That is not the day it was surveyed, which can be much earlier. If a government server is down during a rebuild, that source is left out and the region's page in the app says so.
@@ -54,7 +79,21 @@ The app shows the day each piece was copied from its source. That is not the day
 
 Government lines and OpenStreetMap trails that run within 25 m of each other in the same direction are treated as the same trail, so a closure in one applies to both.
 
+## US public land
+- Acres are the source's own figure for the whole named area inside one state. For city and county land they are for that one piece.
+- Whether an area is open to the public is mostly the source's default for that agency, not a check of the place. The app says so.
+- Military and Department of Energy sites are shown as closed unless the source says they are open.
+- Each outline shows its year. Some state land dates from 2005 to 2013, and land may have been sold or swapped since.
+- Agencies' records overlap in places. The app then lists both and says it isn't certain.
+
+## Wildfires
+- Loaded for the whole US and Canada at once, about every 3 hours while the app is open. The last copy stays on the phone, and each source shows its own age.
+- Fire outlines are simplified to about 100 m. Fires under an acre, or with no size, are left out after a week.
+- Satellite heat leaves out weak readings and keeps one spot for every 500 m or so. It also sees planned burns, farm fires and factories.
+- Canada's national fire service (CWFIS) was offline when this was built, so the provinces are read directly. Outside BC, Alberta and Ontario, Canadian fires show only as satellite heat.
+- None of these agencies made, checked or endorse Bushline.
+
 ## Not used
-PAD-US, USGS trail or topo maps, and NOAA forecasts or charts.
+USGS trail or topo maps, and NOAA forecasts or charts.
 
 State, county and most provincial trail systems are only there if someone mapped them in OpenStreetMap. Mexico, Australia, New Zealand, and Canada outside Ontario and BC have trails from OpenStreetMap only.

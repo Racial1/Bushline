@@ -1,14 +1,18 @@
 #!/bin/sh
-# Needs Node, a JDK (javac), Chrome (set CHROME to its path) and: pip install osmium numpy cryptography
+# Needs Node, a JDK (javac), Chrome (set CHROME to its path) and: pip install osmium numpy shapely cryptography
 set -e; cd "$(dirname "$0")"; npm install --no-audit --no-fund --silent; mkdir -p tmp
-node core.test.js; node measure.test.js; node rules.test.js
-node match.js | tee tmp/match.txt; ! grep -E '^FAIL' tmp/match.txt
+node core.test.js; node measure.test.js; node rules.test.js; node facts.test.js; node camp.test.js; node avy.test.js; node fires.test.js
+python3 land.test.py
+{ node match.js; node vault.js; } | tee tmp/match.txt; ! grep -E '^FAIL' tmp/match.txt
+node dem.js | tee tmp/dem.txt; ! grep -E '^FAIL' tmp/dem.txt
 node mkosm.js tmp/testland.osm
 python3 -c "import osmium,os;p='tmp/testland.osm.pbf';os.path.exists(p) and os.remove(p);w=osmium.SimpleWriter(p);[w.add(o) for o in osmium.FileProcessor('tmp/testland.osm')];w.close()"
 rm -f tmp/testland.v2.pbf; cp tmp/testland.osm.pbf tmp/utah.osm.pbf
 rm -rf tmp/out tmp/utah.v2.pbf; BL_OUT=tmp/out python3 ../packer/build_pack.py tmp testland --keep --nogov --test; BL_OUT=tmp/out python3 ../packer/build_pack.py tmp utah --keep --nogov
 python3 ../packer/catalog.py tmp/out - tmp/catalog.json
+# A US region with public land. Its government files are made up here, so nothing is downloaded.
+rm -f tmp/vermont.v2.pbf; cp tmp/testland.osm.pbf tmp/vermont.osm.pbf; python3 mkland.py tmp/gov vermont; BL_OUT=tmp/out python3 ../packer/build_pack.py tmp vermont --keep
 rm -rf tmp/maps; node mkmap.js; BL_OUT=tmp/maps python3 ../packer/build_map.py tmp testland --keep --test; python3 ../packer/catalog.py tmp/maps - tmp/maps.json
 if command -v javac >/dev/null; then javac -d tmp/java ../src/app/bushline/Pm.java MapCheck.java; java -cp tmp/java app.bushline.MapCheck tmp/maps/testland-*.pmtiles tmp/tiles.txt; fi
-for t in update regions pack feat layers settings search towns near osmstyle measure strip e2e motion reroute combo site; do node $t.js || echo "ERR $t.js crashed"; done | tee tmp/log.txt
+for t in update regions pack feat layers settings search towns near camp backup osmstyle ustopo measure facts steep strip e2e motion reroute hazard combo nasa land site; do node $t.js || echo "ERR $t.js crashed"; done | tee tmp/log.txt
 ! grep -E '^(FAIL|ERR)' tmp/log.txt

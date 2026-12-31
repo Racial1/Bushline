@@ -11,14 +11,22 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 ## Features
 - 4x4, ATV, dirt bike, hiking, cycling and snowmobile trails
 - Trails near me, filtered by vehicle, type, difficulty and distance
+- A facts page for every trail: length, climb, steepest part, surface, water crossings, season, and the closest camping and fuel
+- Free camping: campsites with their price where it is known, public land you can drive to, and how dark the sky is
+- US public land offline, with the agency, acreage and its camping rules page
 - Campsites, fuel, water, viewpoints and other stops
-- Offline topo, satellite, 3D terrain, steepness and light pollution shading
+- Offline topo, satellite, 3D terrain, steepness, slope direction and light pollution shading
+- Official avalanche forecasts for Canada, the US, Norway, Switzerland and parts of the Alps
 - The standard OpenStreetMap look as an extra map style, online only
+- The US government topo map as an extra map style, online or saved
+- Contour lines down to every 5 m or 20 ft up close, with no signal
 - Snap-to-trail routes, spoken directions and Backtrack
 - Measure distance, area, climb and the steepest part of a line, with no signal
+- Wildfires, smoke and air quality for the US and Canada, saved for use with no signal, and a warning when a route passes near a fire
 - One tap saves the map, hills and trails along a planned route, up to 25 km to each side
 - Track recording with pause, moving time, top speed and height
 - Waypoints, GPX import and export
+- Automatic backup to a folder on the phone, locked with a password, that loads on another phone
 - Metric, imperial or mixed units, three coordinate formats, larger text and left-handed buttons
 
 **Coverage:** Canada, the US, Mexico, Australia and New Zealand, downloaded by region.
@@ -36,12 +44,12 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 | Ontario | OpenStreetMap, Province of Ontario | Natural Resources Canada |
 | British Columbia | OpenStreetMap, Province of BC | Natural Resources Canada |
 | Rest of Canada | OpenStreetMap | Natural Resources Canada |
-| United States | OpenStreetMap, US Forest Service, Bureau of Land Management | US Geological Survey |
+| United States | OpenStreetMap, US Forest Service, Bureau of Land Management, US Geological Survey (public land) | US Geological Survey |
 | Mexico | OpenStreetMap | INEGI |
 | Australia | OpenStreetMap | Geoscience Australia |
 | New Zealand | OpenStreetMap | Land Information New Zealand |
 
-All regions also use OpenFreeMap (background map online) or map pictures made from OpenStreetMap (offline), Sentinel-2 satellite images by EOX, and Open-Meteo (weather). Ontario, southern Quebec and the lower 48 states also get sharper government aerial photos when zoomed in. Every trail shows its source and date. [Full list and licences](DATA.md)
+All regions also use OpenFreeMap (background map online) or map pictures made from OpenStreetMap (offline), Sentinel-2 satellite images by EOX, and Open-Meteo (weather and air quality). The US also has the government's own topo map as a style. Wildfires come from US, BC, Alberta and Ontario agencies and NASA satellites, smoke from NOAA. Ontario, southern Quebec, New Brunswick, the lower 48 states, New South Wales, France, Spain, the Netherlands, Austria and Switzerland also get sharper government aerial photos when zoomed in. Recent NASA satellite images can be shown on top. Every trail shows its source and date. [Full list and licences](DATA.md)
 
 The code was written with AI help. The trail data was not.
 
