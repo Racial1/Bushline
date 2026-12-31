@@ -106,3 +106,6 @@ input[type=date]{background:var(--fld,#0003);color:inherit;border:1px solid #888
 #sh h2{font-size:calc(19px*var(--tx,1))}#q{font-size:calc(16px*var(--tx,1))}#tabs button{font-size:calc(12.5px*var(--tx,1))}#nav,#hud,#toast{font-size:calc(16px*var(--tx,1))}#nav b{font-size:1.25em}#hud b{font-size:1.625em}#nav .dim,#hint,#nd,#safe,#safe .btn{font-size:calc(14px*var(--tx,1))}
 .left #setB{order:-1}.left #side{right:auto;left:10px}.left #nav,.left #safe{left:68px;right:10px}.left #hud{left:auto;right:10px}
 #ux{padding-left:14px;border-left:3px solid var(--line)}#ux:empty{display:none}
+/* wildfires and air */
+.warn button{color:#ffc078;text-decoration:underline;min-height:44px;padding:0 6px}.hzl{display:flex;align-items:center;gap:8px}.hzl span{flex:1}
+.aq{display:flex;gap:10px;margin:8px 0}.aq i{flex:none;width:10px;border-radius:5px}.aq small{display:block;font-size:14px;color:var(--dim);margin-top:2px}

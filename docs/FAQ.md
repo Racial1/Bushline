@@ -4,7 +4,15 @@
 
 **Can it be relied on alone?** No. Trails can be wrong, closed, washed out or on private land, and nobody has driven them to check them for Bushline. A backup way to navigate and to call for help is needed, and signs and gates on the ground always win.
 
-**How does it know if a trail is open today?** The US Forest Service lists opening dates for each kind of vehicle, and some Bureau of Land Management routes have a clear seasonal note. Bushline compares those with the day and the vehicle that is chosen. Anything without readable dates says **Not known**, never open. Fire, storm and emergency closures are not in this data.
+**How does it know if a trail is open today?** The US Forest Service lists opening dates for each kind of vehicle, and some Bureau of Land Management routes have a clear seasonal note. Bushline compares those with the day and the vehicle that is chosen. Anything without readable dates says **Not known**, never open. Fire, storm and emergency closures are not in this data. Wildfires themselves are shown, see below.
+
+**Does it show wildfires?** Yes, for the US and Canada: fires listed by the US National Interagency Fire Center, BC, Alberta and Ontario, with outlines where they exist, and heat seen by NASA satellites everywhere. In the rest of Canada only the satellite heat shows, because the national fire service was offline when this was built. Smoke is a layer of its own, and air quality is in **Weather**.
+
+The website shows the listed fires only, because NASA's and NOAA's servers don't answer web pages.
+
+**Will it warn about a fire on a route?** Yes, when a route is planned, opened or started, and again out loud as the fire gets close. A big fire counts within 20 km, others within 10 km, and small ones or those under control within 2 km. It is not an emergency alert: new fires can take hours to appear, outlines can be days old, and evacuation orders are not included. Follow officials first. **Settings > Warn about wildfires** turns it off.
+
+**Does that work with no signal?** It uses the last copy saved on the phone and shows how old it is. Older than a day, it says so in a warning. With nothing saved, it says the route was not checked. It also says how much of a route lies where no fire list exists, such as Quebec, the Prairies east of Alberta or Mexico.
 
 **What about closures in Canada?** Ontario marks some forest roads as closed, private or restricted, and Bushline uses that. Neither Ontario nor BC publishes season dates with this data, so closures such as spring thaw do not show, and trails there say **Not known**.
 
@@ -48,7 +56,7 @@
 
 **Does anything come from onX or other trail apps?** No. The sources used publish their data for reuse.
 
-**Are PAD-US, USGS or NOAA used?** Yes. US public land in downloaded regions comes from the USGS database PAD-US 4.1. USGS elevation and NOAA sea floor data are included in the terrain tiles. The US aerial photos come from USGS. Outside a downloaded region, US public land comes from the Bureau of Land Management's national map, which also covers other agencies' land.
+**Are PAD-US, USGS or NOAA used?** Yes. US public land in downloaded regions comes from the USGS database PAD-US 4.1. USGS elevation and NOAA sea floor data are included in the terrain tiles. Smoke outlines come from NOAA. The US aerial photos come from USGS. Outside a downloaded region, US public land comes from the Bureau of Land Management's national map, which also covers other agencies' land.
 
 **Why does the map still load inside a downloaded region?** A region holds trails, camps and search. The roads, lakes and names underneath are its **Map picture**, a separate and larger download offered with the region or later from its page. Hills and satellite are never part of it. They are saved for a trip area on the **Offline** screen. On a region's border, the last few kilometres of the picture can be cut off.
 
@@ -89,9 +97,9 @@ You can also ask for a dark or very dark sky. Being on the list doesn't make a s
 
 **How do I move to a new phone?** Copy the newest backup file to it, then use **Settings > Automatic backup > Choose a backup file**. Without the password the file can't be opened by anyone.
 
-**What leaves the phone?** There are no accounts, ads or tracking. Tracks, waypoints and reports stay on the phone unless exported, shared, sent as a backup copy or copied by Android's own backup. The map, trail, weather and avalanche servers see the areas requested.
+**What leaves the phone?** There are no accounts, ads or tracking. Tracks, waypoints and reports stay on the phone unless exported, shared, sent as a backup copy or copied by Android's own backup. The map, trail, weather and avalanche servers see the areas requested. Wildfire, heat and smoke data is loaded for the whole US and Canada at once, so those servers learn nothing about the place. The air quality server gets a spot rounded to about 10 km: where Weather is opened, the middle of a saved area, and up to three points along a route or track that is opened.
 
-**Will it stay free?** The released code is GPL-3.0, which cannot be taken back, so anyone may copy it and carry on. Open-Meteo's free weather service is for non-commercial use, so a paid version would need another source.
+**Will it stay free?** The released code is GPL-3.0, which cannot be taken back, so anyone may copy it and carry on. Open-Meteo's free weather service is for non-commercial use, so a paid version would need another source. The same goes for air quality.
 
 **Why is satellite sharp in some places and blurry in others?** Some governments share sharp aerial photos, which take over when zoomed in: Ontario, southern Quebec, New Brunswick, the lower 48 US states, New South Wales, France, Spain, the Netherlands, Austria and Switzerland. All but Switzerland's can be saved under **Offline**. Ontario's far north and everywhere else only have satellite images with 10 m detail.
 

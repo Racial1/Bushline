@@ -22,6 +22,7 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 - Contour lines down to every 5 m or 20 ft up close, with no signal
 - Snap-to-trail routes, spoken directions and Backtrack
 - Measure distance, area, climb and the steepest part of a line, with no signal
+- Wildfires, smoke and air quality for the US and Canada, saved for use with no signal, and a warning when a route passes near a fire
 - One tap saves the map, hills and trails along a planned route, up to 25 km to each side
 - Track recording with pause, moving time, top speed and height
 - Waypoints, GPX import and export
@@ -48,7 +49,7 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 | Australia | OpenStreetMap | Geoscience Australia |
 | New Zealand | OpenStreetMap | Land Information New Zealand |
 
-All regions also use OpenFreeMap (background map online) or map pictures made from OpenStreetMap (offline), Sentinel-2 satellite images by EOX, and Open-Meteo (weather). The US also has the government's own topo map as a style. Ontario, southern Quebec, New Brunswick, the lower 48 states, New South Wales, France, Spain, the Netherlands, Austria and Switzerland also get sharper government aerial photos when zoomed in. Recent NASA satellite images can be shown on top. Every trail shows its source and date. [Full list and licences](DATA.md)
+All regions also use OpenFreeMap (background map online) or map pictures made from OpenStreetMap (offline), Sentinel-2 satellite images by EOX, and Open-Meteo (weather and air quality). The US also has the government's own topo map as a style. Wildfires come from US, BC, Alberta and Ontario agencies and NASA satellites, smoke from NOAA. Ontario, southern Quebec, New Brunswick, the lower 48 states, New South Wales, France, Spain, the Netherlands, Austria and Switzerland also get sharper government aerial photos when zoomed in. Recent NASA satellite images can be shown on top. Every trail shows its source and date. [Full list and licences](DATA.md)
 
 The code was written with AI help. The trail data was not.
 
