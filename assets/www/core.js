@@ -194,6 +194,8 @@ function sosNumber(net,p){let c=/^[a-z]{2}$/i.test(net)?net.toLowerCase():'';con
 const landHere=b=>(b[2]>-95.2&&b[0]<-74.3&&b[3]>41.6&&b[1]<56.9)||(b[2]>-125&&b[0]<-66.8&&b[3]>24&&b[1]<49.6);
 /* Where the government aerial photos are: a box, and the zooms worth using. Below z0 the Sentinel-2 images are just as sharp. Alaska is left out because its images are licensed. */
 const PHOTOS={...(G.MorePhotos||require('./photos.js')),on:{n:'Ontario',c:'Ontario Imagery Web Map Service, © King\'s Printer for Ontario',b:[-95.2,41.6,-74.3,56.9],z0:13,z1:19},us:{n:'US',c:'USDA and USGS, The National Map: Orthoimagery',when:'2017 to 2021',res:1,b:[-125,24,-66.8,49.6],z0:13,z1:16},
+  /* Sharper US photos, about 0.6 m, with Hawaii and Puerto Rico. Drawn on request in 1 to 3 seconds, so us stays under them. px: pixels per tile, twice the usual, for a quarter of the requests. */
+  naip:{n:'US',c:'USDA National Agriculture Imagery Program, served by the US Forest Service and GeoPlatform',b:[-160.6,17.6,-64.5,49.6],z0:14,z1:18,px:512,when:'2021 to 2023',res:.6},
   /* Where the US topo map has close-up pictures: the lower 48 states, a little past the Canadian border and looser at sea and in Mexico, then Alaska, Hawaii, Puerto Rico and the Pacific islands. Further out it is drawn nowhere. */
   ustopo:{parts:[[-123.4,49.12,-95.3,49.12,-95.3,49.5,-94.5,48.85,-93,48.75,-92.3,48.4,-90.8,48.35,-89.5,48.12,-88.4,48.4,-85,47,-84.5,46.65,-84,46.4,-83.3,46.1,-82.4,45.4,-82.3,43,-82.4,42.6,-83,42.1,-82.6,41.7,-81,42.1,-78.9,42.95,-79,43.25,-79.1,43.65,-76.8,43.75,-76.2,44.42,-75.3,44.98,-74.7,45.12,-71.5,45.12,-71.3,45.4,-70.7,45.5,-70.2,46,-69.9,46.8,-69.2,47.56,-68.3,47.46,-67.65,47.15,-67.65,45.75,-67.2,45.3,-66.8,44.8,-66.8,44.4,-69.5,41,-75,35,-79.8,27,-79.8,24.3,-83.1,24.3,-84,28,-90,28.5,-96.5,27,-97,25.7,-99.3,26.2,-101.4,29.6,-103,28.8,-104.5,29.4,-106.5,31.2,-111,31.2,-114.8,32.4,-117.3,32.4,-119,32.6,-121,34,-125,40,-125,48.5,-123.2,48.3],
     [-180,51,-180,72,-140.9,70,-140.9,60.4,-137.7,59,-136.5,59.6,-135.4,59.9,-133.4,58.5,-129.9,56.1,-129.9,54.6,-134,54.6,-150,55,-165,51],[172,51,172,53.5,180,53.5,180,51],[-160.6,18.8,-160.6,22.4,-154.7,22.4,-154.7,18.8],[-68.1,17.6,-68.1,18.6,-64.5,18.6,-64.5,17.6],[144.5,13.1,144.5,15.4,146.2,15.4,146.2,13.1],[-171.2,-14.7,-171.2,-14,-169.3,-14,-169.3,-14.7]]},
@@ -207,6 +209,8 @@ const rings=cut=>Array.isArray(cut[0])?cut:[cut],inAny=(ps,...b)=>{let a=0;for(c
 const cutTile=(cut,z,x,y)=>{const n=2**z*256,p=rings(cut).map(c=>{const o=[];for(let i=0;i<c.length;i+=2)o.push([(c[i]+180)/360*n-x*256,(1-Math.asinh(Math.tan(c[i+1]*Math.PI/180))/Math.PI)/2*n-y*256]);return o});
   /* near: within about 2 km of the edge, since the outline is not exact. */const m=2000*n/(40075017*Math.cos(Math.atan(Math.sinh(Math.PI*(1-2*(y+.5)*256/n)))));
   return{p,at:inAny(p,0,0,256,256),near:inAny(p,-m,-m,256+m,256+m)===2}};
+/* The sharper US photos are only asked for inside the outline of the US topo map, without Alaska and the Pacific islands. */
+PHOTOS.naip.cut=[0,3,4].map(i=>PHOTOS.ustopo.parts[i]);
 const pairs=c=>{const o=[];for(let i=0;i<c.length;i+=2)o.push([c[i],c[i+1]]);return o};
 const photoHere=(s,b)=>{const{b:p,cut,parts}=PHOTOS[s];if(parts)return parts.some(c=>inOutline(pairs(c),...b)>0);if(!(b[2]>p[0]&&b[0]<p[2]&&b[3]>p[1]&&b[1]<p[3]))return false;return!cut||inAny(rings(cut).map(pairs),...b)>0};
 /* A light blur for a terrain tile that only holds whole metres. Tiles with finer heights are left alone. */
