@@ -1,6 +1,6 @@
 /* A second map for when the first one's server fails or stalls. Each style has a stand-in from a different server: NASA's Landsat photos for Satellite, OpenStreetMap's pictures for Topo and Night, and Topo for the two picture styles.
    Shares S, N, C, map and the small helpers with app.js, whose tile() reports how each request went. */
-const stand={on:false,why:'',from:'',weak:false,trying:false,not:0,wait:3e4,ended:0,seen:[],pend:new Map,key:'',tick:0,last:0,since:0,ok:0,due:false,pause:2e4,cur:'',hold:()=>offline.busy,
+const stand={on:false,mute:0,why:'',from:'',weak:false,trying:false,not:0,wait:3e4,ended:0,seen:[],pend:new Map,key:'',tick:0,last:0,since:0,ok:0,due:false,pause:2e4,cur:'',hold:()=>offline.busy,
   FAILS:3,HUNG:8e3,SLOW:12e3,PROBE:5e3,
   main:()=>({sat:'sat',osm:'osm',ustopo:'ustopo'}[S.theme]||'base'),
   other:()=>({sat:'weld',base:'osm'}[stand.main()]||'base'),
@@ -31,7 +31,7 @@ const stand={on:false,why:'',from:'',weak:false,trying:false,not:0,wait:3e4,ende
     /* The first map may have come back while the stand-in was being asked. */
     if(why==='slow'&&!stand.pend.size)return;if(!ok){stand.not=Date.now()+2e4;stand.weak=N.online();stand.from=from;stand.due=true;clearTimeout(stand.t);stand.t=setTimeout(stand.retry,stand.pause);stand.pause=Math.min(3e5,stand.pause*2);return stand.say()}
     if(Date.now()-stand.ended>12e4)stand.wait=3e4;const p=[...stand.pend.values()][0];if(why==='slow'&&p)stand.key=p.k;
-    Object.assign(stand,{on:true,why,from,weak:false,due:false,pause:2e4});/* Requests that hang would keep the stand-in waiting in line behind them. */for(const c of[...stand.pend.keys()])c.abort();
+    Object.assign(stand,{on:true,mute:0/* how many pictures in a row the first server left unanswered. After a few, the rest get less time, so they don't keep the stand-in waiting. */,why,from,weak:false,due:false,pause:2e4});/* Requests that hang would keep the stand-in waiting in line behind them. */for(const c of[...stand.pend.keys()])c.abort();
     if(stand.full())restyle();else{const y=dress(),i=y.layers.findIndex(l=>l.id==='spare');try{map.addSource('spare',y.sources.spare);map.addLayer(y.layers[i],y.layers[i+1].id)}catch(e){restyle()}document.body.classList.add('alt');credit()}
     stand.say();gapNote();stand.later()},
   /* Neither answered. MapLibre doesn't ask again for what failed, so this does, less and less often. */
