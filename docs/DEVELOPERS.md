@@ -4,6 +4,7 @@
 - `src/`: Android side (storage, downloads, GPS, background recording)
 - `assets/www/`: the app. `core.js` handles routing, access rules and GPX, `style.js` the map look, `app.js` the screens.
 - `packer/`: turns OpenStreetMap and government data into one `.blp` file per region. `regions.py` lists the regions, `gov.py` the government sources.
+- `packer/sky.py`: makes the light pollution layer, `assets/www/sky.bin`. It only needs running again to use newer satellite images.
 - `test/`: automated tests, using made-up data
 
 ## Building the app
@@ -42,7 +43,7 @@ python packer/build_pack.py work ontario utah
 
 ## Publishing a version
 1. Raise `versionCode` and `versionName` in `AndroidManifest.xml`.
-2. Write what changed in `docs/releases/v<version>.md` (for example `v3.5.md`). The app shows the first 900 characters.
+2. Write what changed in `docs/releases/v<version>.md` (for example `v3.5.md`). The app's update popup shows the first 2,000 characters. Use plain lines and `-` bullets.
 3. On `main`, run the **Publish app** workflow in the Actions tab. It builds and signs the app, checks that the signing key is the usual one, and publishes the release as `Bushline.apk`.
 
 The workflow needs two repository secrets (**Settings > Secrets and variables > Actions**):

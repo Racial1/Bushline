@@ -8,6 +8,7 @@ header{position:fixed;top:10px;left:10px;right:10px}
 #side{position:fixed;right:10px;top:70px;display:grid;gap:8px}
 #side button{width:48px;height:48px;border-radius:10px;background:var(--bg);display:grid;place-items:center;box-shadow:0 2px 8px #0006}
 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}#compass svg{stroke:none}
+#layersB{position:relative}#layersB.off:after{content:"";position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--acc)}.nopins .pin{display:none}
 #loc.on{color:var(--acc)}#loc.head{background:var(--acc);color:#16231c}
 #tabs{position:fixed;bottom:0;left:0;right:0;height:64px;background:var(--bg);display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);z-index:5}
 #tabs button{display:grid;place-items:center;align-content:center;gap:2px;font-size:12.500px;color:var(--dim)}#tabs button.on{color:var(--acc)}
@@ -21,12 +22,14 @@ p{margin:6px 0}.dim{color:var(--dim);font-size:14px}.warn{background:#4a2f14;bor
 a.btn{display:grid;place-items:center;text-decoration:none;color:var(--fg)}a.btn.a{color:#16231c}
 .row{display:flex;gap:8px}.row>.btn{flex:1}
 .seg{display:flex;background:var(--bg2);border-radius:10px;padding:3px;margin:6px 0 10px}.seg button{flex:1;min-height:42px;border-radius:8px;font-size:14px;color:var(--dim)}.seg button.on{background:var(--fg);color:var(--bg);font-weight:600}
+#sheet.find{max-height:74vh}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chips button{min-height:42px;border-radius:10px;background:var(--bg2);padding:0 10px;font-size:14px;border:1px solid transparent}.chips button.on{border-color:var(--acc)}.chips i{font-style:normal;color:var(--dim)}
+.chips.pick{background:var(--bg2);border-radius:10px;padding:8px}.chips.pick button{background:var(--bg)}.chips.pick button.on{background:var(--fg);color:var(--bg);font-weight:600}
 label.t{display:flex;align-items:center;min-height:46px;gap:12px;border-bottom:1px solid var(--bg2)}label.t span{flex:1}label.t small{display:block;color:var(--dim)}
 label.t input{appearance:none;width:46px;height:27px;border-radius:14px;background:var(--line);position:relative;flex:none}label.t input:before{content:"";position:absolute;width:21px;height:21px;border-radius:50%;background:var(--fg);top:3px;left:3px;transition:left .15s}label.t input:checked{background:var(--acc)}label.t input:checked:before{left:22px}
 .f{width:100%;min-height:48px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:8px;user-select:text;-webkit-user-select:text}
 .li{display:flex;align-items:center;gap:12px;min-height:54px;border-bottom:1px solid var(--bg2);width:100%;text-align:left}.li div{flex:1;min-width:0;overflow-wrap:anywhere}.li small{display:block;color:var(--dim)}
 h3{font-size:14px;color:var(--dim);font-weight:600;margin:16px 0 4px}
-.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}.key i{display:inline-block;width:22px;height:5px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.key[hidden]{display:none!important}.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}.key i{display:inline-block;width:22px;height:5px;border-radius:3px;margin-right:6px;vertical-align:middle}
 table{width:100%;border-collapse:collapse;font-size:15px}td{padding:6px 0;border-bottom:1px solid var(--bg2);vertical-align:top;overflow-wrap:anywhere}td:first-child{color:var(--dim);width:42%;padding-right:8px}
 .types{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.types button{background:var(--bg2);border-radius:10px;min-height:66px;font-size:13px;display:grid;place-items:center;align-content:center;gap:4px}.types button.on{outline:2px solid var(--acc)}.types img{width:26px;height:26px}
 .bar{height:10px;background:var(--bg2);border-radius:5px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--acc);width:0}
@@ -77,6 +80,9 @@ label.t .sz{flex:none;width:74px;text-align:right;color:var(--dim);font-size:14p
 td a,p a{color:var(--acc)}.li img{flex:none}
 /* First start only. It sits beside the map, not over it all, and steps aside for sheets and navigation. */
 #safe{position:fixed;left:10px;right:68px;bottom:182px;z-index:2;background:var(--bg);border-radius:10px;padding:10px 14px;box-shadow:0 2px 8px #0006;font-size:14px}#safe .btn{min-height:44px}#sheet:not([hidden])~#safe,#nav:not([hidden])~#safe{display:none}
-#upd{position:fixed;top:66px;left:10px;right:68px;min-height:44px;border-radius:10px;background:var(--acc);color:#16231c;font-weight:600;padding:8px 14px;text-align:left;box-shadow:0 2px 8px #0006}#upd:not([hidden]){animation:drop .38s var(--ease)}
+/* The update popup covers the app, but stays under the toast and the splash. Long notes scroll, the buttons don't. */
+#pop{position:fixed;inset:0;z-index:8;background:#0009;display:grid;place-items:center;padding:20px}#pop:not([hidden]){animation:fade .2s}#pop:not([hidden]) #pb{animation:rise .3s var(--ease)}@keyframes fade{from{opacity:0}}
+#pb{width:100%;max-width:400px;max-height:80vh;display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px 18px 12px;box-shadow:0 8px 30px #000a}
+#pb h2{margin:0;font-size:20px;font-weight:600;outline:0}#pb h3{margin:8px 0 4px}#pb>*{flex:none}#pb #pn{flex:0 1 auto;min-height:60px;overflow-y:auto}#pb #pn:empty{display:none}#pn ul{margin:4px 0;padding-left:20px}#pn li{margin:4px 0}
 header{display:flex;gap:8px}#q{flex:1;min-width:0;width:auto}#setB{flex:none;width:48px;height:48px;border-radius:10px;background:var(--bg);display:grid;place-items:center;box-shadow:0 2px 8px #0006;transition:transform .14s var(--ease)}#setB:active{transform:scale(.95)}
 body:has(#hud:not([hidden])) #hint{bottom:176px}
