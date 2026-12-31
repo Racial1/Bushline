@@ -129,6 +129,6 @@ You can also ask for a dark or very dark sky. Being on the list doesn't make a s
 
 **Who maintains it?** OpenStreetMap volunteers and government agencies look after the trail data. The app is a small open project with no guaranteed schedule. Problems can be reported under [Issues](https://github.com/Racial1/Bushline/issues).
 
-**How are app updates installed?** The app checks GitHub each time you open it or come back to it while online, or weekly or only when asked, as set in **Settings**. When there is a new version, a popup shows what changed and downloads it there, then Android asks to confirm. **Later** puts that version off for a day. **Settings > App updates** opens it any time.
+**How are app updates installed?** The app checks GitHub each time you open it or come back to it while online, or weekly or only when asked, as set in **Settings**. When there is a new version, a popup shows what changed and downloads it there. Tap **Install** when it is done, then confirm when Android asks. A finished download is kept, so you can install it later without downloading again. **Later** puts that version off for a day. **Settings > App updates** opens it any time.
 
 **Does it show Meshtastic radios?** No.
