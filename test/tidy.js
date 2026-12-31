@@ -1,7 +1,7 @@
 /* Satellite and aerial photos as one picture: fading edges, smooth stretching, detail for sharp screens, and the sharpening switch. The servers are made up in the page. */
 const R=require('./rig'),zz=ms=>new Promise(r=>setTimeout(r,ms)),ok=(n,v,x='')=>console.log(v?'PASS':'FAIL',n,v?'':x);
 (async()=>{R.ctl.inst=['testland'];const{b,p,srv}=await R.start(),ev=(f,...a)=>p.evaluate(f,...a),shot=n=>p.screenshot({path:`${__dirname}/tmp/td_${n}.png`}),until=(f,t=9000)=>p.waitForFunction(f,{timeout:t}).then(()=>1,()=>0);try{await until(()=>typeof tidy!=='undefined'&&typeof map!=='undefined'&&map&&map.loaded());
-await ev(()=>{close();T.metered=false;window.X=2352;window.asked=[];window.held=null;/* Ontario's photos end inside tile X at zoom 13, 4/10 of the way across, and there is none past it. Elsewhere it is all one colour. */
+await ev(()=>{close();S.saver='off';T.metered=false;window.X=2352;window.asked=[];window.held=null;/* Ontario's photos end inside tile X at zoom 13, 4/10 of the way across, and there is none past it. Elsewhere it is all one colour. */
   const make=async f=>{const c=new OffscreenCanvas(256,256),g=c.getContext('2d');f(g);return(await c.convertToBlob()).arrayBuffer()},fill=(g,c,x0,x1)=>{g.fillStyle=c;g.fillRect(x0,0,x1-x0,256)},F=fetch;window.F=F;
   window.fetch=async(u,o)=>{const m=/^\/tile\/(on|us|sat)\/(\d+)\/(\d+)\/(\d+)/.exec(u);if(!m)return F(u,o);const[,s,z,x]=m,f=2**(z-13);asked.push(m[0].slice(6));if(held&&s==='on'&&z==='13')await held;if(window.none&&s===none)return new Response('',{status:404});
     if(s==='on'){const e=((X+.4)*f-x)*256;if(e<=0)return new Response('',{status:404});return new Response(await make(g=>fill(g,'#a08060',0,Math.min(256,e))))}
