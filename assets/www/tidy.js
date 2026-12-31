@@ -74,9 +74,9 @@ const photo=async(p,ac)=>{const[s,...t]=p.url.split('://')[1].split('/'),[z,x,y]
   if(by){const X=x%f,Y=y%f,n=2**nz;for(const i of[X?0:-1,X===f-1?1:0])for(const j of[Y?0:-1,Y===f-1?1:0])if((i||j)&&ny+j>=0&&ny+j<n&&!near.some(e=>e[0]===i&&e[1]===j)&&(sat||inBox(q.b,nz,nx+i,ny+j)))near.push([i,j,raw(`${s}/${nz}/${(nx+i+n)%n}/${ny+j}`).catch(()=>null)])}
   const k=z-q.z0,e=sat?null:around(s,z,x,y),cols=[];if(!sat)for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)cols.push(look(s,q.z0,(x>>k)+i,(y>>k)+j));
   const bytes=await own,wait=[near.map(e=>e[2]),e?e.all:[],cols].map(l=>Promise.all(l)),all=Promise.all(wait);
-  const k0=`${s}/${z}/${x}/${y}`;let r=await(G.tidy.patient?all:Promise.race([all,new Promise(ok=>setTimeout(ok,Math.max(0,WAIT-waited())))]));if(!r){r=[near.map(()=>null),e?e.all.map(()=>null):[],[]];all.then(()=>owe(k0),()=>{})}else owed.delete(k0)
+  let r=await(G.tidy.patient?all:Promise.race([all,new Promise(ok=>setTimeout(ok,Math.max(0,WAIT-waited())))]));const part=!r;if(part)r=[near.map(()=>null),e?e.all.map(()=>null):[],[]]
   if(ac.signal.aborted)throw new DOMException('Not needed','AbortError');
-  try{return{data:await run('paint',{bytes,by,at:[x%f,y%f],near:near.map((e,i)=>[e[0],e[1],r[0][i]]).filter(e=>e[2]),filler:q.key===1||!!q.key&&(!o||o.near),black:q.black,here:e&&e.get(r[1]),outline:o&&o.edge?o.p:null,inner:q.inner,tone:sat,gain:r[2].length?P.gains(r[2].map(v=>v&&v.sums),x%2**k/2**k,y%2**k/2**k,1/2**k):null,crisp:!!S.crisp})}}
+  try{const data=await run('paint',{bytes,by,at:[x%f,y%f],near:near.map((e,i)=>[e[0],e[1],r[0][i]]).filter(e=>e[2]),filler:q.key===1||!!q.key&&(!o||o.near),black:q.black,here:e&&e.get(r[1]),outline:o&&o.edge?o.p:null,inner:q.inner,tone:sat,gain:r[2].length?P.gains(r[2].map(v=>v&&v.sums),x%2**k/2**k,y%2**k/2**k,1/2**k):null,crisp:!!S.crisp});return part?{data,all}:{data}}
   catch(x){if(by)throw Object.assign(Error('Not drawn'),{status:404});return{data:bytes}}};
 
 /* ---- how much detail to ask for ---- */
@@ -84,8 +84,10 @@ const photo=async(p,ac)=>{const[s,...t]=p.url.split('://')[1].split('/'),[z,x,y]
 const thrifty=()=>{if(typeof saver!=='undefined')return saver.on()||saver.metered();if(N.metered&&N.metered())return true;const c=navigator.connection;return!!c&&(c.saveData||c.type==='cellular'||/2g|3g/.test(c.effectiveType||''))};
 const size=()=>thrifty()?256:Math.round(256/Math.min(2,Math.max(1,map?map.getPixelRatio():devicePixelRatio||1)));
 let last=0;const recheck=()=>{const n=size();if(last&&n!==last&&S.theme==='sat'&&N.online())restyle()};
+/* Only a photo whose latest try was drawn may be drawn again: MapLibre takes a refreshed one for a picture it has, and fails when there is none. */
+const tries=new Map,shown=async(p,ac)=>{const k=p.url.split('://')[1],me={};owed.delete(k);tries.delete(k);tries.set(k,me);trim(tries,600);
+  try{const{data,all}=await photo(p,ac);if(all)all.then(()=>{if(tries.get(k)===me)owe(k)},()=>{});return{data}}catch(e){if(tries.get(k)===me)tries.delete(k);throw e}};
 /* patient: set while a map is drawn for paper, where nothing can be corrected later. */
-/* A picture that failed must not be refreshed: MapLibre then draws it with nothing in it and stops with an error. */
-G.tidy={patient:false,photo:(p,ac)=>photo(p,ac).catch(e=>{owed.delete(p.url.split('://')[1]);throw e}),redo:()=>owed.size&&redo(),waiting:()=>owed.size,raw,look,size:()=>last=size(),recheck,MORE,SAT,crew,pixels:P};
+G.tidy={patient:false,photo:shown,redo:()=>owed.size&&redo(),waiting:()=>owed.size,raw,look,size:()=>last=size(),recheck,MORE,SAT,crew,pixels:P};
 if(navigator.connection)navigator.connection.addEventListener('change',()=>{clearTimeout(recheck.t);recheck.t=setTimeout(recheck,5e3)});
 })(typeof window!=='undefined'?window:globalThis);
