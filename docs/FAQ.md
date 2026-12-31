@@ -14,7 +14,7 @@
 
 **How is difficulty worked out?** It is estimated from OpenStreetMap tags, not surveyed. Government trails are not rated.
 
-**Does Crown land shading mean camping is allowed?** Not by itself. The shading includes private lots that are not marked, and posted signs or local policy can restrict camping. Crown land shading covers Ontario only, and US public land shading covers the lower 48 states only.
+**Does Crown land shading mean camping is allowed?** Not by itself. The shading includes private lots that are not marked, and posted signs or local policy can restrict camping. Crown land shading covers Ontario only. US public land comes with every US region, and tapping it shows the agency, the acreage and a link to the agency's camping page. The link needs a signal, the rest doesn't.
 
 **What does the SOS button do?** It shows the GPS position and opens the dialer with the local emergency number, or 112 where that is unknown. The number is picked from the mobile network, GPS position or SIM and could be wrong, so it is worth checking before a trip. It cannot call without a cell or satellite connection.
 
@@ -46,7 +46,7 @@
 
 **Does anything come from onX or other trail apps?** No. The sources used publish their data for reuse.
 
-**Are PAD-US, USGS or NOAA used?** PAD-US is not. USGS elevation and NOAA sea floor data are included in the terrain tiles. The US aerial photos come from USGS. US public land shading comes from the Bureau of Land Management's national map, which also covers other agencies' land.
+**Are PAD-US, USGS or NOAA used?** Yes. US public land in downloaded regions comes from the USGS database PAD-US 4.1. USGS elevation and NOAA sea floor data are included in the terrain tiles. The US aerial photos come from USGS. Outside a downloaded region, US public land comes from the Bureau of Land Management's national map, which also covers other agencies' land.
 
 **How is it kept up to date?** Region files are set to rebuild monthly, and **Offline > Trail regions > Update** fetches the new copy. Regions over three months old are flagged. A new copy date does not mean the trail was rechecked.
 

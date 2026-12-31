@@ -4,6 +4,7 @@
 - `src/`: Android side (storage, downloads, GPS, background recording)
 - `assets/www/`: the app. `core.js` handles routing, access rules and GPX, `rules.js` who may use a trail on which day and the road network built from that, `near.js` the distance slider and the Near me list, `access.js` how that is shown and new routes after a missed turn, `style.js` the map look, `app.js` the screens, `measure.js` the measuring tool.
 - `packer/`: turns OpenStreetMap and government data into one `.blp` file per region. `regions.py` lists the regions, `gov.py` the government sources.
+- `packer/land.py`: adds US public land to US regions. `packer/camping.json` holds the camping page of each national forest (part of the address after `www.fs.usda.gov/`), national park (by its four-letter code) and state park system.
 - `packer/sky.py`: makes the light pollution layer, `assets/www/sky.bin`. It only needs running again to use newer satellite images.
 - `packer/towns.py`: makes the built-in towns list, `assets/www/towns.json`.
 - `packer/parks.py`: makes the built-in parks list, `assets/www/parks.json`.
@@ -24,7 +25,7 @@ JAR=/path/to/android-34/android.jar BUSHLINE_PASS=signing-password BUSHLINE_REPO
 Needs Node, Chrome (with `CHROME` set to its path) and Python.
 
 ```sh
-pip install osmium numpy cryptography
+pip install osmium numpy shapely cryptography
 sh test/run.sh
 ```
 
@@ -39,7 +40,7 @@ sh test/run.sh
 **On other systems:**
 
 ```sh
-pip install osmium numpy
+pip install osmium numpy shapely
 python packer/build_pack.py work ontario utah
 ```
 

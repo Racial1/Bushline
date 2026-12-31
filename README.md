@@ -11,6 +11,7 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 ## Features
 - 4x4, ATV, dirt bike, hiking, cycling and snowmobile trails
 - Trails near me, filtered by vehicle, type, difficulty and distance
+- US public land offline, with the agency, acreage and its camping rules page
 - Campsites, fuel, water, viewpoints and other stops
 - Offline topo, satellite, 3D terrain, steepness and light pollution shading
 - The standard OpenStreetMap look as an extra map style, online only
@@ -36,7 +37,7 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 | Ontario | OpenStreetMap, Province of Ontario | Natural Resources Canada |
 | British Columbia | OpenStreetMap, Province of BC | Natural Resources Canada |
 | Rest of Canada | OpenStreetMap | Natural Resources Canada |
-| United States | OpenStreetMap, US Forest Service, Bureau of Land Management | US Geological Survey |
+| United States | OpenStreetMap, US Forest Service, Bureau of Land Management, US Geological Survey (public land) | US Geological Survey |
 | Mexico | OpenStreetMap | INEGI |
 | Australia | OpenStreetMap | Geoscience Australia |
 | New Zealand | OpenStreetMap | Land Information New Zealand |

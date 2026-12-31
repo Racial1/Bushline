@@ -74,9 +74,13 @@ function parseOverpass(j){if(j.remark&&/error|timed out|out of memory/i.test(j.r
 /* One square can come from the person's saved copy (id '') and several regions. Same thing twice is kept once. A saved copy already holds its own government lines, so a region adds only sources it lacks. Each item keeps the date its copy was made. */
 function mergeCells(ps){for(const{c}of ps)for(const k of['w','p','g'])for(const x of c[k])if(!x.at)x.at=c.t;
   for(const{c}of ps)if(c.v===2)for(const k of['w','g'])for(const w of c[k])for(let i=2;i<w.g.length;i++)w.g[i]+=w.g[i-2];
-  if(ps.length<2)return ps[0].c;const o={...ps[0].c,w:ps[0].c.w.slice(),p:ps[0].c.p.slice(),g:ps[0].c.g.slice()},own=ps[0].id===''?new Set(o.g.map(g=>g.who)):new Set,S={w:new Set(o.w.map(w=>w.i)),p:new Set(o.p.map(w=>w.i)),g:new Set(o.g.map(w=>w.i))};
+  if(ps.length<2)return ps[0].c;const o={...ps[0].c,l:mergeLand(ps),w:ps[0].c.w.slice(),p:ps[0].c.p.slice(),g:ps[0].c.g.slice()},own=ps[0].id===''?new Set(o.g.map(g=>g.who)):new Set,S={w:new Set(o.w.map(w=>w.i)),p:new Set(o.p.map(w=>w.i)),g:new Set(o.g.map(w=>w.i))};
   for(const{c}of ps.slice(1))for(const k of['w','p','g'])for(const x of c[k])if(!S[k].has(x.i)&&!(k==='g'&&own.has(x.who))){S[k].add(x.i);o[k].push(x)}
-  return o}
+  if(o.noland)o.noland=ps.every(p=>p.c.noland);return o}
+/* Regions with US land carry it for the whole square, so an older copy saved from the live map isn't drawn on top of it. Two regions that share a square hold the same areas under the same ids. */
+function mergeLand(ps){const us=ps.some(({c})=>c.v===2&&!c.noland),S=new Set,o=[];for(const{c}of ps)for(const x of c.l||[]){if(us&&x.s==='us'&&!x.i||x.i&&S.has(x.i))continue;if(x.i)S.add(x.i);o.push(x.at?x:{...x,at:c.t})}return o}
+/* The edge of an area as lines, without the sides that only come from cutting it into squares. */
+function landEdges(polys){const o=[],side=(a,b,k)=>a[k]===b[k]&&Number.isInteger(a[k]*4);for(const p of polys)for(const r of p){let l=[r[0]];for(let i=1;i<r.length;i++){const a=r[i-1],b=r[i];if(side(a,b,0)||side(a,b,1)){if(l.length>1)o.push(l);l=[b]}else l.push(b)}if(l.length>1)o.push(l)}return o}
 const lineCoords=g=>{const c=[];for(let i=0;i<g.length;i+=2)c.push([g[i]/Q,g[i+1]/Q]);return c};
 /* Cuts a ring to a box so that a county-sized polygon is not stored once per cell. */
 function clipRing(r,b){let o=r;for(let s=0;s<4;s++){const ax=s&1,lim=b[[0,1,2,3][s]],ins=p=>s<2?p[ax]>=lim:p[ax]<=lim,n=[];
@@ -252,5 +256,5 @@ const ask=(q,names)=>{q=q.slice();while(q.length>1&&/^(show|find|list|all|any|th
   /* A name, then its province or state: Moab Utah. */
   for(let n=Math.min(4,q.length-1);n>0;n--){const area=areaOf(q.slice(-n),names,true);if(area)return{want:null,head:q.slice(0,-n),area,near:null,soft:true}}
   return null};
-G.Core={ask,wanted,areaOf,plain:t=>PLAIN.has(t),fold,words,slips,match,far,darkWords,sosNumber,landHere,PHOTOS,photoHere,cutTile,hav,bearing,length,cellsFor,cellBox,tilesFor,countTiles,boxesAlong,tilesAlong,cellsAlong,thin,can,kind,grade,tagAccess,overpassQL,parseOverpass,mergeCells,lineCoords,clipPolys,buildGraph,route,join,turns,label,along,nearest,boxDist,cumul,climb,trip,sum,parts,gpx,parseCoord,Q};
+G.Core={ask,wanted,areaOf,plain:t=>PLAIN.has(t),fold,words,slips,match,far,darkWords,sosNumber,landHere,PHOTOS,photoHere,cutTile,hav,bearing,length,cellsFor,cellBox,tilesFor,countTiles,boxesAlong,tilesAlong,cellsAlong,thin,can,kind,grade,tagAccess,overpassQL,parseOverpass,mergeCells,landEdges,lineCoords,clipPolys,buildGraph,route,join,turns,label,along,nearest,boxDist,cumul,climb,trip,sum,parts,gpx,parseCoord,Q};
 if(typeof module!=='undefined')module.exports=G.Core})(typeof window!=='undefined'?window:globalThis);
