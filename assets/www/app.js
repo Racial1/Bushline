@@ -234,8 +234,8 @@ const offline={opt:{base:1,trails:1,land:1,dem:1,sat:0,on:0,qc:0,us:0,lidar:0},r
     if(S.theme==='osm')$('#rg').after(el('<p class="dim">The OpenStreetMap style can\'t be saved. What you save here shows in Topo, Night and Satellite.</p>'));
     b.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>offline.area(as.find(a=>a.id===x.dataset.a)));offline.box()},
   /* An area is a box, or with a.r a strip along that route. */
-  list(a,s){const z0=RES[s].from||0,z1=a.z&&a.z[s]||RES[s].z,l=a.r?C.tilesAlong(C.boxesAlong(a.r,strip.W),z0,z1):C.tilesFor(a.b,z0,z1),p=C.PHOTOS[s];return p&&p.cut?l.filter(t=>C.cutTile(p.cut,...t.split('/').map(Number)).at):l},
-  cells:a=>a.r?C.cellsAlong(C.boxesAlong(a.r,strip.W)):C.cellsFor(a.b),
+  list(a,s){const z0=RES[s].from||0,z1=a.z&&a.z[s]||RES[s].z,l=a.r?C.tilesAlong(C.boxesAlong(a.r,a.w||strip.W),z0,z1):C.tilesFor(a.b,z0,z1),p=C.PHOTOS[s];return p&&p.cut?l.filter(t=>C.cutTile(p.cut,...t.split('/').map(Number)).at):l},
+  cells:a=>a.r?C.cellsAlong(C.boxesAlong(a.r,a.w||strip.W)):C.cellsFor(a.b),
   area(a){const b=open('area',a.name,`<p class="dim">Saved ${date(a.t)}</p>${a.miss&&a.miss.length?`<div class="warn">Didn't download: ${E(a.miss.join(', '))}. Tap Update to try again.</div>`:''}<div class="row"><button class="btn a" id="v">Show</button><button class="btn" id="u">Update</button></div><button class="btn r" id="d">Delete this area</button>`);
     $('#v').onclick=()=>{close();map.fitBounds(a.b,{padding:30})};$('#u').onclick=()=>offline.run(a,true);
     $('#d').onclick=async e=>{if(!e.target.dataset.s){e.target.dataset.s=1;e.target.textContent='Tap again to delete the maps and trails';return}
@@ -258,26 +258,28 @@ const offline={opt:{base:1,trails:1,land:1,dem:1,sat:0,on:0,qc:0,us:0,lidar:0},r
 
 /* ---- the map along a route ---- */
 /* One button on a route: map, hills and trails for the ground beside it. A route is one download under the same limits as a box, so a very long one gets less detail, never more downloads. */
-const strip={W:5000,w:{},
+const strip={W:5000,w:{},v:0,MAX:25,
+  /* How far to each side, picked with the slider. Capped, because a wider strip runs into the map server's limits and only gets blurrier. Areas saved before there was a choice are W wide. */
+  def:()=>imp()?3:5,val:()=>strip.v||strip.def(),side:()=>strip.val()===strip.def()?strip.W:range.m(strip.val()),
   /* Bytes in one tile: the overview zooms are much the same everywhere, so they were measured once (KB); closer in, real tiles near this route are weighed. */
   size:(s,w={})=>z=>s==='base'&&z<10?[84,202,1311,347,274,263,230,190,150,90][z]*1000:w[s+z]||(s==='base'&&z===11&&w.base10&&w.base12?(w.base10+w.base12)/2:s==='dem'&&w.dem12||RES[s].kb(z)*1000),
   /* The key ignores direction: a reversed route is the same ground. */
-  plan(c){const r=C.thin(c,100),key=[c[0],c[c.length-1]].map(q=>q.map(v=>v.toFixed(5)).join()).sort().join('|')+'|'+Math.round(C.length(c)/10),bs=C.boxesAlong(r,strip.W),n={},count=z=>n[z]??(n[z]=C.tilesAlong(bs,z,z).length),w=strip.w[key],base=offline.fit('base',null,strip.size('base',w),count),dem=offline.fit('dem',null,strip.size('dem',w),count),
+  plan(c){const W=strip.side(),r=C.thin(c,100),k0=[c[0],c[c.length-1]].map(q=>q.map(v=>v.toFixed(5)).join()).sort().join('|')+'|'+Math.round(C.length(c)/10),key=k0+(W===strip.W?'':'|'+Math.round(W)),bs=C.boxesAlong(r,W),n={},count=z=>n[z]??(n[z]=C.tilesAlong(bs,z,z).length),w=strip.w[k0],base=offline.fit('base',null,strip.size('base',w),count),dem=offline.fit('dem',null,strip.size('dem',w),count),
       need=C.cellsAlong(bs).filter(i=>!cells.covers(i)).length,trails=need<=30;
-    return{r,key,bs,base,dem,need,trails,by:(base?base.by:0)+(dem?dem.by:0)+(trails?need*1.2e6:0),b:bs.reduce((a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])])}},
+    return{r,W,k0,key,bs,base,dem,need,trails,by:(base?base.by:0)+(dem?dem.by:0)+(trails?need*1.2e6:0),b:bs.reduce((a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])])}},
   saved:async key=>(await Promise.all(keys('area/').map(kv))).find(a=>a&&a.key===key),
-  async show(c,name){const x=$('#al');if(!x||c.length<2)return;const p=strip.plan(c),a=await strip.saved(p.key);if(!x.isConnected)return;const left=a&&a.miss&&a.miss.length;
+  async show(c,name){const al=$('#al');if(!al||c.length<2)return;if(!$('#ar')){al.innerHTML='<h3>Map along this route</h3>'+range.html('ar',strip.val(),strip.MAX)+'<div id="ai"></div>';range.on('ar',v=>{strip.v=v===strip.def()?0:v;strip.show(c,name)})}const x=$('#ai');const p=strip.plan(c),a=await strip.saved(p.key);if(!x.isConnected)return;const left=a&&a.miss&&a.miss.length;
     if(a&&!left){x.innerHTML='<button class="btn" id="ag">Map along this route is saved</button>';$('#ag').onclick=()=>offline.area(a);return}
     const free=+N.space().split(',')[1],off=!N.online(),full=p.by>free*.95,none=!p.base&&!p.dem,size=p.by<1e6?'under 1 MB':'about '+mb(p.by),low=[];
     if(!p.base)low.push('the map is left out');else if(p.base.z<14)low.push(p.base.z>=12?'the map has less detail: fewer small roads and buildings':'the map shows only main roads and lakes');
     if(!p.dem)low.push('hills are left out');else if(p.dem.z<12)low.push('hills are softer');
-    x.innerHTML=`<button class="btn" id="ag" ${!offline.busy&&(off||full||none)?'disabled':''}>${offline.busy?'Downloading a map':none?'Route is too long to save':off?'Connect to the internet to save the map':full?'Not enough space: needs '+size:left?'Finish saving the map along this route':'Save map along route, '+size}</button><p class="dim">${p.trails?'Map, hills and trails':'Map and hills'} within ${km(strip.W)} of the route, for use with no signal.</p>${low.length&&!none?`<div class="warn">This is a long route, so ${low.join(' and ')}. Shorter routes get full detail.</div>`:''}${p.trails?'':'<div class="warn">Trails are not included, because this route leaves your trail regions. Get those regions in Offline.</div>'}`;
-    $('#ag').onclick=()=>offline.busy?offline.progress():offline.run(left?a:{id:uid(),key:p.key,r:p.r,b:p.b,name:name||'Route '+date(Date.now()),opt:{base:p.base?1:0,dem:p.dem?1:0,trails:p.trails?1:0},z:{base:p.base&&p.base.z,dem:p.dem&&p.dem.z}});
-    if(!strip.w[p.key]&&!off&&!offline.busy&&!none){clearTimeout(strip.tm);strip.tm=setTimeout(()=>strip.weigh(p,()=>x.isConnected&&strip.show(c,name)),800)}},
+    x.innerHTML=`<button class="btn" id="ag" ${!offline.busy&&(off||full||none)?'disabled':''}>${offline.busy?'Downloading a map':none?'Route is too long to save':off?'Connect to the internet to save the map':full?'Not enough space: needs '+size:left?'Finish saving the map along this route':'Save map along route, '+size}</button><p class="dim">${p.trails?'Map, hills and trails':'Map and hills'} within ${range.u(strip.val())} of the route, for use with no signal.</p>${low.length&&!none?`<div class="warn">This is ${p.W>strip.W?'a lot of ground':'a long route'}, so ${low.join(' and ')}. ${p.W>strip.W?'A shorter distance gets more':'Shorter routes get full'} detail.</div>`:''}${p.trails?'':`<div class="warn">Trails are not included, because ${p.W>strip.W?'some of this ground is outside':'this route leaves'} your trail regions. Get those regions in Offline.</div>`}`;
+    $('#ag').onclick=()=>offline.busy?offline.progress():offline.run(left?a:{id:uid(),key:p.key,r:p.r,...(p.W===strip.W?{}:{w:p.W}),b:p.b,name:name||'Route '+date(Date.now()),opt:{base:p.base?1:0,dem:p.dem?1:0,trails:p.trails?1:0},z:{base:p.base&&p.base.z,dem:p.dem&&p.dem.z}});
+    if(!strip.w[p.k0]&&!off&&!offline.busy&&!none){clearTimeout(strip.tm);strip.tm=setTimeout(()=>strip.weigh(p,()=>x.isConnected&&strip.show(c,name)),800)}},
   /* Weighs up to eight tiles per zoom, half on the route and half beside it, so the size fits the place. They stay cached and go into the download. */
   async weigh(p,then){const w={};for(const[s,z]of[['base',14],['base',13],['base',12],['base',10],['dem',12]]){if(offline.busy||!$('#al'))return;const L=C.tilesAlong(p.bs,z,z);if(L.length>RES[s].n)continue;
       const at=new Set([.125,.375,.625,.875].flatMap(f=>{const q=p.r[Math.floor(f*p.r.length)];return[C.tilesFor([...q,...q],z,z)[0],L[Math.floor(f*L.length)]]})),l=(await Promise.all([...at].map(t=>fetch(`/tile/${s}/${t}`).then(async r=>r.ok?(await r.arrayBuffer()).byteLength:null).catch(()=>null)))).filter(v=>v!=null);if(l.length)w[s+z]=l.reduce((a,v)=>a+v,0)/l.length}
-    strip.w[p.key]=w;then()}};
+    strip.w[p.k0]=w;then()}};
 
 /* The workflow rebuilds regions monthly, so three months means updates were missed. */
 const stale=d=>Date.now()-Date.parse(d+'T12:00')>90*864e5;
@@ -485,53 +487,6 @@ $('#sos').onclick=sos;
 function view3d(v){S.d3=v;saveS();me.l=Date.now()+400;$('#b3d').className=v?'on':'';map.setTerrain(v?{source:'dem3',exaggeration:1.4}:null);map.easeTo({pitch:v?60:0,duration:calm?0:1100,easing:t=>1-(1-t)**3,...(v&&map.getZoom()<12?{zoom:12}:{})})}
 $('#b3d').onclick=()=>view3d(!S.d3);
 
-/* ---- trails, camping and activities near the person, or near the middle of the map ---- */
-const finder={o:{from:'me',w:'trail',any:false,k:'',d:'',r:'50',u:'',s:'near'},f:'',L:[],c:null,
-  TY:[['track','4x4 tracks'],['atv','ATV and dirt bike'],['gravel','Unpaved roads'],['hike','Hiking'],['bike','Cycling'],['snow','Snowmobile'],['gov','Government mapped']],
-  /* Each filter: its choices, the first being the one that hides nothing. */
-  opts:k=>({from:[['me','My position'],['map','Middle of the map']],m:[['any','Any use'],...MODES],k:[['','Any type'],...finder.TY],d:[['','Any difficulty'],['1','Easy'],['2','Moderate'],['3','Hard or extreme'],['0','Not rated']],r:['50','25','10','5'].map(v=>[v,'Within '+finder.far(v)[1]]),u:[['','Named only'],['1','Unnamed too']],s:[['near','Nearest first'],['long','Longest first']]})[k],
-  /* A distance choice in metres and in words. In miles the circles are slightly smaller, so that they are round numbers too. */
-  far:v=>{const m={50:30,25:15,10:6,5:3}[v];return imp()?[m*MI,m+' mi']:[v*1e3,v+' km']},
-  get:k=>k==='m'?finder.o.any?'any':S.mode:finder.o[k],
-  set(k,v){if(k!=='m')return finder.o[k]=v;finder.o.any=v==='any';if(v!=='any'){S.mode=v;saveS()}},
-  async show(){const o=finder.o,mine=o.from==='me'&&me.p,c=finder.c=mine?me.p.slice(0,2):map.getCenter().toArray(),wait=o.from==='me'&&(!me.p||me.old),g=wait?N.gps():'';finder.L=null;
-    const b=open('find',o.from==='me'?'Near me':'Near the middle of the map',seg('w',[['trail','Trails'],['camp','Camping'],['act','Activities']],o.w)+(wait?`<div class="warn" id="fw">${g==='denied'?'Bushline can\'t see where you are.':g==='off'?'Location is turned off in your phone settings.':'Looking for GPS. This works without signal but needs open sky.'} For now, distances are from ${mine?'your last known position':'the middle of the map'}.${g==='denied'?'<button class="btn" id="fp">Allow location</button>':''}</div>`:'')+'<div id="ff"></div><div id="fl"><p class="dim">Looking</p></div>');
-    segs(b,(k,v)=>{o.w=v;finder.f='';finder.show()});if($('#fp'))$('#fp').onclick=()=>N.askLoc();
-    $('#ff').onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.f){finder.f=finder.f===t.dataset.f?'':t.dataset.f;return finder.chips()}const k=finder.f;finder.f='';finder.set(k,t.dataset.v);k==='from'?finder.show():finder.fill()};
-    finder.chips();if(wait)finder.watch(c);finder.fill()},
-  /* Moves the list to the real position once GPS finds one. */
-  async watch(c){const w=finder.w={};while(sheet.id==='find'&&finder.w===w&&finder.o.from==='me'){await sleep(700);if(sheet.id!=='find'||finder.w!==w||!me.p||me.old)continue;if(C.hav(c,me.p)>200)return finder.show();if($('#fw'))$('#fw').remove();return}},
-  chips(){const x=$('#ff'),f=finder.f,G=finder.L&&finder.o.w==='trail'?finder.groups():[];if(!x)return;
-    x.innerHTML='<div class="chips">'+(finder.o.w==='trail'?['m','k','d','r','s','u','from']:['from','r']).map(k=>{const l=finder.opts(k),v=finder.get(k);return`<button data-f="${k}" aria-expanded="${f===k}" class="${v!==l[0][0]?'on':''}">${l.find(a=>a[0]===v)[1]} <i>${f===k?'▴':'▾'}</i></button>`}).join('')+'</div>'+
-      (f?'<div class="chips pick">'+finder.opts(f).map(([v,n],i)=>{const c=i&&(f==='k'||f==='d')?G.filter(g=>finder.fits(g,f)&&finder.is(g,f,v)).length:-1;return c===0&&f==='k'&&finder.get(f)!==v?'':`<button data-v="${v}" class="${finder.get(f)===v?'on':''}">${n}${c<0?'':` (${c})`}</button>`}).join('')+'</div>':'')},
-  fill(){finder.chips();finder.o.w==='trail'?finder.list(finder.c):finder.places(finder.c,finder.o.w)},
-  async near(c,f,turn){const dx=.5/Math.cos(c[1]*Math.PI/180);for(const id of C.cellsFor([c[0]-dx,c[1]-.45,c[0]+dx,c[1]+.45])){if(!cells.have.has(id))continue;const x=await cells.load(id);if(turn!==finder.t)return false;if(x)f(x)}return true},
-  where:()=>finder.far(finder.o.r)[1]+' of '+(finder.o.from==='me'&&me.p?me.old?'your last known position':'you':'the middle of the map'),
-  async places(c,g){const turn=finder.t=(finder.t||0)+1,L=[],seen=new Set;if(!await finder.near(c,x=>{for(const p of x.p)if(PG[p.k]===g&&p.k!=='wc'&&!seen.has(p.i)&&(p.t.name||!/^(peak|shelter|picnic|view)$/.test(p.k))){seen.add(p.i);const q=[p.x/Q,p.y/Q],d=C.hav(c,q);if(d<=finder.far(finder.o.r)[0])L.push({p,q,d})}},turn))return;L.sort((a,b)=>a.d-b.d);const x=$('#fl');if(!x)return;
-    /* Unnamed places of one kind within 1 km of each other share a line. */
-    const M=[];for(const e of L){if(!e.p.t.name){const g=M.find(m=>!m.p.t.name&&m.p.k===e.p.k&&C.hav(m.q,e.q)<1000);if(g){g.n++;continue}e.n=1}M.push(e)}
-    x.innerHTML=M.slice(0,80).map((e,i)=>`<button class="li" data-i="${i}"><img alt="" width="30" height="30" src="${iconURL(e.p.k,1)}"><div>${E(e.p.t.name||KN[e.p.k]+(e.n>1?' × '+e.n:''))}<small>${e.p.t.name?KN[e.p.k]:'No name on the map'} · ${km(e.d)} away${e.p.t.Activities?' · '+E(e.p.t.Activities.slice(0,70)):''}</small></div>›</button>`).join('')||`<p class="dim">Nothing like that within ${finder.where()}${cells.pack.size?'':'. Get a trail region first: tap Offline'}.</p>`;
-    x.onclick=e=>{const l=e.target.closest('[data-i]');if(!l)return;const s=M[+l.dataset.i];map.easeTo({center:s.q,zoom:Math.max(13,map.getZoom())});place(s.p)}},
-  /* Every open trail around the point, with who can use it. Read once, so changing a filter is instant. */
-  async read(c,turn){const L=[],seen=new Set,add=(w,n,k,ms)=>{seen.add(w.i);const a=C.nearest(w.g,c);if(a.d<=5e4)L.push({w,n,k,ms,near:a.d,p:a.q,len:C.length(C.lineCoords(w.g)),d:reps.grade(w)})};let any=0;
-    if(!await finder.near(c,x=>{any=1;
-      for(const w of x.w){const k=C.kind(w.t);if(k==='road'||seen.has(w.i)||reps.shut(w))continue;const ms=MODES.map(m=>m[0]).filter(m=>C.can(w.t,m)&&!(m==='hike'&&k==='gravel'));if(ms.length||C.can(w.t,'snow')||k==='bike'&&!/^(no|private)$/.test(w.t.bicycle||w.t.access||''))add(w,w.t.name||w.t.ref||'',k,ms)}
-      for(const w of x.g)if(!w.x&&!seen.has(w.i)&&!reps.shut(w)&&!/\b(parking|office|admin|driveway)\b/i.test(w.n))add(w,w.n||'','gov',MODES.map(m=>m[0]).filter(m=>Rules.usable(w,m)))},turn))return false;
-    finder.saved=any;finder.L=L;return true},
-  /* Pieces of one trail share a line. Trails with no name stay separate. */
-  groups(){const m=finder.get('m'),G=new Map;for(const e of finder.L){if(m!=='any'&&!e.ms.includes(m))continue;const q=e.n?e.n+'|'+e.k:'|'+e.w.i,g=G.get(q)||{n:e.n,k:e.k,len:0,by:[0,0,0,0,0],near:1/0,L:[],ms:new Set,shut:0};g.len+=e.len;if(e.k==='gov'&&acc.st(e.w,m==='any'?S.mode:m).s==='closed')g.shut+=e.len;g.by[e.d]+=e.len;g.L.push(e.w);e.ms.forEach(x=>g.ms.add(x));if(e.near<g.near){g.near=e.near;g.p=e.p}G.set(q,g)}
-    return[...G.values()].filter(g=>g.len>=300).map(g=>{const r=g.by.slice(1),t=Math.max(...r);g.d=t?r.indexOf(t)+1:0;return g})},
-  is:(g,k,v)=>!v||(k==='k'?g.k===v:k==='d'?v==='3'?g.d>=3:g.d===+v:k==='r'?g.near<=finder.far(v)[0]:true),
-  fits:(g,skip)=>(g.n||finder.o.u||skip==='u')&&['k','d','r'].every(k=>k===skip||finder.is(g,k,finder.o[k])),
-  async list(c){const turn=finder.t=(finder.t||0)+1;if(!finder.L){if(!await finder.read(c,turn))return;if(finder.f)finder.chips()}
-    const x=$('#fl'),o=finder.o,G=finder.groups(),all=G.filter(g=>finder.fits(g)).sort((a,b)=>o.s==='near'?a.near-b.near:b.len-a.len),r=all.slice(0,60);if(!x)return;
-    const hid=o.u?0:G.filter(g=>!g.n&&finder.fits(g,'u')).length,no=!finder.saved;
-    x.innerHTML=r.map((g,i)=>`<button class="li" data-i="${i}"><div>${E(g.n||KN[g.k])}<small>${g.n?KN[g.k]:'No name on the map'} · ${km(g.len)} · ${GR[g.d]} · ${km(g.near)} away${g.shut>.5*g.len?' · Closed today':g.shut>100?' · Partly closed today':''}</small></div>›</button>`).join('')+(all.length>60?`<p class="dim">Showing 60 of ${all.length}. Use the filters to narrow it down.</p>`:'')||
-      (no?`<p>No trails saved around here yet.</p><button class="btn a" data-g="regions">Get a trail region</button>`:`<p>No trails like that within ${finder.where()}.</p>${hid?`<button class="btn" data-g="u">Show ${hid} unnamed</button>`:''}<button class="btn" data-g="clear">Clear filters</button>`);
-    x.onclick=e=>{const a=e.target.dataset.g;if(a==='regions')return regions.show();if(a){if(a==='u')o.u='1';else{Object.assign(o,{k:'',d:'',r:'50',any:true})}finder.f='';return finder.fill()}
-      const l=e.target.closest('[data-i]');if(!l)return;const g=r[+l.dataset.i],n=g.n||KN[g.k],P=g.L.map(w=>C.lineCoords(w.g));src('track',P.map(line));const b=open('fd',n,`<p>${KN[g.k]} · ${km(g.len)} mapped nearby · ${GR[g.d]}${g.d?' (estimated)':''}</p><p class="dim">Nearest point is ${km(g.near)} from ${o.from==='me'&&me.p?me.old?'your last known position':'you':'the middle of the map'} in a straight line. Signs and gates on the ground override this map.</p><div class="row"><button class="btn a" id="f1">Route here</button><button class="btn" id="f2">Weather</button><button class="btn" id="f3">Back</button></div>`);fit(P.flat());
-      $('#f1').onclick=()=>{if(o.from==='me'&&me.p&&!me.old&&g.near<30)return toast('You\'re already at this trail');rec.id?rec.draw():src('track',[]);if(g.ms.size&&!g.ms.has(S.mode)){S.mode=[...g.ms][0];saveS()}route.to(g.p)};$('#f2').onclick=()=>weather(g.p);$('#f3').onclick=()=>finder.show()}}};
-
 async function saved(){const g=async p=>(await Promise.all(keys(p).map(kv))).filter(Boolean).sort((a,b)=>b.t-a.t),[w,r,t]=await Promise.all([g('wp/'),g('rte/'),g('trk/')]);
   const R=Object.values(reps.m).sort((a,b)=>b.t-a.t),li=(k,o,s)=>o.map((x,i)=>`<button class="li" data-l="${k}${i}"><div>${E(x.name)}<small>${s(x)}</small></div>›</button>`).join('');
   const b=open('saved','Saved',(w.length+r.length+t.length+Object.keys(reps.m).length?'':'<p class="dim">Waypoints, routes and tracks you save show up here.</p>')+(t.length?'<h3>Tracks</h3>'+li('t',t,x=>`${km(x.d)} · ${date(x.t)}`):'')+(r.length?'<h3>Routes</h3>'+li('r',r,x=>km(x.d)):'')+(w.length?'<h3>Waypoints</h3>'+li('w',w,x=>E(x.note)||date(x.t)):'')+(R.length?'<h3>Trail reports</h3>'+li('c',R,x=>reps.ST[x.st]+' · '+date(x.t)):'')+'<div class="row"><button class="btn" id="im">Import GPX</button><button class="btn" id="ex">Export all</button></div>');
@@ -579,18 +534,22 @@ const search={ix:null,dark:null,parks:null,states:[],
   name:id=>(((regions.cat?regions.cat.regions:[]).find(r=>r.id===id)||{}).name)||id.replace(/-/g,' ').replace(/\b(?!and\b|of\b)\w/g,c=>c.toUpperCase()).replace(/^Us /,'US '),
   away:id=>!!id&&!cells.regs.some(r=>r.id===id),
   mine(){const n=cells.regs.map(r=>r.name);return n.length?(n.length>4?n.slice(0,3).join(', ')+` and ${n.length-3} more`:n.join(', ').replace(/, ([^,]*)$/,' and $1')):''},
-  async load(){const mk=search.mk,json=f=>fetch(f).then(r=>r.json()).catch(()=>null);
+  json:f=>fetch(f).then(r=>r.json()).catch(()=>null),
+  /* Parks come first: they also say which region each dark sky place is in. */
+  async loadDark(){const{mk,json}=search;
     if(!search.parks){const l=await json('/parks.json');if(l){const o=[],st=new Map([['mexico','mexico'],['australia','australia'],['new zealand','new-zealand']]);for(const[state,id,a]of l){st.set(C.words(C.fold(state)).join(' '),id);for(let i=0;i<a.length;i+=3){const x=mk([a[i],'park',a[i+1]*100,a[i+2]*100]);x.w=C.words(x.s);x.reg=id;x.sub='Park · '+state;o.push(x)}}search.states=[...st];search.parks=o}}
-    if(!search.dark){const l=await json('/dark.json');if(l)search.dark=l.map(x=>({...mk([x[0],'dark',x[3],x[4]]),st:x[1],re:x[2],ap:x[5],reg:search.region(x[2])}))}
-    if(!search.ix){const o=[];for(const k of keys('idx/')){const l=await kv(k);if(l)for(const x of l)o.push(x)}search.ix=o.map(mk)}},
+    if(!search.dark){const l=await json('/dark.json');if(l)search.dark=l.map(x=>({...mk([x[0],'dark',x[3],x[4]]),st:x[1],re:x[2],ap:x[5],reg:search.region(x[2])}))}},
+  async load(){await search.loadDark();
+    if(!search.ix){const o=[];for(const k of keys('idx/')){const l=await kv(k);if(l)for(const x of l)o.push(x)}search.ix=o.map(search.mk)}},
   mk:x=>({n:x[0],k:x[1],p:[x[2]/Q,x[3]/Q],s:C.fold(x[0])}),
-  async show(){area.clear();const b=open('search','Search','<input class="f" id="sq" autocomplete="off" enterkeyhint="search" placeholder="Lake, park, trail, town or 45.12, -78.34"><div class="row"><button class="btn a" id="fn">Trails near me</button><button class="btn" id="fa">Camping and activities</button></div><button class="btn" id="fd">Dark sky places</button><div id="sw"></div><div id="sr"></div><div id="so" hidden><button class="btn" id="sb1">Search OpenStreetMap online</button><p class="dim">Sends what you typed, and roughly where the map is, to OpenStreetMap\'s search server. This also happens if you press Search on the keyboard and nothing on your phone fits. You can turn it off in Settings.</p></div>');$('#sq').focus();const nearMe=w=>()=>{Object.assign(finder.o,{from:'me',w});finder.f='';finder.show()};$('#fn').onclick=nearMe('trail');$('#fa').onclick=nearMe('camp');const c0=map.getCenter().toArray();
-    await search.load();if(!$('#sq'))return;let seq=0;
-    const wide=/\b(national|provincial|state|reserve|forest|wilderness|conservation|refuge)\b/,small=/^(wc|gate|dump|ford|fuel|water|picnic|info)$/;
-    const pick=async x=>{me.follow('');close();map.jumpTo({center:x.p,zoom:14});const near=x.ap?'<p class="dim">The pin is near the place, not exactly on it.</p>':'';
+  async pick(x){me.follow('');close();map.jumpTo({center:x.p,zoom:14});const near=x.ap?'<p class="dim">The pin is near the place, not exactly on it.</p>':'';
       if(x.k==='Coordinates')return detail(x.p,[]);const get=search.away(x.reg)?`<p>${E(search.name(x.reg))} isn't one of your downloaded regions, so its trails and camps don't show here yet.</p><button class="btn" data-d="reg" data-r="${E(search.name(x.reg))}">Get the ${E(search.name(x.reg))} region</button>`:'';
       await detail(x.p,[],{t:x.n,h:(x.k==='dark'?`<p>${E(x.st)} in ${E(x.re)}</p>${near}<p class="dim">Check opening hours, fees and night access before you go.</p><p class="dim">List from Wikipedia (CC BY-SA 4.0) and the Royal Astronomical Society of Canada</p>`:x.full?`<p>${E(x.full)}</p><p class="dim">Source: © OpenStreetMap contributors</p>`:`<p>${E(x.sub||KN[x.k]||x.k)}</p>`)+get});
-      if(sheet.id!=='detail')return;if(x.g){area.turn++;area.set('',x.g)}if(x.b&&(x.b[2]-x.b[0]>.002||x.b[3]-x.b[1]>.002))area.fit(x.b);else if((x.k==='park'||x.k==='dark'&&!/Community/.test(x.st)&&!x.ap))await area.find(x)};
+      if(sheet.id!=='detail')return;if(x.g){area.turn++;area.set('',x.g)}if(x.b&&(x.b[2]-x.b[0]>.002||x.b[3]-x.b[1]>.002))area.fit(x.b);else if((x.k==='park'||x.k==='dark'&&!/Community/.test(x.st)&&!x.ap))await area.find(x)},
+  async show(){area.clear();const b=open('search','Search','<input class="f" id="sq" autocomplete="off" enterkeyhint="search" placeholder="Lake, park, trail, town or 45.12, -78.34"><div class="row"><button class="btn a" id="fn">Trails near me</button><button class="btn" id="fa">Camping and activities</button></div><button class="btn" id="fk">Dark sky places</button><div id="sw"></div><div id="sr"></div><div id="so" hidden><button class="btn" id="sb1">Search OpenStreetMap online</button><p class="dim">Sends what you typed, and roughly where the map is, to OpenStreetMap\'s search server. This also happens if you press Search on the keyboard and nothing on your phone fits. You can turn it off in Settings.</p></div>');$('#sq').focus();const nearMe=w=>()=>{Object.assign(finder.o,{from:'me',w});finder.f='';finder.show()};$('#fn').onclick=nearMe('trail');$('#fa').onclick=nearMe('camp');const c0=map.getCenter().toArray();
+    await search.load();if(!$('#sq'))return;let seq=0;
+    const wide=/\b(national|provincial|state|reserve|forest|wilderness|conservation|refuge)\b/,small=/^(wc|gate|dump|ford|fuel|water|picnic|info)$/;
+    const pick=search.pick;
     const list=(r,h)=>{r.innerHTML=h.map((x,i)=>`<button class="li" data-i="${i}"><div>${E(x.n)}<small>${E(x.sub||KN[x.k]||x.k)}${x.d!=null?' · '+km(x.d):''}</small>${search.away(x.reg)?`<small>${E(search.name(x.reg))} isn't downloaded</small>`:''}</div>›</button>`).join('');r.onclick=e=>{const l=e.target.closest('[data-i]');if(l)pick(h[+l.dataset.i])}};
     /* Why something may be missing. It names a region only when the words typed do. */
     const why=v=>{const id=search.region(v),m=search.mine();return`<p>${search.away(id)?`${E(search.name(id))} isn't one of your downloaded regions, so most of its places can't be found here.`:m?`This place may be outside your downloaded regions (${E(m)}). It could also be spelled differently or not be on the map.`:'No trail regions are downloaded, so only parks and dark sky places can be found here.'}</p><button class="btn" data-d="reg" data-r="${search.away(id)?E(search.name(id)):''}">Get ${search.away(id)?'the '+E(search.name(id)):'a trail'} region</button>`};
@@ -613,7 +572,7 @@ const search={ix:null,dark:null,parks:null,states:[],
       try{l=await nomi.ask(v,c0)}catch(e){no=e.message==='off'?'Online search is switched off for now. Results from your phone still work.':'Online search is busy. Results from your phone still work. Try again later.'}
       if(turn!==seq||!w.isConnected)return;$('#so').hidden=true;if(!l.length){w.innerHTML=`<p>${no}</p>`;if(!$('#sr .li')||$('#sb1').classList.contains('a'))says('sy',why(v));return}
       list(w,l.map(x=>({...x,reg:search.region(x.full),sub:x.ty.replace(/^./,c=>c.toUpperCase())+' · '+x.full.split(', ').slice(1).join(', '),d:C.hav(c0,x.p)})));w.prepend(el('<h3>From OpenStreetMap</h3>'));w.append(el('<p class="dim">© OpenStreetMap contributors</p>'));if($('#sr .li'))$('#sr').prepend(el('<h3>On this phone</h3>'));else $('#sr').innerHTML=''};
-    $('#sq').oninput=go;$('#fd').onclick=()=>{$('#sq').value='Dark sky places';go()};$('#sb1').onclick=online;
+    $('#sq').oninput=go;$('#fk').onclick=nearMe('dark');$('#sb1').onclick=online;
     $('#sq').onkeydown=async e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();$('#sq').blur();if(await go()===false&&S.web&&N.online())online()};go()}};
 
 /* ---- start ---- */

@@ -54,6 +54,8 @@
 
 **Where does the height come from?** The saved terrain map. Without it, the phone's GPS height is shown and marked rough, because it can be tens of metres off.
 
+**How far does Near me look?** From 1 km up to any distance, set with the slider. Trails, camping and activities come only from the trail regions on the phone, so a search of a whole country needs its regions downloaded. The list says which ones it covers. Dark sky places are built in and need no region.
+
 ## Fixing a trail
 
 **How is a mistake corrected?** Tapping the trail, then **Something wrong here?**, shows who the data came from. OpenStreetMap trails can be edited by anyone with a free account, from first-hand knowledge and never by copying another map. Government data can only be changed by the agency that owns it, so the app shares the details to send there.

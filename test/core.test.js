@@ -27,6 +27,8 @@ t('contiguous + unique optimum vs brute force',()=>{ // random grids: A* must eq
 t('turns',()=>{const r=C.route(g,p(0,.004),p(.012,0),'fast'),x=C.turns(r.legs);A.equal(x.length,1);A.match(x[0].say,/left onto Highway 1/)});
 t('along',()=>{const c=[p(0,0),p(.01,0),p(.01,.01)],u=C.cumul(c),a=C.along(c,u,p(.005,.0002));A(Math.abs(a.d-22)<2);A(Math.abs(a.at-u[1]/2)<5)});
 t('nearest point between far-apart vertices',()=>{const g=[-7900000,4500000,-7800000,4500000],r=C.nearest(g,[-78.5,45.001]);A(Math.abs(r.d-111)<2);A(Math.abs(r.q[0]+78.5)<1e-4);A(C.nearest(g,[-79.01,45]).q[0]===-79)});
+t('distance to a map square',()=>{const b=[-79,45,-78.75,45.25];A.equal(C.boxDist([-78.9,45.1],b),0);A(Math.abs(C.boxDist([-78.9,44],b)-111195)<50);A(Math.abs(C.boxDist([179.9,0],[-180,-1,-179.75,1])-11119)<20);
+ for(const p of[[-60,45.1],[-100,47],[-78.8,60],[-120,30]]){let m=1/0;for(let i=0;i<=50;i++)for(let j=0;j<=50;j++)m=Math.min(m,C.hav(p,[-79+i*.005,45+j*.005]));const d=C.boxDist(p,b);A(d<=m+1&&d>m-300,`${d} ${m}`)}});
 t('coords',()=>{A.deepEqual(C.parseCoord('45.5, -79.25'),[-79.25,45.5]);A.deepEqual(C.parseCoord('45.5 N 79.25 W'),[-79.25,45.5]);const d=C.parseCoord(`45°30'00"N 79°15'00"W`);A(Math.abs(d[0]+79.25)<1e-9&&d[1]===45.5);A.equal(C.parseCoord('Bear Lake'),null);A.equal(C.parseCoord('99 200'),null)});
 t('clip',()=>{const r=C.clipPolys({type:'Polygon',coordinates:[[[-1,-1],[2,-1],[2,2],[-1,2],[-1,-1]]]},[0,0,1,1]);const xs=r[0][0].flat();A(Math.min(...xs)===0&&Math.max(...xs)===1);A.equal(C.clipPolys({type:'Polygon',coordinates:[[[5,5],[6,5],[6,6],[5,5]]]},[0,0,1,1]).length,0)});
 t('cells+tiles',()=>{A.equal(C.cellsFor([-79.3,45.1,-78.9,45.3]).length,6);const b=[-79.3,45.1,-78.9,45.3];A.equal(C.tilesFor(b,0,14).length,C.countTiles(b,0,14))});
