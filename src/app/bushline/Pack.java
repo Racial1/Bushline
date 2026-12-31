@@ -29,16 +29,18 @@ final class Pack {
   synchronized String install(File part) throws Exception { R t=new R(part); String id=t.id; t.ch.close(); File f=new File(dir,id+".blp"); R old=regs.remove(id); if(old!=null) old.ch.close();
     if(!part.renameTo(f)) throw new IOException("could not save"); regs.put(id,new R(f)); return id; }
   synchronized void remove(String id) throws IOException { R r=regs.remove(id); if(r!=null){ r.ch.close(); r.f.delete(); } }
-  /** Reads through every name in the downloaded regions and keeps the 80 closest fits. A newer search stops an older one. */
-  String find(String q,double lon,double lat){ final int t=++turn; List<Object[]> hits=new ArrayList<>(); double k=Math.cos(Math.toRadians(lat)); Match m=new Match(q);
+  /** Reads through every name in the downloaded regions and keeps the closest fits. A newer search stops an older one.
+      kinds and regions are lists split by commas, and has is a pattern the name must hold. Empty means any. With no words, the nearest come first. */
+  String find(String q,double lon,double lat,String kinds,String has,String regions,int max){ final int t=++turn; final boolean near=q.isEmpty(); final java.util.regex.Pattern re=has.isEmpty()?null:java.util.regex.Pattern.compile(has); final String ks=","+kinds+",",gs=","+regions+","; List<Object[]> hits=new ArrayList<>(); double k=Math.cos(Math.toRadians(lat)); Match m=new Match(q);
     Comparator<Object[]> by=new Comparator<Object[]>(){ public int compare(Object[] a,Object[] b){ return Double.compare((Double)a[0],(Double)b[0]); }};
-    for(R g:regs.values()) try{ BufferedReader r=new BufferedReader(new InputStreamReader(new GZIPInputStream(new ByteArrayInputStream(g.read(g.no,g.nl).array()),65536),"UTF-8"),65536); String l; int n=0;
+    for(R g:regs.values()) if(regions.isEmpty()||gs.contains(","+g.id+",")) try{ BufferedReader r=new BufferedReader(new InputStreamReader(new GZIPInputStream(new ByteArrayInputStream(g.read(g.no,g.nl).array()),65536),"UTF-8"),65536); String l; int n=0;
       while((l=r.readLine())!=null){ if((++n&4095)==0&&t!=turn) return "[]";
-        int c=m.cost(l.substring(0,l.indexOf('\t'))); if(c<0) continue;
-        String[] p=l.split("\t"); double x=Integer.parseInt(p[3])/1e5,y=Integer.parseInt(p[4])/1e5;
-        hits.add(new Object[]{c+Match.far(Math.hypot((x-lon)*k,y-lat)*111.2),p}); if(hits.size()>2000){ Collections.sort(hits,by); hits.subList(80,hits.size()).clear(); } }
+        String s=l.substring(0,l.indexOf('\t')); int c=near?0:m.cost(s); if(c<0) continue;
+        String[] p=l.split("\t"); if(kinds.length()>0&&!ks.contains(","+p[2]+",")||re!=null&&!re.matcher(s).find()) continue; double x=Integer.parseInt(p[3])/1e5,y=Integer.parseInt(p[4])/1e5;
+        double d=Math.hypot((x-lon)*k,y-lat)*111.2;
+        hits.add(new Object[]{near?d:c+Match.far(d),p}); if(hits.size()>2000){ Collections.sort(hits,by); hits.subList(max,hits.size()).clear(); } }
     }catch(IOException e){}
     Collections.sort(hits,by); org.json.JSONArray o=new org.json.JSONArray();
-    for(Object[] h:hits.subList(0,Math.min(80,hits.size()))){ String[] p=(String[])h[1]; o.put(new org.json.JSONArray().put(p[1]).put(p[2]).put(Integer.parseInt(p[3])).put(Integer.parseInt(p[4]))); }
+    for(Object[] h:hits.subList(0,Math.min(max,hits.size()))){ String[] p=(String[])h[1]; o.put(new org.json.JSONArray().put(p[1]).put(p[2]).put(Integer.parseInt(p[3])).put(Integer.parseInt(p[4]))); }
     return o.toString(); }
 }
