@@ -21,7 +21,7 @@ await ev(()=>{S.units='imp';haz.card(haz.fires().find(f=>/PEM/.test(f.n)))});ok(
 await ev(()=>haz.card(haz.fires().find(f=>/BAD/.test(f.n))));ok('names are shown as plain text',await ev(()=>/<b>BAD<\/b>/.test(sh.textContent+sheet.textContent)&&!document.querySelector('#sheet b b')));
 await ev((x,y)=>detail([x,y],[]),fx,fy);await zz(600);ok('a place inside a fire says so',/Inside the mapped area of the PEM007 fire/.test(await txt('#sheet')),await txt('#sheet'));
 /* layers */
-await ev(()=>{close();layers()});await zz(500);t=await txt('#hzk');ok('each source has its age',/Ontario fires: just now/.test(t)&&/Satellite heat: just now/.test(t),t);await ev(()=>document.querySelector('[data-k=smoke]').click());await zz(2000);
+await ev(()=>{close();fold.open.add('fire');layers()});await zz(500);t=await txt('#hzk');ok('each source has its age',/Ontario fires: just now/.test(t)&&/Satellite heat: just now/.test(t),t);await ev(()=>document.querySelector('[data-k=smoke]').click());await zz(2000);
 ok('smoke can be shown',await ev(()=>!!map.getLayer('smoke')&&map.isSourceLoaded('smoke')));ok('and is painted',await ev(async(x,y)=>{const n=256,X=Math.floor((x+180)/360*n),Y=Math.floor((1-Math.asinh(Math.tan(y*Math.PI/180))/Math.PI)/2*n),i=await createImageBitmap(new Blob([await haz.tile(8,X,Y)])),c=new OffscreenCanvas(256,256).getContext('2d');c.drawImage(i,0,0);return c.getImageData(128,128,1,1).data[3]===255},ox,oy));
 await ev(()=>document.querySelector('[data-k=fire]').scrollIntoView());await shot('layers');await ev(()=>close());await zz(700);await shot('smoke');
 /* route */
