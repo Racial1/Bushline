@@ -16,13 +16,15 @@ lineup.max=64;ahead.MAX=24;
   t.append(el('<a id="app" href="https://github.com/Racial1/Bushline/releases/latest" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 3h8a1 1 0 011 1v16a1 1 0 01-1 1H8a1 1 0 01-1-1V4a1 1 0 011-1zM11 18h2"/></svg>Get the app</a>'));
   TABS.splice(0,TABS.length,'route','mark','saved','print','regions');
   const mine={print:()=>{if(sheet.id==='route')print.seen=null;print.show()},regions:()=>regions.show()};
-  t.addEventListener('click',e=>{const b=e.target.closest('button'),s=b&&b.dataset.s;if(!mine[s])return;e.stopPropagation();sheet.id===s?close():mine[s]()},true)})();
+  t.addEventListener('click',e=>{const b=e.target.closest('button'),s=b&&b.dataset.s;if(!mine[s])return;e.stopPropagation();sheet.id===s?sheet.again():mine[s]()},true)})();
 offline.show=()=>regions.show();
 /* Map pictures save roads and lakes on a phone. Here those always come over the internet, so none are offered. */
 maps.sync=maps.refresh=async()=>{maps.cat=null};
 
 /* ---- layout ---- */
 /* On a wide screen a panel sits beside the map instead of rising from below, so views are fitted next to it. */
+/* There it covers no map worth showing, so dragging it down closes it instead of folding it. */
+sheet.folds=()=>!wide();
 sheet.top=()=>wide()?innerHeight-62:innerHeight-64-$('#sheet').offsetHeight;
 for(const[n,at]of[['fitBounds',1],['easeTo',0]]){const f=maplibregl.Map.prototype[n];maplibregl.Map.prototype[n]=function(...a){const o=a[at];if(wide()&&o&&o.padding&&o.padding.bottom!=null&&this===window.map){const{padding,...q}=o;a[at]=n==='easeTo'?q.center?{...q,offset:[sheet.id?238:42,0]}:q:{...q,padding:{top:40,right:80,bottom:40,left:sheet.id?500:120}}}return f.apply(this,a)}}
 {const add=(id,n,t,d)=>{const b=el(`<button id="${id}" aria-label="${n}" title="${n}"><svg viewBox="0 0 24 24"><path d="M5 12h14${d}"/></svg></button>`);b.onclick=()=>map[t]();return b};$('#side').prepend(add('zin','Zoom in','zoomIn','M12 5v14'),add('zout','Zoom out','zoomOut',''))}
