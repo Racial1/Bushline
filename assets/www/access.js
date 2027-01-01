@@ -15,8 +15,9 @@ const acc={MO:{truck:'4x4s',atv:'ATVs',moto:'dirt bikes',hike:'walking'},IC:{ope
   badge:(s,mode,d,src='')=>`<div class="st ${s.s}"><i aria-hidden="true">${acc.IC[s.s]}</i><div><b>${E(acc.head(s,mode,d))}</b>${s.why?`<small>${E(s.why)}</small>`:''}${src?`<small>${src}</small>`:''}</div></div>`,
   both:(f,src)=>acc.badge(f(new Date()),S.mode,new Date(),src)+(acc.now()?'':acc.badge(f(acc.day()),S.mode,acc.day())),
   NOTE:'<p class="dim">Season dates only. Fire, storm and emergency closures aren\'t in this data.</p>',
-  gov(o){const d=new Date(),w=m=>{const s=acc.st(o,m,d);return s.s==='open'?'Open today':s.s==='closed'?'Closed'+(s.opens?' today':''):s.s==='no'?'Not allowed or not listed':'Not known'};
-    return acc.both(x=>acc.st(o,S.mode,x))+rows({'4x4':w('truck'),ATV:w('atv'),'Dirt bike':w('moto'),'On foot':w('hike')})+(Rules.dated(o)?acc.NOTE:'')},
+  gov:o=>acc.both(x=>acc.st(o,S.mode,x))+(Rules.dated(o)?acc.NOTE:''),
+  uses(o){const d=new Date(),w=m=>{const s=acc.st(o,m,d);return s.s==='open'?'Open today':s.s==='closed'?'Closed'+(s.opens?' today':''):s.s==='no'?'Not allowed or not listed':'Not known'};
+    return rows({'4x4':w('truck'),ATV:w('atv'),'Dirt bike':w('moto'),'On foot':w('hike')})},
   /* An OpenStreetMap trail has no dates of its own, but often runs along a government line that does. */
   osm(o,gs){const L=C.length(C.lineCoords(o.g)),pick=d=>{const l=Rules.beside(o,gs,S.mode,d,reps.shut);return l.find(x=>x.st.s==='closed'||x.st.s==='no')||l[0]},hit=pick(new Date());
     if(reps.shut(o))return'';if(hit)return acc.both(d=>pick(d).st,`From the ${E(hit.g.who)}${hit.len<.8*L?`, for ${km(hit.len)} of this ${km(L)}`:''}`)+(Rules.dated(hit.g)?acc.NOTE:'');
