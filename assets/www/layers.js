@@ -3,6 +3,8 @@
 'use strict';
 /* Each row can be folded open. A group's line says how many of its switches are on, so nothing is hidden unseen. They stay as they were left until the app closes. */
 const fold={open:new Set,keep:false,
+  /* The meaning of the trail colours, shown here and by the Key button on the map. */
+  key(){const line=(c,n,g)=>`<span>${g?gradeIcon(g):''}<i style="background:${c}"></i>${n}</span>`;return'<div class="key">'+line('#3fae5a','Easy',1)+line('#3b8fe0','Moderate',2)+line('#f0a020','Hard',3)+line('#e23d3d','Extreme',4)+line('#9a5b22','Not rated')+line('#c2255c','Government-mapped, not rated')+line('#8b5fd6','Snowmobile')+line('repeating-linear-gradient(90deg,#111 0 3px,#ede6d3 3px 7px)','Closed today or private')+'</div><p class="dim">Difficulty is estimated from map tags, not surveyed. The symbols appear as you zoom in.</p>'},
   /* Draws the screen again after something else changed it, without moving it. */
   again(){fold.keep=true;try{layers()}finally{fold.keep=false}},
   html:(id,name,body,x='')=>`<details class="g" data-g="${id}" ${fold.open.has(id)?'open':''} ${x}><summary><span>${name}<small></small></span></summary><div>${body}</div></details>`,
@@ -49,29 +51,30 @@ const dusk={
   flip(){const was=S.theme;S.duskK='';if(S.dusk)return dusk.tick();if(S.day&&was==='night')S.theme=S.day;S.day='';saveS();if(S.theme!==was)dusk.turn()},
   start(){setInterval(()=>dusk.tick(),6e4);document.addEventListener('visibilitychange',()=>document.hidden||dusk.tick())}};
 
-function layers(){const y=fold.keep&&sheet.id==='layers'?$('#sb').scrollTop:0,sw=(...k)=>k.map(k=>tog('show.'+k[0],k[1],S.show[k[0]])).join(''),line=(c,n,g)=>`<span>${g?gradeIcon(g):''}<i style="background:${c}"></i>${n}</span>`;
+function layers(){const y=fold.keep&&sheet.id==='layers'?$('#sb').scrollTop:0,sw=(...k)=>k.map(k=>tog('show.'+k[0],k[1],S.show[k[0]])).join('');
   const b=open('layers','Map layers',`<div class="seg looks" data-k="theme">${[['topo','Topo'],['sat','Satellite'],['night','Night'],['osm','Open<wbr>StreetMap'],['ustopo','US topo']].map(([k,n])=>`<button type="button" data-v="${k}" class="${k===S.theme?'on':''}"><img src="looks/${k}.jpg" alt=""><span>${n}</span></button>`).join('')}</div><p class="dim" id="vo" hidden></p>`+
     fold.html('sat','Satellite photo options',nasa.html()+`<div id="pz">${tog('pinfo','Photo source, date and detail',S.pinfo,'A note on the map about the photo in the middle. Tap it for more.')}</div>`,S.theme==='sat'?'':'hidden')+
-    tog('dusk','Night map after sunset',S.dusk,'Your other style comes back at sunrise')+sets.html()+
-    '<div class="warn" id="vw" hidden>Some trails, roads, water, saved places, wildfires or hazards are hidden. Closed and private markings are hidden along with their trails.</div><h3>Show on the map</h3>'+
+    sets.html()+
+    '<div class="warn" id="vw" hidden>Some trails, roads, water, saved places, wildfires or hazards are hidden. Closed and private markings are hidden along with their trails. Show all, under All layers, brings them back.</div><h3>Show on the map</h3>'+
     tog('land','Crown and public land',S.land,'Ontario and the US only. Tap a coloured area to see who runs it')+tog('pg.camp','Camping and picnic sites',S.pg.camp)+tog('pg.sup','Supplies and hazards',S.pg.sup,'Fuel, water, info, crossings, closed gates')+tog('fire','Wildfires',S.fire,'US and Canada. Tap one for details')+tog('contours','Contour lines',S.contours,'Up close, one every '+(imp('H')?'20 ft':'5 m')+'. Small bumps and ledges can be missed.')+vis.html('pins')+
-    '<h3>More</h3>'+
-    fold.html('key','Trail colours and symbols','<div class="key">'+line('#3fae5a','Easy',1)+line('#3b8fe0','Moderate',2)+line('#f0a020','Hard',3)+line('#e23d3d','Extreme',4)+line('#9a5b22','Not rated')+line('#c2255c','Government-mapped, not rated')+line('#8b5fd6','Snowmobile')+line('repeating-linear-gradient(90deg,#111 0 3px,#ede6d3 3px 7px)','Closed today or private')+'</div><p class="dim">Difficulty is estimated from map tags, not surveyed. The symbols appear as you zoom in.</p>')+
-    fold.html('trails','Trails','<h3>I\'m using</h3>'+seg('mode',MODES,S.mode)+tog('only','Hide what this can\'t use',S.only)+sw(['track','4x4 tracks'],['gravel','Unpaved roads'],['atv','ATV and dirt bike'],['hike','Hiking'],['bike','Cycling'],['snow','Snowmobile'],['gov','Government trails and forest roads'])+vis.html('sym'))+
+    fold.html('all','All layers',tog('dusk','Night map after sunset',S.dusk,'Your other style comes back at sunrise')+fold.html('key','Trail colours and symbols',fold.key())+
+    fold.html('trails','Trails','<h3>I\'m using</h3>'+daily.row('layers')+tog('only','Hide what this can\'t use',S.only)+sw(['track','4x4 tracks'],['gravel','Unpaved roads'],['atv','ATV and dirt bike'],['hike','Hiking'],['bike','Cycling'],['snow','Snowmobile'],['gov','Government trails and forest roads'])+vis.html('sym'))+
     fold.html('roads','Roads and names',vis.html('roads','rname','paths','tname','rail','place','wname'))+fold.html('ground','Land and water',vis.html('water','cover','hills','park','houses','bnd'))+
     fold.html('steep','Steepness, snow and terrain',tog('slope','Steepness and slope direction',S.slope,steep.note())+steep.html()+tog('avy','Avalanche forecasts',S.avy,'Danger ratings from the official services in Canada, the US, Norway, Switzerland, Tyrol, South Tyrol, Trentino and Carinthia. Needs a connection, then the last copy stays on this phone until it runs out.')+avy.html()+tog('lidar','Lidar ground detail',S.lidar,'Shows the bare ground under the trees: old roads, ditches, ledges. Canada only, where it has been surveyed. Zoom in to see it.')+tog('d3','3D terrain',S.d3,'Tilt with two fingers'))+
     fold.html('fire',haz.WEB?'Wildfire details':'Wildfire details and smoke',haz.html())+
     fold.html('more','Activities and night sky',tog('pg.act','Outdoor activities',S.pg.act,'Fishing, swimming, paddling, climbing, waterfalls, hot springs, caves, viewpoints, trailheads, off-road parks')+tog('sky','Light pollution',S.sky,'How much towns brighten the night sky on a clear, moonless night. An estimate from satellite images, 2023 to 2025. Canada, US, Mexico, Australia and New Zealand; above about 65° N it can miss towns. Works offline.')+
       `<div class="key" id="skyk" style="padding:10px 0" ${S.sky?'':'hidden'}>${sky.key.map(([c,n])=>`<span><i style="background:${c};${c==='transparent'?'box-shadow:inset 0 0 0 1px #888':''}"></i>${n}</span>`).join('')}<b id="skyh" style="width:100%"></b></div>`)+
-    '<div class="row"><button class="btn" id="va">Show all</button><button class="btn" id="vn">Hide all</button></div><p class="dim">Show all leaves lidar, steepness, avalanche forecasts, light pollution and smoke as they are.</p>');
+    '<div class="row"><button class="btn" id="va">Show all</button><button class="btn" id="vn">Hide all</button></div><p class="dim">Show all leaves lidar, steepness, avalanche forecasts, light pollution and smoke as they are.</p>'));
   const say=()=>{vis.note();fold.say();sets.say()};
   sky.here();nasa.row();steep.here();avy.say();haz.key();fold.watch(b);
-  segs(b,(k,v)=>{S[k]=v;if(k==='theme')S.day='';saveS();if(k==='slopeBy'){steep.sync();sets.say();return restyle()}if(k!=='theme'){say();return cells.view()}$('#sb [data-g=sat]').hidden=v!=='sat';nasa.row();nasa.chip();vis.flat();say();if(v==='osm'&&!N.online())toast('No signal. The OpenStreetMap style needs a connection.');wipe(restyle)});
+  segs(b,(k,v)=>{S[k]=v;if(k==='theme')S.day=S.was='';saveS();if(k==='slopeBy'){steep.sync();sets.say();return restyle()}if(k!=='theme'){say();return cells.view()}$('#sb [data-g=sat]').hidden=v!=='sat';nasa.row();nasa.chip();vis.flat();say();if(v==='osm'&&!N.online())toast('No signal. The OpenStreetMap style needs a connection.');wipe(restyle)});
   $('#va').onclick=()=>vis.all(1);$('#vn').onclick=()=>vis.all(0);$('#had').onclick=sets.back;b.querySelector('.sets').onclick=e=>{const k=e.target.dataset.set;if(k)sets.pick(k)};vis.flat();say();b.scrollTop=y;
   b.onchange=e=>{const k=e.target.dataset.k,v=e.target.checked;if(!k)return;if(k==='dusk'){S.dusk=v;saveS();return dusk.flip()}
     if(k.startsWith('vis.'))S.vis[k.slice(4)]=v?1:0;else if(k.startsWith('show.'))S.show[k.slice(5)]=v?1:0;else if(k.startsWith('pg.'))S.pg[k.slice(3)]=v?1:0;else S[k]=v;saveS();say();if(k.startsWith('vis.'))return vis.apply();
     if(k==='recent'){nasa.run++;S.nasa='';saveS();nasa.busy=false;nasa.key='';nasa.row();nasa.chip();return restyle()}if(k==='crisp')return restyle();if(k==='pinfo')return pinfo.soon();if(k==='fire'||k==='smoke')return haz.flip();if(k==='sky'){$('#skyk').hidden=!v;sky.here()}if(k==='avy')return avy.toggle();if(k==='slope')steep.sync();
     if(k==='contours'||k==='slope'||k==='lidar'||k==='sky')restyle();else if(k==='d3')view3d(v);else cells.view()}}
+/* What the Key button on the map opens. */
+function legend(){open('key','Trail colours',fold.key()+'<button class="btn" id="kl">Map layers</button>');$('#kl').onclick=layers}
 /* The note about a NASA image leads straight to the days to pick from. */
 fold.days=()=>{fold.open.add('sat');layers();const g=$('#sb [data-g=sat]');if(g)g.scrollIntoView()};
 if(typeof module!=='undefined')module.exports={dusk};

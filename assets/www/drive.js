@@ -142,8 +142,8 @@ const d={held:0,sure:0,more:false,car:false,r:null,dest:null,x:null,m:null,run:0
   show(fit){const r=d.r,at=here.v?`<p class="dim">From ${E(here.name())}, the location you set</p>`:'';src('route',[d.line(r.c)]);
     const b=d.sheet(`<div class="eta"><b>${mins(r.time)}</b><span>${km(r.len)} · arrive about ${clock(r.time)}</span></div>${at}<p>${r.via.length?'By '+E(r.via.join(' and ')):''}</p>${r.off>150?`<div class="warn">The nearest road is ${km(r.off)} from your start.</div>`:''}${r.gap>60?`<div class="warn">The road ends ${km(r.gap)} from this place.</div>`:''}${r.toll>50?`<div class="warn">${km(r.toll)} is on a toll road.</div>`:''}${r.dirt>300?`<p class="dim">${km(r.dirt)} is unpaved</p>`:''}<div id="dv"></div><div id="hz"></div><button class="btn a" id="dgo">Start</button><button class="btn" id="dl">See every turn</button><h3>Ways to go</h3>${tog('dtoll','Use toll roads',S.dtoll===true)}${tog('dhwy','Use highways',S.dhwy!==false)}${tog('ddirt','Use unpaved roads',S.ddirt!==false)}<p class="dim">Worked out on your phone. Traffic, roadwork and closures that came up lately aren't known.${r.old?' This region file is older than the toll and no-turn markings, so update it under Offline when it offers that.':''} Signs on the road always win.</p>`);
     if(fit)map.fitBounds(r.c.reduce((b,q)=>b.extend(q),new maplibregl.LngLatBounds(r.c[0],r.c[0])).extend(d.dest),{padding:{top:grow(90),...side(),bottom:tall()+30},maxZoom:16});haz.show(r.c);
-    acc.vet(r.c,'truck').then(v=>{const e=$('#dv');if(e&&d.r===r)e.innerHTML=acc.vetted(v,'truck')});
-    $('#dgo').onclick=()=>nav.start(r.c,r.steps,d.x.n,{drive:1,mode:'truck',to:d.dest,street:d.x.street,tm:r.tm});$('#dl').onclick=()=>d.list(r.c,r.steps,()=>d.show());
+    const who=S.mode==='car'?'car':'truck';acc.vet(r.c,who).then(v=>{const e=$('#dv');if(e&&d.r===r)e.innerHTML=acc.vetted(v,who)});
+    $('#dgo').onclick=()=>nav.start(r.c,r.steps,d.x.n,{drive:1,mode:who,to:d.dest,street:d.x.street,tm:r.tm});$('#dl').onclick=()=>d.list(r.c,r.steps,()=>d.show());
     b.onchange=e=>{const k=e.target.dataset.k;if(!k)return;S[k]=e.target.checked;saveS();d.plan()}},
   list(c,L,back,from=0){const to=d.dest,b=d.sheet('<button class="btn" id="dk">Back</button>'+L.map((s,i)=>s.d<from?'':`<button class="li turn" data-i="${i}">${pic(s.ic)}<div>${E(s.say)}<small>${i&&!from?'After '+km(s.d-L[i-1].d):'In '+km(s.d-from)}</small></div></button>`).join(''));$('#dk').onclick=back;
     b.onclick=e=>{const x=e.target.closest('[data-i]');if(!x)return;me.follow('');map.easeTo({center:L[x.dataset.i].p,zoom:16,pitch:0,bearing:0,padding:{top:grow(60),left:0,right:0,bottom:tall()}})}},
@@ -157,8 +157,14 @@ const d={held:0,sure:0,more:false,car:false,r:null,dest:null,x:null,m:null,run:0
   cls:()=>nav.on?' driving'+(d.more?' more':''):'',
   face(){document.body.classList.toggle('driving',nav.on);document.body.classList.toggle('more',nav.on&&d.more);const b=$('#dmore');if(b){b.lastChild.textContent=d.more?'Less':'More';b.setAttribute('aria-expanded',d.more)}},
   top:(ic,t,s)=>`<div class="dt">${ic?pic(ic):''}<div><b>${E(t)}</b>${s?`<span>${E(s)}</span>`:''}</div></div>`,
+  /* Off the route: an arrow to the nearest part of the line, which turns with the map, and a button that shows both. */
+  lost(a,t,s){const q=d.spot(a.at).p;d.near=q;d.lead=C.bearing(me.p,q);return`<div class="dt"><svg class="aim" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${d.turn()}deg)"><path d="${ARROW.s}"/></svg><div><b>${E(t)}</b><span>${E(`${km(a.d)} ${['north','north-east','east','south-east','south','south-west','west','north-west'][Math.round(d.lead/45)%8]} of you. ${s}`)}</span></div></div><div class="nv"><button id="nb" type="button">Show the way back</button></div>`},
+  turn:()=>Math.round(d.lead-map.getBearing()),
+  both(){if(!me.p||!d.near)return;if(sheet.id)close();me.follow('');$('#dre').hidden=false;const p=me.p.slice(0,2);map.setPadding({top:0,bottom:0,left:0,right:0});map.fitBounds(new maplibregl.LngLatBounds(p,p).extend(d.near),{padding:{top:Math.min(innerHeight*.5,$('#nav').getBoundingClientRect().bottom+grow(30)),...side(),bottom:grow(60)},maxZoom:17,bearing:0,pitch:0})},
   /* Trail turns, and routes saved before, only have words. */
   icon(t){if(t.ic)return t.ic;if(/u-turn/i.test(t.say))return'u';const m=/\b(sharp|bear|turn) (left|right)/i.exec(t.say);return m?({sharp:'sh',bear:'sl'}[m[1].toLowerCase()]||'')+m[2][0].toLowerCase():'s'},
+  /* Themes with `ahead` list that many of the turns after the next one, with how far each still is from here. */
+  rows:(i,at)=>nav.tn.slice(i+1,i+1+look.now.ahead).map(t=>`<div class="ahd"><b>${km(t.d-at)}</b>${pic(d.icon(t))}<span>${E(t.end?nav.n||t.say:t.say)}</span></div>`).join(''),
   then:(nx,th,g)=>th&&th.d-nx.d<250&&g<900?`<div class="then">Then ${pic(d.icon(th))}</div>`:'',
   /* Writing the banner anew while a finger is on one of its buttons would lose the tap. */
   put(h,v,at){if(Date.now()-d.held>1200)d.held=0;if(!d.held){$('#nav').className='drive'+(nav.off?' off':'');$('#nav').innerHTML=h+v}d.bar(at)},
@@ -178,8 +184,8 @@ const d={held:0,sure:0,more:false,car:false,r:null,dest:null,x:null,m:null,run:0
     if(there)nav.bad=0;else if(a.d>lim){nav.bad++;if(nav.bad>=3&&!nav.off){nav.off=true;nav.msg='';nav.buzz()}}else{nav.bad=0;nav.off=false;nav.last=a.at}
     d.snap=a.d<25?d.spot(a.at):null;const at=nav.off?nav.last||0:a.at,i=nav.tn.findIndex(t=>t.d>at+4||t.end),nx=nav.tn[i],end=there||!nav.off&&tot-at<30;let h;
     if(nav.said.end||end){h=d.top('end','You\'ve arrived',nav.n);if(!nav.said.end){const w=there?'':nx.say;nav.said.end=1;nav.say('You have arrived'+(/on the/.test(w)?'. '+w:''))}nav.off=false}
-    else if(nav.off)h=d.top('u',nav.msg||'Finding a new way',km(a.d)+' off the route');
-    else{const g=nx.d-at,th=nav.tn[i+1];h=d.top(nx.ic,km(g),nx.end&&!nx.road?nav.n:nx.road&&!nx.ex?nx.road:nx.say)+d.then(nx,th,g);d.tell(nx,i,g,th)}
+    else if(nav.off)h=nav.msg?d.lost(a,'Off the route',nav.msg):d.top('u','Finding a new way',km(a.d)+' off the route');
+    else{const g=nx.d-at,th=nav.tn[i+1];h=d.top(nx.ic,km(g),nx.end&&!nx.road?nav.n:nx.road&&!nx.ex?nx.road:nx.say)+(look.now.ahead?d.rows(i,at):'')+d.then(nx,th,g);d.tell(nx,i,g,th)}
     d.put(h,nav.off||nav.said.end?'':acc.line(at)+haz.line(at),at);if(nav.off)d.again()},
   spot(at){const u=nav.cum;let i=1;while(i<u.length-1&&u[i]<at)i++;const f=(at-u[i-1])/((u[i]-u[i-1])||1),p=nav.c[i-1],q=nav.c[i];return{p:[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f],h:C.bearing(p,q)}},
   /* Early, closer, then right before it. Faster roads get more warning. Passing several at once says only the last. */
@@ -194,4 +200,4 @@ const d={held:0,sure:0,more:false,car:false,r:null,dest:null,x:null,m:null,run:0
   /* The map looks ahead over the car, closer in town and from further up on a highway. */
   cam(h){const p=d.snap?d.snap.p:me.p,hd=d.snap&&!nav.off?d.snap.h:h,v=me.spd||0,z=v>25?14.8:v>17?15.4:v>9?16.2:16.9,H=innerHeight,o={center:p,duration:950,easing:t=>t,pitch:calm?0:52,zoom:z,padding:{top:Math.round(H*.42),bottom:sheet.id?tall():0,left:0,right:0}};if(hd!=null&&(v>1||!d.turned)){o.bearing=hd;d.turned=1}map.easeTo(o,{auto:1})}};
 const low=s=>s[0].toLowerCase()+s.slice(1);
-document.getElementById('nav').addEventListener('pointerdown',e=>{if(e.target.closest('button'))d.held=Date.now()});for(const n of['pointerup','pointercancel'])addEventListener(n,()=>{if(d.held)setTimeout(()=>{d.held=0},60)});return d})();
+document.getElementById('nav').addEventListener('click',e=>{if(e.target.closest('#nb'))d.both()});document.getElementById('nav').addEventListener('pointerdown',e=>{if(e.target.closest('button'))d.held=Date.now()});for(const n of['pointerup','pointercancel'])addEventListener(n,()=>{if(d.held)setTimeout(()=>{d.held=0},60)});return d})();
