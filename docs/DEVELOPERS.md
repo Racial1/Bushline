@@ -9,6 +9,7 @@
 - `packer/sky.py`: makes the light pollution layer, `assets/www/sky.bin`. It only needs running again to use newer satellite images.
 - `packer/towns.py`: makes the built-in towns list, `assets/www/towns.json`.
 - `packer/areas.py`: makes the names of countries, provinces, states, counties and districts, `assets/www/areas.json`. `names.js` draws them and hands them to search. Run it after `towns.py`.
+- `assets/www/rivers.js`: river and creek names come from the base map. This adds a smoother line for each river to the map tiles, and `style.js` writes the name along it.
 - `packer/parks.py`: makes the built-in parks list, `assets/www/parks.json`.
 - `packer/outlines.py`: makes the outlines that aerial photos are cropped to.
 - `web/`: the website. `build.py` puts it together from `assets/www/` and these files: `native.js` stands in for `src/` (storage, map servers, region files), `site.js` and `site.css` change what only fits a phone, `steps.js` makes the browser's Back and Forward buttons go one screen at a time, `print.js` prints maps, `regions.txt` says which regions get a place first.
