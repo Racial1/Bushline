@@ -12,7 +12,7 @@ const FCol=f=>({type:'FeatureCollection',features:f}),line=c=>({type:'Feature',p
 const date=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5),hms=s=>Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0');
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3500)}window.toast=toast;
 const kv=async k=>{const r=await fetch('/kv?k='+encodeURIComponent(k));return r.ok?r.json():null},put=(k,v)=>N.put(k,JSON.stringify(v)),keys=p=>JSON.parse(N.keys(p));
-const S={theme:'topo',contours:true,d3:false,land:true,poi:true,mode:'truck',only:false,slopeBy:'deg',avy:false,show:{track:1,gravel:1,atv:1,hike:1,bike:1,snow:1,gov:1},pref:'trail',slope:false,pg:{camp:1,act:1,sup:1},vis:{roads:1,rname:1,paths:1,tname:1,rail:1,place:1,wname:1,pins:1,sym:1,water:1,cover:1,hills:1,park:1,houses:0,bnd:1},lidar:false,crisp:true,recent:false,dusk:false,day:'',duskK:'',had:null,nasa:'',fire:true,smoke:false,pinfo:true,pq:'high',snap:true,at:[-79.2,45.1,7]};
+const S={theme:'topo',contours:true,d3:false,land:true,poi:true,mode:'truck',only:false,slopeBy:'deg',avy:false,show:{track:1,gravel:1,atv:1,hike:1,bike:1,snow:1,gov:1},pref:'trail',slope:false,pg:{camp:1,act:1,sup:1},vis:{roads:1,rname:1,paths:1,tname:1,rail:1,place:1,wname:1,pins:1,sym:1,water:1,cover:1,hills:1,park:1,houses:0,bnd:1},lidar:false,crisp:true,recent:false,dusk:false,day:'',was:'',duskK:'',had:null,nasa:'',fire:true,smoke:false,pinfo:true,pq:'high',snap:true,at:[-79.2,45.1,7]};
 /* What the Settings screen starts with, and goes back to on Reset. */
 const SET={units:'met',uD:'met',uH:'met',uT:'met',coord:'dec',text:'1',size:'1',left:false,start:'last',dir:'north',voice:true,rr:true,buzz:true,awake:false,upd:'day',look:'classic',web:true,haz:true,saver:'auto',link:''};Object.assign(S,SET);
 /* The interface size from Settings. Sizes read from the page leave it out, so lengths of the parts over the map go through grow(). The website leaves it to the browser's own zoom. */
@@ -90,7 +90,7 @@ const osm={wait:0,
   again(){osm.t=0;const k=S.theme;if(!flatNow()||!map.getSource(k))return;if(!N.online())return osm.note();for(const g of gaps)if(g.startsWith(k+'/'))gaps.delete(g);
     /* Put back fresh, because MapLibre's own setTiles() marks failed pictures as ready to draw, which stops the whole map from drawing until they load. */
     const y=map.getStyle(),i=y.layers.findIndex(l=>l.id===k);map.removeLayer(k);map.removeSource(k);map.addSource(k,y.sources[k]);map.addLayer(y.layers[i],(y.layers[i+1]||{}).id)},
-  pick(){S.theme='topo';saveS();const h=$('#hint');delete h.dataset.g;h.hidden=true;restyle()}};
+  pick(){S.theme='topo';S.was='';saveS();const h=$('#hint');delete h.dataset.g;h.hidden=true;restyle()}};
 $('#hint').onclick=()=>$('#hint').dataset.g==='osm'&&osm.pick();
 const cells={have:new Set,pack:new Set,regs:[],mem:new Map,key:'',gen:0, // gen goes up when a square's contents change
   async read(id){const r=await fetch('/cell/'+id);return r.ok?C.mergeCells(await r.json()):null},
@@ -562,10 +562,10 @@ const nav={on:false,shuts:[],keep(){put('set/nav',{c:nav.c,tn:nav.tn,n:nav.n,o:n
     const done=nav.said.end&&tot-(nav.last||0)<40&&C.hav(me.p,nav.c[nav.c.length-1])<300;
     if(a.d>lim&&done)nav.bad=0;else if(a.d>lim){nav.bad++;if(nav.bad===3&&!nav.off){nav.off=true;nav.buzz();nav.say('Off route')}}else{nav.bad=0;if(nav.off){nav.off=false;nav.say('Back on route')}nav.last=a.at}
     const left=tot-a.at,nx=nav.tn.find(t=>t.d>a.at+8);
-    if(nav.off)h=drive.top('u','Off route',`${km(a.d)} away. ${nav.msg||'Head back to the pink line'}`);
+    if(nav.off)h=drive.top('u','Off route',`${km(a.d)} away. ${nav.msg||`Head back to the ${look.line()} line`}`);
     else if(done||left<40&&a.d<=lim){h=drive.top('end','You\'ve arrived',nav.n);if(!nav.said.end){nav.said.end=1;nav.say('You have arrived')}}
     else if(nx){const g=nx.d-a.at,i=nav.tn.indexOf(nx);h=drive.top(drive.icon(nx),km(g),nx.say)+drive.then(nx,nav.tn[i+1],g);for(const[r,k]of[[350,'a'],[70,'b']])if(g<r&&!nav.said[i+k]){nav.said[i+k]=1;if(k==='b'||g>120)nav.say(k==='b'?nx.say:`In ${imp()?Math.round(g/FT/100)*100+' feet':Math.round(g/50)*50+' metres'}, ${nx.say.toLowerCase()}`)}}
-    else h=drive.top('s',`${km(left)} to go`,'Follow the pink line');
+    else h=drive.top('s',`${km(left)} to go`,`Follow the ${look.line()} line`);
     drive.put(h,nav.off||done?'':acc.line(a.at)+haz.line(a.at),nav.last||0);if($('#na'))$('#na').onclick=()=>acc.again(1);if(nav.off)acc.again()}};
 
 /* ---- position ---- */

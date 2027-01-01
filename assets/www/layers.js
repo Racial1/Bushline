@@ -66,7 +66,7 @@ function layers(){const y=fold.keep&&sheet.id==='layers'?$('#sb').scrollTop:0,sw
     '<div class="row"><button class="btn" id="va">Show all</button><button class="btn" id="vn">Hide all</button></div><p class="dim">Show all leaves lidar, steepness, avalanche forecasts, light pollution and smoke as they are.</p>');
   const say=()=>{vis.note();fold.say();sets.say()};
   sky.here();nasa.row();steep.here();avy.say();haz.key();fold.watch(b);
-  segs(b,(k,v)=>{S[k]=v;if(k==='theme')S.day='';saveS();if(k==='slopeBy'){steep.sync();sets.say();return restyle()}if(k!=='theme'){say();return cells.view()}$('#sb [data-g=sat]').hidden=v!=='sat';nasa.row();nasa.chip();vis.flat();say();if(v==='osm'&&!N.online())toast('No signal. The OpenStreetMap style needs a connection.');wipe(restyle)});
+  segs(b,(k,v)=>{S[k]=v;if(k==='theme')S.day=S.was='';saveS();if(k==='slopeBy'){steep.sync();sets.say();return restyle()}if(k!=='theme'){say();return cells.view()}$('#sb [data-g=sat]').hidden=v!=='sat';nasa.row();nasa.chip();vis.flat();say();if(v==='osm'&&!N.online())toast('No signal. The OpenStreetMap style needs a connection.');wipe(restyle)});
   $('#va').onclick=()=>vis.all(1);$('#vn').onclick=()=>vis.all(0);$('#had').onclick=sets.back;b.querySelector('.sets').onclick=e=>{const k=e.target.dataset.set;if(k)sets.pick(k)};vis.flat();say();b.scrollTop=y;
   b.onchange=e=>{const k=e.target.dataset.k,v=e.target.checked;if(!k)return;if(k==='dusk'){S.dusk=v;saveS();return dusk.flip()}
     if(k.startsWith('vis.'))S.vis[k.slice(4)]=v?1:0;else if(k.startsWith('show.'))S.show[k.slice(5)]=v?1:0;else if(k.startsWith('pg.'))S.pg[k.slice(3)]=v?1:0;else S[k]=v;saveS();say();if(k.startsWith('vis.'))return vis.apply();
