@@ -61,7 +61,7 @@ const Facts=((C,Geo,Rules)=>{const Q=C.Q,GAP=500,JOIN=15,MAX=60,TILES=160; // me
   function once(L){const kx=Math.cos(L[0].g[1]/Q*Math.PI/180),grid=new Rules.Grid(kx),o=[];for(const w of L.slice().sort((a,b)=>len(b)-len(a))){const l=len(w),t=Rules.stretches(w.g,kx,grid,x=>x[0]).reduce((s,p)=>s+(p.o?C.length(C.lineCoords(p.g)):0),0);if(t>.8*l&&l>50)continue;grid.add(w.g,{});o.push(w)}return o}
   /* Distance from a place to the closest point of the trail. */
   function off(L,q){let b={d:1/0};for(const w of L){const n=C.nearest(w.g,q);if(n.d<b.d)b=n}return b}
-  return{GAP,TILES,clean,name,known,flat,gather,parts,chains,bridge,jumps,hills,share,surface,fords,once,off,len,squares,OVER,box,meet}})(typeof module!=='undefined'?require('./core.js'):Core,typeof module!=='undefined'?require('./measure.js'):Geo,typeof module!=='undefined'?require('./rules.js'):Rules);
+  return{side,GAP,TILES,clean,name,known,flat,gather,parts,chains,bridge,jumps,hills,share,surface,fords,once,off,len,squares,OVER,box,meet}})(typeof module!=='undefined'?require('./core.js'):Core,typeof module!=='undefined'?require('./measure.js'):Geo,typeof module!=='undefined'?require('./rules.js'):Rules);
 if(typeof module!=='undefined')module.exports=Facts;
 
 const facts={w:null,L:[],red:null,odd:[],turn:0,
@@ -105,7 +105,7 @@ const facts={w:null,L:[],red:null,odd:[],turn:0,
 
   /* The trail in blue and its steepest part in red. The layers are added when first needed, and again after a change of map look. */
   draw(){if(sheet.id!=='facts'&&sheet.id!=='detail'||!facts.L.length)return;if(!map.getSource('facts')){try{map.addSource('facts',{type:'geojson',data:FCol([])})}catch(e){return} // look still loading: ready() draws again
-      const add=(id,k,w,c)=>map.addLayer({id,type:'line',source:'facts',filter:['==',['get','k'],k],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':c,'line-width':w}},'box');const o=look.map(stand.look())||{};add('fx_0','l',7,o.cas||'#fff');add('fx_l','l',o.hl?4.6:3.8,o.hl||'#1f7bff');add('fx_o','o',6,'#ff9f1a');add('fx_s','s',6,'#e23d3d')}
+      const add=(id,k,w,c)=>map.addLayer({id,type:'line',source:'facts',filter:['==',['get','k'],k],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':c,'line-width':w}},'box');const o=look.map(stand.look())||{};add('fx_0','l',o.cw||7,o.edge||o.cas||'#fff');add('fx_l','l',o.hl?4.6:3.8,o.hl||'#1f7bff');add('fx_o','o',6,'#ff9f1a');add('fx_s','s',6,'#e23d3d')}
     const f=(k,c)=>({type:'Feature',properties:{k},geometry:{type:'LineString',coordinates:c}});src('facts',[...facts.L.map(w=>f('l',C.lineCoords(w.g))),...facts.odd.map(c=>f('o',c)),...(facts.red?[f('s',facts.red)]:[])])},
   hide(){facts.turn++;facts.L=[];facts.odd=[];facts.red=null;if(map&&map.getSource('facts'))src('facts',[])},
 
