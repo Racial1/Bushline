@@ -14,8 +14,12 @@ lineup.max=64;ahead.MAX=24;
   for(const s of['offline','rec'])t.querySelector(`[data-s=${s}]`).hidden=true;
   add('print','Print','M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z');add('regions','Regions','M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14');
   t.append(el('<a id="app" href="https://github.com/Racial1/Bushline/releases/latest" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 3h8a1 1 0 011 1v16a1 1 0 01-1 1H8a1 1 0 01-1-1V4a1 1 0 011-1zM11 18h2"/></svg>Get the app</a>'));
+  t.append(el(`<small id="ver">ver ${E(N.version())}</small>`)); // from the app's manifest when the site is built, so it follows each release
+  /* On a wide screen Settings sits at the foot of the side bar, above the app link. On a narrow one it stays by the search box, as in the app. */
+  const gear=$('#setB'),big=matchMedia('(min-width:900px)'),put=()=>{if(big.matches)t.insertBefore(gear,$('#app'));else $('header').append(gear);gear.classList.toggle('on',big.matches&&sheet.id==='settings')};
+  gear.dataset.s='settings';gear.append(el('<span>Settings</span>'));put();big.addEventListener('change',put);
   TABS.splice(0,TABS.length,'route','mark','saved','print','regions');
-  const mine={print:()=>{if(sheet.id==='route')print.seen=null;print.show()},regions:()=>regions.show()};
+  const mine={print:()=>{if(sheet.id==='route')print.seen=null;print.show()},regions:()=>regions.show(),settings:()=>settings()};
   t.addEventListener('click',e=>{const b=e.target.closest('button'),s=b&&b.dataset.s;if(!mine[s])return;e.stopPropagation();sheet.id===s?sheet.again():mine[s]()},true)})();
 offline.show=()=>regions.show();
 /* Map pictures save roads and lakes on a phone. Here those always come over the internet, so none are offered. */
