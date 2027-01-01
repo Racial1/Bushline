@@ -6,8 +6,11 @@
 const make=()=>{
   /* The satellite image is much darker than aerial photos. Lifting its dark parts brings the two together. */
   const TONE=new Uint8ClampedArray(256).map((_,i)=>Math.round(255*(i/255)**.8)),PUNCH=new Uint8ClampedArray(256).map((_,i)=>{const t=i/255;return Math.round(255*(t+.14*(t*t*(3-2*t)-t)))}),SAME=PUNCH.map((_,i)=>i);
-  /* Blocks of one flat colour, 8 by 8, are filler: white, and with black set also black. Real photos have some grain. They are made see-through. */
-  const key=(px,n,black)=>{const d=new Uint32Array(px.buffer,px.byteOffset,n*n);let hit=0;for(let y=0;y<n;y+=8)next:for(let x=0;x<n;x+=8){const v=d[y*n+x],white=(v&0xfdfdfd)===0xfdfdfd;if(!white&&!(black&&(v&0xfcfcfc)===0&&v>>>24))continue;for(let j=y;j<y+8;j++)for(let q=j*n+x,e=q+8;q<e;q++)if(d[q]!==v)continue next;hit++;for(let j=y;j<y+8;j++)d.fill(0,j*n+x,j*n+x+8)}return hit};
+  /* Blocks of one flat colour, 8 by 8, are filler: white, and with black set also black. Real photos have some grain. They are made see-through, and with them up to 12 pixels of nearly white beside them: the thin rest of a block, and the noise that JPEG leaves around it. */
+  const key=(px,n,black)=>{const d=new Uint32Array(px.buffer,px.byteOffset,n*n);let hit=0;for(let y=0;y<n;y+=8)next:for(let x=0;x<n;x+=8){const v=d[y*n+x],white=(v&0xfdfdfd)===0xfdfdfd;if(!white&&!(black&&(v&0xfcfcfc)===0&&v>>>24))continue;for(let j=y;j<y+8;j++)for(let q=j*n+x,e=q+8;q<e;q++)if(d[q]!==v)continue next;hit++;for(let j=y;j<y+8;j++)d.fill(0,j*n+x,j*n+x+8)}
+    if(hit){const pale=v=>v>>>24&&(v&255)>235&&(v>>8&255)>235&&(v>>16&255)>235;let q=[];for(let i=0;i<d.length;i++)if(!d[i]&&((i%n&&pale(d[i-1]))||(i%n<n-1&&pale(d[i+1]))||(i>=n&&pale(d[i-n]))||(i<n*n-n&&pale(d[i+n]))))q.push(i);
+      for(let s=0;s<12&&q.length;s++){const r=[];for(const i of q)for(const[o,k]of[[i-1,i%n>0],[i+1,i%n<n-1],[i-n,i>=n],[i+n,i<n*n-n]])if(k&&pale(d[o])){d[o]=0;r.push(o)}q=r}}
+    return hit};
   /* What a photo tile covers (256 by 256, null when it is full) and, in 4 by 4 squares, how much there is and the sums of its colours and of the satellite's. */
   const look=(px,sat)=>{const mask=new Uint8Array(65536),sums=new Float32Array(16*7);let full=true;for(let i=0;i<65536;i++){if(px[i*4+3]<128){full=false;continue}mask[i]=1;if(!sat||(i&3)||(i>>8&3))continue;const c=((i>>14)*4+(i>>6&3))*7;sums[c]++;for(let k=0;k<3;k++){sums[c+1+k]+=px[i*4+k];sums[c+4+k]+=TONE[sat[i*4+k]]}}return{mask:full?null:mask,sums:sat?sums:null}};
   /* How strongly each colour is changed, at 9 by 9 points of a tile. `near` holds the sums of the 3 by 3 tiles around, and (at, size) is where the tile lies in the middle one, from 0 to 1. The same spot gets the same answer from every tile, so no new seams appear. */
