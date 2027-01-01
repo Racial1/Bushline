@@ -20,4 +20,4 @@ const saver={weak:false,kept:false,since:0,seen:[],/* These servers draw each ph
   sync(){if(S.theme!=='sat'||!map.style||!map.getSource('sat'))return;const y=dress(),ids=Object.keys(y.sources).filter(k=>y.sources[k].type==='raster'&&map.getSource(k)&&map.getSource(k).tileSize!==y.sources[k].tileSize);
     for(const id of ids){const order=map.getLayersOrder(),mine=y.layers.filter(l=>l.source===id&&order.includes(l.id)),next=mine.map(l=>order.slice(order.indexOf(l.id)+1).find(q=>!mine.some(m=>m.id===q)));for(const l of mine)map.removeLayer(l.id);map.removeSource(id);map.addSource(id,y.sources[id]);mine.forEach((l,i)=>map.addLayer(l,next[i]))}
     if(ids.length)pinfo.soon()},
-  html:()=>saver.can()?pick('saver','Data saver for satellite photos',[['auto','When signal is weak'],['on','Always'],['off','Off']],'Loads photos at half the sharpness, which takes about a quarter of the data. Photos you saved keep their full detail.'):''};
+  html:()=>saver.can()?pick('saver','Data saver for satellite photos',[['auto','When signal is weak'],['on','Always'],['off','Off']]):''};
