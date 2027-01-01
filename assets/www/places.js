@@ -24,7 +24,7 @@ const places={sel:'',cur:null,
   /* The line of the saved trail that is open. It stays after closing the panel, until something else is opened or the empty map is tapped. */
   draw(){const t=places.cur;if(!t)return;if(!map.getSource('mine')){try{map.addSource('mine',{type:'geojson',data:FCol([])});for(const[id,w,c]of[['mine_0',7,'#fff'],['mine_l',3.8,'#1f7bff']])map.addLayer({id,type:'line',source:'mine',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':c,'line-width':w}},'box')}catch(e){return}} // look still loading: ready() draws again
     src('mine',t.g.map(g=>line(C.lineCoords(g))))},
-  hide(){places.cur=null;if(map&&map.getSource('mine'))src('mine',[])},
+  hide(){places.cur=null;opened.mark([]);if(map&&map.getSource('mine'))src('mine',[])},
   html:t=>`<p>${E(KN[t.k])} · ${km(t.d)}</p><p class="dim">Saved from the map${t.at?' on '+date(t.at):''}.${t.cut?' It may go on past the trails that were loaded then.':''} Closures can have changed since, so check Trail facts and the signs.</p>`,
   gpx:w=>N.save(fn(w.name),C.gpx({tracks:w.tr.g.map((g,i)=>({name:w.name+(i?' '+(i+1):''),pts:C.lineCoords(g)}))})),
   async go(w){await wps.show(w);if(w.tr)fit(w.tr.g.flatMap(C.lineCoords));else map.easeTo({center:[w.x,w.y],zoom:Math.max(13,map.getZoom())})}};

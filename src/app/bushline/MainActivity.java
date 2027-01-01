@@ -8,12 +8,12 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
   WebView w; Store db; LocationManager lm; SensorManager sm; TextToSpeech tts;
   final ExecutorService net=Executors.newFixedThreadPool(2), dl=Executors.newFixedThreadPool(4), find=Executors.newFixedThreadPool(2), pk=Executors.newSingleThreadExecutor();
   static final ExecutorService mk=Executors.newSingleThreadExecutor(); // one for the whole app, so two screens never write the same map file
-  volatile boolean gone;
+  volatile boolean gone, seen; static volatile MainActivity live; private boolean asked;
   final ConcurrentHashMap<Integer,byte[]> results=new ConcurrentHashMap<>(); final Set<Integer> cancelled=Collections.newSetFromMap(new ConcurrentHashMap<Integer,Boolean>());
   ValueCallback<Uri[]> picker; String exportText; long lastHead; float decl; boolean wantRec, wantInstall;
 
   public void onCreate(Bundle b){
-    super.onCreate(b); db=Store.get(this); lm=(LocationManager)getSystemService(LOCATION_SERVICE); sm=(SensorManager)getSystemService(SENSOR_SERVICE);
+    super.onCreate(b); live=this; db=Store.get(this); lm=(LocationManager)getSystemService(LOCATION_SERVICE); sm=(SensorManager)getSystemService(SENSOR_SERVICE);
     w=new WebView(this); w.setBackgroundColor(0xFF16231C); setContentView(w);
     WebSettings s=w.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setTextZoom(100);
     w.addJavascriptInterface(new Bridge(),"Native");
@@ -29,12 +29,27 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
       public boolean onRenderProcessGone(WebView v,RenderProcessGoneDetail d){ recreate(); return true; }
       public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
         try{ return serve(r.getUrl()); }catch(Exception e){ return resp(504,"text/plain",new byte[0]); } }});
+    if(!quick()&&b==null) take(getIntent()); // otherwise it was answered already, and this is the same screen coming back
     w.loadUrl(ORIGIN+"/index.html");
     net.execute(new Runnable(){ public void run(){ try{ db.trim(getFilesDir().getUsableSpace()<2L<<30); }catch(Exception e){} }});
     Backup.copy(this).delete(); Backup.plan(this,false);
     if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)!=PackageManager.PERMISSION_GRANTED)
       requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION},1);
   }
+  /** What another app, a shortcut or a notification asked for, until the page is ready to answer it. */
+  private final AtomicReference<String> given=new AtomicReference<>("");
+  private void give(String k,String v){ try{ given.set(new org.json.JSONObject().put("k",k).put("v",v).toString()); js("window.nat&&nat.given&&nat.given()"); }catch(org.json.JSONException e){} }
+  protected void onNewIntent(Intent i){ super.onNewIntent(i); setIntent(i); if(!quick()) take(i); }
+  private boolean quick(){ String q=Quick.take(); if(q!=null) give(q,""); return q!=null; }
+  private void take(Intent i){ if(i==null||(i.getFlags()&Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)!=0) return; String a=i.getAction();
+    try{ if(Intent.ACTION_VIEW.equals(a)&&i.getData()!=null){ if("content".equals(i.getData().getScheme())) file(i.getData()); else give("LINK",i.getData().toString()); }
+      if(Intent.ACTION_SEND.equals(a)){ Object u=i.getParcelableExtra(Intent.EXTRA_STREAM); CharSequence t=i.getCharSequenceExtra(Intent.EXTRA_TEXT); if(u instanceof Uri&&"content".equals(((Uri)u).getScheme())) file((Uri)u); else if(t!=null) give("LINK",t.length()>20000?t.subSequence(0,20000).toString():t.toString()); }
+    }catch(Exception e){} } // another app can put anything in there
+  /** Only files that other apps offer (content:), never a path: that could point at the app's own storage. */
+  private void file(final Uri u){ net.execute(new Runnable(){ public void run(){ String n="";
+    try{ android.database.Cursor c=getContentResolver().query(u,new String[]{android.provider.OpenableColumns.DISPLAY_NAME},null,null,null); if(c!=null) try{ if(c.moveToFirst()&&c.getString(0)!=null) n=c.getString(0); }finally{ c.close(); } }catch(Exception e){}
+    try{ ByteArrayOutputStream o=new ByteArrayOutputStream(); InputStream i=getContentResolver().openInputStream(u); try{ byte[] b=new byte[65536]; int k; while((k=i.read(b))>0){ o.write(b,0,k); if(o.size()>30<<20) throw new IOException("big"); } }finally{ i.close(); } results.put(-1,o.toByteArray()); give("GPX",n);
+    }catch(Exception e){ give("BAD","big".equals(e.getMessage())?"big":""); } }}); }
   static WebResourceResponse resp(int code,String mime,InputStream in){
     Map<String,String> h=new HashMap<>(); h.put("Cache-Control","no-store");
     return new WebResourceResponse(mime,mime.startsWith("text")||mime.contains("json")||mime.contains("javascript")?"utf-8":null,code,code==200?"OK":"Unavailable",h,in); }
@@ -115,6 +130,16 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     @JavascriptInterface public void cancel(int job){ cancelled.add(job); }
     @JavascriptInterface public void free(final String src,final String csv){ net.execute(new Runnable(){ public void run(){
       db.map.beginTransaction(); try{ for(String q:csv.split(",")){ String[] a=q.split("/"); db.delTile(src,Integer.parseInt(a[0]),Integer.parseInt(a[1]),Integer.parseInt(a[2])); } db.map.setTransactionSuccessful(); }finally{ db.map.endTransaction(); } }}); }
+    /** A download is going on (phone.js). An empty text means that it is over. */
+    @JavascriptInterface public void busy(final String t,final int pc){ runOnUiThread(new Runnable(){ public void run(){ if(gone) return; if(t.isEmpty()){ DlService.off(MainActivity.this); return; } DlService.on(MainActivity.this,t,pc);
+      if(!asked){ asked=true; ((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).cancel(4); if(seen&&Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED) requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},4); } }}); }
+    /** Says how a download ended, unless the app is on the screen, where the page says so itself. */
+    @JavascriptInterface public void done(final String title,final String t){ runOnUiThread(new Runnable(){ public void run(){ if(!seen&&!gone) DlService.tell(MainActivity.this,title,t,"app.bushline.DOWNLOADS"); }}); }
+    @JavascriptInterface public String given(){ return given.getAndSet(""); }
+    /** Whether web links to maps open here: "on", "off", or nothing where Android asks each time (before Android 12). */
+    @JavascriptInterface public String links(){ if(Build.VERSION.SDK_INT<31) return ""; try{ android.content.pm.verify.domain.DomainVerificationUserState s=getSystemService(android.content.pm.verify.domain.DomainVerificationManager.class).getDomainVerificationUserState(getPackageName()); if(s==null||!s.isLinkHandlingAllowed()) return "off";
+      for(int v:s.getHostToStateMap().values()) if(v!=android.content.pm.verify.domain.DomainVerificationUserState.DOMAIN_STATE_NONE) return "on"; }catch(Exception e){} return "off"; }
+    @JavascriptInterface public void linksSet(){ try{ startActivity(new Intent(android.provider.Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS,Uri.parse("package:"+getPackageName()))); }catch(Exception e){ js("toast('Look for Bushline under Apps in the phone settings, then Open by default')"); } }
     @JavascriptInterface public void keepOn(final boolean on){ runOnUiThread(new Runnable(){ public void run(){ if(on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); }}); }
     @JavascriptInterface public String rec(){ return ""+RecService.prefs(MainActivity.this).getLong("rec",0); }
     @JavascriptInterface public void recStart(){ runOnUiThread(new Runnable(){ public void run(){ startRec(); }}); }
@@ -219,12 +244,12 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
   void listen(){ if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)!=PackageManager.PERMISSION_GRANTED) return;
     lm.removeUpdates(this);
     try{ lm.requestLocationUpdates(LocationManager.GPS_PROVIDER,1000,0,this); Location l=lm.getLastKnownLocation(LocationManager.GPS_PROVIDER); if(l!=null) loc(l,true); }catch(Exception e){} }
-  protected void onResume(){ super.onResume(); w.onResume(); listen(); Sensor s=sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR); if(s!=null) sm.registerListener(this,s,SensorManager.SENSOR_DELAY_UI);
+  protected void onResume(){ super.onResume(); seen=true; w.onResume(); listen(); Sensor s=sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR); if(s!=null) sm.registerListener(this,s,SensorManager.SENSOR_DELAY_UI);
     if(RecService.prefs(this).getLong("rec",0)!=0) try{ startForegroundService(new Intent(this,RecService.class)); }catch(Exception e){}
     catchUp(); js("window.nat&&nat.resume()");
     if(wantInstall){ wantInstall=false; if(getPackageManager().canRequestPackageInstalls()){ js("nat.ap(0,'go')"); install(); } } } // back from the "Allow from this source" switch
-  protected void onPause(){ super.onPause(); sm.unregisterListener(this); lm.removeUpdates(this); }
-  protected void onDestroy(){ gone=true; if(installed!=null) unregisterReceiver(installed); if(tts!=null) tts.shutdown(); net.shutdownNow(); dl.shutdownNow(); find.shutdownNow(); pk.shutdownNow(); WebView v=w; w=null; v.destroy(); super.onDestroy(); }
+  protected void onPause(){ super.onPause(); seen=false; sm.unregisterListener(this); lm.removeUpdates(this); }
+  protected void onDestroy(){ gone=true; if(live==this) live=null; DlService.cut(this); if(installed!=null) unregisterReceiver(installed); if(tts!=null) tts.shutdown(); net.shutdownNow(); dl.shutdownNow(); find.shutdownNow(); pk.shutdownNow(); WebView v=w; w=null; v.destroy(); super.onDestroy(); }
   void loc(Location l,boolean old){ decl=new GeomagneticField((float)l.getLatitude(),(float)l.getLongitude(),(float)l.getAltitude(),System.currentTimeMillis()).getDeclination(); js("window.nat&&nat.loc("+l.getLongitude()+","+l.getLatitude()+","+(l.hasAltitude()?l.getAltitude():"null")+","+l.getSpeed()+","+(l.hasBearing()?l.getBearing():"null")+","+l.getAccuracy()+","+l.getTime()+","+old+")"); }
   public void onLocationChanged(Location l){ loc(l,false); }
   public void onProviderEnabled(String p){} public void onProviderDisabled(String p){} public void onStatusChanged(String p,int s,Bundle b){}
