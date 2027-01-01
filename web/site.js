@@ -15,8 +15,12 @@ lineup.max=64;ahead.MAX=24;
   add('print','Print','M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z');add('regions','Regions','M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14');
   const mb=el('<button id="tmap" type="button">Map</button>');mb.onclick=e=>{e.stopPropagation();if(sheet.id)window.close()};t.prepend(mb);
   t.append(el('<a id="app" href="https://github.com/Racial1/Bushline/releases/latest" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 3h8a1 1 0 011 1v16a1 1 0 01-1 1H8a1 1 0 01-1-1V4a1 1 0 011-1zM11 18h2"/></svg>Get the app</a>'));
+  t.append(el(`<small id="ver">ver ${E(N.version())}</small>`)); // from the app's manifest when the site is built, so it follows each release
+  /* On a wide screen Settings sits at the foot of the side bar, above the app link. On a narrow one it stays by the search box, as in the app. */
+  const gear=$('#setB'),big=matchMedia('(min-width:900px)'),put=()=>{if(big.matches)t.insertBefore(gear,$('#app'));else $('header').append(gear);gear.classList.toggle('on',big.matches&&sheet.id==='settings')};
+  gear.dataset.s='settings';gear.append(el('<span>Settings</span>'));put();big.addEventListener('change',put);
   TABS.splice(0,TABS.length,'route','mark','saved','print','regions');
-  const mine={print:()=>{if(sheet.id==='route')print.seen=null;print.show()},regions:()=>regions.show()};
+  const mine={print:()=>{if(sheet.id==='route')print.seen=null;print.show()},regions:()=>regions.show(),settings:()=>settings()};
   t.addEventListener('click',e=>{const b=e.target.closest('button'),s=b&&b.dataset.s;if(!mine[s])return;e.stopPropagation();sheet.id===s?sheet.again():mine[s]()},true)})();
 offline.show=()=>regions.show();
 /* Map pictures save roads and lakes on a phone. Here those always come over the internet, so none are offered. */
@@ -57,7 +61,7 @@ window.privacy=()=>'<p>Bushline has no accounts, ads, cookies or tracking. Its m
 const extra={saved:b=>b.append(el('<p class="dim">These are kept in this browser, on this computer only. Clearing its data deletes them, and Safari can delete them after a week without a visit, so export a copy now and then. To have them on a phone, send yourself the exported file and import it in the app under My Places.</p>')),
   region:b=>{const h=[...cells.regs].find(r=>r.name===$('#sh h2').textContent);if(h&&!Native.own(h.id))$('#dr').hidden=true},
   mark:b=>{if(!touch)setTimeout(()=>{if(b.isConnected&&sheet.id==='mark'&&!$('#cross').hidden&&!b.querySelector('.tip'))b.prepend(el('<p class="dim tip">Click the map to put a spot under the cross.</p>'))})},
-  route:b=>{if(!touch&&wide())$('#cross').hidden=true;if(!route.legs.length&&b.querySelector('.dim'))b.querySelector('.dim').textContent=route.via.length?'Now click the next point.':'Click the map to set your start, then each place you want to go through.'}};
+  route:b=>{if(!touch&&wide())$('#cross').hidden=true;if(!route.legs.length&&b.querySelector('.dim'))b.querySelector('.dim').textContent=route.ask?'Click the map where you start.':route.via.length?'Now click the next point.':'Click the map to set your start, then each place you want to go through.'}};
 {const f=open;window.open=(id,t,h)=>{const b=f(id,t,h);document.documentElement.classList.add('panel');look.place();sheet.cross();if(extra[id])extra[id](b);return b};const g=close;window.close=()=>{g();document.documentElement.classList.remove('panel');look.place()};$('#x').onclick=()=>window.close()}
 /* Under a route: paper and phone instead of offline maps. */
 strip.show=(c,name)=>{const x=$('#al');if(!x||c.length<2)return;const n=name||'Route';x.innerHTML=`<div class="row"><button class="btn" id="pr">Print</button>${name?'':'<button class="btn" id="px">Save as GPX</button>'}</div><p class="dim">To follow it on the trail, open the GPX file in the Bushline app: My Places, then Import GPX.</p>`;

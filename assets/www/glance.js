@@ -4,7 +4,7 @@
 const Pace=((C,Drive)=>{
   /* Usual speeds off the pavement in km/h, by difficulty: not rated, easy, moderate, hard, extreme. These are judgement, not measurements. The one figure guides agree on is 2 to 5 km/h (1 to 3 mph) over rocks.
      On ordinary roads the driving directions' own speeds count. Walking is 4 km/h, 300 m up or 500 m down an hour (DIN 33466), and slower on rough ground. */
-  const OFF={truck:[15,25,15,8,4],atv:[18,25,18,10,5],moto:[20,30,20,12,6],hike:[4,4,3.7,3,2.5]},TOP={atv:50,moto:80},GRAVEL=[40,45,30,10,5];
+  const OFF={car:[12,20,12,6,3],truck:[15,25,15,8,4],atv:[18,25,18,10,5],moto:[20,30,20,12,6],hike:[4,4,3.7,3,2.5]},TOP={atv:50,moto:80},GRAVEL=[40,45,30,10,5];
   /* How far off the guess can be either way. Widest where nobody has rated the trail. */
   const wide=(k,d,mode)=>mode==='hike'?[.8,1.3]:k==='road'?[.9,1.2]:d?[.75,1.4]:[.6,1.8];
   /* One piece in km/h. x: its tags, kind and difficulty. */
@@ -25,7 +25,7 @@ const Pace=((C,Drive)=>{
   return{speed,sum,climb,words,of,grade}})(typeof module!=='undefined'?require('./core.js'):Core,typeof module!=='undefined'?require('./drive.js'):Drive);
 if(typeof module!=='undefined')module.exports=Pace;
 
-const glance={BY:{truck:'by 4x4',atv:'by ATV',moto:'by dirt bike',hike:'on foot'},
+const glance={BY:{car:'by ordinary car',truck:'by 4x4',atv:'by ATV',moto:'by dirt bike',hike:'on foot'},
   say:r=>'About '.repeat(!/^(about|under)/.test(Pace.words(r)))+Pace.words(r).replace(/^[au]/,c=>c.toUpperCase())+' '+glance.BY[r.mode],
   /* The card itself. It opens Trail facts. fill() completes it. */
   slot:(b='Trail facts',s='Length, climb, surface and season')=>`<button class="li gl" data-d="facts" id="gl" type="button"><div><b>${E(b)}</b><small>${E(s)}</small></div><span>Trail facts ›</span></button>`,

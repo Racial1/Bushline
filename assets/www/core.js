@@ -20,12 +20,16 @@ const thin=(c,m)=>{const o=[c[0]];for(const p of c)if(hav(o[o.length-1],p)>=m)o.
 
 /* ---- access and class ---- */
 const NO=/^(no|private|agricultural|forestry|delivery|customers|discouraged|use_sidepath)$/,YES=/^(yes|designated|permissive|official|permit|destination)$/;
-const CHAIN={truck:['motorcar','4wd','motor_vehicle','vehicle','access'],atv:['atv','ohv','motor_vehicle','vehicle','access'],moto:['motorcycle','ohv','motor_vehicle','vehicle','access'],hike:['foot','access'],snow:['snowmobile','motor_vehicle','vehicle','access']};
+const CHAIN={car:['motorcar','motor_vehicle','vehicle','access'],truck:['motorcar','4wd','motor_vehicle','vehicle','access'],atv:['atv','ohv','motor_vehicle','vehicle','access'],moto:['motorcycle','ohv','motor_vehicle','vehicle','access'],hike:['foot','access'],snow:['snowmobile','motor_vehicle','vehicle','access']};
 const tagAccess=(t,mode)=>{for(const k of CHAIN[mode]){const v=t[k];if(!v)continue;if(NO.test(v))return'no';if(YES.test(v))return'yes'}return''};
 const PATHS=/^(path|footway|bridleway|cycleway|steps)$/,BIG=/^(motorway|trunk)/;
 const width=t=>parseFloat(t.maxwidth||t['maxwidth:physical']||t.width)||99;
+/* An ordinary road car. Access alone isn't enough: a track counts only when the map says something good about its surface, and nothing with a ford, deep ruts or a 4x4 tag counts. */
+function easy(t){const h=t.highway,g=/^grade([1-5])$/.exec(t.tracktype||''),n=g?+g[1]:0;
+  if(PATHS.test(h)||width(t)<2||t['4wd_only']&&t['4wd_only']!=='no'||t.ford&&t.ford!=='no'||/very_bad|horrible|impassable/.test(t.smoothness||'')||grade(t)>=3||n>3)return false;
+  return h!=='track'||n<3&&(n>0||/^(excellent|good|intermediate)$/.test(t.smoothness||'')||/^(asphalt|concrete|paved|compacted|fine_gravel)/.test(t.surface||''))}
 function can(t,mode){const h=t.highway,a=tagAccess(t,mode);
-  if(a==='no')return false;
+  if(a==='no')return false;if(mode==='car')return easy(t);
   if(mode==='hike')return!BIG.test(h)&&(h!=='cycleway'||a!=='no');
   if(mode==='snow')return a==='yes'&&!!t.snowmobile;
   if(h==='steps'||h==='footway')return false;
