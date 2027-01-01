@@ -21,7 +21,7 @@ const same=(a,b)=>{if(a.id!==b.id||a.by!==b.by)return false;const x=about(a),y=a
 /* ---- what a step looked like when it was left ---- */
 const snap=()=>{const c=map.getCenter();return{cam:{center:[c.lng,c.lat],zoom:map.getZoom(),bearing:map.getBearing(),pitch:map.getPitch()},y:$('#sb').scrollTop,cross:$('#cross').hidden,area:{n:area.n,g:area.g,on:area.on},find:{o:{...finder.o},f:finder.f,n:finder.n},
   route:{via:route.via,legs:route.legs,day:route.day},drive:drive.dest&&{dest:drive.dest,x:drive.x,r:drive.r},seen:print.seen}};
-const look=()=>{if(calm&&window.map)cur.pre=snap()};
+const peek=()=>{if(calm&&window.map)cur.pre=snap()};
 const hold=()=>{if(!cur.id||sheet.id!==cur.id)return;const b=$('#sb');cur.nodes=[...b.childNodes];cur.on=[b.onclick,b.onchange,b.oninput]};
 /* Kept with the browser's own history too, so that steps from before a reload still work. Not everything can be kept there. */
 const write=(how,e,n)=>{if(APP)return;const s={bl:1,s:sid,i:n,id:e.id,by:e.by},put=x=>history[how](x,'');try{put({...s,raw:e.raw.map(x=>typeof x==='function'||x instanceof Event?undefined:x),pre:e.pre})}catch(x){
@@ -46,7 +46,7 @@ window.open=(id,t,h)=>{const o=last[id]||{by:id,raw:[]},e={id,by:o.by,raw:o.raw,
   return open0(id,t,h)};
 window.close=()=>{if(!mine&&sheet.id&&act!==popAct)step({id:null,raw:[]});close0()};
 /* Every press counts as something new. What the step looks like is noted before anything reacts to it. */
-const press=e=>{if(APP&&!sheet.id){i=0;cur={id:null,raw:[],made:-1};all.splice(0,all.length,cur)}look();act++;calm=true;target=e?e.target:null};
+const press=e=>{if(APP&&!sheet.id){i=0;cur={id:null,raw:[],made:-1};all.splice(0,all.length,cur)}peek();act++;calm=true;target=e?e.target:null};
 for(const n of['pointerdown','click','keydown'])addEventListener(n,press,true);
 
 /* Moves made by the app, not by hand. Going back undoes those, but leaves the map alone when someone only moved it themselves.
@@ -77,7 +77,7 @@ const show=async(e,dir,moved)=>{const a=act,b=$('#sb'),p=e.pre;calm=false;const 
   catch(x){console.error(x);if(on()&&sheet.id!==e.id){mine=true;close();mine=false}}
   if(on())calm=true};
 /* The app's own step back. */
-const back=()=>{if(!i)return window.close();look();hold();act++;popAct=act;target=null;const moved=!!cur.jumped;cur=all[--i];all.length=i+1;show(cur,-1,moved);
+const back=()=>{if(!i)return window.close();peek();hold();act++;popAct=act;target=null;const moved=!!cur.jumped;cur=all[--i];all.length=i+1;show(cur,-1,moved);
   /* Pages that were still loading have turned up by now. What opens later without a press, such as the end of a download, is new. */
   const a=act;setTimeout(()=>{if(popAct===a)popAct=-1},3000)};
 if(APP){$('#x').onclick=()=>window.close();document.addEventListener('visibilitychange',()=>{if(!document.hidden)press()})} // what another app opens here is something new
@@ -87,7 +87,7 @@ else addEventListener('popstate',ev=>{const s=ev.state;
   if(s.s===sid&&s.i===i)return;
   /* Sharing sits on top of a screen, so Back only puts it away. */
   if(!share.box.hidden){share.hide();return history.go(i-s.i)}
-  look();hold();const from=i,dir=s.i<i?-1:1;act++;popAct=act;target=null;i=s.i;
+  peek();hold();const from=i,dir=s.i<i?-1:1;act++;popAct=act;target=null;i=s.i;
   cur=all[i]=s.s===sid&&all[i]||{id:s.id,by:s.by,raw:s.raw||[],pre:s.pre,dest:s.pre&&s.pre.drive&&s.pre.drive.dest,jumped:true};
   let moved=false;for(let k=Math.min(from,i)+1;k<=Math.max(from,i);k++)if(all[k]&&all[k].jumped)moved=true;
   show(cur,dir,moved||s.s!==sid)});

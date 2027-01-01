@@ -5,7 +5,7 @@ html.site:not(.touch) #ad{display:none}#app{display:none}#hint[data-load]{cursor
 .site #sb,.site #pb{user-select:text;-webkit-user-select:text}.site button{cursor:pointer}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 label.t select{min-height:42px;max-width:58%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:4px 10px}label.t select option{background:var(--bg)}
 @media(max-width:899px){.touch #zin,.touch #zout{display:none}}
-#paper,#brand,#tmap{display:none}
+#paper,#brand{display:none}.site:not(.topbar) #tabs #tmap{display:none}
 .site #attr a{color:inherit;pointer-events:auto}
 
 @media(hover:hover){.site .btn:hover:not(:disabled),.site .li:hover,.site #side button:hover,.site #q:hover{filter:brightness(1.18)}.site #tabs button:hover,#app:hover{color:var(--fg)}}
