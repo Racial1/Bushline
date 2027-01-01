@@ -8,7 +8,7 @@ const setup={got:null,tm:0,
   /* Units to begin with on a new install. The phone's network says the country, else its language does. Both are only looked at here. */
   guess(){const c=String(N.country()||'').replace('sim:','')||(/-([a-z]{2})$/i.exec(navigator.language||'')||[])[1]||'';return/^(us|lr|mm)$/i.test(c)?'imp':'met'},
   start(){S.units=setup.guess();saveS();if(imp('H'))restyle();put('set/tips',tips.seen={});setup.show()},
-  show(){const web=!!window.SITE,b=open('setup','Set up Bushline',`<h3>What do you use most?</h3>${seg('mode',MODES,S.mode)}<p class="dim">Routes and Near me start with this.</p><h3>Units</h3>${seg('units',[['met','Metric'],['imp','Imperial'],...(S.units==='mix'?[['mix','Custom']]:[])],S.units)}<p class="dim">You can change both at any time.</p><div class="foot"><button class="btn a" id="s1">${web?'Done':'Next: your trails'}</button></div>`);
+  show(){const web=!!window.SITE,b=open('setup','Set up Bushline',`<h3>What do you use most?</h3>${daily.row('setup')}<p class="dim">Routes and Near me start with this.</p><h3>Units</h3>${seg('units',[['met','Metric'],['imp','Imperial'],...(S.units==='mix'?[['mix','Custom']]:[])],S.units)}<p class="dim">You can change both at any time.</p><div class="foot"><button class="btn a" id="s1">${web?'Done':'Next: your trails'}</button></div>`);
     segs(b,(k,v)=>{S[k]=v;saveS();if(k==='units'){restyle();me.h=0;me.draw()}else cells.view()});$('#s1').onclick=()=>web?close():setup.region()},
   /* The same list as under Offline, Download trails. regions.ask() comes back here when it was opened from here. */
   region(){regions.f='';open('setup','Get your trails',`<p>Choose where you go. Its trails, camps and search then work with no signal.</p><button class="btn" id="sl" hidden>Use my location to find it</button><input class="f" id="rf" autocomplete="off" placeholder="Find a country, province or state"><div id="rl"></div><div class="foot"><button class="btn a" id="s2"></button></div>`);
@@ -45,7 +45,7 @@ const prep={tm:0,run:0,Z:{base:[14,12],dem:[12,10]},NAME:{trails:'trails',base:'
       :`<b>Not ready yet</b><small>Missing with no signal: ${say(l,true)}.${l.length<3?` Saved: ${say(all.filter(k=>!l.includes(k)))}.`:''}</small>`;
     const p=here.at(),w=$('#ow');if(w)w.hidden=!p||p[0]>b[0]&&p[0]<b[2]&&p[1]>b[1]&&p[1]<b[3]},
   /* Puts the box around the person, about 30 km wide: small enough for full detail. */
-  here(){const p=here.at(),h=map.getContainer().clientHeight;if(p)map.easeTo({center:p,zoom:9.3,bearing:0,pitch:0,duration:0,offset:[S.left?28:-28,(72+Math.max(190,sheet.top()-14)-h)/2]})}};
+  here(){const p=here.at(),h=map.getContainer().clientHeight;if(p)map.easeTo({center:p,zoom:9.3,bearing:0,pitch:0,duration:0,offset:[look.side()?0:S.left?28:-28,(72+Math.max(190,sheet.top()-14)-h)/2]})}};
 
 /* ---- one-time tips ---- */
 /* Each shows once, and only on installs that began with the guided setup: everyone else knows their way around. One at a time, never over a drive, a recording or a popup. */

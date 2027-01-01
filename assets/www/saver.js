@@ -1,4 +1,4 @@
-/* Data saver, for the phone app: satellite photos are asked for at half their usual sharpness, which takes about a quarter of the data. Settings has Always, When signal is weak, and Off.
+/* Data saver, for the phone app: satellite photos are asked for at half their usual sharpness, which takes about a quarter of the data. Settings has Always, On Weak Signal, and Off.
    Shares S, N, C, map and the small helpers with app.js, whose tile() reports how long each picture took. */
 const saver={weak:false,kept:false,since:0,seen:[],/* These servers draw each photo when asked, which takes seconds on any connection. */LIVE:/^(naip|nb|yka?|sk|pt|wa|sa|nt|us_(ct|in|md|nc|ny|oh|pa|wv))$/,SLOW:3000,FAST:1200,MIN:8,STAY:6e4,
   /* Only the app answers N.net(), so the website never saves data by itself. */
@@ -20,4 +20,4 @@ const saver={weak:false,kept:false,since:0,seen:[],/* These servers draw each ph
   sync(){if(S.theme!=='sat'||!map.style||!map.getSource('sat'))return;const y=dress(),ids=Object.keys(y.sources).filter(k=>y.sources[k].type==='raster'&&map.getSource(k)&&map.getSource(k).tileSize!==y.sources[k].tileSize);
     for(const id of ids){const order=map.getLayersOrder(),mine=y.layers.filter(l=>l.source===id&&order.includes(l.id)),next=mine.map(l=>order.slice(order.indexOf(l.id)+1).find(q=>!mine.some(m=>m.id===q)));for(const l of mine)map.removeLayer(l.id);map.removeSource(id);map.addSource(id,y.sources[id]);mine.forEach((l,i)=>map.addLayer(l,next[i]))}
     if(ids.length)pinfo.soon()},
-  html:()=>saver.can()?pick('saver','Data saver for satellite photos',[['auto','When signal is weak'],['on','Always'],['off','Off']]):''};
+  html:()=>saver.can()?pick('saver','Data saver for satellite photos',[['auto','On Weak Signal'],['on','Always'],['off','Off']]):''};

@@ -10,7 +10,7 @@ let i=old?old.i:0,cur=all[i]={id:null,raw:[],made:0},act=0,popAct=-1,jumpAct=-1,
 /* ---- which function opens a screen, so that it can be opened again with the same things ---- */
 /* The name before a slash is the screen's id. LIVE ones are put together anew, because what they show can have changed or they draw on the map.
    All others, also ones not listed here, come back exactly as they were left, with what was typed. */
-const BY={layers:[window,'layers'],settings:[window,'settings'],setup:[setup,'show'],'setup/region':[setup,'region'],'setup/last':[setup,'last'],about:[window,'about'],theme:[look,'show'],regions:[regions,'show'],region:[regions,'one'],source:[regions,'source'],detail:[window,'detail'],wp:[wps,'show'],mark:[window,'mark'],saved:[window,'saved'],route:[route,'show'],move:[places,'move'],folder:[places,'edit'],trk:[window,'showTrack'],rte:[window,'showRoute'],
+const BY={layers:[window,'layers'],key:[window,'legend'],settings:[window,'settings'],setup:[setup,'show'],'setup/region':[setup,'region'],'setup/last':[setup,'last'],about:[window,'about'],theme:[look,'show'],regions:[regions,'show'],region:[regions,'one'],source:[regions,'source'],detail:[window,'detail'],wp:[wps,'show'],mark:[window,'mark'],saved:[window,'saved'],route:[route,'show'],move:[places,'move'],folder:[places,'edit'],trk:[window,'showTrack'],rte:[window,'showRoute'],
   rep:[reps,'edit'],wx:[window,'weather'],named:[search,'about'],search:[search,'show'],here:[here,'show'],avy:[avy,'show'],facts:[facts,'show'],fire:[haz,'card'],'fire/heat':[haz,'heat'],fd:[finder,'one'],find:[finder,'show'],photo:[pinfo,'open'],measure:[measure,'show'],print:[print,'show'],offline:[offline,'show'],area:[offline,'area'],rec:[rec,'show'],backup:[backup,'show'],sos:[window,'sos'],gpx:[gpxIn,'show'],drive:[drive,'sheet'],'drive/list':[drive,'list']};
 const LIVE=new Set(['theme','layers','settings','setup','regions','region','detail','wp','move','saved','route','trk','rte','wx','avy','facts','fire','fd','find','photo','measure','print','drive','offline','area','rec','backup','sos','gpx']),last={};
 for(const by in BY){const[o,n]=BY[by],f=o[n],id=by.split('/')[0];if(!f)continue;o[n]=function(...a){if(by!=='drive'||!listing)last[id]={by,raw:a};if(by!=='drive/list')return f.apply(this,a);listing=true;try{return f.apply(this,a)}finally{listing=false}}}
@@ -20,7 +20,7 @@ const same=(a,b)=>{if(a.id!==b.id||a.by!==b.by)return false;const x=about(a),y=a
 
 /* ---- what a step looked like when it was left ---- */
 const snap=()=>{const c=map.getCenter();return{cam:{center:[c.lng,c.lat],zoom:map.getZoom(),bearing:map.getBearing(),pitch:map.getPitch()},y:$('#sb').scrollTop,cross:$('#cross').hidden,area:{n:area.n,g:area.g,on:area.on},find:{o:{...finder.o},f:finder.f,n:finder.n},
-  route:{via:route.via,legs:route.legs,day:route.day},drive:drive.dest&&{dest:drive.dest,x:drive.x,r:drive.r},seen:print.seen}};
+  route:{via:route.via,legs:route.legs,day:route.day,ask:route.ask},drive:drive.dest&&{dest:drive.dest,x:drive.x,r:drive.r},seen:print.seen}};
 const peek=()=>{if(calm&&window.map)cur.pre=snap()};
 const hold=()=>{if(!cur.id||sheet.id!==cur.id)return;const b=$('#sb');cur.nodes=[...b.childNodes];cur.on=[b.onclick,b.onchange,b.oninput]};
 /* Kept with the browser's own history too, so that steps from before a reload still work. Not everything can be kept there. */
@@ -59,7 +59,7 @@ for(const[id,n]of[['zin','zoomIn'],['zout','zoomOut']])if($('#'+id))$('#'+id).on
 const again=e=>{const p=e.pre||{},[o,n]=BY[e.by]||[];if(e.id==='find'&&p.find){Object.assign(finder.o,p.find.o);finder.f=p.find.f;finder.n=p.find.n}
   if(e.id==='print'){if(p.seen)print.seen=p.seen;return print.show()}
   /* The route being built is only swapped when it is another one, so points added later are never lost. */
-  if(e.id==='route'){const r=p.route;if(r&&r.via.length&&r.via!==route.via){route.via=r.via;route.legs=r.legs;route.day=r.day;route.draw()}return route.show()}
+  if(e.id==='route'){const r=p.route;if(r&&r.via.length&&r.via!==route.via){route.via=r.via;route.legs=r.legs;route.day=r.day;route.ask=!!r.ask;route.draw()}return route.show()}
   if(e.id==='drive'){const d=p.drive;if(!d)return e.dest?drive.to(e.dest):false;if(!d.r&&e.by==='drive')return drive.to(d.dest,{n:d.x.n,street:d.x.street});route.clear();Object.assign(drive,d);drive.mark();return e.by==='drive'?drive.show():drive.list(e.raw[0],e.raw[1],e.raw[2]||(()=>drive.r?drive.show():close()),e.raw[3])}
   return o?o[n](...e.raw):false};
 const KEPT={wp:'wp/',move:'wp/',rte:'rte/',trk:'trk/'};

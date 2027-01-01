@@ -17,8 +17,12 @@ A theme changes how the whole app and website look. Settings > Themes and sizes 
 - `html.wide` is on for the website from 900 pixels. Use `html:not(.wide)` for phone layout, never a width query, because the app is also a phone layout on a tablet.
 - On a wide screen the lengths in `wide()` arrive as `--bl --bt --br --bb` (taken off the map) and `--fl --ft --fr --fb` (taken or covered, with the panel open or not). Place things by those.
 - On a phone `--tab` is the height of the buttons at the bottom, `--home` the height of the list on top of them, `--dy` how much taller the top is, and `--foot` where panels stand.
+- `phone.side` is for a theme whose buttons stand down one side of a phone. `--side` is the width of that bar and `--panel` the height of an open panel or the strip under a drive, both before `--ui`. `html.twin` is on where one column would leave too little height, as on a phone on its side. `#acts` holds Back, Share, Save and Route here for the bar, and presses the real buttons in the panel. See `spruce.css`.
 - `site.css` uses selectors such as `.site #sheet.find` and `.site.left #at`. Write `.wide.site #sheet[class]` and `.wide.site.left #at` to win without `!important`.
 - Parts over the map are enlarged by `--ui` and text by `--tx`. Write heights of panels as `calc(50*var(--vh))` and titles as `calc(24px*var(--tx,1))`.
+
+- `style` in an entry names the map style that belongs to the theme. `look.swap()` turns it on with the theme and puts the old one back after, unless the user picked a style themselves, and it asks for no photos with no signal or while saving data. `mark` gives the picked trail and the route their colours on every map style.
+- `--cred` is the height of the map credits, for themes that place things above them.
 
 ## What no theme may change
 

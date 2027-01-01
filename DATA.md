@@ -127,6 +127,10 @@ Government lines and OpenStreetMap trails that run within 25 m of each other in 
 - Canada's national fire service (CWFIS) was offline when this was built, so the provinces are read directly. Outside BC, Alberta and Ontario, Canadian fires show only as satellite heat.
 - None of these agencies made, checked or endorse Bushline.
 
+## Letters in the themes
+
+The themes ship with their own fonts, in assets/www/fonts: Alfa Slab One and Cabin (Flannel shirt), Archivo (Rally book), Bangers and Comic Neue (Comic book), Barlow (Trail board), Bitter and Commissioner (Spruce and fireweed), Figtree and Paytone One (Seventies truck), Gloock and Newsreader (Trail gazette), Hanken Grotesk (Park map, From above), Jersey 20 (Pocket game), Josefin Sans and Mulish (Park poster), Jost (Saddle leather), Kanit (Nineties ski jacket), M PLUS Rounded 1c (Camp mug), Onest (Night sky), Overpass (Road signs), Red Hat Display (Red headlamp). All are under the SIL Open Font License 1.1. The copyright lines and the licence are in assets/www/fonts/LICENSES.txt, which goes out with the app and the website. They come from Google Fonts, cut to Latin and Latin Extended letters, and nothing is loaded from Google while Bushline runs.
+
 ## Not used
 USGS trail or topo maps, and NOAA forecasts or charts.
 

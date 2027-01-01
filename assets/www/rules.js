@@ -2,7 +2,7 @@
    The rule throughout: what a source doesn't say is "unknown", never "open". */
 (function(G){'use strict';
 const C=typeof module!=='undefined'?require('./core.js'):G.Core,Q=C.Q;
-const VN={truck:'4x4s',atv:'ATVs',moto:'dirt bikes',hike:'hikers'},OFF=['truck','atv','moto'];
+const VN={car:'ordinary cars',truck:'4x4s',atv:'ATVs',moto:'dirt bikes',hike:'hikers'},OFF=['truck','atv','moto'];
 
 /* ---- dates ---- */
 const MON='jan feb mar apr may jun jul aug sep oct nov dec'.split(' '),okDay=(m,d)=>m>=1&&m<=12&&d>=1&&d<=[31,29,31,30,31,30,31,31,30,31,30,31][m-1];
@@ -40,8 +40,9 @@ function status(g,mode,d){const t=g.t||{},who=g.who||'';
   if(/Land Management/.test(who)){const des=String(t['Off-road use']||'').toLowerCase(),al=String(t.Allowed||'').toUpperCase(),det=t.Details||'',lim=String(t.Limit||'');
     if(mode==='hike')return unk(des==='closed'?'Closed to motor vehicles. The data doesn\'t say more about walking.':'The data covers off-road vehicles, not walking.');
     if(des==='closed')return no('Closed to motor vehicles.');if(/authorized|admin/i.test(t.Access||''))return no('Only for people with permission.');
-    if(BLM_USE[al]&&!BLM_USE[al].includes(mode)&&!(al==='STRT_LGL_VEH'&&mode==='moto'))return no(`The Bureau of Land Management doesn't list it for ${VN[mode]}.`);
-    if(mode==='truck'&&/\b(atvs?|motorcycles?|single.?track|sgl trk|e-?bikes?)\b.*(only|single|trk)|singletrack|(5\d|6[0-6]) ?(in|")|under50|limited width|two tires|2 tires/i.test(det))return no('Too narrow or not allowed for 4x4s.');
+    if(mode==='car'){if(BLM_USE[al]&&!/^(ALL_MOTO_VEH|STRT_LGL_VEH)$/.test(al)||/4WD|4X4|HIGH CLEAR|ATV|UTV|OHV|SINGLE|MOTORCYCLE|IMPASS/i.test(t.Type||''))return no('The Bureau of Land Management lists it for other vehicles than ordinary cars.')}
+    else if(BLM_USE[al]&&!BLM_USE[al].includes(mode)&&!(al==='STRT_LGL_VEH'&&mode==='moto'))return no(`The Bureau of Land Management doesn't list it for ${VN[mode]}.`);
+    if((mode==='truck'||mode==='car')&&/\b(atvs?|motorcycles?|single.?track|sgl trk|e-?bikes?)\b.*(only|single|trk)|singletrack|(5\d|6[0-6]) ?(in|")|under50|limited width|two tires|2 tires/i.test(det))return no(`Too narrow or not allowed for ${VN[mode]}.`);
     if(/aircraft/i.test(det))return no('Not for road vehicles.');
     const s=seasonText(det);if(s){const f=x=>inside(s.w,x)===s.open;return once(det,d,()=>timed(f,d))}
     if(/season/i.test(lim)||/^yes$/i.test(t['Seasonal closure']||'')||/season|winter|\bclosed\b/i.test(det))return unk('It has a seasonal closure, but the dates aren\'t clear'+(det?`: "${det}"`:'')+'.',1);
@@ -52,7 +53,7 @@ function status(g,mode,d){const t=g.t||{},who=g.who||'';
     const gate=yes(t.Gate||t.GATE_IND);if(st==='restricted')return unk('Ontario lists this road as restricted'+(known?`: "${re}"`:', without saying how')+'.',1);
     return unk((gate?'There is a gate. ':'')+(known?`Restriction noted: "${re}". `:'')+'Ontario gives no season dates for forest roads.',gate||known)}
   if(/^Ontario Trail/.test(who)){const u=String(t['Allowed uses']||t.PERMITTED_USES||'').trim();if(!u)return unk('The data doesn\'t say who may use it.');
-    const may={truck:/4x4|4wd|four.wheel/i,atv:/\batv\b|all.terrain/i,moto:/motorcycl|dirt bike/i,hike:/hik|walk/i}[mode].test(u);return may?unk('Allowed, but Ontario gives no season dates.'):{...no(`Ontario's trail data doesn't list it for ${VN[mode]}.`),soft:1}}
+    const may={car:/\bcars?\b|automobile/i,truck:/4x4|4wd|four.wheel/i,atv:/\batv\b|all.terrain/i,moto:/motorcycl|dirt bike/i,hike:/hik|walk/i}[mode].test(u);return may?unk('Allowed, but Ontario gives no season dates.'):{...no(`Ontario's trail data doesn't list it for ${VN[mode]}.`),soft:1}}
   if(g.x)return{s:'closed',opens:null,why:'Listed as closed, private or not passable.'};
   if(/^BC forest road/.test(who))return unk('BC gives no season dates here, and doesn\'t say who may drive it.');
   if(/^BC /.test(who))return unk('BC gives no season dates here, and doesn\'t say who may use it.');
@@ -65,6 +66,7 @@ function season(g,mode){const t=g.t||{},who=g.who||'',say=x=>{const m=Math.floor
 function usable(g,mode){const s=status(g,mode,new Date(2025,6,1)).s;if(s==='no')return false;const who=g.who||'';
   if(/Forest Service/.test(who))return mode!=='hike'&&!!Object.keys(fsClasses(g.t||{})).length;
   if(/^Ontario Trail/.test(who)){const u=(g.t||{})['Allowed uses']||(g.t||{}).PERMITTED_USES||'';return!!u&&!(mode==='hike'&&/paddl/i.test(u))}
+  if(mode==='car')return/Land Management/.test(who)&&/2WD/i.test((g.t||{}).Type||''); // only where the source says an ordinary car will do
   return g.m?g.m.includes(mode):/^Ontario forest road/.test(who)&&mode!=='hike'}
 const dated=g=>/Forest Service|Land Management/.test(g.who||'');
 
@@ -101,7 +103,7 @@ const rate=(gs,mode,day,shut)=>gs.map(g=>{const st=shut(g)?{s:'closed',opens:nul
 function network(ws,gs,{mode,day=new Date(),shut=()=>0,late=0}){const kx=scale(ws.length?ws:gs),W=uniq(ws),R=rate(uniq(gs),mode,day,shut);if(late)for(const r of R)if(r.st.s==='closed'&&r.st.opens)r.bad=false;
   const out=[],blocked=[],gov=new Grid(kx),osm=new Grid(kx),priv=new Grid(kx),bad=new Grid(kx);for(const r of R)gov.add(r.g.g,r);
   for(const w of W){if(C.tagAccess(w.t,mode)==='no'||shut(w)){const why=shut(w)?'You reported it closed.':'Marked no access or private in OpenStreetMap.';blocked.push({g:w.g,n:w.t.name||w.t.ref||'',s:shut(w)?'closed':'no',why});(shut(w)?bad:priv).add(w.g,{bad:1,why,g:w});continue}
-    if(!C.can(w.t,mode))continue;osm.add(w.g,w);
+    if(!C.can(w.t,mode)){if(mode==='car'&&C.can(w.t,'truck'))blocked.push({g:w.g,n:w.t.name||w.t.ref||'',s:'no',rough:1,why:''});continue}osm.add(w.g,w);
     const road=ROADISH(w.t),big=/^(motorway|trunk)/.test(w.t.highway),P=big?[{g:w.g,o:null}]:stretches(w.g,kx,gov,(l,ds)=>{const b=firstBad(l,ds,r=>!(road&&trailLayer(r.g)));return b||l.find(r=>r.may&&!r.bad)||!road&&l.find(r=>r.soft)||null});
     P.forEach((p,n)=>{if(p.o&&p.o.bad)blocked.push({g:p.g,n:p.o.g.n||w.t.name||'',s:p.o.st.s,st:p.o.st,why:p.o.st.why});else out.push({i:w.i,k:n?w.i+'#'+n:w.i,t:w.t,g:p.g,...(p.o?{st:p.o.soft||p.o.st,gov:p.o.g,...(p.o.soft||p.o.st.lim?{pen:3}:{})}:{})})})}
   /* Government lines OpenStreetMap lacks. */

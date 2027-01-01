@@ -17,7 +17,7 @@ const finder={o:{from:'me',w:'trail',any:false,k:'',d:'',r:50,rd:0,u:'',s:'near'
   /* Each filter: its choices, the first being the one that hides nothing. */
   opts:k=>({from:[['me',here.v?E(here.name()):'My position'],['map','Middle of the map'],...(finder.o.at?[['at',E(finder.o.at.n)]]:[]),['set',here.v?'Change my location':'Set my location']],ct:[['','Any price'],['f','Free'],['m','Free or not listed']],sk:[['','Any sky'],['2','Dark sky'],['1','Very dark sky']],m:[['any','Any use'],...MODES],k:[['','Any type'],...finder.TY],d:[['','Any difficulty'],['1','Easy'],['2','Moderate'],['3','Hard or extreme'],['0','Not rated']],u:[['','Named only'],['1','Unnamed too']],s:[['near','Nearest first'],['long','Longest first']],pk:[['',finder.o.w==='act'?'Any activity':'Any kind'],...finder.kinds(finder.o.w).map(k=>[k,KN[k]])]})[k],
   get:k=>k==='m'?finder.o.any?'any':S.mode:finder.o[k],
-  set(k,v){if(k!=='m')return finder.o[k]=v;finder.o.any=v==='any';if(v!=='any'){S.mode=v;saveS()}},
+  set(k,v){if(k!=='m')return finder.o[k]=v;finder.o.any=v==='any';daily.pick(v,'find');if(v!=='any'){S.mode=v;saveS()}},
   rk:()=>finder.o.w==='dark'?'rd':'r',lim:()=>range.m(finder.o[finder.rk()]),
   me:()=>finder.o.from==='at'?E(finder.o.at.n):finder.o.from==='me'&&here.v?E(here.name()):finder.o.from==='me'&&me.p?me.old?'your last known position':'you':'the middle of the map',
   where:()=>finder.lim()<1/0?`within ${range.u(finder.o[finder.rk()])} of ${finder.me()}`:'in your trail regions',
@@ -38,16 +38,19 @@ const finder={o:{from:'me',w:'trail',any:false,k:'',d:'',r:50,rd:0,u:'',s:'near'
   /* X.R is how far out everything has been read. */
   done:X=>X.i>=X.q.length||X.R>Math.max(finder.BASE,finder.lim()),full:X=>X.L.length+X.P.length>finder.CAP,
   enough:X=>finder.o.w==='dark'||finder.done(X)||finder.full(X)||X.R>finder.BASE&&!(finder.o.w==='trail'&&finder.o.s==='long')&&X.ready>=finder.n,
-  async run(){if(finder.o.w==='trail'&&finder.o.u&&!finder.X.all&&finder.X.R>finder.BASE)finder.begin(finder.c,true);
-    const t=finder.t=(finder.t||0)+1,X=finder.X;if(X.read<=finder.BASE&&finder.o.w!=='dark')X.tr=finder.o.w==='trail';const on=()=>t===finder.t&&X===finder.X&&sheet.id==='find';if(finder.o.w==='dark'&&!search.dark){await search.loadDark();if(!on())return}
+  /* out is for a list somewhere else than in the panel, as home.js has: on() says whether it is still wanted, and n how many trails are enough. Returns whether it got to the end. */
+  async run(out){if(finder.o.w==='trail'&&finder.o.u&&!finder.X.all&&finder.X.R>finder.BASE)finder.begin(finder.c,true);
+    const t=finder.t=(finder.t||0)+1,X=finder.X;if(X.read<=finder.BASE&&finder.o.w!=='dark')X.tr=finder.o.w==='trail';const on=()=>t===finder.t&&X===finder.X&&(out?out.on():sheet.id==='find');if(finder.o.w==='dark'&&!search.dark){await search.loadDark();if(!on())return}
     const fetchAt=j=>{const e=X.q[j];if(!e)return null;if(!X.pre.has(j))X.pre.set(j,(e.d<=finder.BASE?cells.load(e.id):cells.read(e.id)).catch(()=>null));return X.pre.get(j)};
     if(finder.o.w==='camp'){await camp.skies(X);if(!on())return}
-    let last=X.i?finder.draw():(finder.chips(),0),at=Date.now(),rest=at;
-    while(!finder.enough(X)){const j=X.i,p=fetchAt(j);fetchAt(j+1);const x=await p;if(!on())return;X.pre.delete(j);X.i++;X.R=X.i<X.q.length?X.q[X.i].d:1/0;X.read=X.q[j].d;if(x){X.q[j].half=await usLand.half(X.q[j].id);if(!on())return;finder.take(X,x,X.q[j])}if(finder.o.w==='camp'){await camp.skies(X);if(!on())return}
-      if(Date.now()-at>Math.max(400,6*last)){while(Date.now()-finder.hold<400)await sleep(100);if(!on())return;last=finder.draw();at=Date.now()}
+    let last=out?0:X.i?finder.draw():(finder.chips(),0),at=Date.now(),rest=at;
+    while(!finder.enough(X)&&!(out&&(X.R>finder.lim()||finder.best().length>=out.n))){const j=X.i,p=fetchAt(j);fetchAt(j+1);const x=await p,half=x&&on()?await usLand.half(X.q[j].id):0;/* From here to take() nothing waits, so a list that is stopped never loses a square. */if(!on())return;X.pre.delete(j);X.i++;X.R=X.i<X.q.length?X.q[X.i].d:1/0;X.read=X.q[j].d;if(x){X.q[j].half=half;finder.take(X,x,X.q[j])}if(finder.o.w==='camp'){await camp.skies(X);if(!on())return}
+      if(!out&&Date.now()-at>Math.max(400,6*last)){while(Date.now()-finder.hold<400)await sleep(100);if(!on())return;last=finder.draw();at=Date.now()}
       /* A short rest now and then keeps the slider and the list answering. */
       if(Date.now()-rest>50){await sleep(0);rest=Date.now();if(!on())return}}
-    while(Date.now()-finder.hold<400)await sleep(100);if(on())finder.draw()},
+    if(out)return on();while(Date.now()-finder.hold<400)await sleep(100);if(on())finder.draw()},
+  /* The trails that fit, in order. Something further out than what has been read could still have a closer neighbour in front of it, so it waits. */
+  best(G=finder.groups()){const X=finder.X,lim=finder.lim(),sure=finder.done(X)?lim:Math.min(lim,X.R),long=finder.o.s==='long',l=G.filter(g=>finder.fits(g)&&(long||g.near<=sure)).sort((a,b)=>long?b.len-a.len:a.near-b.near);X.ready=l.length;return l},
   /* Only small notes are kept, never the lines, so that a whole country fits in memory. Pieces of one trail in one square share a note. Past the first 50 km, only what the open tab shows is kept. */
   take(X,x,e){const out=e.d>finder.BASE,far=out&&!X.all,N1=new Map,add=(w,n,k,ms,g)=>{X.seen.add(w.i);const a=C.nearest(w.g,X.c),B=[180,90,-180,-90];for(let i=0;i<w.g.length;i+=2){const p=w.g[i]/Q,q=w.g[i+1]/Q;if(p<B[0])B[0]=p;if(q<B[1])B[1]=q;if(p>B[2])B[2]=p;if(q>B[3])B[3]=q}
       const o={ids:[w.i],at:e.id,n,k,ms,near:a.d,p:a.q,B,len:C.length(C.lineCoords(w.g)),d:reps.grade(w),sh:g?ms.filter(m=>acc.st(w,m).s==='closed'):null};
@@ -74,7 +77,8 @@ const finder={o:{from:'me',w:'trail',any:false,k:'',d:'',r:50,rd:0,u:'',s:'near'
   chips(G){const x=$('#ff'),f=finder.f,o=finder.o,X=finder.X,all=finder.done(X);if(!x)return;if(f&&!G&&o.w==='trail')G=finder.groups();
     const count=(k,v)=>k==='pk'?o.w==='camp'?camp.list(X,{...o,pk:v},finder.lim()).length:X.P.filter(e=>e.p.k===v&&e.d<=finder.lim()).length:k==='k'||k==='d'?G.filter(g=>finder.fits(g,k)&&finder.is(g,k,v)).length:-1;
     const h='<div class="chips">'+(o.w==='trail'?['m','k','d','s','u','from']:o.w==='dark'?['from']:o.w==='camp'?['ct','sk','pk','from']:['pk','from']).map(k=>{const l=finder.opts(k),v=finder.get(k);return`<button data-f="${k}" aria-expanded="${f===k}" class="${v!==l[0][0]?'on':''}">${l.find(a=>a[0]===v)[1]} <i>${f===k?'▴':'▾'}</i></button>`}).join('')+'</div>'+
-      (f?'<div class="chips pick">'+finder.opts(f).map(([v,n],i)=>{const c=i&&all?count(f,v):-1;return c===0&&f!=='d'&&finder.get(f)!==v?'':`<button data-v="${v}" class="${finder.get(f)===v?'on':''}">${n}${c<0?'':` (${c})`}</button>`}).join('')+'</div>':'');
+      (f?'<div class="chips pick">'+finder.opts(f).map(([v,n],i)=>{const c=i&&all?count(f,v):-1;return c===0&&f!=='d'&&finder.get(f)!==v?'':`<button data-v="${v}" class="${finder.get(f)===v?'on':''}">${n}${c<0?'':` (${c})`}</button>`}).join('')+'</div>':'')
+      +(o.w==='trail'&&!o.any?daily.note('find'):'');
     if(x.dataset.h!==h){x.dataset.h=h;x.innerHTML=h}},
   /* What a long search covers. The list only knows the regions on this phone, so it says which. */
   note(){const X=finder.X,x=$('#fs'),lim=finder.lim();if(!x)return;let h='';
@@ -87,7 +91,7 @@ const finder={o:{from:'me',w:'trail',any:false,k:'',d:'',r:50,rd:0,u:'',s:'near'
   draw(){const t0=performance.now(),x=$('#fl'),o=finder.o,X=finder.X,lim=finder.lim(),done=finder.done(X);if(!x)return 0;let h='',more=false,G=null;const li=(i,ic,n,s)=>`<button class="li" data-i="${i}">${ic}<div>${E(n)}<small>${s}</small></div>›</button>`,ic=k=>`<img alt="" width="30" height="30" src="${iconURL(k,1)}">`;
     /* Something further out than what has been read could still have a closer neighbour in front of it, so it waits. */
     const sure=done?lim:Math.min(lim,X.R);
-    if(o.w==='trail'){G=finder.groups();const long=o.s==='long',all=G.filter(g=>finder.fits(g)&&(long||g.near<=sure)).sort((a,b)=>long?b.len-a.len:a.near-b.near);X.ready=all.length;finder.row=all.slice(0,finder.n);more=all.length>finder.n||!done&&!finder.full(X)&&finder.enough(X);
+    if(o.w==='trail'){G=finder.groups();const all=finder.best(G);finder.row=all.slice(0,finder.n);more=all.length>finder.n||!done&&!finder.full(X)&&finder.enough(X);
       h=finder.row.map((g,i)=>li(i,'',g.n||KN[g.k],`${g.n?KN[g.k]:'No name on the map'} · ${km(g.len)} · ${GR[g.d]} · ${km(g.near)} away${g.shut>.5*g.len?' · Closed today':g.shut>100?' · Partly closed today':''}`)).join('');
       if(!h&&finder.enough(X)){const hid=o.u?0:G.filter(g=>!g.n&&finder.fits(g,'u')).length;h=!X.q.length||X.q[0].d>lim?'<p>No trails saved around here yet.</p><button class="btn a" data-g="regions">Get a trail region</button>':`<p>No trails like that ${finder.where()}.</p>${hid?`<button class="btn" data-g="u">Show ${hid} unnamed</button>`:''}<button class="btn" data-g="clear">Clear filters</button>`}}
     else if(o.w==='dark'){const all=(search.dark||[]).map(d=>({d:C.hav(finder.c,d.p),x:d})).filter(e=>e.d<=lim).sort((a,b)=>a.d-b.d);finder.row=all.slice(0,finder.n);more=all.length>finder.n;
@@ -102,6 +106,6 @@ const finder={o:{from:'me',w:'trail',any:false,k:'',d:'',r:50,rd:0,u:'',s:'near'
     const l=e.target.closest('[data-i]');if(!l)return;const g=finder.row[+l.dataset.i];finder.y=$('#sb').scrollTop;if(o.w==='dark')return search.pick(g.x);if(o.w!=='trail'){map.easeTo({center:g.q,zoom:Math.max(13,map.getZoom())});return o.w==='camp'?camp.open(g):place(g.p)}finder.one(g)},
   /* One trail. Its line is read again from its squares, the closest 40 of them. */
   async one(g){const o=finder.o,n=g.n||KN[g.k];open('fd',n,`<p>${KN[g.k]} · ${km(g.len)} mapped nearby · ${GR[g.d]}${g.d?' (estimated)':''}</p><p class="dim">Nearest point is ${km(g.near)} from ${finder.me()} in a straight line. Signs and gates on the ground override this map.</p>${glance.slot()}<div class="row"><button class="btn a" id="f1">Route here</button><button class="btn" id="f2">Weather</button><button class="btn" id="f3">Back</button></div>`);
-    $('#f1').onclick=()=>{if(o.from==='me'&&(here.v||me.p&&!me.old)&&g.near<30)return toast('You\'re already at this trail');rec.id?rec.draw():src('track',[]);if(g.ms.size&&!g.ms.has(S.mode)){S.mode=[...g.ms][0];saveS()}route.to(g.p)};$('#f2').onclick=()=>weather(g.p);$('#f3').onclick=()=>finder.show();const way=(async()=>{const e=g.L.reduce((a,b)=>b.near<a.near?b:a),x=await cells.load(e.at);return x&&(g.k==='gov'?x.g:x.w).find(w=>w.i===e.ids[0])})(),card=$('#gl');way.then(w=>w&&card.isConnected&&glance.fill(w));card.onclick=async()=>{const w=await way;if(sheet.id!=='fd')return;w?facts.show(w,g.p,()=>finder.one(g)):toast('That trail isn\'t in your saved trails')};
+    $('#f1').onclick=()=>{if(o.from==='me'&&(here.v||me.p&&!me.old)&&g.near<30)return toast('You\'re already at this trail');rec.id?rec.draw():src('track',[]);if(g.ms.size&&!g.ms.has(S.mode)&&S.mode!=='car'){S.mode=[...g.ms][0];saveS()}route.to(g.p)};$('#f2').onclick=()=>weather(g.p);$('#f3').onclick=()=>finder.show();const way=(async()=>{const e=g.L.reduce((a,b)=>b.near<a.near?b:a),x=await cells.load(e.at);return x&&(g.k==='gov'?x.g:x.w).find(w=>w.i===e.ids[0])})(),card=$('#gl');way.then(w=>w&&card.isConnected&&glance.fill(w));card.onclick=async()=>{const w=await way;if(sheet.id!=='fd')return;w?facts.show(w,g.p,()=>finder.one(g)):toast('That trail isn\'t in your saved trails')};
     const want=new Set(g.L.flatMap(e=>e.ids)),P=[],turn=finder.v={};for(const id of [...new Set(g.L.map(e=>e.at))].slice(0,40)){const x=await cells.load(id);if(finder.v!==turn||sheet.id!=='fd')return;if(x)for(const w of g.k==='gov'?x.g:x.w)if(want.delete(w.i))P.push(C.lineCoords(w.g))}
     if(P.length){src('track',P.map(line));fit(P.flat())}}};
