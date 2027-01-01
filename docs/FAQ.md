@@ -42,11 +42,15 @@ The website shows the listed fires only, because NASA's and NOAA's servers don't
 
 **Can I search for a kind of place?** Yes. Type the kind and where, such as "national parks in Ontario", "waterfalls near Bancroft" or "campgrounds near me", and the nearest are listed first. Parks work everywhere the app covers. Other kinds come from your downloaded regions and only list places that have a name. For kinds other than parks and dark sky places, "near" looks up to 300 km away.
 
+**Does Bushline remember my searches?** Yes, the last 30, under the empty search box. Tap one to search for it again, tap its x to remove it, or use Clear all. A search is added when you open a result or press Search. The list stays on your phone (on the website, in your browser), is never sent anywhere and is not part of a backup.
+
 **Which dark sky places are in the app?** About 170 designated preserves, parks, reserves, sanctuaries and communities in the countries Bushline covers. Search "dark sky", with a province or state if you like. They work with no region downloaded. The list was made in December 2026, so newer ones can be missing.
 
 **Which parks can I find without downloading a region?** About 10,400 national, provincial, state and territorial parks, forests, refuges and wilderness areas in Canada, the US, Mexico, Australia and New Zealand. Lakes, trails and camps need the trail region they are in, and the app says so when that region isn't on your phone. The list is from Wikidata, December 2026.
 
 **Which place names does the map show?** Countries, provinces and states when zoomed out, then counties and districts, cities and towns, and suburbs and neighbourhoods up close, on Topo, Night and Satellite. Provinces, states, counties and districts of Canada, the US, Mexico, Australia and New Zealand are built into the app and show with no signal. So are the provinces, states or regions of the European countries with aerial photos. Towns and suburbs come with the map, so save an area to keep them offline. The OpenStreetMap and US topo styles are finished pictures with their own names.
+
+**Why does a lake, river or creek have no name on the map?** The names come from OpenStreetMap, where many small creeks and ponds have none. Others appear as you zoom in: rivers first, creeks from about zoom 13 and small lakes last. They show on Topo, Night and Satellite, and offline wherever the background map is saved. **Lake, river and creek names** under the layers button hides them.
 
 **Which towns can I find without downloading a region?** About 90,000: every named settlement GeoNames has in Canada, Australia and New Zealand, those with a known population in the US, and those with 500 people or more in Mexico. The app says when a town's region isn't on your phone.
 
