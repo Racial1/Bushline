@@ -11,7 +11,7 @@ await p.evaluateOnNewDocument(()=>{if(sessionStorage.first)T.given=sessionStorag
 /* Links. */
 await give('LINK',`geo:${R.oy},${R.ox}?q=${R.oy},${R.ox}(Lunch%20<b>spot)`);await zz(900);ok('a map link opens its place',await ev((x,y)=>{const c=map.getCenter();return sheet.id==='detail'&&$('#sh').innerText.includes('Lunch <b>spot')&&Math.abs(c.lng-x)<.02&&Math.abs(c.lat-y)<.05&&document.querySelectorAll('.maplibregl-marker').length===1&&!!$('#sb [data-d=mark]')},R.ox,R.oy),await ev(()=>$('#sheet').innerText.slice(0,200)));await shot('link');
 await ev(()=>{close();area.clear()});ok('its pin goes away with it',await ev(()=>!document.querySelector('.maplibregl-marker')));
-await give('LINK','geo:0,0?q=Rock+Ledge');ok('a link with words searches for them',await until(()=>sheet.id==='search'&&/Rock Ledge Trail/.test($('#sr').innerText)));
+await give('LINK','geo:0,0?q=Rock+Ledge');ok('a link with words asks first',await ev(()=>sheet.id==='link'&&/Rock Ledge/.test($('#sb').innerText)));await ev(()=>$('#lq').click());ok('and then searches for them',await until(()=>sheet.id==='search'&&/Rock Ledge Trail/.test($('#sr').innerText)));
 await give('LINK','https://maps.app.goo.gl/abc');ok('a short Google link is explained',await ev(()=>sheet.id==='link'&&/doesn't contact Google/.test($('#sb').innerText)));await give('LINK','nothing here');ok('so is a text without a place',await ev(()=>/found no place/.test($('#sb').innerText)));
 /* GPX. */
 const G=await ev(()=>C.gpx({wps:[{name:'Gate <1>',note:'Locked',type:'gate',x:-77.9,y:45.06}],routes:[],tracks:[{name:'Sunday',pts:[[-77.9,45.05,300,1e12],[-77.89,45.06,310,1e12+6e5],[-77.88,45.07,320,1e12+12e5]]}]})),n0=await ev(()=>keys('trk/').length+keys('wp/').length);
