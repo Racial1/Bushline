@@ -8,7 +8,7 @@
    map: colours for the Topo style, by the names in style.js. hl and cas: the picked trail or route and its edge. hi: the light side of hills.
    solid: height profiles are a filled shape instead of a line. hero: what the card of a trail shows under its first line: 'hills', 'stars' (its shape) or 'edge' (its hills become the top of the panel).
    home: what shows while no panel is open, on a phone and on a wide screen: 'list', 'cards', 'quick', 'table', 'key' or nothing. See home.js.
-   phone: tab: height kept free at the bottom for the buttons. foot: where panels stand. dy: how much taller the top is than in the original. bar: height of the search box where it stands on top of the buttons.
+   phone: tab: height kept free at the bottom for the buttons. foot: where panels stand. dy: how much taller the top is than in the original. bar: height of the search box where it stands on top of the buttons. side: width of a bar down the side, on the side of the hand that holds the phone, for a theme with its buttons there instead of at the bottom.
    wide, for the website from 900 px: bar: what is taken off the map for good on the left, top, right and bottom. shut and open: what lies over the map besides, without and with a panel. top: the buttons run along a bar at the top. */
 const THEMES=[
   {id:'classic',name:'Original',say:'Dark green and orange',tone:'dark',phone:{tab:64,foot:64,dy:0},wide:()=>({bar:[0,0,0,0],shut:[84,0,0,0],open:[476,0,0,0]})},
@@ -26,7 +26,10 @@ const THEMES=[
     map:{bg:'#1b2358',wood:'#1c2d5e',grass:'#1e2b60',wet:'#1d3a6b',rock:'#222a63',park:'#5d72c4',water:'#35589f',wline:'#4f7cc8',wtext:'#a9ccff',road:'#6c77bd',major:'#d9bd72',case:'#10153d',track:'#8d93d4',text:'#eef0ff',halo:'#141a47',cont:'#5660a8',bld:'#2f3a7c',bound:'#7f86c9',area:'#b9c0f2',town:'#252e6b',hs:'#070a28',hi:'#4a58a8',hl:'#ffe08a',cas:'#10153d'}},
   {id:'board',name:'Trail board',say:'A list of trails first, with the map beside it',tone:'light',solid:true,hero:'hills',home:{phone:'list',wide:'table'},phone:{tab:64,foot:64,dy:4},
     wide:w=>({top:1,bar:[Math.round(Math.min(840,w*.56)),72,0,0],shut:[0,0,0,0],open:[0,0,0,0]}),
-    map:{bg:'#f6fafd',wood:'#d9e9e8',grass:'#e6f0ef',wet:'#cfe6ee',rock:'#eaf2f8',park:'#3c8a7c',water:'#86c0ee',wline:'#4f9bdc',wtext:'#0d4fa8',road:'#ffffff',major:'#9fb4c9',case:'#8ba3ba',track:'#5c738c',text:'#0c1f3d',halo:'#ffffff',cont:'#a3bdd6',bld:'#cbd8e4',bound:'#8ca0b6',area:'#4a647f',town:'#e0eaf2',hs:'#2f5584',hl:'#1443d6',cas:'#ffffff'}}];
+    map:{bg:'#f6fafd',wood:'#d9e9e8',grass:'#e6f0ef',wet:'#cfe6ee',rock:'#eaf2f8',park:'#3c8a7c',water:'#86c0ee',wline:'#4f9bdc',wtext:'#0d4fa8',road:'#ffffff',major:'#9fb4c9',case:'#8ba3ba',track:'#5c738c',text:'#0c1f3d',halo:'#ffffff',cont:'#a3bdd6',bld:'#cbd8e4',bound:'#8ca0b6',area:'#4a647f',town:'#e0eaf2',hs:'#2f5584',hl:'#1443d6',cas:'#ffffff'}},
+  {id:'spruce',name:'Spruce and fireweed',say:'Dark green and pink, every button under your thumb',tone:'dark',dark:true,hero:'hills',home:{phone:'',wide:'list'},phone:{tab:0,foot:0,dy:-52,side:82},
+    wide:w=>({bar:[w<1200?424:494,0,0,0],shut:[0,0,0,0],open:[0,0,0,0]}),
+    map:{bg:'#143a30',wood:'#0f3027',grass:'#18443a',wet:'#15464a',rock:'#1d473c',park:'#7fc08f',water:'#2d6f86',wline:'#4f9db4',wtext:'#b3e3ee',road:'#8fae9f',major:'#d8dcb2',case:'#0a231c',track:'#9dbcab',text:'#eef7ea',halo:'#0c2a22',cont:'#3c6a5a',bld:'#2a574a',bound:'#77a08f',area:'#b5d6c2',town:'#1f5042',hs:'#03130e',hi:'#3c6f5f',hl:'#ff8ac4',cas:'#0a231c'}}];
 
 const look={css:null,on:'classic',
   get now(){const k=typeof S==='undefined'?look.on:S.look;return THEMES.find(t=>t.id===k)||THEMES[0]},
@@ -34,13 +37,22 @@ const look={css:null,on:'classic',
   up(){try{return!!map&&!!map.getCenter}catch(e){return false}},
   wide:()=>!!window.SITE&&innerWidth>=900,
   foot:()=>look.now.phone.foot,dy:()=>look.now.phone.dy,
+  /* Width of the bar down the side of a phone, or 0. Narrower where the screen is, and two columns where one would leave too little height for each button, as on a phone on its side. */
+  side(){const n=look.now.phone.side;if(!n||look.wide())return 0;const k=typeof S==='undefined'?1:grow(1);return look.twin()?132:innerWidth/k<340?72:n},
+  twin:()=>!!look.now.phone.side&&!look.wide()&&innerHeight/(typeof S==='undefined'?1:grow(1))<470,
+  /* How much a panel, or the strip under a drive, covers at the bottom. What lies on the map stands on top of that. */
+  low(){const h=i=>document.getElementById(i).offsetHeight;if(look.now.phone.side)document.documentElement.style.setProperty('--panel',(h('sheet')||h('dbar'))+'px')},
+  /* With a bar down the side, what to do with a trail or a place stands there too. These press the real buttons in the panel. */
+  acts(){if(!look.now.phone.side)return;let n=document.getElementById('acts');if(!n){const I={back:['Back','M15 5l-7 7 7 7'],share:['Share','M12 15V3M8 7l4-4 4 4M5 12v8h14v-8'],mark:['Save','M6 3h12v18l-6-5-6 5z'],to:['Route here','M12 20V4M5 11l7-7 7 7']};n=document.createElement('nav');n.id='acts';n.setAttribute('aria-label','This place');
+      n.innerHTML=Object.entries(I).map(([k,[t,d]])=>`<button type="button" data-a="${k}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg><span>${t}</span></button>`).join('');n.onclick=e=>{const b=e.target.closest('[data-a]'),o=b&&document.querySelector(b.dataset.a==='back'?'#x':`#sb .row>[data-d=${b.dataset.a}]`);if(o)o.click()};document.getElementById('sheet').before(n)}
+    for(const b of n.children){const o=b.dataset.a==='back'||document.querySelector(`#sb .row>[data-d=${b.dataset.a}]`);b.hidden=!o;if(o&&o!==true&&b.lastChild.textContent!==o.textContent)b.lastChild.textContent=o.textContent}},
   /* The theme's own map colours, or nothing where the map style isn't drawn by the app. A dark theme keeps them on the Night style too. */
   map(style){const t=look.now;return look.paper?null:style==='night'?t.night||t.dark&&t.map||null:style==='topo'&&t.map||null},
   ground:s=>(look.map(s)||{bg:s==='night'?'#18211d':'#efe9d9'}).bg,
   /* Lengths taken by bars and panels: bar is off the map, over lies on it. Both are [left, top, right, bottom]. */
   box(open=!!sheet.id){const w=look.now.wide(innerWidth);return{bar:w.bar,over:open?w.open:w.shut}},
   /* Tells the stylesheets how much room there is, and where its middle is. */
-  place(){const h=document.documentElement,s=(k,v)=>h.style.setProperty(k,v+'px'),W=look.wide(),t=look.now.phone;h.classList.toggle('wide',W);h.classList.toggle('topbar',W&&!!look.now.wide(innerWidth).top);const m=document.getElementById('tmap');if(m)m.textContent=look.now.home&&look.now.home.wide==='table'?'Trails':'Map';
+  place(){const h=document.documentElement,s=(k,v)=>h.style.setProperty(k,v+'px'),W=look.wide(),t=look.now.phone;h.classList.toggle('wide',W);h.classList.toggle('topbar',W&&!!look.now.wide(innerWidth).top);h.classList.toggle('twin',look.twin());if(look.side())s('--side',look.side());else h.style.removeProperty('--side');look.low();look.acts();const m=document.getElementById('tmap');if(m)m.textContent=look.now.home&&look.now.home.wide==='table'?'Trails':'Map';
     if(!W){for(const k of['--bl','--bt','--br','--bb','--fl','--ft','--fr','--fb','--cx','--nl'])h.style.removeProperty(k);s('--tab',t.tab);s('--foot',t.foot);s('--dy',t.dy);return}
     for(const k of['--tab','--foot','--dy'])h.style.removeProperty(k);const{bar:b,over:o}=look.box();['l','t','r','b'].forEach((k,i)=>{s('--b'+k,b[i]);s('--f'+k,b[i]+o[i])});s('--nl',t===THEMES[0].phone?488:b[0]+o[0]+14);s('--cx',(b[0]+o[0]-b[2]-o[2])/2)},
   /* The spot in the middle of the map that can be seen. */
@@ -62,7 +74,8 @@ const look={css:null,on:'classic',
     segs(b,(k,v)=>{S[k]=v;saveS();tune();if(k==='text')restyle();home.key='';home.soon()});
     b.onclick=e=>{const f=e.target.closest('[data-t]'),x=e.target.closest('.skins [data-v]');if(f){for(const o of f.parentNode.children)o.classList.toggle('on',o===f);for(const o of b.querySelectorAll('.skins [data-v]'))o.hidden=!!f.dataset.t&&THEMES.find(t=>t.id===o.dataset.v).tone!==f.dataset.t}
       else if(x&&x.dataset.v!==look.now.id){look.pick(x.dataset.v);for(const o of b.querySelectorAll('.skins [data-v]'))o.setAttribute('aria-pressed',o===x)}}},
-  start(){addEventListener('resize',()=>{look.place();if(look.up())home.soon()});
+  start(){const ro=new ResizeObserver(look.low);for(const i of['sheet','dbar'])ro.observe(document.getElementById(i));new MutationObserver(look.acts).observe(document.getElementById('sb'),{childList:true,subtree:true,characterData:true});
+    addEventListener('resize',()=>{look.place();if(look.up())home.soon()});
     /* Themes without a row of buttons at the bottom of a phone fold them into a menu. */
     const h=document.documentElement,m=document.getElementById('menu'),set=v=>{h.classList.toggle('menu',v);m.setAttribute('aria-expanded',v)};m.onclick=()=>set(!h.classList.contains('menu'));
     addEventListener('click',e=>{if(h.classList.contains('menu')&&!e.target.closest('#menu'))set(false)},true);document.getElementById('rq').onclick=()=>document.querySelector(window.SITE?'#tabs [data-s=route]':'#recB').click()}};
