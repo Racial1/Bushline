@@ -1,0 +1,17 @@
+/* The line that names the spot in the middle of the map: on the phone, while swiping, with no signal, and clear of everything around it. */
+const R=require('./rig'),zz=ms=>new Promise(r=>setTimeout(r,ms)),ok=(n,v,x='')=>console.log(v?'PASS':'FAIL',n,v?'':x);
+(async()=>{const{b,p,srv}=await R.start(),ev=(f,...a)=>p.evaluate(f,...a),clk=s=>p.$eval(s,e=>e.click()),at=()=>ev(()=>{const e=$('#at');return e.hidden||!e.offsetWidth?'':e.textContent}),until=(f,...a)=>p.waitForFunction(f,{timeout:15000},...a).then(()=>1,()=>0),is=t=>until(t=>$('#at').textContent===t&&!$('#at').hidden,t),shot=n=>p.screenshot({path:`${__dirname}/tmp/w_${n}.png`});try{
+await until(()=>window.map&&map.loaded());await ev(()=>{T.begin();map.jumpTo({center:[-79.02,43.85],zoom:12})});
+ok('names the town, province and country',await is('Ajax, Ontario, Canada'),await at());await shot('ajax');
+await ev(()=>map.jumpTo({center:[-79.045,43.85],zoom:12}));await is('Ajax, Ontario, Canada');
+/* a real swipe, from Ajax west to Pickering, and read while the finger is still down */
+await p.mouse.move(60,450);await p.mouse.down();for(let i=1;i<=15;i++){await p.mouse.move(60+i*19,450);await zz(30)}for(let i=0;i<2;i++){await zz(200)}const held=await at();await p.mouse.up();ok('changes during the swipe',/^Pickering, Ontario, Canada$/.test(held),held+' '+await ev(()=>map.getCenter().lng));
+await ev(()=>map.jumpTo({center:[-79.09,43.84],zoom:7}));ok('further out it names the province',await is('Ontario, Canada'),await at());await ev(()=>map.jumpTo({center:[-79.09,43.84],zoom:4}));ok('then the country',await is('Canada'),await at());
+await ev(()=>map.jumpTo({center:[-40,40],zoom:6}));ok('nothing at sea',await until(()=>$('#at').hidden),await at());
+const out=R.ctl.log.length;await ev(()=>{T.online=false});R.ctl.online=false;await ev(()=>map.jumpTo({center:[-109.55,38.573],zoom:12}));ok('works with no signal',await is('Moab, Utah, United States'),await at());ok('and asks no server',!R.ctl.log.slice(out).some(u=>/nominatim|photon|geo/.test(u)),R.ctl.log.slice(out).join());R.ctl.online=true;await ev(()=>{T.online=true});
+/* clear of what is around it */
+const box=()=>ev(()=>{const q=s=>{const e=document.querySelector(s),r=e.getBoundingClientRect();return r.width?[r.left,r.top,r.right,r.bottom]:null},hit=(a,b)=>a&&b&&a[0]<b[2]-.5&&b[0]<a[2]-.5&&a[1]<b[3]-.5&&b[1]<a[3]-.5,n=['header','#side','#at','#ph','#nd','#alt'],o=[];n.forEach((a,i)=>n.slice(i+1).forEach(c=>{if(hit(q(a),q(c)))o.push(a+c)}));const r=q('#at');if(!r||r[0]<0||r[2]>innerWidth)o.push('off '+r);return o.join()});
+await ev(()=>{pinfo.soon=()=>{};nasa.chip=()=>{};stand.moved=()=>{}});
+for(const[v,t,l]of[['1','1',0],['1.3','1.3',0],['.85','1',0],['1','1',1]]){await ev((v,t,l)=>{S.size=v;S.text=+t;S.left=!!l;tune();document.documentElement.classList.toggle('left',!!l);$('#at').textContent='Improbably Long Township Name, Newfoundland and Labrador, Canada';const e=$('#ph'),a=$('#alt');e.hidden=a.hidden=false;e.innerHTML='<b>Sharpest available here</b><br>Satellite · 2025 · 10 m detail';a.textContent='The map is loading slowly'},v,t,l);await zz(200);const o=await box();ok(`clear of the rest at size ${v}, text ${t}${l?', left-handed':''}`,!o,o);await shot(`${v}_${t}_${l}`)}
+await ev(()=>{$('#nav').hidden=false});ok('makes room for directions',!await at());await ev(()=>{$('#nav').hidden=true;$('#ph').hidden=$('#alt').hidden=true});
+ok('no errors',!(await ev(()=>T.errs)).length,(await ev(()=>T.errs)).join())}catch(e){console.log('ERR',e.stack)}await b.close();srv.close();process.exit()})();
