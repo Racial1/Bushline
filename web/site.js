@@ -1,6 +1,6 @@
 'use strict';
 /* What is different on the website: the tabs, the room a computer screen has, and words that only fit a phone.
-   Loaded last. It wraps the app's own screens instead of copying them, so new ones show up here by themselves. */
+   Loaded after the app. It wraps the app's own screens instead of copying them, so new ones show up here by themselves. */
 (()=>{
 const touch=matchMedia('(pointer:coarse)').matches;
 document.documentElement.classList.toggle('touch',touch);
@@ -51,7 +51,7 @@ window.privacy=()=>'<p>Bushline has no accounts, ads, cookies or tracking. Its m
 /* Runs after each screen is put together. */
 const extra={saved:b=>b.append(el('<p class="dim">These are kept in this browser, on this computer only. Clearing its data deletes them, and Safari can delete them after a week without a visit, so export a copy now and then. To have them on a phone, send yourself the exported file and import it in the app under My Places.</p>')),
   region:b=>{const h=[...cells.regs].find(r=>r.name===$('#sh h2').textContent);if(h&&!Native.own(h.id))$('#dr').hidden=true},
-  mark:b=>{if(!touch)setTimeout(()=>{if(b.isConnected&&sheet.id==='mark'&&!$('#cross').hidden)b.prepend(el('<p class="dim">Click the map to put a spot under the cross.</p>'))})},
+  mark:b=>{if(!touch)setTimeout(()=>{if(b.isConnected&&sheet.id==='mark'&&!$('#cross').hidden&&!b.querySelector('.tip'))b.prepend(el('<p class="dim tip">Click the map to put a spot under the cross.</p>'))})},
   route:b=>{if(!touch&&wide())$('#cross').hidden=true;if(!route.legs.length&&b.querySelector('.dim'))b.querySelector('.dim').textContent=route.via.length?'Now click the next point.':'Click the map to set your start, then each place you want to go through.'}};
 {const f=open;window.open=(id,t,h)=>{const b=f(id,t,h);document.documentElement.classList.add('panel');if(extra[id])extra[id](b);return b};const g=close;window.close=()=>{g();document.documentElement.classList.remove('panel')};$('#x').onclick=()=>window.close()}
 /* Under a route: paper and phone instead of offline maps. */
@@ -69,7 +69,7 @@ $('#hint').addEventListener('click',()=>{if($('#hint').dataset.load){if(live.bus
 /* A shared link ends in #at=latitude,longitude. That part of an address stays in the browser, so the web host never sees the spot. */
 {const go=()=>{const m=/^#at=(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)$/.exec(location.hash),p=m&&[+m[2],+m[1]];if(!p||Math.abs(p[0])>180||Math.abs(p[1])>85)return;
   if(!map||!map.style||!map.style._loaded)return void setTimeout(go,100); // not isStyleLoaded(), which also waits for every slow picture
-  me.start=0;if(me.mode)me.follow('');history.replaceState(null,'',location.pathname+location.search);map.jumpTo({center:p,zoom:14});detail(p,[],{t:'Shared place',h:'',icon:'flag'});if(sharedPin)sharedPin.remove();sharedPin=new maplibregl.Marker({color:'#e8622c'}).setLngLat(p).addTo(map)};let sharedPin=null;go();addEventListener('hashchange',go)}
+  me.start=0;if(me.mode)me.follow('');history.replaceState(history.state,'',location.pathname+location.search);map.jumpTo({center:p,zoom:14});detail(p,[],{t:'Shared place',h:'',icon:'flag'});if(sharedPin)sharedPin.remove();sharedPin=new maplibregl.Marker({color:'#e8622c'}).setLngLat(p).addTo(map)};let sharedPin=null;go();addEventListener('hashchange',go)}
 share.site=()=>location.origin+location.pathname.replace(/[^/]*$/,'');
 
 /* ---- words ---- */
