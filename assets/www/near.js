@@ -38,16 +38,19 @@ const finder={o:{from:'me',w:'trail',any:false,k:'',d:'',r:50,rd:0,u:'',s:'near'
   /* X.R is how far out everything has been read. */
   done:X=>X.i>=X.q.length||X.R>Math.max(finder.BASE,finder.lim()),full:X=>X.L.length+X.P.length>finder.CAP,
   enough:X=>finder.o.w==='dark'||finder.done(X)||finder.full(X)||X.R>finder.BASE&&!(finder.o.w==='trail'&&finder.o.s==='long')&&X.ready>=finder.n,
-  async run(){if(finder.o.w==='trail'&&finder.o.u&&!finder.X.all&&finder.X.R>finder.BASE)finder.begin(finder.c,true);
-    const t=finder.t=(finder.t||0)+1,X=finder.X;if(X.read<=finder.BASE&&finder.o.w!=='dark')X.tr=finder.o.w==='trail';const on=()=>t===finder.t&&X===finder.X&&sheet.id==='find';if(finder.o.w==='dark'&&!search.dark){await search.loadDark();if(!on())return}
+  /* out is for a list somewhere else than in the panel, as home.js has: on() says whether it is still wanted, and n how many trails are enough. Returns whether it got to the end. */
+  async run(out){if(finder.o.w==='trail'&&finder.o.u&&!finder.X.all&&finder.X.R>finder.BASE)finder.begin(finder.c,true);
+    const t=finder.t=(finder.t||0)+1,X=finder.X;if(X.read<=finder.BASE&&finder.o.w!=='dark')X.tr=finder.o.w==='trail';const on=()=>t===finder.t&&X===finder.X&&(out?out.on():sheet.id==='find');if(finder.o.w==='dark'&&!search.dark){await search.loadDark();if(!on())return}
     const fetchAt=j=>{const e=X.q[j];if(!e)return null;if(!X.pre.has(j))X.pre.set(j,(e.d<=finder.BASE?cells.load(e.id):cells.read(e.id)).catch(()=>null));return X.pre.get(j)};
     if(finder.o.w==='camp'){await camp.skies(X);if(!on())return}
-    let last=X.i?finder.draw():(finder.chips(),0),at=Date.now(),rest=at;
-    while(!finder.enough(X)){const j=X.i,p=fetchAt(j);fetchAt(j+1);const x=await p;if(!on())return;X.pre.delete(j);X.i++;X.R=X.i<X.q.length?X.q[X.i].d:1/0;X.read=X.q[j].d;if(x){X.q[j].half=await usLand.half(X.q[j].id);if(!on())return;finder.take(X,x,X.q[j])}if(finder.o.w==='camp'){await camp.skies(X);if(!on())return}
-      if(Date.now()-at>Math.max(400,6*last)){while(Date.now()-finder.hold<400)await sleep(100);if(!on())return;last=finder.draw();at=Date.now()}
+    let last=out?0:X.i?finder.draw():(finder.chips(),0),at=Date.now(),rest=at;
+    while(!finder.enough(X)&&!(out&&(X.R>finder.lim()||finder.best().length>=out.n))){const j=X.i,p=fetchAt(j);fetchAt(j+1);const x=await p,half=x&&on()?await usLand.half(X.q[j].id):0;/* From here to take() nothing waits, so a list that is stopped never loses a square. */if(!on())return;X.pre.delete(j);X.i++;X.R=X.i<X.q.length?X.q[X.i].d:1/0;X.read=X.q[j].d;if(x){X.q[j].half=half;finder.take(X,x,X.q[j])}if(finder.o.w==='camp'){await camp.skies(X);if(!on())return}
+      if(!out&&Date.now()-at>Math.max(400,6*last)){while(Date.now()-finder.hold<400)await sleep(100);if(!on())return;last=finder.draw();at=Date.now()}
       /* A short rest now and then keeps the slider and the list answering. */
       if(Date.now()-rest>50){await sleep(0);rest=Date.now();if(!on())return}}
-    while(Date.now()-finder.hold<400)await sleep(100);if(on())finder.draw()},
+    if(out)return on();while(Date.now()-finder.hold<400)await sleep(100);if(on())finder.draw()},
+  /* The trails that fit, in order. Something further out than what has been read could still have a closer neighbour in front of it, so it waits. */
+  best(G=finder.groups()){const X=finder.X,lim=finder.lim(),sure=finder.done(X)?lim:Math.min(lim,X.R),long=finder.o.s==='long',l=G.filter(g=>finder.fits(g)&&(long||g.near<=sure)).sort((a,b)=>long?b.len-a.len:a.near-b.near);X.ready=l.length;return l},
   /* Only small notes are kept, never the lines, so that a whole country fits in memory. Pieces of one trail in one square share a note. Past the first 50 km, only what the open tab shows is kept. */
   take(X,x,e){const out=e.d>finder.BASE,far=out&&!X.all,N1=new Map,add=(w,n,k,ms,g)=>{X.seen.add(w.i);const a=C.nearest(w.g,X.c),B=[180,90,-180,-90];for(let i=0;i<w.g.length;i+=2){const p=w.g[i]/Q,q=w.g[i+1]/Q;if(p<B[0])B[0]=p;if(q<B[1])B[1]=q;if(p>B[2])B[2]=p;if(q>B[3])B[3]=q}
       const o={ids:[w.i],at:e.id,n,k,ms,near:a.d,p:a.q,B,len:C.length(C.lineCoords(w.g)),d:reps.grade(w),sh:g?ms.filter(m=>acc.st(w,m).s==='closed'):null};
@@ -88,7 +91,7 @@ const finder={o:{from:'me',w:'trail',any:false,k:'',d:'',r:50,rd:0,u:'',s:'near'
   draw(){const t0=performance.now(),x=$('#fl'),o=finder.o,X=finder.X,lim=finder.lim(),done=finder.done(X);if(!x)return 0;let h='',more=false,G=null;const li=(i,ic,n,s)=>`<button class="li" data-i="${i}">${ic}<div>${E(n)}<small>${s}</small></div>›</button>`,ic=k=>`<img alt="" width="30" height="30" src="${iconURL(k,1)}">`;
     /* Something further out than what has been read could still have a closer neighbour in front of it, so it waits. */
     const sure=done?lim:Math.min(lim,X.R);
-    if(o.w==='trail'){G=finder.groups();const long=o.s==='long',all=G.filter(g=>finder.fits(g)&&(long||g.near<=sure)).sort((a,b)=>long?b.len-a.len:a.near-b.near);X.ready=all.length;finder.row=all.slice(0,finder.n);more=all.length>finder.n||!done&&!finder.full(X)&&finder.enough(X);
+    if(o.w==='trail'){G=finder.groups();const all=finder.best(G);finder.row=all.slice(0,finder.n);more=all.length>finder.n||!done&&!finder.full(X)&&finder.enough(X);
       h=finder.row.map((g,i)=>li(i,'',g.n||KN[g.k],`${g.n?KN[g.k]:'No name on the map'} · ${km(g.len)} · ${GR[g.d]} · ${km(g.near)} away${g.shut>.5*g.len?' · Closed today':g.shut>100?' · Partly closed today':''}`)).join('');
       if(!h&&finder.enough(X)){const hid=o.u?0:G.filter(g=>!g.n&&finder.fits(g,'u')).length;h=!X.q.length||X.q[0].d>lim?'<p>No trails saved around here yet.</p><button class="btn a" data-g="regions">Get a trail region</button>':`<p>No trails like that ${finder.where()}.</p>${hid?`<button class="btn" data-g="u">Show ${hid} unnamed</button>`:''}<button class="btn" data-g="clear">Clear filters</button>`}}
     else if(o.w==='dark'){const all=(search.dark||[]).map(d=>({d:C.hav(finder.c,d.p),x:d})).filter(e=>e.d<=lim).sort((a,b)=>a.d-b.d);finder.row=all.slice(0,finder.n);more=all.length>finder.n;
