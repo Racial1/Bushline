@@ -36,7 +36,7 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 
 ## Setup
 1. Install `Bushline.apk`.
-2. Open **Offline > Trail regions** and get a region.
+2. Open **Offline > Download trails** and get a region.
 3. Turn on **Map picture** there to save the roads, lakes and names of the whole region. Hills and satellite are saved per trip area on the **Offline** screen.
 
 > **Not for use as the only map.** Trails can be wrong, closed or on private land, and difficulty is only an estimate. Signs and gates on the ground always win.
