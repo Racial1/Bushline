@@ -109,7 +109,7 @@ function steps(L,c,to){const cum=C.cumul(c),tot=cum[cum.length-1],o=[],at=d=>{d=
   for(let i=o.length-1;i>0;i--)if(o[i-1].soft&&o[i].d-o[i-1].d<150)o.splice(i-1,1);
   const q=c[c.length-1],off=C.hav(q,to),s=off>6&&tot>5?turn(C.bearing(at(tot-15),q),C.bearing(q,to)):0,sd=s&&Math.abs(s)>25&&Math.abs(s)<155?s<0?'left':'right':'';put(tot,sd?`Your destination is on the ${sd}`:'You have arrived','',sd?sd==='left'?'el':'er':'end',{end:1});
   return o.map(({one,bl,soft,...x})=>({...x,d:Math.round(x.d)}))}
-const D={find,can,steps,Net,toll,rough,called,turn};if(typeof module!=='undefined')module.exports=D;return D})();
+const D={find,can,speed,steps,Net,toll,rough,called,turn};if(typeof module!=='undefined')module.exports=D;return D})();
 
 if(typeof module==='undefined')window.drive=(()=>{
 const ARROW={l:'M17 21V12a3 3 0 00-3-3H5M9 4L4 9l5 5',r:'M7 21V12a3 3 0 013-3h9M15 4l5 5-5 5',sll:'M16 21v-7L7 5M7 12V5h7',slr:'M8 21v-7l9-9M17 12V5h-7',shl:'M17 21V5L7 15M7 8v7h7',shr:'M7 21V5l10 10M17 8v7h-7',s:'M12 21V4M6 10l6-6 6 6',u:'M17 21V9a5 5 0 00-10 0v8M3 13l4 4 4-4',kl:'M14 21v-6L8 5M8 11V5h6M14 15l4-5',kr:'M10 21v-6l6-10M16 11V5h-6M10 15l-4-5',exl:'M15 21V4M15 15L7 8M7 13V8h5',exr:'M9 21V4M9 15l8-7M17 13V8h-5',ml:'M12 21V4M7 9l5-5 5 5M5 20l7-7',mr:'M12 21V4M7 9l5-5 5 5M19 20l-7-7',ra:'M12 21v-5M12 16a5 5 0 115-5M14 8l3 3 3-3',end:'M12 21s7-6.500 7-12a7 7 0 10-14 0c0 5.500 7 12 7 12zM12 11.500a2.500 2.500 0 100-5 2.500 2.500 0 000 5z'};ARROW.el=ARROW.er=ARROW.end;
@@ -157,9 +157,10 @@ const d={r:null,dest:null,x:null,m:null,run:0,busy:false,
   mute(){const b=$('#dm');b.setAttribute('aria-label',S.voice?'Turn voice off':'Turn voice on');b.innerHTML=`<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z${S.voice?'M16 9a4 4 0 010 6M18.500 6.500a8 8 0 010 11':'M17 9.500l5 5M22 9.500l-5 5'}"/></svg>`;b.classList.toggle('off',!S.voice)},
   /* Every GPS fix while driving. */
   at(){if(!me.p||me.old)return;const a=C.along(nav.c,nav.cum,me.p,nav.off?null:nav.last),tot=nav.cum[nav.cum.length-1],lim=35+Math.min(me.acc||0,40);
-    if(a.d>lim){nav.bad++;if(nav.bad>=3&&!nav.off){nav.off=true;nav.msg='';if(S.buzz)N.buzz()}}else{nav.bad=0;nav.off=false;nav.last=a.at}
-    d.snap=a.d<25?d.spot(a.at):null;const at=nav.off?nav.last||0:a.at,i=nav.tn.findIndex(t=>t.d>at+4||t.end),nx=nav.tn[i],end=!nav.off&&tot-at<30;let h;
-    if(nav.said.end||end){h=`<div class="dt">${pic('end')}<div><b>You've arrived</b><span>${E(nav.n)}</span></div></div>`;if(!nav.said.end){nav.said.end=1;nav.say('You have arrived'+(/on the/.test(nx.say)?'. '+nx.say:''))}nav.off=false}
+    /* Having arrived, or parked beside the place just off the road, is not being off the route. */const there=nav.said.end||a.d>lim&&(me.spd||0)<5&&nav.o.to&&C.hav(me.p,nav.o.to)<40;
+    if(there)nav.bad=0;else if(a.d>lim){nav.bad++;if(nav.bad>=3&&!nav.off){nav.off=true;nav.msg='';nav.buzz()}}else{nav.bad=0;nav.off=false;nav.last=a.at}
+    d.snap=a.d<25?d.spot(a.at):null;const at=nav.off?nav.last||0:a.at,i=nav.tn.findIndex(t=>t.d>at+4||t.end),nx=nav.tn[i],end=there||!nav.off&&tot-at<30;let h;
+    if(nav.said.end||end){h=`<div class="dt">${pic('end')}<div><b>You've arrived</b><span>${E(nav.n)}</span></div></div>`;if(!nav.said.end){const w=there?'':nx.say;nav.said.end=1;nav.say('You have arrived'+(/on the/.test(w)?'. '+w:''))}nav.off=false}
     else if(nav.off)h=`<div class="dt">${pic('u')}<div><b>${nav.msg||'Finding a new way'}</b><span>${km(a.d)} off the route</span></div></div>`;
     else{const g=nx.d-at,th=nav.tn[i+1];h=`<div class="dt">${pic(nx.ic)}<div><b>${km(g)}</b><span>${E(nx.end&&!nx.road?nav.n:nx.road&&!nx.ex?nx.road:nx.say)}</span></div></div>`;if(th&&th.d-nx.d<250&&g<900)h+=`<div class="then">Then ${pic(th.ic)}</div>`;d.tell(nx,i,g,th)}
     const v=nav.off||nav.said.end?'':acc.line(at)+haz.line(at);$('#nav').className='drive'+(nav.off?' off':'');$('#nav').innerHTML=h+v;d.bar(at);$('#dre').hidden=!!me.mode;if(nav.off)d.again()},
