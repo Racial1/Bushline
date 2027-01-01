@@ -10,7 +10,7 @@ const setup={got:null,tm:0,
   start(){S.units=setup.guess();saveS();if(imp('H'))restyle();put('set/tips',tips.seen={});setup.show()},
   show(){const web=!!window.SITE,b=open('setup','Set up Bushline',`<h3>What do you use most?</h3>${seg('mode',MODES,S.mode)}<p class="dim">Routes and Near me start with this.</p><h3>Units</h3>${seg('units',[['met','Metric'],['imp','Imperial'],...(S.units==='mix'?[['mix','Custom']]:[])],S.units)}<p class="dim">You can change both at any time.</p><div class="foot"><button class="btn a" id="s1">${web?'Done':'Next: your trails'}</button></div>`);
     segs(b,(k,v)=>{S[k]=v;saveS();if(k==='units'){restyle();me.h=0;me.draw()}else cells.view()});$('#s1').onclick=()=>web?close():setup.region()},
-  /* The same list as under Offline, Trail regions. regions.ask() comes back here when it was opened from here. */
+  /* The same list as under Offline, Download trails. regions.ask() comes back here when it was opened from here. */
   region(){regions.f='';open('setup','Get your trails',`<p>Choose where you go. Its trails, camps and search then work with no signal.</p><button class="btn" id="sl" hidden>Use my location to find it</button><input class="f" id="rf" autocomplete="off" placeholder="Find a country, province or state"><div id="rl"></div><div class="foot"><button class="btn a" id="s2"></button></div>`);
     $('#rf').oninput=e=>{regions.f=e.target.value;regions.list()};$('#sl').onclick=()=>N.askLoc();$('#s2').onclick=setup.last;regions.refresh();maps.refresh();setup.tick()},
   any:()=>cells.regs.length||regions.q.length,

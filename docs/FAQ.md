@@ -80,7 +80,7 @@ The website shows the listed fires only, because NASA's and NOAA's servers don't
 
 **Do I have to keep the app open during a download?** No. Use other apps or turn the screen off. A notification shows how far it is and has a **Stop** button. Swiping Bushline away from the recent apps pauses the download. Tap the notification to carry on with what was left. On Wi-Fi it also carries on by itself the next time you open the app. Some phones close background apps to save power, which setting Bushline's battery use to Unrestricted prevents.
 
-**How is it kept up to date?** Region files are set to rebuild monthly, and **Offline > Trail regions > Update** fetches the new copy. Regions over three months old are flagged. A new copy date does not mean the trail was rechecked.
+**How is it kept up to date?** Region files are set to rebuild monthly, and **Offline > Download trails > Update** fetches the new copy. Regions over three months old are flagged. A new copy date does not mean the trail was rechecked.
 
 **How exact is the measuring tool?** It is under **Route > Measure distance or area**, or **Measure from here** after holding a finger on the map. Lines are straight and measured flat. Climb comes from terrain data with one height about every 20 to 35 m on the ground, and steepness is averaged over 100 m or more, so ledges and washouts don't show. Without saved hills for the whole line, it gives the distance and says the climb isn't available.
 

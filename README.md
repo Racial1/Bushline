@@ -40,7 +40,7 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 
 ## Setup
 1. Install `Bushline.apk`.
-2. Choose your vehicle, units and trail region when Bushline asks. **Settings > Guided setup** opens this again, and more regions are under **Offline > Trail regions**.
+2. Choose your vehicle, units and trail region when Bushline asks. **Settings > Guided setup** opens this again, and more regions are under **Offline > Download trails**.
 3. Before a trip, open **Offline**, move the map until the orange box covers the area, and tap **Save**. It says **Ready for no signal** once trails, map and hills are on the phone. Photos and lidar are under **More**.
 
 > **Not for use as the only map.** Trails can be wrong, closed or on private land, and difficulty is only an estimate. Signs and gates on the ground always win.
