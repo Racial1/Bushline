@@ -589,10 +589,10 @@ const nav={on:false,shuts:[],keep(){put('set/nav',{c:nav.c,tn:nav.tn,n:nav.n,o:n
     const done=nav.said.end&&tot-(nav.last||0)<40&&C.hav(me.p,nav.c[nav.c.length-1])<300;
     if(a.d>lim&&done)nav.bad=0;else if(a.d>lim){nav.bad++;if(nav.bad===3&&!nav.off){nav.off=true;nav.buzz();nav.say('Off route')}}else{nav.bad=0;if(nav.off){nav.off=false;nav.say('Back on route')}nav.last=a.at}
     const left=tot-a.at,nx=nav.tn.find(t=>t.d>a.at+8);
-    if(nav.off)h=drive.lost(a,'Off route',nav.msg||'Head back to the pink line');
+    if(nav.off)h=drive.lost(a,'Off route',nav.msg||'Head back to the '+look.line());
     else if(done||left<40&&a.d<=lim){h=drive.top('end','You\'ve arrived',nav.n);if(!nav.said.end){nav.said.end=1;nav.say('You have arrived')}}
-    else if(nx){const g=nx.d-a.at,i=nav.tn.indexOf(nx);h=drive.top(drive.icon(nx),km(g),nx.say)+drive.then(nx,nav.tn[i+1],g);for(const[r,k]of[[350,'a'],[70,'b']])if(g<r&&!nav.said[i+k]){nav.said[i+k]=1;if(k==='b'||g>120)nav.say(k==='b'?nx.say:`In ${imp()?Math.round(g/FT/100)*100+' feet':Math.round(g/50)*50+' metres'}, ${nx.say.toLowerCase()}`)}}
-    else h=drive.top('s',`${km(left)} to go`,'Follow the pink line');
+    else if(nx){const g=nx.d-a.at,i=nav.tn.indexOf(nx);h=drive.top(drive.icon(nx),km(g),nx.say)+(look.now.ahead?drive.rows(i,a.at):drive.then(nx,nav.tn[i+1],g));for(const[r,k]of[[350,'a'],[70,'b']])if(g<r&&!nav.said[i+k]){nav.said[i+k]=1;if(k==='b'||g>120)nav.say(k==='b'?nx.say:`In ${imp()?Math.round(g/FT/100)*100+' feet':Math.round(g/50)*50+' metres'}, ${nx.say.toLowerCase()}`)}}
+    else h=drive.top('s',`${km(left)} to go`,'Follow the '+look.line());
     drive.put(h,nav.off||done?'':acc.line(a.at)+haz.line(a.at),nav.last||0);if($('#na'))$('#na').onclick=()=>acc.again(1);if(nav.off)acc.again()}};
 
 /* ---- position ---- */
