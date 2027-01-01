@@ -12,7 +12,7 @@ const FCol=f=>({type:'FeatureCollection',features:f}),line=c=>({type:'Feature',p
 const date=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5),hms=s=>Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0');
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3500)}window.toast=toast;
 const kv=async k=>{const r=await fetch('/kv?k='+encodeURIComponent(k));return r.ok?r.json():null},put=(k,v)=>N.put(k,JSON.stringify(v)),keys=p=>JSON.parse(N.keys(p));
-const S={theme:'topo',contours:true,d3:false,land:true,poi:true,mode:'truck',only:false,slopeBy:'deg',avy:false,show:{track:1,gravel:1,atv:1,hike:1,bike:1,snow:1,gov:1},pref:'trail',slope:false,pg:{camp:1,act:1,sup:1},vis:{roads:1,rname:1,paths:1,tname:1,rail:1,place:1,wname:1,pins:1,sym:1,water:1,cover:1,hills:1,park:1,houses:0,bnd:1},lidar:false,crisp:true,recent:false,dusk:false,day:'',duskK:'',had:null,nasa:'',fire:true,smoke:false,pinfo:true,pq:'high',snap:true,at:[-79.2,45.1,7]};
+const S={theme:'topo',contours:true,d3:false,land:true,poi:true,mode:'truck',only:false,slopeBy:'deg',avy:false,show:{track:1,gravel:1,atv:1,hike:1,bike:1,snow:1,gov:1},pref:'trail',slope:false,pg:{camp:1,act:1,sup:1},vis:{roads:1,rname:1,paths:1,tname:1,rail:1,place:1,wname:1,pins:1,sym:1,water:1,cover:1,hills:1,park:1,houses:0,bnd:1},lidar:false,crisp:true,recent:false,dusk:false,day:'',was:'',duskK:'',had:null,nasa:'',fire:true,smoke:false,pinfo:true,pq:'high',snap:true,at:[-79.2,45.1,7]};
 /* What the Settings screen starts with, and goes back to on Reset. */
 const SET={units:'met',uD:'met',uH:'met',uT:'met',coord:'dec',text:'1',size:'1',left:false,start:'last',dir:'north',voice:true,rr:true,buzz:true,awake:false,upd:'day',look:'classic',web:true,haz:true,saver:'auto',link:''};Object.assign(S,SET);
 /* The interface size from Settings. Sizes read from the page leave it out, so lengths of the parts over the map go through grow(). The website leaves it to the browser's own zoom. */
@@ -90,7 +90,7 @@ const osm={wait:0,
   again(){osm.t=0;const k=S.theme;if(!flatNow()||!map.getSource(k))return;if(!N.online())return osm.note();for(const g of gaps)if(g.startsWith(k+'/'))gaps.delete(g);
     /* Put back fresh, because MapLibre's own setTiles() marks failed pictures as ready to draw, which stops the whole map from drawing until they load. */
     const y=map.getStyle(),i=y.layers.findIndex(l=>l.id===k);map.removeLayer(k);map.removeSource(k);map.addSource(k,y.sources[k]);map.addLayer(y.layers[i],(y.layers[i+1]||{}).id)},
-  pick(){S.theme='topo';saveS();const h=$('#hint');delete h.dataset.g;h.hidden=true;restyle()}};
+  pick(){S.theme='topo';S.was='';saveS();const h=$('#hint');delete h.dataset.g;h.hidden=true;restyle()}};
 $('#hint').onclick=()=>$('#hint').dataset.g==='osm'&&osm.pick();
 const cells={have:new Set,pack:new Set,regs:[],mem:new Map,key:'',gen:0, // gen goes up when a square's contents change
   async read(id){const r=await fetch('/cell/'+id);return r.ok?C.mergeCells(await r.json()):null},
@@ -108,7 +108,7 @@ const cells={have:new Set,pack:new Set,regs:[],mem:new Map,key:'',gen:0, // gen 
         T.push({type:'Feature',properties:{r:id+'|w|'+i,k,d:reps.grade(w),no:reps.shut(w)||C.tagAccess(w.t,k==='hike'?'hike':k==='snow'?'snow':'truck')==='no'&&C.tagAccess(w.t,'atv')!=='yes'?1:0,...(w.t.name||w.t.ref?{n:w.t.name||w.t.ref}:{})},geometry:{type:'LineString',coordinates:C.lineCoords(w.g)}})});
       if(S.show.gov)c.g.forEach((w,i)=>{if(seen.has(w.i)||(S.only&&!Rules.usable(w,S.mode)&&(w.m||acc.st(w).s!=='unk')))return;seen.add(w.i);T.push({type:'Feature',properties:{r:id+'|g|'+i,k:'gov',d:reps.grade(w),no:acc.mark(w),...(w.n?{n:w.n}:{})},geometry:{type:'LineString',coordinates:C.lineCoords(w.g)}})});
       c.p.forEach((p,i)=>{if(!PG[p.k]||!S.pg[PG[p.k]]||seen.has(p.i))return;seen.add(p.i);P.push({type:'Feature',properties:{r:id+'|p|'+i,k:p.k,n:p.t.name||''},geometry:{type:'Point',coordinates:[p.x/Q,p.y/Q]}})});
-      if(S.land)c.l.forEach((l,i)=>L.push({type:'Feature',properties:{r:id+'|l|'+i,c:l.c},geometry:{type:'MultiPolygon',coordinates:l.p}},{type:'Feature',properties:{c:l.c},geometry:{type:'MultiLineString',coordinates:C.landEdges(l.p)}}))}finally{if(cells.key===key)cells.done()}
+      if(S.land)c.l.forEach((l,i)=>L.push({type:'Feature',properties:{r:id+'|l|'+i,c:l.c},geometry:{type:'MultiPolygon',coordinates:l.p}},{type:'Feature',properties:{c:l.c},geometry:{type:'MultiLineString',coordinates:C.landEdges(l.p)}}))}}finally{if(cells.key===key)cells.done()}
     src('trails',T);src('poi',P);src('land',L);home.soon()},
   /* A note while squares are still being read, which takes a moment on the website and on slow phones. Other notes go first. */
   WAIT:'Loading trails',say(){const h=$('#hint');if(cells.slow&&!sheet.id&&!nav.on&&h.hidden){h.textContent=cells.WAIT;h.hidden=false}},

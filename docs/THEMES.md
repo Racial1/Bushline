@@ -21,6 +21,9 @@ A theme changes how the whole app and website look. Settings > Themes and sizes 
 - `site.css` uses selectors such as `.site #sheet.find` and `.site.left #at`. Write `.wide.site #sheet[class]` and `.wide.site.left #at` to win without `!important`.
 - Parts over the map are enlarged by `--ui` and text by `--tx`. Write heights of panels as `calc(50*var(--vh))` and titles as `calc(24px*var(--tx,1))`.
 
+- `style` in an entry names the map style that belongs to the theme. `look.swap()` turns it on with the theme and puts the old one back after, unless the user picked a style themselves, and it asks for no photos with no signal or while saving data. `mark` gives the picked trail and the route their colours on every map style.
+- `--cred` is the height of the map credits, for themes that place things above them.
+
 ## What no theme may change
 
 - SOS: a round red button, inside `#side`, first in the row (`order:-1`) so an open panel never covers it. Nothing else looks like it.
