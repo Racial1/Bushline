@@ -1,7 +1,7 @@
 /* The website's own look: what a phone needs and a browser doesn't is hidden, wide screens get a side panel, and paper gets its pages. */
 .site #sos,.site #gn,.site #dgo,.site #tf,.site #tb,.site #rs.btn,.site #au,.site .o:has([data-k=upd]),.site .o:has([data-k=dir]),.site label.t:has([data-k=voice],[data-k=rr],[data-k=buzz],[data-k=awake]){display:none}
 .site #tabs>[hidden]{display:none!important}
-html.site:not(.touch) #ad{display:none}#app{display:none}#hint[data-load]{cursor:pointer;background:var(--acc);color:#16231c;font-weight:600}
+html.site:not(.touch) #ad{display:none}#app,#ver,#setB span{display:none}#hint[data-load]{cursor:pointer;background:var(--acc);color:#16231c;font-weight:600}
 .site #sb,.site #pb{user-select:text;-webkit-user-select:text}.site button{cursor:pointer}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 label.t select{min-height:42px;max-width:58%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:4px 10px}label.t select option{background:var(--bg)}
 @media(max-width:899px){.touch #zin,.touch #zout{display:none}}
@@ -14,7 +14,9 @@ label.t select{min-height:42px;max-width:58%;background:var(--bg2);border:1px so
   .site #map{inset:0}
   .site #tabs{top:0;right:auto;width:84px;height:auto;grid-template-columns:1fr;grid-auto-rows:72px;align-content:start;padding-top:8px;border-top:0;border-right:1px solid var(--line)}
   .site #tabs:before{display:none}.site #tabs button.on{background:var(--bg2)}
-  #app{display:grid;place-items:center;align-content:center;gap:2px;position:absolute;bottom:10px;left:0;right:0;height:72px;font-size:12.5px;color:var(--dim);text-decoration:none;text-align:center}
+  #app{display:grid;place-items:center;align-content:center;gap:2px;position:absolute;bottom:24px;left:0;right:0;height:72px;font-size:12.5px;color:var(--dim);text-decoration:none;text-align:center}
+  .site #tabs #setB{position:absolute;bottom:96px;left:0;right:0;width:auto;height:72px;align-content:center;gap:2px;border-radius:0;box-shadow:none}.site #tabs #setB:not(.on){background:none}.site #tabs #setB:active{transform:none}#setB span{display:block}
+  #ver{display:block;position:absolute;bottom:10px;left:0;right:0;font-size:12px;line-height:16px;color:var(--dim);text-align:center}
   .site header{left:96px;right:auto;width:380px}
   .site #sheet,.site #sheet.find,.site #sheet.route,.site #sheet.measure,.site #sheet.mark,.site #sheet.detail{left:96px;right:auto;top:70px;bottom:auto;width:380px;height:auto;max-height:calc(100vh - 100px);border-radius:14px;box-shadow:0 2px 14px #0008}
   .site #sheet:after,.site #sheet:before,.site #grab{display:none}
@@ -28,6 +30,8 @@ label.t select{min-height:42px;max-width:58%;background:var(--bg2);border:1px so
   .site #hud,.site.left #hud{left:auto;right:10px;bottom:30px}.site #toast{top:20px;left:calc(50% + 238px);max-width:44vw}
   .site #safe,.site.left #safe{left:96px;right:auto;width:380px;bottom:30px}
 }
+/* A low window: shorter buttons, so the ones at the foot of the side bar stay clear of those at the top. */
+@media(min-width:900px) and (max-height:559px){.site #tabs{grid-auto-rows:52px;padding-top:0}#app,.site #tabs #setB{height:52px;bottom:20px}.site #tabs #setB{bottom:72px}#ver{bottom:4px}}
 
 /* ---- paper ---- */
 @media print{
