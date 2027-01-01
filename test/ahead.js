@@ -14,7 +14,7 @@ const rest=async(set,x,z=10)=>ev(async(set,x,z)=>{ahead.stop();ahead.seen.clear(
 let L=await rest('',-59.1);ok('at rest, one step closer is fetched for the middle',L.length>3&&L.length<=16&&L.every(k=>k.startsWith('sat/')),L.join());
 const again=await ev(async()=>{log.length=0;map.jumpTo({zoom:11});await new Promise(r=>map.once('idle',r));const o=maplibregl.MercatorCoordinate.fromLngLat(map.getCenter()),z=Math.max(...log.filter(l=>!l[1]&&l[0].startsWith('sat/')).map(l=>+l[0].split('/')[1]));return`sat/${z}/${Math.floor(o.x*2**z)}/${Math.floor(o.y*2**z)}`});ok('and it is what zooming in then needs',L.includes(again),again+' '+L.join());
 ok('not on mobile data',!(await rest('T.metered=true',-57.1)).length);ok('not without a signal',!(await rest('T.online=false',-55.1)).length);await ev(()=>{T.online=true});
-ok('not while an area is being saved',!(await rest('offline.busy=true',-53.1)).length);await ev(()=>{offline.busy=false});ok('not while the data saver is on',!(await rest('window.saver={on:()=>true}',-51.1)).length);await ev(()=>{delete window.saver});
+ok('not while an area is being saved',!(await rest('offline.busy=true',-53.1)).length);await ev(()=>{offline.busy=false});ok('not while the data saver is on',!(await rest('S.saver="on"',-51.1)).length);await ev(()=>{S.saver='auto'});
 ok('not past the sharpest photos',!(await rest('',-49.1,16)).filter(k=>+k.split('/')[1]>14).length);
 L=await rest('',-79.5,14);ok('government photos are fetched where they are shown',L.length&&L.some(k=>!k.startsWith('sat/')),L.join());
 ok('moving the map stops it',await ev(async()=>{ahead.seen.clear();ahead.not=0;ahead.c=new AbortController;const s=ahead.c.signal;map.fire('movestart');return s.aborted&&!ahead.c}));
