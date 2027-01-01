@@ -109,7 +109,7 @@ function steps(L,c,to){const cum=C.cumul(c),tot=cum[cum.length-1],o=[],at=d=>{d=
   for(let i=o.length-1;i>0;i--)if(o[i-1].soft&&o[i].d-o[i-1].d<150)o.splice(i-1,1);
   const q=c[c.length-1],off=C.hav(q,to),s=off>6&&tot>5?turn(C.bearing(at(tot-15),q),C.bearing(q,to)):0,sd=s&&Math.abs(s)>25&&Math.abs(s)<155?s<0?'left':'right':'';put(tot,sd?`Your destination is on the ${sd}`:'You have arrived','',sd?sd==='left'?'el':'er':'end',{end:1});
   return o.map(({one,bl,soft,...x})=>({...x,d:Math.round(x.d)}))}
-const D={find,can,steps,Net,toll,rough,called,turn};if(typeof module!=='undefined')module.exports=D;return D})();
+const D={find,can,speed,steps,Net,toll,rough,called,turn};if(typeof module!=='undefined')module.exports=D;return D})();
 
 if(typeof module==='undefined')window.drive=(()=>{
 const ARROW={l:'M17 21V12a3 3 0 00-3-3H5M9 4L4 9l5 5',r:'M7 21V12a3 3 0 013-3h9M15 4l5 5-5 5',sll:'M16 21v-7L7 5M7 12V5h7',slr:'M8 21v-7l9-9M17 12V5h-7',shl:'M17 21V5L7 15M7 8v7h7',shr:'M7 21V5l10 10M17 8v7h-7',s:'M12 21V4M6 10l6-6 6 6',u:'M17 21V9a5 5 0 00-10 0v8M3 13l4 4 4-4',kl:'M14 21v-6L8 5M8 11V5h6M14 15l4-5',kr:'M10 21v-6l6-10M16 11V5h-6M10 15l-4-5',exl:'M15 21V4M15 15L7 8M7 13V8h5',exr:'M9 21V4M9 15l8-7M17 13V8h-5',ml:'M12 21V4M7 9l5-5 5 5M5 20l7-7',mr:'M12 21V4M7 9l5-5 5 5M19 20l-7-7',ra:'M12 21v-5M12 16a5 5 0 115-5M14 8l3 3 3-3',end:'M12 21s7-6.500 7-12a7 7 0 10-14 0c0 5.500 7 12 7 12zM12 11.500a2.500 2.500 0 100-5 2.500 2.500 0 000 5z'};ARROW.el=ARROW.er=ARROW.end;
