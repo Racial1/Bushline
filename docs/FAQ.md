@@ -20,9 +20,13 @@ The website shows the listed fires only, because NASA's and NOAA's servers don't
 
 **What happens after a missed turn?** The phone works out a new route from the trails saved on it, with no signal. It goes by today's closures. If there is no open way, it says so and keeps the old line. **Settings > New route after a missed turn** turns it off.
 
+**Can I turn off vibration?** Yes, with **Settings > Vibration on routes**. The phone vibrates when you leave a route, and when a listed closure or a wildfire is ahead on it. Spoken and written warnings stay on. Android's own settings decide whether notifications vibrate.
+
 **How do driving directions work?** Open an address, a business or any place an ordinary road reaches, tap **Route here**, then **Start**. The next turn is at the top, the arrival time at the bottom, and a missed turn gets a new route by itself. Trails, and places closer to a trail than to a road, open the route builder instead. The phone works out the way from your downloaded regions, so it needs no signal and no server is told where you start or where you are going.
 
 **What don't driving directions know?** Traffic, roadwork, recent closures and ferries. Arrival times are estimates from the kind of road and its speed limit where that is known. Region files built before January 2027 don't say where turning is not allowed, and mark few toll roads, so updating the region improves both. Very long trips may have to be split in two. Signs on the road always win.
+
+**How is the time for a trail or route worked out?** From its length, the kind of trail and its difficulty, for the vehicle you chose. It is given as a range and leaves out stops. Nobody has timed these trails: the speeds are judgement, from about 25 km/h (15 mph) on easy tracks down to 4 km/h (2.5 mph) on extreme ones. Trails nobody has rated get the widest range. On foot it follows DIN 33466, a German hiking standard, which adds time for climbing where hills are saved. Mud, snow, gates and turning back all take longer.
 
 **How is difficulty worked out?** It is estimated from OpenStreetMap tags, not surveyed. Government trails are not rated.
 
@@ -114,6 +118,12 @@ You can also ask for a dark or very dark sky. Being on the list doesn't make a s
 **Can I open a GPX file from an email or a chat?** Yes. Tap it and pick Bushline, or use **Share** and pick Bushline. The file is shown on the map first, and only kept when you tap **Save to My Places**. Some mail and chat apps don't offer other apps for a GPX file. Save the file there and open it from the phone's file app, or use **Import GPX**.
 
 **How do I open a map link in Bushline?** Use **Share** on the link, or on the message it is in, and pick Bushline. It reads links from OpenStreetMap, Google Maps, Apple Maps, Waze, HERE WeGo, Bing Maps, Organic Maps and Bushline's website, and plain coordinates. Links that start with geo: open when you tap them. Since Android 12, web links open in the browser unless you allow an app to take them: **Settings > Map links from other apps** leads to that switch. Google's short links (maps.app.goo.gl) don't say where they lead, and Bushline doesn't ask Google. Open those in the browser and paste the coordinates into Search.
+
+**How do folders work?** **My Places > New folder** groups places, trails, routes and tracks, for example by trip. Each thing is in one folder at most, and a folder is there as long as something is in it. Removing a folder keeps what was in it. **Edit folder** changes its name and contents, and **Export folder** makes one GPX file of it.
+
+**How do I move a saved place?** Open it, tap **Move pin**, then drag the pin or tap the map. The pin of a saved trail stays on its trail.
+
+**Can I get back something I deleted?** For 8 seconds, with **Undo** at the bottom of the screen. After that only from a backup.
 
 **How are saved places, routes and tracks backed up?** **Settings > Automatic backup** saves them every day or week to a folder of your choice, with photos and trail reports. Each file is encrypted with your password, and the last 5 are kept. They are on the phone, so send a copy somewhere else now and then in case it is lost. Saved maps are not included, and a track is included once it is stopped and saved.
 

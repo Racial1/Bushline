@@ -11,6 +11,7 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 ## Features
 - 4x4, ATV, dirt bike, hiking, cycling and snowmobile trails
 - Trails near me, filtered by vehicle, type, difficulty and distance
+- One plain line on every trail: difficulty, length, whether it is open to your vehicle, and about how long it takes
 - Your location from GPS, or set by hand from a place name, coordinates or a spot on the map
 - A facts page for every trail: length, climb, steepest part, surface, water crossings, season, and the closest camping and fuel
 - Free camping: campsites with their price where it is known, public land you can drive to, and how dark the sky is
@@ -31,7 +32,7 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 - Hold the app icon to record, save a spot or see trails near you
 - Opens GPX files and map links from email, messages and other apps
 - Downloads that go on while you use other apps or turn the screen off
-- **My Places**: save any trail, campsite, park, address or spot, with notes and a photo, next to your routes and tracks. GPX import and export
+- **My Places**: save any trail, campsite, park, address or spot, with notes and a photo, next to your routes and tracks, in folders by trip. GPX import and export
 - Automatic backup to a folder on the phone, locked with a password, that loads on another phone
 - Metric, imperial or mixed units, three coordinate formats, larger text and left-handed buttons
 
