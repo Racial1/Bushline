@@ -1,6 +1,6 @@
 /* Data saver, for the phone app: satellite photos are asked for at half their usual sharpness, which takes about a quarter of the data. Settings has Always, When signal is weak, and Off.
    Shares S, N, C, map and the small helpers with app.js, whose tile() reports how long each picture took. */
-const saver={weak:false,kept:false,since:0,seen:[],/* These servers draw each photo when asked, which takes seconds on any connection. */LIVE:/^(naip|nb|yka?|sk|pt|wa|sa|nt|us_(ct|in|md|nc|oh))$/,SLOW:3000,FAST:1200,MIN:8,STAY:6e4,
+const saver={weak:false,kept:false,since:0,seen:[],/* These servers draw each photo when asked, which takes seconds on any connection. */LIVE:/^(naip|nb|yka?|sk|pt|wa|sa|nt|us_(ct|in|md|nc|ny|oh|pa|wv))$/,SLOW:3000,FAST:1200,MIN:8,STAY:6e4,
   /* Only the app answers N.net(), so the website never saves data by itself. */
   can:()=>!!N.net,net(){try{return JSON.parse(N.net())}catch(e){return{}}},
   metered:()=>N.metered?!!N.metered():!!saver.net().metered,
