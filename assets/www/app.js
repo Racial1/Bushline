@@ -860,7 +860,7 @@ const search={ix:null,dark:null,parks:null,states:[],areas:[],at:{},
     if(early)$('#sq').onkeydown({key:'Enter',preventDefault(){}});else $('#sq').oninput()}};
 
 /* ---- start ---- */
-(async()=>{const u=await kv('set/ui');if(u)Object.assign(S,u,{show:{...S.show,...u.show},pg:{...S.pg,...u.pg},vis:{...S.vis,...u.vis}});/* US topo was a style of its own until 3.48. */if(S.theme==='ustopo'){S.theme='topo';S.usgs=true}if(S.day==='ustopo')S.day='topo';tune();await here.load();dusk.tick(true);dusk.start();await reps.load();await cells.sync();await regions.init();maps.cat=await kv('sys/maps');await maps.sync();
+(async()=>{const u=await kv('set/ui');if(u)Object.assign(S,u,{show:{...S.show,...u.show},pg:{...S.pg,...u.pg},vis:{...S.vis,...u.vis}});/* US topo was a style of its own until 3.49. */if(S.theme==='ustopo'){S.theme='topo';S.usgs=true}if(S.day==='ustopo')S.day='topo';tune();await here.load();dusk.tick(true);dusk.start();await reps.load();await cells.sync();await regions.init();maps.cat=await kv('sys/maps');await maps.sync();
   document.body.className=stand.look();map=window.map=new maplibregl.Map({container:'map',style:dress(),center:S.at.slice(0,2),zoom:S.at[2],attributionControl:false,maxPitch:75,maxZoom:18.5,minZoom:3,fadeDuration:100,pixelRatio:Math.min(devicePixelRatio||1,2.5)});
   map.touchZoomRotate.enableRotation();map.once('style.load',()=>{ready();wps.draw();here.draw();avy.sync()});credit();
   map.on('moveend',()=>{cells.view();if(sheet.id==='layers'){sky.here();steep.here()}avy.sync(1);steep.moved();if(sheet.id==='offline')offline.box();const c=map.getCenter();S.at=[+c.lng.toFixed(5),+c.lat.toFixed(5),+map.getZoom().toFixed(2)];clearTimeout(S_t);S_t=setTimeout(saveS,1500)});
