@@ -2,7 +2,7 @@
 const R=require('./rig'),zz=ms=>new Promise(r=>setTimeout(r,ms)),ok=(n,v,x='')=>console.log(v?'PASS':'FAIL',n,v?'':x);
 (async()=>{R.ctl.inst=['testland'];R.ctl.roads=1;R.ctl.failOnce=0;const{b,p,srv}=await R.start(),ev=(f,...a)=>p.evaluate(f,...a),clk=s=>p.$eval(s,e=>e.click()),txt=s=>p.$eval(s,e=>e.innerText),shot=n=>p.screenshot({path:`${__dirname}/tmp/h_${n}.png`});
 const type=async(v,w=1200)=>{await ev(()=>{$('#sq').value=''});await p.type('#sq',v);await zz(w)},near=(a,b)=>!!a&&Math.hypot(a[0]-b[0],a[1]-b[1])<1e-4;
-try{await zz(4000);await ev(()=>{if(!safe.hidden)sk.click();N.gps=()=>'denied';N.askLoc=()=>{T.asked=(T.asked||0)+1}});
+try{await zz(4000);await ev(()=>{T.begin();N.gps=()=>'denied';N.askLoc=()=>{T.asked=(T.asked||0)+1}});
 await ev(q=>{map.jumpTo({center:q,zoom:12});Object.assign(finder.o,{from:'me',w:'trail'});finder.show()},R.mid);await zz(1200);
 ok('Near me without GPS offers both ways',await ev(()=>!!$('#fp')&&!!$('#fh'))&&/can't see where you are/.test(await txt('#fw')));await shot('denied');
 await clk('#fh');await zz(600);ok('opens the location screen',await ev(()=>sheet.id==='here'&&!$('#hg')&&$('#sheet').offsetWidth>300&&$('#sq').getBoundingClientRect().height>40)&&/Type a place or coordinates/.test(await txt('#sb'))&&/looked up online as you type/.test(await txt('#sr')));

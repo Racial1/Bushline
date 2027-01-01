@@ -3,7 +3,7 @@ const R=require('./rig'),C=require('../assets/www/core.js'),zz=ms=>new Promise(r
 (async()=>{R.ctl.inst=['testland'];const{b,p,srv}=await R.start(),ev=(f,...a)=>p.evaluate(f,...a),clk=s=>p.$eval(s,e=>e.click()),txt=s=>p.$eval(s,e=>e.innerText),shot=n=>p.screenshot({path:`${__dirname}/tmp/fx_${n}.png`}),
  till=(f,...a)=>p.waitForFunction(f,{timeout:9000},...a).then(()=>true,()=>false),full=()=>till(()=>sheet.id==='facts'&&!/Looking|…/.test(sb.innerText)&&sb.querySelector('#xc')),blue=()=>ev(()=>map.getLayer('fx_l')?map.queryRenderedFeatures({layers:['fx_l']}).length:0),
  tap=async q=>{await ev(q=>{close();map.jumpTo({center:q,zoom:12.5})},q);await zz(2000);const o=await ev(q=>{const r=map.project(q);return[r.x,r.y]},q);await p.mouse.click(...o);await till(()=>sheet.id==='detail')},one=(who,m)=>ev((who,m)=>facts.season([who],[],m,()=>true).then(r=>({h:facts.badge(r,m),w:r.when})),who,m);
-try{await zz(3500);await ev(()=>sk.click());
+try{await zz(3500);await ev(()=>T.begin());
 await tap(R.t1[20]);await clk('[data-d=facts]');ok('opens from the trail card and fills in',await full(),await txt('#sb'));await zz(900);const t=await txt('#sb');await shot('page');
 ok('length',Math.abs(parseFloat(await txt('#xl'))*1e3-C.length(R.t1))<=600,await txt('#xl'));ok('climb, steepest part, highest and lowest',/^\d+ m$/.test(await txt('#xu'))&&/^\d+°$/.test(await txt('#xg'))&&/^\d+ m$/.test(await txt('#xt'))&&/^\d+ m$/.test(await txt('#xb')));
 ok('surface, difficulty, water crossing',/Surface\s+Gravel/.test(t)&&/Difficulty\s+Moderate/.test(t)&&/Water crossings\s+1 mapped/.test(t),t);ok('no dates is never open',/Not known if it's open today/.test(t)&&/No dates in the map data/.test(t));

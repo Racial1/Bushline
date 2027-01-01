@@ -12,7 +12,7 @@ const ix=R.gv(G,{maxZoom:14,indexMaxZoom:6});
 const until=async(f,...a)=>{for(let i=0;i<50;i++){if(await ev(f,...a))return true;await zz(200)}return false},shown=l=>ev(l=>map.getLayer(l)?[...new Set(map.queryRenderedFeatures({layers:[l]}).map(f=>f.properties.n||f.properties.name))]:null,l);
 const go=async(x,y,z)=>{await ev((x,y,z)=>{map.jumpTo({center:[x,y],zoom:z})},x,y,z);await zz(300);await until(()=>map.loaded());await zz(700)},look=async t=>{await ev(t=>{S.theme=t;restyle()},t);await zz(500);await until(()=>map.loaded()&&(!map.getLayer('state0')||JSON.stringify(map.getFilter('state0')).length>99));await zz(700)};
 const still=async()=>{await zz(700);await until(()=>!map.isMoving());await zz(200)},find=async(v,w=1000)=>{await ev(v=>{if(sheet.id!=='search')q.click();sq.value=v;sq.dispatchEvent(new Event('input'))},v);await zz(w);return(await txt('#sr')).split('\n').filter(l=>l&&l!=='›')};
-try{await zz(3000);await until(()=>window.map&&map.loaded());await ev(()=>{if(!safe.hidden)sk.click()});
+try{await zz(3000);await until(()=>window.map&&map.loaded());await ev(()=>{T.begin()});
 for(const t of['night','sat']){await look(t);await go(-85,48,4);const s=await shown('state'),c=await shown('country');ok(t+': provinces and states',s.includes('Ontario')&&s.includes('Michigan'),s.join());ok(t+': countries',c.includes('Testland'),c.join());
   const o=await shown('state0');ok(t+': the base map adds only places that are not in the list',!o.includes('Ontario'),o.join());
   await go(-79.4,45.2,8.5);const n=await shown('county');ok(t+': counties and districts',n.includes('Muskoka'),n.join());

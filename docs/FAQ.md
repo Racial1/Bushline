@@ -66,6 +66,8 @@ The website shows the listed fires only, because NASA's and NOAA's servers don't
 
 **Are PAD-US, USGS or NOAA used?** Yes. US public land in downloaded regions comes from the USGS database PAD-US 4.1. USGS elevation and NOAA sea floor data are included in the terrain tiles. Smoke outlines come from NOAA. The US aerial photos come from USGS and the USDA's NAIP program. Outside a downloaded region, US public land comes from the Bureau of Land Management's national map, which also covers other agencies' land.
 
+**How do I know an area will work with no signal?** Open **Offline** and move the map until the orange box covers it. **Ready for no signal** means its trails, map and hills are all on the phone. Otherwise it says what is missing, and **Save** gets it. Parts you have only looked at don't count, because the phone clears those over time. It doesn't cover satellite and aerial photos, which are under **More**.
+
 **Why does the map still load inside a downloaded region?** A region holds trails, camps and search. The roads, lakes and names underneath are its **Map picture**, a separate and larger download offered with the region or later from its page. Hills and satellite are never part of it. They are saved for a trip area on the **Offline** screen. On a region's border, the last few kilometres of the picture can be cut off.
 
 **How is it kept up to date?** Region files are set to rebuild monthly, and **Offline > Trail regions > Update** fetches the new copy. Regions over three months old are flagged. A new copy date does not mean the trail was rechecked.
