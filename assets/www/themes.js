@@ -6,7 +6,7 @@
 /* An entry:
    say: one line for the picker. tone: 'light' or 'dark' panels, for the picker's filter. dark: dark by itself. Every other theme needs colours for body.night in its stylesheet, for the Night map.
    map: colours for the Topo style, by the names in style.js. hl and cas: the picked trail or route and its edge. hi: the light side of hills.
-   solid: height profiles are a filled shape instead of a line. hero: what the card of a trail shows under its first line: 'hills', 'stars' (its shape) or 'edge' (its hills become the top of the panel).
+   solid: height profiles are a filled shape instead of a line. hero: what the card of a trail shows under its first line: 'hills', 'blocks' (its hills in squares), 'stars' (its shape) or 'edge' (its hills become the top of the panel).
    home: what shows while no panel is open, on a phone and on a wide screen: 'list', 'cards', 'quick', 'table', 'key' or nothing. See home.js.
    phone: tab: height kept free at the bottom for the buttons. foot: where panels stand. dy: how much taller the top is than in the original. bar: height of the search box where it stands on top of the buttons.
    wide, for the website from 900 px: bar: what is taken off the map for good on the left, top, right and bottom. shut and open: what lies over the map besides, without and with a panel. top: the buttons run along a bar at the top. */
@@ -26,7 +26,15 @@ const THEMES=[
     map:{bg:'#1b2358',wood:'#1c2d5e',grass:'#1e2b60',wet:'#1d3a6b',rock:'#222a63',park:'#5d72c4',water:'#35589f',wline:'#4f7cc8',wtext:'#a9ccff',road:'#6c77bd',major:'#d9bd72',case:'#10153d',track:'#8d93d4',text:'#eef0ff',halo:'#141a47',cont:'#5660a8',bld:'#2f3a7c',bound:'#7f86c9',area:'#b9c0f2',town:'#252e6b',hs:'#070a28',hi:'#4a58a8',hl:'#ffe08a',cas:'#10153d'}},
   {id:'board',name:'Trail board',say:'A list of trails first, with the map beside it',tone:'light',solid:true,hero:'hills',home:{phone:'list',wide:'table'},phone:{tab:64,foot:64,dy:4},
     wide:w=>({top:1,bar:[Math.round(Math.min(840,w*.56)),72,0,0],shut:[0,0,0,0],open:[0,0,0,0]}),
-    map:{bg:'#f6fafd',wood:'#d9e9e8',grass:'#e6f0ef',wet:'#cfe6ee',rock:'#eaf2f8',park:'#3c8a7c',water:'#86c0ee',wline:'#4f9bdc',wtext:'#0d4fa8',road:'#ffffff',major:'#9fb4c9',case:'#8ba3ba',track:'#5c738c',text:'#0c1f3d',halo:'#ffffff',cont:'#a3bdd6',bld:'#cbd8e4',bound:'#8ca0b6',area:'#4a647f',town:'#e0eaf2',hs:'#2f5584',hl:'#1443d6',cas:'#ffffff'}}];
+    map:{bg:'#f6fafd',wood:'#d9e9e8',grass:'#e6f0ef',wet:'#cfe6ee',rock:'#eaf2f8',park:'#3c8a7c',water:'#86c0ee',wline:'#4f9bdc',wtext:'#0d4fa8',road:'#ffffff',major:'#9fb4c9',case:'#8ba3ba',track:'#5c738c',text:'#0c1f3d',halo:'#ffffff',cont:'#a3bdd6',bld:'#cbd8e4',bound:'#8ca0b6',area:'#4a647f',town:'#e0eaf2',hs:'#2f5584',hl:'#1443d6',cas:'#ffffff'}},
+  {id:'game',name:'Pocket game',say:'Four greens and blocky hills',tone:'light',solid:true,hero:'blocks',home:{phone:'list',wide:''},phone:{tab:69,foot:69,dy:-52,bar:60},
+    wide:()=>({bar:[0,0,0,0],shut:[0,96,0,118],open:[0,0,440,0]}),
+    map:{bg:'#c6d68c',wood:'#a2bd69',grass:'#b5ca7a',wet:'#9fbd7c',rock:'#cfdb9a',park:'#2f5a2c',water:'#6e9a62',wline:'#4f7d4c',wtext:'#1d4020',road:'#eaf2c2',major:'#f1f7d0',case:'#4d6b36',track:'#3c5930',text:'#10260f',halo:'#dbe7ac',cont:'#a5ba6c',bld:'#8fa85a',bound:'#56753c',area:'#2b4a24',town:'#b6c97c',hs:'#466632',hi:'#eaf2c2',hl:'#10260f',cas:'#f1f7d0'},
+    night:{bg:'#1d3b1c',wood:'#2f5026',grass:'#264621',wet:'#2d4f2e',rock:'#274423',park:'#739e4b',water:'#426946',wline:'#5d8a64',wtext:'#b4d29f',road:'#7e9366',major:'#c6d68c',case:'#10200f',track:'#8ea172',text:'#dfeab0',halo:'#142914',cont:'#445e3a',bld:'#385431',bound:'#7e9366',area:'#b0c08c',town:'#2d4928',hs:'#000000',hi:'#577048',hl:'#eef5c8',cas:'#10200f'}},
+  {id:'comic',name:'Comic book',say:'Inked panels, dots and a speech bubble',tone:'light',solid:true,hero:'hills',home:{phone:'cards',wide:'cards'},phone:{tab:64,foot:64,dy:4},
+    wide:w=>({top:1,bar:[20,92,Math.round(Math.min(476,w*.4)),20],shut:[0,0,0,0],open:[0,0,0,0]}),
+    map:{bg:'#fffbe3',wood:'#b5ea94',grass:'#dcf5b0',wet:'#b5ecdf',rock:'#fff1bd',park:'#0c7a3a',water:'#3fc4f6',wline:'#0c98d6',wtext:'#00507a',road:'#ffffff',major:'#ffd21f',case:'#1a1a1a',track:'#333333',text:'#0a0a0a',halo:'#ffffff',cont:'#e6d68a',bld:'#efcf9a',bound:'#555555',area:'#222222',town:'#ffe7a3',hs:'#8a6fd1',hi:'#ffffff',hl:'#0a0a0a',cas:'#2fd0ff'},
+    night:{bg:'#1e1b3a',wood:'#263b47',grass:'#222b40',wet:'#233758',rock:'#292644',park:'#43af76',water:'#2b5e82',wline:'#338db5',wtext:'#a9e7fb',road:'#8f8d9d',major:'#ffd21f',case:'#110f20',track:'#a19fac',text:'#ffffff',halo:'#151329',cont:'#4b4961',bld:'#3e3b56',bound:'#8f8d9d',area:'#c9c8d0',town:'#302d4a',hs:'#000000',hi:'#625f75',hl:'#3fcaf7',cas:'#110f20'}}];
 
 const look={css:null,on:'classic',
   get now(){const k=typeof S==='undefined'?look.on:S.look;return THEMES.find(t=>t.id===k)||THEMES[0]},
