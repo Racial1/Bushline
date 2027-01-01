@@ -111,3 +111,15 @@ input[type=date]{background:var(--fld,#0003);color:inherit;border:1px solid #888
 /* wildfires and air */
 .warn button{color:#ffc078;text-decoration:underline;min-height:44px;padding:0 6px}.hzl{display:flex;align-items:center;gap:8px}.hzl span{flex:1}
 .aq{display:flex;gap:10px;margin:8px 0}.aq i{flex:none;width:10px;border-radius:5px}.aq small{display:block;font-size:14px;color:var(--dim);margin-top:2px}
+
+/* ---- driving directions: a big next turn on top, the arrival time below, and nothing else in the way ---- */
+.driving header,.driving #tabs,.driving #compass,.driving #layersB,.driving #b3d,.driving #loc{display:none}
+#nav.drive{top:10px;left:10px;right:10px;padding:14px 16px;border-radius:14px;background:#14532d;color:#fff}#nav.drive.off{background:#7a1f1a}
+.driving #side{top:auto;bottom:152px}.left #dre{right:auto;left:10px}
+.dt{display:flex;align-items:center;gap:16px;min-height:58px}.dt svg{flex:none;width:56px;height:56px;stroke-width:2.2}.dt div{min-width:0}#nav .dt b{font-size:2em;line-height:1.1;font-variant-numeric:tabular-nums}.dt span{display:block;font-size:1.25em;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.then{display:flex;align-items:center;gap:8px;margin:8px -16px -14px;padding:6px 16px;background:#0003;border-radius:0 0 14px 14px;font-weight:600}.then svg{width:26px;height:26px}
+#dbar{position:fixed;left:0;right:0;bottom:0;height:64px;background:var(--bg);display:flex;align-items:center;gap:8px;padding:0 10px;border-top:1px solid var(--line);z-index:5}
+#dbar button{min-height:48px}#dx{width:76px;border-radius:24px;background:#b3352b;color:#fff;font-weight:700}#de{flex:1;text-align:center}#de b{display:block;font-size:22px;line-height:1.15;color:#7be495}#de span{font-size:14px;color:var(--dim)}#dm{width:76px;display:grid;place-items:center}#dm.off{color:var(--dim)}
+#dre{position:fixed;right:10px;bottom:92px;height:48px;padding:0 18px 0 12px;border-radius:24px;background:var(--bg);color:#8ec5ff;font-weight:600;display:flex;align-items:center;gap:6px;box-shadow:0 2px 8px #0006}
+.goal{width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:#d92d20;border:3px solid #fff;box-shadow:0 1px 4px #0008}.goal:after{content:"";position:absolute;inset:7px;border-radius:50%;background:#fff}
+.eta b{font-size:30px;line-height:1.15;color:#7be495;margin-right:10px}.eta span{color:var(--dim)}#sheet.drive{max-height:52vh}.li.turn svg{flex:none;width:32px;height:32px}
