@@ -71,6 +71,6 @@ body{background:var(--enam) var(--spk)}.wide #map,.wide #wipe{inset:var(--bt) va
 .wide.site :is(#nd,#ph,#alt)[id]{top:calc(var(--bt) + 16px);left:calc(var(--bl) + 18px);right:auto;transform:none;max-width:min(560px,calc(100vw - var(--br) - 140px))}.wide.site #toast{top:calc(var(--bt) + 20px)}
 .wide.site #attr{left:calc(var(--bl) + 18px);right:calc(var(--br) + 20px);bottom:38px;text-align:right;color:#123a52;font-weight:700}.wide #cross{top:calc(50% + 69px)}.wide.site #hint{bottom:58px}.wide.site #safe{left:calc(var(--bl) + 18px);bottom:60px}.wide body:is(.night,.sat) #attr{color:#fff}
 }
-@media(min-width:900px) and (max-width:1279px){.wide.topbar.site #tabs{left:200px;gap:0}.wide.topbar.site #tabs button{padding:0 11px;font-size:16px}}@media(min-width:900px) and (max-width:1119px){.wide.topbar.site #tabs{left:88px}}
+@media(min-width:900px) and (max-width:1319px){.wide.topbar.site #tabs{left:200px;gap:0}.wide.topbar.site #tabs button{padding:0 11px;font-size:16px}}@media(min-width:900px) and (max-width:1119px){.wide.topbar.site #tabs{left:88px}}
 input[type=date],label.t input[type=date]{color-scheme:light}html.dim input[type=date]{color-scheme:dark}@media(hover:hover){.site .btn:hover:not(:disabled),.site .li:hover,.site #side button:hover,.site #q:hover,.got .ht:hover{filter:brightness(.95)}}
 #sheet.fd .row>.btn.a{flex:1.7}

@@ -191,10 +191,11 @@ body.driving:not(.more):has(#dre:not([hidden])) #hud small{display:none}
 .lamp{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font:800 15px/1 system-ui,sans-serif;background:#ffc93c;color:#111}.lamp[hidden]{display:none}.lamp.open{background:#1b7f45;color:#fff}.lamp.closed,.lamp.no{background:#c0201f;color:#fff}
 #hero{margin:10px 0}#hero .big{margin:0 0 10px}#hs{min-height:66px}.hill{display:block;width:100%;height:66px;stroke:none;fill:var(--profl)}.he{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--dim);margin-top:4px}#hero.edge #hs{display:none}.con{display:block;width:100%;height:auto;max-height:150px;stroke:var(--dim);stroke-width:1.8}.con .s{fill:var(--acc);stroke:none}
 /* What to do with a trail stays in view, however much is written above it. */
-[data-look]:not([data-look=classic]) #sheet.detail #sb>.row:has([data-d=to]){position:sticky;bottom:calc(-16px/var(--tx,1));z-index:1;background:var(--bg);margin:0 calc(-16px/var(--tx,1));padding:2px calc(16px/var(--tx,1)) 12px}
+[data-look]:not([data-look=classic]) #sheet.detail #sb>.row:has([data-d=to]){position:sticky;bottom:calc(-16px/var(--tx,1));z-index:1;background:var(--bg);border-radius:1px;margin:0 calc(-16px/var(--tx,1));padding:2px calc(16px/var(--tx,1)) 12px}
 #edge{position:absolute;z-index:-1;left:0;bottom:calc(100% - 27px);width:100%;height:84px;overflow:visible;pointer-events:none;stroke-width:9.5;stroke-linecap:butt}#edge .f{fill:var(--bg);stroke:none}
 [data-look]:not([data-look=classic]) #sheet.detail{max-height:calc(53*var(--vh))}
 /* SOS in every theme: round, red and first, and nothing else looks like it. The second one stands in the title of a tall panel. */
 [data-look]:not([data-look=classic]) :is(#side #sos,#sos2){background:#c8102e;color:#fff}[data-look]:not([data-look=classic]) #side #sos{order:-1;border-radius:50%}[data-look]:not([data-look=classic]) #sos2{border-radius:22px;font-weight:800}
 /* Made by look.acts() and only shown by themes with a bar down the side. */
 #acts{display:none}
+[data-look]:not([data-look=classic]) .go.ok{color:var(--good)}[data-look]:not([data-look=classic]) #sheet.detail #sb>.row>.btn{white-space:nowrap;padding-left:6px;padding-right:6px}

@@ -30,8 +30,9 @@ html:not(.wide) #sheet{border-radius:20px 20px 0 0;box-shadow:0 -3px 14px #0005}
 .wide.site header{left:24px;top:24px;width:430px}.wide #q{height:58px;background:var(--card);font-size:18px}.wide #setB{height:58px;width:58px;background:var(--card)}
 .wide.site #sheet,.wide.site #sheet[class]{left:24px;top:94px;width:430px;max-height:calc(100vh - 130px);border-radius:18px;box-shadow:0 3px 14px #0005}
 .wide.site #tabs{left:auto;right:24px;top:24px;width:auto;height:auto;display:flex;gap:10px;padding:0;border:0;background:none}.wide.site #tabs button,.wide.site #app{position:static;display:flex;align-items:center;gap:9px;height:56px;width:auto;padding:0 16px;border-radius:14px;background:var(--card);color:var(--fg);box-shadow:var(--sh);font-size:17px;font-weight:700;white-space:nowrap}.wide.site #tabs button.on{background:var(--acc);color:var(--ink)}
-@media(max-width:1399px){.wide.site #tabs svg{display:none}}@media(max-width:1279px){.wide.site #app{display:none}.wide.site #tabs button{padding:0 11px;font-size:15px}.wide.site #tabs{gap:6px}}
+@media(max-width:1399px){.wide.site #tabs svg{display:none}}@media(max-width:1519px){.wide.site #app{display:none}}@media(max-width:1279px){.wide.site #tabs button{padding:0 11px;font-size:15px}.wide.site #tabs{gap:6px}}
 .wide.site #at,.wide.site.left #at{left:auto;right:24px;top:92px;max-width:40vw}.wide.site #nd,.wide.site #ph,.wide.site #alt{top:96px}.wide.site #at:not([hidden])~#nd,.wide.site #at:not([hidden])~#ph,.wide.site #at:not([hidden])~#alt{top:96px}.wide.site #toast{top:100px}
 .wide.site #side{right:24px;top:auto;bottom:34px}.wide.site #hud{right:100px}
 input[type=date],label.t input[type=date]{color-scheme:light}html.dim input[type=date]{color-scheme:dark}@media(hover:hover){.site .btn:hover:not(:disabled),.site .li:hover,.site #side button:hover,.site #q:hover{filter:brightness(.95)}}
 #compass path+path{fill:var(--dim)}
+@media(min-width:900px) and (max-width:1019px){.wide.site header{width:350px}}
