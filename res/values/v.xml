@@ -1,2 +1,3 @@
 <resources><color name="bg">#FF16231C</color>
+<string name="s_rec">Record</string><string name="s_rec2">Record your track</string><string name="s_spot">Save spot</string><string name="s_spot2">Save this spot</string><string name="s_near">Trails near me</string>
 <style name="T" parent="android:Theme.Material.NoActionBar"><item name="android:windowBackground">@color/bg</item><item name="android:statusBarColor">@color/bg</item><item name="android:navigationBarColor">@color/bg</item></style></resources>

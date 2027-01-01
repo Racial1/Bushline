@@ -43,7 +43,7 @@ final class Net {
         c=(HttpURLConnection)a.openConnection(); c.setUseCaches(false); c.setInstanceFollowRedirects(false); c.setConnectTimeout(15000); c.setReadTimeout(30000); c.setRequestProperty("User-Agent",UA); if(part.length()>0) c.setRequestProperty("Range","bytes="+part.length()+"-");
         int s=c.getResponseCode(); if(s>=301&&s<=308&&s!=304&&c.getHeaderField("Location")!=null){ u=new URL(a,c.getHeaderField("Location")).toString(); c.disconnect(); c=null; continue; } break; }
       if(c==null) throw new IOException("Too many redirects");
-      try{ int s=c.getResponseCode(); if(s==404) throw new Http(404,"That file isn't there any more. Reopen Trail regions and try again."); if(s==416){ part.delete(); throw new IOException("Starting over"); } if(s!=200&&s!=206) throw new IOException("Server said "+s);
+      try{ int s=c.getResponseCode(); if(s==404) throw new Http(404,"That file isn't there any more. Reopen Offline, Download trails and try again."); if(s==416){ part.delete(); throw new IOException("Starting over"); } if(s!=200&&s!=206) throw new IOException("Server said "+s);
         InputStream i=c.getInputStream(); FileOutputStream o=new FileOutputStream(part,s==206); try{ byte[] b=new byte[65536]; int k; long d=s==206?part.length():0; while((k=i.read(b))>0){ o.write(b,0,k); d+=k; if(!t.at(d)) throw new Http(499,"Stopped"); if(d>size) throw new Http(413,"File is bigger than expected"); } }finally{ o.close(); }
       }finally{ c.disconnect(); }
     }catch(Http e){ if(e.code!=499) part.delete(); throw e; }catch(IOException e){ last=e; if(part.length()>at) n=0; at=part.length(); } // only tries in a row that bring nothing count, so weak signal doesn't end a big download
