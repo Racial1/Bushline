@@ -2,7 +2,7 @@
 const R=require('./rig'),zz=ms=>new Promise(r=>setTimeout(r,ms)),ok=(n,v,x='')=>console.log(v?'PASS':'FAIL',n,v?'':x);
 (async()=>{R.ctl.inst=['testland'];R.ctl.roads=1;R.ctl.failOnce=0;const{b,p,srv}=await R.start(),ev=(f,...a)=>p.evaluate(f,...a),clk=s=>p.$eval(s,e=>e.click()),txt=s=>p.$eval(s,e=>e.innerText),shot=n=>p.screenshot({path:`${__dirname}/tmp/c_${n}.png`}),fl=()=>txt('#fl');
 const until=async(f,n=60)=>{for(let i=0;i<n;i++){if(await ev(f))return true;await zz(250)}return false},pickc=async(k,v)=>{await clk(`[data-f=${k}]`);await zz(100);await clk(`.pick [data-v="${v}"]`);await zz(700)};
-try{await zz(4000);await ev(q=>{if(!safe.hidden)sk.click();nat.loc(q[0],q[1],300,0,null,6,Date.now(),false);document.querySelector('#q').click()},R.mid);await zz(400);
+try{await zz(4000);await ev(q=>{T.begin();nat.loc(q[0],q[1],300,0,null,6,Date.now(),false);document.querySelector('#q').click()},R.mid);await zz(400);
 await clk('#fc');await zz(1200);ok('opens on free camping',await ev(()=>sheet.id==='find'&&finder.o.w==='camp'&&finder.o.ct==='f'));
 ok('a camp with no price waits behind a button',!/Ridge Camp/.test(await fl())&&/Show 1 more with no price listed/.test(await fl()),await fl());ok('offers to load public land',/Public land near here isn't on this phone yet/.test(await txt('#fs')),await txt('#fs'));
 await ev(()=>{T.online=false;finder.note()});ok('and says so with no signal',/when you have a signal/.test(await txt('#fs')),await txt('#fs'));await ev(()=>{T.online=true;finder.note()});

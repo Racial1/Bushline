@@ -4,7 +4,7 @@ const ok=(n,v,x='')=>console.log((v?'PASS ':'FAIL ')+n+(v?'':' '+x)),wait=ms=>ne
 (async()=>{
   /* Nothing the app asks of a phone may be forgotten: it is answered on the web, or listed here as having no use there. */
   const js=fs.readdirSync(www).filter(f=>f.endsWith('.js')&&!/^(maplibre-gl|contour)\.js$/.test(f)).map(f=>fs.readFileSync(www+f,'utf8')).join('\n'),nat=fs.readFileSync(root+'/web/native.js','utf8'),java=fs.readFileSync(root+'/src/app/bushline/MainActivity.java','utf8');
-  const phone=['appGet','appInstall','appReady','bkEvery','bkFolder','bkLoad','bkNow','bkOff','bkOn','bkOpen','bkRead','bkShare','bkState','bkTake','buzz','cancel','dial','dl','exit','free','keepOn','mapDel','mapGet','net','recDrop','recPause','recStart','recStop','say','sms'],bridge=[...java.matchAll(/@JavascriptInterface public \w+ (\w+)\(/g)].map(m=>m[1]),act=nat.slice(nat.indexOf('const act='));
+  const phone=['appGet','appInstall','appReady','bkEvery','bkFolder','bkLoad','bkNow','bkOff','bkOn','bkOpen','bkRead','bkShare','bkState','bkTake','buzz','cancel','dial','dl','exit','free','held','keepOn','mapDel','mapGet','net','recDrop','recPause','recStart','recStop','say','sms'],bridge=[...java.matchAll(/@JavascriptInterface public \w+ (\w+)\(/g)].map(m=>m[1]),act=nat.slice(nat.indexOf('const act='));
   const lost=bridge.filter(n=>new RegExp(`\\bN\\.${n}\\(`).test(js)&&!phone.includes(n)&&!new RegExp(`\\b${n}(:|\\()`).test(act));ok('every phone action has a web answer',!lost.length,lost.join());
   const D=T+'/webregions',O=T+'/site',cat=JSON.parse(fs.readFileSync(T+'/catalog.json','utf8'));for(const d of[D,O])fs.rmSync(d,{recursive:true,force:true});fs.mkdirSync(D);fs.copyFileSync(T+'/catalog.json',D+'/catalog.json');for(const r of cat.regions)fs.copyFileSync(`${T}/out/${r.id}.blp`,`${D}/${r.file}`);
   execFileSync('python3',[root+'/web/build.py',O,'--regions',D,'--repo','example-org/bushline']);
@@ -21,7 +21,7 @@ const ok=(n,v,x='')=>console.log((v?'PASS ':'FAIL ')+n+(v?'':' '+x)),wait=ms=>ne
     const b=await(await fetch(own+(m[4]==='pbf'?'base':'dem')+'/'+m.slice(1,4).join('/'))).arrayBuffer();say(200,Buffer.from(b),m[4]==='pbf'?'application/x-protobuf':'image/png')});
   await pp.evaluateOnNewDocument(()=>{window.__printed=0;window.print=()=>window.__printed++});
   const open=async()=>{await pp.goto(`http://127.0.0.1:${PORT}/Bushline/`);await pp.waitForFunction(()=>window.map&&map.isStyleLoaded(),{timeout:15000});await wait(800)},E=(f,...a)=>pp.evaluate(f,...a);
-  await open();await E((x,y)=>{const s=$('#sk');if(s)s.click();map.jumpTo({center:[x,y+.06],zoom:12})},R.ox,R.oy);await wait(1500);
+  await open();await E((x,y)=>{const s=$('#sk');if(s){s.click();close();tips.done('hold','cross','layers')}map.jumpTo({center:[x,y+.06],zoom:12})},R.ox,R.oy);await wait(1500);
   const drawn=()=>E(()=>map.getStyle().sources.trails.data.features.length);for(let i=0;i<20&&await drawn()<3;i++)await wait(400);ok('trails come from the region files',await drawn()>2,await drawn());
   ok('phone-only buttons are hidden',await E(()=>['#sos','#tabs [data-s=rec]','#tabs [data-s=offline]'].every(q=>!document.querySelector(q).offsetParent)));
   ok('no update offer',await E(async()=>{await update.quiet(true);return $('#pop').hidden}));
