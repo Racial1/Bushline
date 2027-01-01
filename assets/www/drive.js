@@ -157,6 +157,10 @@ const d={held:0,sure:0,more:false,car:false,r:null,dest:null,x:null,m:null,run:0
   cls:()=>nav.on?' driving'+(d.more?' more':''):'',
   face(){document.body.classList.toggle('driving',nav.on);document.body.classList.toggle('more',nav.on&&d.more);const b=$('#dmore');if(b){b.lastChild.textContent=d.more?'Less':'More';b.setAttribute('aria-expanded',d.more)}},
   top:(ic,t,s)=>`<div class="dt">${ic?pic(ic):''}<div><b>${E(t)}</b>${s?`<span>${E(s)}</span>`:''}</div></div>`,
+  /* Off the route: an arrow to the nearest part of the line, which turns with the map, and a button that shows both. */
+  lost(a,t,s){const q=d.spot(a.at).p;d.near=q;d.lead=C.bearing(me.p,q);return`<div class="dt"><svg class="aim" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${d.turn()}deg)"><path d="${ARROW.s}"/></svg><div><b>${E(t)}</b><span>${E(`${km(a.d)} ${['north','north-east','east','south-east','south','south-west','west','north-west'][Math.round(d.lead/45)%8]} of you. ${s}`)}</span></div></div><div class="nv"><button id="nb" type="button">Show the way back</button></div>`},
+  turn:()=>Math.round(d.lead-map.getBearing()),
+  both(){if(!me.p||!d.near)return;if(sheet.id)close();me.follow('');$('#dre').hidden=false;const p=me.p.slice(0,2);map.fitBounds(new maplibregl.LngLatBounds(p,p).extend(d.near),{padding:{top:$('#nav').getBoundingClientRect().bottom+grow(30),...side(),bottom:grow(60)},maxZoom:17,bearing:0,pitch:0})},
   /* Trail turns, and routes saved before, only have words. */
   icon(t){if(t.ic)return t.ic;if(/u-turn/i.test(t.say))return'u';const m=/\b(sharp|bear|turn) (left|right)/i.exec(t.say);return m?({sharp:'sh',bear:'sl'}[m[1].toLowerCase()]||'')+m[2][0].toLowerCase():'s'},
   then:(nx,th,g)=>th&&th.d-nx.d<250&&g<900?`<div class="then">Then ${pic(d.icon(th))}</div>`:'',
@@ -178,7 +182,7 @@ const d={held:0,sure:0,more:false,car:false,r:null,dest:null,x:null,m:null,run:0
     if(there)nav.bad=0;else if(a.d>lim){nav.bad++;if(nav.bad>=3&&!nav.off){nav.off=true;nav.msg='';nav.buzz()}}else{nav.bad=0;nav.off=false;nav.last=a.at}
     d.snap=a.d<25?d.spot(a.at):null;const at=nav.off?nav.last||0:a.at,i=nav.tn.findIndex(t=>t.d>at+4||t.end),nx=nav.tn[i],end=there||!nav.off&&tot-at<30;let h;
     if(nav.said.end||end){h=d.top('end','You\'ve arrived',nav.n);if(!nav.said.end){const w=there?'':nx.say;nav.said.end=1;nav.say('You have arrived'+(/on the/.test(w)?'. '+w:''))}nav.off=false}
-    else if(nav.off)h=d.top('u',nav.msg||'Finding a new way',km(a.d)+' off the route');
+    else if(nav.off)h=nav.msg?d.lost(a,'Off the route',nav.msg):d.top('u','Finding a new way',km(a.d)+' off the route');
     else{const g=nx.d-at,th=nav.tn[i+1];h=d.top(nx.ic,km(g),nx.end&&!nx.road?nav.n:nx.road&&!nx.ex?nx.road:nx.say)+d.then(nx,th,g);d.tell(nx,i,g,th)}
     d.put(h,nav.off||nav.said.end?'':acc.line(at)+haz.line(at),at);if(nav.off)d.again()},
   spot(at){const u=nav.cum;let i=1;while(i<u.length-1&&u[i]<at)i++;const f=(at-u[i-1])/((u[i]-u[i-1])||1),p=nav.c[i-1],q=nav.c[i];return{p:[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f],h:C.bearing(p,q)}},
@@ -194,4 +198,4 @@ const d={held:0,sure:0,more:false,car:false,r:null,dest:null,x:null,m:null,run:0
   /* The map looks ahead over the car, closer in town and from further up on a highway. */
   cam(h){const p=d.snap?d.snap.p:me.p,hd=d.snap&&!nav.off?d.snap.h:h,v=me.spd||0,z=v>25?14.8:v>17?15.4:v>9?16.2:16.9,H=innerHeight,o={center:p,duration:950,easing:t=>t,pitch:calm?0:52,zoom:z,padding:{top:Math.round(H*.42),bottom:sheet.id?tall():0,left:0,right:0}};if(hd!=null&&(v>1||!d.turned)){o.bearing=hd;d.turned=1}map.easeTo(o,{auto:1})}};
 const low=s=>s[0].toLowerCase()+s.slice(1);
-document.getElementById('nav').addEventListener('pointerdown',e=>{if(e.target.closest('button'))d.held=Date.now()});for(const n of['pointerup','pointercancel'])addEventListener(n,()=>{if(d.held)setTimeout(()=>{d.held=0},60)});return d})();
+document.getElementById('nav').addEventListener('click',e=>{if(e.target.closest('#nb'))d.both()});document.getElementById('nav').addEventListener('pointerdown',e=>{if(e.target.closest('button'))d.held=Date.now()});for(const n of['pointerup','pointercancel'])addEventListener(n,()=>{if(d.held)setTimeout(()=>{d.held=0},60)});return d})();

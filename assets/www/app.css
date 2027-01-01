@@ -128,7 +128,7 @@ header,#side,#tabs,#sheet,#nav,#hud,#hint,#nd,#ph,#at,#alt,#toast,#safe,#pop,#sh
 .aq{display:flex;gap:10px;margin:8px 0}.aq i{flex:none;width:10px;border-radius:5px}.aq small{display:block;font-size:14px;color:var(--dim);margin-top:2px}
 
 /* ---- following any route: a big next turn on top, what is left below, and nothing else in the way. More brings the other buttons back (body.more). ---- */
-.driving:not(.more) header,.driving:not(.more) #tabs,.driving:not(.more) #compass,.driving:not(.more) #layersB,.driving:not(.more) #b3d,.driving:not(.more) #loc{display:none}
+.driving:not(.more) header,.driving:not(.more) #tabs,.driving:not(.more) #compass,.driving:not(.more) #layersB,.driving:not(.more) #b3d,.driving:not(.more) #loc,.driving:not(.more) #keyB{display:none}
 #nav.drive{top:10px;left:10px;right:10px;padding:14px 16px;border-radius:14px;background:#14532d;color:#fff}#nav.drive.off{background:#7a1f1a}
 .driving:not(.more) #side{top:auto;bottom:180px}.driving:not(.more) #side button{width:64px;height:64px;font-size:18px}.left #dre{right:auto;left:10px}
 .dt{display:flex;align-items:center;gap:16px;min-height:58px}.dt svg{flex:none;width:56px;height:56px;stroke-width:2.2}.dt div{min-width:0}#nav .dt b{font-size:2em;line-height:1.1;font-variant-numeric:tabular-nums}.dt span{display:block;font-size:1.25em;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
@@ -166,3 +166,13 @@ header,#side,#tabs,#sheet,#nav,#hud,#hint,#nd,#ph,#at,#alt,#toast,#safe,#pop,#sh
 details.g{border-bottom:1px solid var(--bg2)}details.g summary{display:flex;align-items:center;gap:12px;min-height:54px;cursor:pointer;list-style:none}details.g summary::-webkit-details-marker{display:none}details.g summary span{flex:1}details.g small{display:block;color:var(--dim)}
 details.g summary:after{content:"";flex:none;width:9px;height:9px;margin:0 8px 4px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .18s}details.g[open]>summary:after{transform:rotate(225deg);margin-bottom:-4px}details.g>div{padding:0 0 10px 12px;border-left:3px solid var(--line);margin-bottom:10px}
 .key .gs{width:22px;height:22px;margin-right:4px;vertical-align:middle}
+/* ---- within reach: the Key button, SOS in the title of a tall panel, the arrow back to the route, large text ---- */
+#keyB{font-weight:700;font-size:14px}#shh{outline:0}
+#sos2{flex:none;width:56px;height:44px;margin:-2px 0;border-radius:10px;background:var(--bg2);color:var(--bad,#ff8d80);font-weight:700;font-size:14px}#sos2[hidden]{display:none}
+#re.sure{background:#fff;color:#8f1f17}#nav .aim{transition:transform .2s}#nav.off .nv button{color:#fff;background:#fff2;border-radius:10px;width:100%;margin-top:4px;text-decoration:none}.nm+.types{margin:10px 0}
+.o .seg button{flex:1 1 auto;padding:0 6px}
+#sb a{overflow-wrap:anywhere}#sb .big{grid-template-columns:repeat(auto-fit,minmax(max(76px,33.3% - 8px),1fr))}
+/* Directions and speed stay small enough to leave the map and SOS free when size and text are both at their largest. */
+#nav,#hud{font-size:calc(16px*min(var(--tx,1),1.4/var(--ui,1)))}#nav.off .dt b{font-size:1.4em}#nav.off .dt{gap:10px}#nav.off .dt svg{width:44px;height:44px}.driving #side{z-index:1}
+body.driving:not(.more):has(#dre:not([hidden])) #hud small{display:none}
+#go+#est{margin:4px 0 12px}#ow+#go{margin-top:8px}

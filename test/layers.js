@@ -17,7 +17,7 @@ await clk('#layersB');await zz(400);await flip('vis.houses');await p.reload();aw
 /* One-tap sets. */
 const on=()=>ev(()=>[...document.querySelectorAll('#sb [data-set].on')].map(x=>x.dataset.set).join()),set=async k=>{await clk(`[data-set=${k}]`);await zz(1500)},say=g=>ev(g=>document.querySelector(`#sb [data-g=${g}] small`).textContent,g);
 await ev(()=>{close();Object.assign(S,{mode:'atv',sky:true});S.show.bike=0;S.show.snow=1;S.vis.rail=0;saveS();restyle();layers()});await zz(2500);ok('no set is marked when none fits',await on()==='');
-ok('six switches are in plain view, the rest folded',await ev(()=>{const l=[...document.querySelectorAll('#sb input[data-k]')].filter(i=>i.checkVisibility()).map(i=>i.dataset.k).join();return l==='dusk,land,pg.camp,pg.sup,fire,contours,vis.pins'}));
+ok('six switches are in plain view, the rest folded',await ev(()=>{const l=[...document.querySelectorAll('#sb input[data-k]')].filter(i=>i.checkVisibility()).map(i=>i.dataset.k).join();return l==='land,pg.camp,pg.sup,fire,contours,vis.pins'}));
 ok('a group says how much of it is on',await say('trails')==='ATV · 7 of 8 on'&&await say('roads')==='6 of 7 on',await say('trails')+'/'+await say('roads'));
 await set('drive');ok('trail driving keeps the ATV and hides hiking',await on()==='drive'&&await ev(()=>S.mode==='atv'&&S.show.track&&S.show.gov&&!S.show.hike&&!S.show.snow&&S.pg.sup&&S.fire&&!S.sky));
 await set('hike');ok('hiking shows paths and sets the way of travel',await on()==='hike'&&await ev(()=>S.mode==='hike'&&S.show.hike===1&&!S.show.atv));
@@ -25,7 +25,7 @@ await set('winter');ok('winter brings steepness and avalanches',await on()==='wi
 await clk('#had');await zz(1500);ok('what was shown before comes back',await on()===''&&await ev(()=>S.mode==='atv'&&S.sky===true&&S.show.snow===1&&S.show.bike===0&&S.vis.rail===0&&S.had===null&&$('#had').hidden));
 await set('drive');await flip('pg.act');ok('a change by hand leaves the set',await on()==='');await clk('#va');await zz(1500);
 await clk('#vn');await zz(900);await set('drive');ok('a set after Hide all brings the base map back',await ev(()=>S.vis.cover===1&&S.vis.sym===1&&!S.vis.houses&&S.show.track===1));await clk('#va');await zz(900);
-await ev(()=>{document.querySelector('[data-g=steep] summary').click()});await zz(300);await ev(()=>{sb.scrollTop=300});await clk('[data-set=camp]');await zz(900);ok('a redraw keeps the place and the open group',await ev(()=>sb.scrollTop>200&&document.querySelector('[data-g=steep]').open));
+await ev(()=>{document.querySelector('[data-g=all] summary').click();document.querySelector('[data-g=steep] summary').click()});await zz(300);await ev(()=>{sb.scrollTop=300});await clk('[data-set=camp]');await zz(900);ok('a redraw keeps the place and the open group',await ev(()=>sb.scrollTop>200&&document.querySelector('[data-g=steep]').open));
 /* Difficulty symbols. */
 await clk('#va');await ev((x,y)=>{close();map.jumpTo({center:[x,y],zoom:13.5})},R.t1[20][0],R.t1[20][1]);await zz(3500);
 ok('rated trails carry their symbol',await ev(()=>{const f=map.queryRenderedFeatures({layers:['tsym']});return f.length>0&&f.every(x=>x.properties.d>0&&x.properties.no!==1)&&[1,2,3,4].every(n=>map.hasImage('grade'+n))}));await shot('sym');

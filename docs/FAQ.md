@@ -24,6 +24,10 @@ The website shows the listed fires only, because NASA's and NOAA's servers don't
 
 **Where did the other buttons go while I follow a route?** Only the next turn, your speed, SOS, sound and **End** stay, in a size that works with gloves. **More** brings back search, layers, recording and the rest. **End** needs two taps, so a bump can't end the route.
 
+**How do I get back to a trail route I left?** The red banner says how far away the route is and in which direction. Its arrow points there on the map and turns with it. **Show the way back** fits you and the route on the screen.
+
+**What if there is no GPS when I tap Route here?** Bushline asks where you start. Tap that spot on the map. If GPS finds you first, the route starts from there by itself.
+
 **Can I turn off vibration?** Yes, with **Settings > Vibration on routes**. The phone vibrates when you leave a route, and when a listed closure or a wildfire is ahead on it. Spoken and written warnings stay on. Android's own settings decide whether notifications vibrate.
 
 **How do driving directions work?** Open an address, a business or any place an ordinary road reaches, tap **Route here**, then **Start**. The next turn is at the top, the arrival time at the bottom, and a missed turn gets a new route by itself. Trails, and places closer to a trail than to a road, open the route builder instead. The phone works out the way from your downloaded regions, so it needs no signal and no server is told where you start or where you are going.
@@ -78,7 +82,7 @@ The website shows the listed fires only, because NASA's and NOAA's servers don't
 
 **Are PAD-US, USGS or NOAA used?** Yes. US public land in downloaded regions comes from the USGS database PAD-US 4.1. USGS elevation and NOAA sea floor data are included in the terrain tiles. Smoke outlines come from NOAA. The US aerial photos come from USGS and the USDA's NAIP program. Outside a downloaded region, US public land comes from the Bureau of Land Management's national map, which also covers other agencies' land.
 
-**How do I know an area will work with no signal?** Open **Offline** and move the map until the orange box covers it. **Ready for no signal** means its trails, map and hills are all on the phone. Otherwise it says what is missing, and **Save** gets it. Parts you have only looked at don't count, because the phone clears those over time. It doesn't cover satellite and aerial photos, which are under **More**.
+**How do I know an area will work with no signal?** Open **Offline** and move the map until the orange box covers it. **Ready for no signal** means its trails, map and hills are all on the phone. Otherwise it says what is missing, and the **Save** button under it gets it in one go. Parts you have only looked at don't count, because the phone clears those over time. It doesn't cover satellite and aerial photos, which are under **More**.
 
 **Why does the map still load inside a downloaded region?** A region holds trails, camps and search. The roads, lakes and names underneath are its **Map picture**, a separate and larger download offered with the region or later from its page. Hills and satellite are never part of it. They are saved for a trip area on the **Offline** screen. On a region's border, the last few kilometres of the picture can be cut off.
 
@@ -95,6 +99,8 @@ The website shows the listed fires only, because NASA's and NOAA's servers don't
 ## Recording a track
 
 **What happens when I park?** Moving time stops and starts again by itself. GPS keeps logging the whole time, so nothing needs to be tapped. A stop is over a minute at under 0.1 metres a second (0.36 km/h), which is slower than a hard crawl, so slow sections still count.
+
+**Why does stopping take two taps?** So that a bump or a sleeve can't end a recording. **Stop and save** asks for a second tap within four seconds.
 
 **What does Pause do?** It turns GPS off until **Resume**, here or in the notification. The track shows a gap, and nothing across it is counted.
 
@@ -118,6 +124,8 @@ You can also ask for a dark or very dark sky. Being on the list doesn't make a s
 **When does a fix appear?** After the next region rebuild and an **Update** in the app. Until then, **Report conditions** marks the trail on that phone only, and routes avoid it if it is marked closed.
 
 ## Privacy and cost
+
+**I closed Save spot by accident. Is it gone?** No. Tap **Save spot** again and what you typed is still there, with the icon, folder and photo. If you have moved on, it is offered at the top with the spot it belongs to. It is only kept until the app closes.
 
 **What can be saved to My Places?** Trails, campsites, parks, search results and any other spot: open it, then tap **Save**. For a spot with nothing on it, hold a finger on the map (right-click on the website). A trail is saved whole, with its line, so it still shows if its region is deleted. Its closures are not saved with it, because they change. Routes, recorded tracks and trail reports are in the same list. My Places on the website and in the app are separate: **Export all** and **Import GPX** copy them across, without photos.
 
@@ -151,11 +159,11 @@ You can also ask for a dark or very dark sky. Being on the list doesn't make a s
 
 **How recent is the satellite picture?** The normal one is from 2025, and the aerial photos are often a few years old. For something newer, turn on **Recent images from NASA** under **Map layers > Satellite photo options** with Satellite selected, and pick a day from the last three weeks. They are usually 2 to 4 days behind and show about 30 m detail: enough for snow, floods and burned areas, not for trails. Clouds often hide the ground. Areas you saved before version 3.18 keep the 2016 photos. To get the new ones, delete the area and save it again.
 
-**What do the shapes on the trails mean?** They show the estimated difficulty for people who can't tell the line colours apart: a circle is easy, a square moderate, a diamond hard and two diamonds extreme. They appear as you zoom in. Trails that are not rated, closed or private have none. **Map layers > Trails** can turn them off.
+**What do the shapes on the trails mean?** They show the estimated difficulty for people who can't tell the line colours apart: a circle is easy, a square moderate, a diamond hard and two diamonds extreme. They appear as you zoom in. **Key** on the map lists them with the line colours. Trails that are not rated, closed or private have none. **Map layers > Trails** can turn them off.
 
 **How does the Night map know when the sun sets?** With **Night map after sunset** on, Bushline works it out on the phone from the date and your position, or from the middle of the map if there is no position. A style you pick by hand stays until the next sunset.
 
-**Can parts of the map be hidden?** Yes. The layers button has six main switches, and folded groups with one for each other part, including roads and road names (buildings start off), plus **Show all** and **Hide all**. **Trail driving**, **Camping**, **Winter** and **Hiking** set most of them with one tap, and **Undo** puts your own choice back. Closed and private markings disappear with the trails they belong to, so an orange dot on the button shows when trails, roads, water, waypoints or hazards are hidden.
+**Can parts of the map be hidden?** Yes. The layers button has six main switches. **All layers** under them has one for each other part, including roads and road names (buildings start off), plus **Show all** and **Hide all**. **Trail driving**, **Camping**, **Winter** and **Hiking** set most of them with one tap, and **Undo** puts your own choice back. Closed and private markings disappear with the trails they belong to, so an orange dot on the button shows when trails, roads, water, waypoints or hazards are hidden.
 
 **Can it use miles?** Yes. **Settings > Units** switches distances, heights, contour lines, speeds, weather and spoken directions to miles, feet, mph and °F. **Custom** sets distance, height and temperature separately. Settings also has the coordinate format, interface size, text size, left-handed buttons, keeping the screen on, where the map opens and which way it points on a route.
 
