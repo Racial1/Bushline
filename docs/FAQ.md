@@ -145,7 +145,7 @@ You can also ask for a dark or very dark sky. Being on the list doesn't make a s
 
 **Can parts of the map be hidden?** Yes. The layers button has six main switches, and folded groups with one for each other part, including roads and road names (buildings start off), plus **Show all** and **Hide all**. **Trail driving**, **Camping**, **Winter** and **Hiking** set most of them with one tap, and **Undo** puts your own choice back. Closed and private markings disappear with the trails they belong to, so an orange dot on the button shows when trails, roads, water, waypoints or hazards are hidden.
 
-**Can it use miles?** Yes. **Settings > Units** switches distances, heights, contour lines, speeds, weather and spoken directions to miles, feet, mph and °F. **Custom** sets distance, height and temperature separately. Settings also has the coordinate format, text size, left-handed buttons, keeping the screen on, where the map opens and which way it points on a route.
+**Can it use miles?** Yes. **Settings > Units** switches distances, heights, contour lines, speeds, weather and spoken directions to miles, feet, mph and °F. **Custom** sets distance, height and temperature separately. Settings also has the coordinate format, interface size, text size, left-handed buttons, keeping the screen on, where the map opens and which way it points on a route.
 
 **Why can't the OpenStreetMap style be saved or changed?** Its pictures come from OpenStreetMap's own servers, which are paid for by donations and don't allow saving areas for offline use. Each one is a flat picture with its roads and names already drawn in, so the switches for those parts are greyed out. Trails and overlays still work on top. With no signal, a message offers a switch to Topo.
 
