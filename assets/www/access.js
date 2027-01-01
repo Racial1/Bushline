@@ -1,7 +1,7 @@
 /* Open or closed: what the trail card, the route sheet and the guidance say about it, and finding a new way on the phone after a missed turn.
    The decisions themselves are in rules.js. Loaded before app.js, whose names are only used once something is called. */
 'use strict';
-const acc={MO:{truck:'4x4s',atv:'ATVs',moto:'dirt bikes',hike:'walking'},IC:{open:'✓',closed:'✕',no:'✕',unk:'?'},
+const acc={MO:{car:'ordinary cars',truck:'4x4s',atv:'ATVs',moto:'dirt bikes',hike:'walking'},IC:{open:'✓',closed:'✕',no:'✕',unk:'?'},
   key:d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),
   /* The day a route is planned for: today unless the person picked another one. */
   day(){const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(route.day||'');return m?new Date(+m[1],m[2]-1,+m[3],12):new Date()},
@@ -17,10 +17,12 @@ const acc={MO:{truck:'4x4s',atv:'ATVs',moto:'dirt bikes',hike:'walking'},IC:{ope
   NOTE:'<p class="dim">Season dates only. Fire, storm and emergency closures aren\'t in this data.</p>',
   gov:o=>acc.both(x=>acc.st(o,S.mode,x))+(Rules.dated(o)?acc.NOTE:''),
   uses(o){const d=new Date(),w=m=>{const s=acc.st(o,m,d);return s.s==='open'?'Open today':s.s==='closed'?'Closed'+(s.opens?' today':''):s.s==='no'?'Not allowed or not listed':'Not known'};
-    return rows({'4x4':w('truck'),ATV:w('atv'),'Dirt bike':w('moto'),'On foot':w('hike')})},
+    return rows({'4x4':w('truck'),'Daily driver':w('car'),ATV:w('atv'),'Dirt bike':w('moto'),'On foot':w('hike')})},
+  /* Said of a trail that nothing forbids, but that the map doesn't show as good enough for an ordinary car. */
+  UNFIT:{s:'no',soft:1,why:'The map doesn\'t show it as fit for an ordinary car.'},unfit:(w,mode=S.mode)=>mode==='car'&&!w.who&&C.tagAccess(w.t,mode)!=='no'&&!C.can(w.t,mode),
   /* An OpenStreetMap trail has no dates of its own, but often runs along a government line that does. */
   osm(o,gs){const L=C.length(C.lineCoords(o.g)),pick=d=>{const l=Rules.beside(o,gs,S.mode,d,reps.shut);return l.find(x=>x.st.s==='closed'||x.st.s==='no')||l[0]},hit=pick(new Date());
-    if(reps.shut(o))return'';if(hit)return acc.both(d=>pick(d).st,`From the ${E(hit.g.who)}${hit.len<.8*L?`, for ${km(hit.len)} of this ${km(L)}`:''}`)+(Rules.dated(hit.g)?acc.NOTE:'');
+    if(reps.shut(o))return'';if(acc.unfit(o)&&(!hit||hit.st.s==='unk'))return acc.badge(acc.UNFIT,S.mode,new Date());if(hit)return acc.both(d=>pick(d).st,`From the ${E(hit.g.who)}${hit.len<.8*L?`, for ${km(hit.len)} of this ${km(L)}`:''}`)+(Rules.dated(hit.g)?acc.NOTE:'');
     const no=C.tagAccess(o.t,S.mode)==='no';return acc.badge(no?{s:'no',why:'OpenStreetMap marks it as private or no access.'}:{s:'unk',why:!C.can(o.t,S.mode)?`OpenStreetMap doesn't list it for ${acc.MO[S.mode]}.`:o.t.seasonal&&o.t.seasonal!=='no'?'It is marked seasonal, but OpenStreetMap gives no dates.':'OpenStreetMap gives no dates.'},S.mode,new Date())},
 
   /* ---- planning ---- */
@@ -29,7 +31,7 @@ const acc={MO:{truck:'4x4s',atv:'ATVs',moto:'dirt bikes',hike:'walking'},IC:{ope
     (q.open+q.none>200?`<div class="stl"><span class="open"><i>✓</i>${km(q.open)} listed open ${acc.on(d)}</span><span class="unk"><i>?</i>${km(q.none)} not known</span></div>`:'')+(q.none>200?`<div class="warn">${km(q.none)} has no opening dates in the map data, so it could be closed.${q.rule>200?` ${km(q.rule)} of that doesn't say who may use it.`:''} Watch for signs and gates.</div>`:'')},
   date:()=>`<label class="t"><span>Trip date<small>Routes avoid what is listed closed that day</small></span><input type="date" id="tday" value="${E(route.day||acc.iso(new Date()))}"></label>`,
   iso:d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),
-  named:b=>(b.n||'The trail there')+(b.s==='closed'?b.st&&b.st.opens?` is closed until ${acc.dm(b.st.opens)}`:' is listed as closed':` isn't open to ${acc.MO[S.mode]}`)+'.',
+  named:b=>(b.n||'The trail there')+(b.s==='closed'?b.st&&b.st.opens?` is closed until ${acc.dm(b.st.opens)}`:' is listed as closed':` isn't ${b.rough?'mapped as fit for':'open to'} ${acc.MO[S.mode]}`)+'.',
   /* Why a planned step came out the way it did, in words. r is the route found, or null. */
   async explain(g,a,b,r){const out=[],near=(p,what)=>{const x=Rules.nearBlocked(g.blocked,p);return x?`${what} ${acc.named(x)} ${x.why}`:''};
     if(r){const c=C.join(r.legs);for(const[p,q,t]of[[a,c[0],'Your start is off the route.'],[b,c[c.length-1],'The route stops short.']]){const d=C.hav(p,q);if(d>60){const x=near(p,'');out.push(`${t} The nearest usable way is ${km(d)} from ${p===a?'your start':'the point you chose'}.${x}`)}}return out}
