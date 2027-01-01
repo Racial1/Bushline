@@ -39,12 +39,12 @@ const ok=(n,v,x='')=>console.log((v?'PASS ':'FAIL ')+n+(v?'':' '+x)),wait=ms=>ne
   /* Saving: the form is gone afterwards, so going back can't save it twice. */
   await tap('#sv');await pp.type('#nm','Loop');const s1=await at();await tap('#ok');b=await at();is('saving a route closes its form',b,null);b=await go(-1);is('back skips the finished form',b,'route');ok('and only one was saved',await E(()=>keys('rte/').length===1),s1.i);
   /* Deleted things don't come back. */
-  await tap('#tabs [data-s=saved]');await tap('#sl .li',900);is('the saved route opens',await at(),'rte');await tap('#x');await tap('#tabs [data-s=saved]');await tap('#sl .li',900);await tap('#td',200);const g1=await tap('#td',900);is('deleted',g1,'saved');const seen=[];for(let k=0;k<4;k++){b=await go(-1,900);seen.push(b.id)}ok('back skips a deleted route',!seen.includes('rte')&&b.same,seen.join());
+  await tap('#tabs [data-s=saved]');await tap('#sl .li',900);is('the saved route opens',await at(),'rte');await tap('#x');await tap('#tabs [data-s=saved]');await tap('#sl .li',900);const g1=await tap('#td',900);is('deleted',g1,'saved');const seen=[];for(let k=0;k<4;k++){b=await go(-1,900);seen.push(b.id)}ok('back skips a deleted route',!seen.includes('rte')&&b.same,seen.join());
   });await part('3',async()=>{
   /* Sharing sits on top. */
   await tap('#q');await E(()=>{$('#sq').value='45.05, -77.9';$('#sq').dispatchEvent(new Event('input',{bubbles:true}))});await pp.focus('#sq');await pp.keyboard.press('Enter');await wait(900);const h1=await tap('#sr .li',1200);is('coordinates open a spot',h1,'detail');await tap('#sb [data-d=share]');b=await go(-1);ok('back closes sharing and nothing else',b.id==='detail'&&b.i===h1.i&&await E(()=>share.box.hidden),JSON.stringify(b));
   /* A Back button in a screen and the browser's are the same. */
-  await tap('#sb [data-d=wx]',900);is('weather',await at(),'wx');b=await go(-1,900);is('back from the weather',b,'detail');
+  await E(()=>document.querySelectorAll('#sb details').forEach(d=>d.open=true));await tap('#sb [data-d=wx]',900);is('weather',await at(),'wx');b=await go(-1,900);is('back from the weather',b,'detail');
   /* A shared link opened by hand. */
   await E(h=>{location.hash=h},`#at=${R.oy},${R.ox}`);await wait(1200);const l1=await at();ok('a shared link is one step',l1.h==='Shared place'&&l1.i===b.i+1&&await E(()=>!location.hash),JSON.stringify(l1));b=await go(-1,900);ok('back from it',b.id==='detail'&&b.h!=='Shared place',JSON.stringify(b));b=await go(1,900);ok('forward to it',b.h==='Shared place',JSON.stringify(b));
   /* After a reload the older steps still work. */
