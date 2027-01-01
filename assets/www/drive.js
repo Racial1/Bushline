@@ -120,7 +120,7 @@ const aloud=m=>{const f=(n,w)=>n+' '+w+(n==1?'':'s');if(imp()){const mi=m/MI;ret
 /* Countries this app has regions for where people drive on the left. */
 const lefty=p=>p[0]>110&&p[1]<-9;
 const way=()=>({tolls:S.dtoll===true,big:S.dhwy!==false,dirt:S.ddirt!==false});
-const d={r:null,dest:null,x:null,m:null,run:0,busy:false,
+const d={held:0,sure:0,more:false,car:false,r:null,dest:null,x:null,m:null,run:0,busy:false,
   /* Whether "Route here" means driving there: an address or business always, other places when an ordinary road is at least as close as the nearest trail for vehicles. Trails keep the route builder. */
   async road(p,x={}){if(x.trail)return false;if(x.spot)return true;const y=900/111195,k=y/Math.cos(p[1]*Math.PI/180),ids=C.cellsFor([p[0]-k,p[1]-y,p[0]+k,p[1]+y]).filter(i=>cells.have.has(i));if(!ids.length)return!!x.found;let r=1/0,t=1/0;
     for(const id of ids){const c=await cells.load(id);if(c)for(const w of c.w){const h=w.t.highway,tr=h==='track'||C.kind(w.t)==='atv'||C.kind(w.t)==='track';if(!tr&&!Drive.can(w.t))continue;const g=w.g;if(Math.abs(g[0]/Q-p[0])>.3||Math.abs(g[1]/Q-p[1])>.3)continue;const n=C.nearest(g,p).d;if(tr){if(n<t)t=n}else if(n<r)r=n}}
@@ -149,20 +149,37 @@ const d={r:null,dest:null,x:null,m:null,run:0,busy:false,
     b.onclick=e=>{const x=e.target.closest('[data-i]');if(!x)return;me.follow('');map.easeTo({center:L[x.dataset.i].p,zoom:16,pitch:0,bearing:0,padding:{top:60,left:0,right:0,bottom:$('#sheet').offsetHeight}})}},
 
   /* ---- on the road ---- */
-  begin(){document.body.classList.add('driving');d.dest=nav.o.to;d.snap=null;d.slow=0;d.mark();$('#dbar').hidden=false;$('#nav').innerHTML='<div class="dt"><div><b>Waiting for GPS</b></div></div>';d.bar(0);me.follow('head')},
-  end(){if(!document.body.classList.contains('driving'))return;document.body.classList.remove('driving');d.run++;d.snap=null;d.dest=null;if(d.m)d.m.remove();d.m=null;$('#dbar').hidden=true;$('#dre').hidden=true;me.follow('');map.easeTo({pitch:S.d3?60:0,bearing:0,padding:{top:0,bottom:0,left:0,right:0}})},
+  /* Trail routes use the same screen. `car` is for what only ordinary roads have: the tilted camera and the destination pin. */
+  begin(){const was=d.car;d.car=!!nav.o.drive;d.more=false;d.calm();d.face();d.dest=d.car?nav.o.to:null;d.snap=null;d.slow=0;if(d.car||was)d.mark();if(was&&!d.car)d.flat();$('#dbar').hidden=false;$('#nav').className='drive';$('#nav').innerHTML=d.top('','Waiting for GPS','');d.bar(0);d.look()},
+  look(){$('#dre').hidden=true;me.follow(d.car||S.dir==='head'?'head':'on')},
+  flat(){map.easeTo({pitch:S.d3?60:0,bearing:0,padding:{top:0,bottom:0,left:0,right:0}})},
+  /* Driving view hides everything but the turn, the speed, SOS and the bar. More brings the rest back until it is tapped again. */
+  cls:()=>nav.on?' driving'+(d.more?' more':''):'',
+  face(){document.body.classList.toggle('driving',nav.on);document.body.classList.toggle('more',nav.on&&d.more);const b=$('#dmore');if(b){b.lastChild.textContent=d.more?'Less':'More';b.setAttribute('aria-expanded',d.more)}},
+  top:(ic,t,s)=>`<div class="dt">${ic?pic(ic):''}<div><b>${E(t)}</b>${s?`<span>${E(s)}</span>`:''}</div></div>`,
+  /* Trail turns, and routes saved before, only have words. */
+  icon(t){if(t.ic)return t.ic;if(/u-turn/i.test(t.say))return'u';const m=/\b(sharp|bear|turn) (left|right)/i.exec(t.say);return m?({sharp:'sh',bear:'sl'}[m[1].toLowerCase()]||'')+m[2][0].toLowerCase():'s'},
+  then:(nx,th,g)=>th&&th.d-nx.d<250&&g<900?`<div class="then">Then ${pic(d.icon(th))}</div>`:'',
+  /* Writing the banner anew while a finger is on one of its buttons would lose the tap. */
+  put(h,v,at){if(Date.now()-d.held>1200)d.held=0;if(!d.held){$('#nav').className='drive'+(nav.off?' off':'');$('#nav').innerHTML=h+v}d.bar(at)},
+  /* Ending takes two taps, a moment apart, so that a bump in the road or a sleeve can't do it. */
+  calm(){clearTimeout(d.st);d.sure=0;const b=$('#dx');if(b){b.textContent='End';b.classList.remove('sure')}},
+  quit(){const n=Date.now();if(!nav.said.end){if(!d.sure){d.sure=n;$('#dx').textContent='Tap again';$('#dx').classList.add('sure');d.st=setTimeout(d.calm,4000);return}if(n-d.sure<350)return}if(sheet.id)close();nav.stop()},
+  end(){d.more=false;d.calm();d.face();$('#dbar').hidden=true;$('#dre').hidden=true;if(!d.car)return;d.car=false;d.run++;d.snap=null;d.dest=null;if(d.m)d.m.remove();d.m=null;me.follow('');d.flat()},
   bar(at){const T=nav.o.tm,c=nav.cum,tot=c[c.length-1];let i=1;while(i<c.length-1&&c[i]<at)i++;const f=Math.max(0,Math.min(1,(at-c[i-1])/((c[i]-c[i-1])||1))),t=T&&T.length===c.length?T[T.length-1]-(T[i-1]+(T[i]-T[i-1])*f):0;
-    if(!$('#dx')){$('#dbar').innerHTML=`<button id="dx">End</button><button id="de" aria-label="See every turn"><b></b><span></span></button><button id="dm"></button>`;$('#dx').onclick=()=>{if(sheet.id)close();nav.stop()};$('#de').onclick=()=>{if(sheet.id==='drive')return close();d.dest=nav.o.to;d.x={n:nav.n,street:nav.o.street};d.list(nav.c,nav.tn,close,nav.last||0)};$('#dm').onclick=()=>{S.voice=!S.voice;saveS();d.mute();if(S.voice)N.say('Voice on')};d.mute()}
+    if(!$('#dx')){$('#dbar').innerHTML=`<button id="dx">End</button><button id="de" aria-label="See every turn"><b></b><span></span></button><button id="dm"></button><button id="dmore"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span></span></button>`;$('#dx').onclick=d.quit;$('#dmore').onclick=()=>{d.more=!d.more;if(!d.more&&sheet.id)close();d.face()};d.face();
+      /* A track has no turns to list, so the whole line is shown instead. */
+      $('#de').onclick=()=>{if(sheet.id==='drive')return close();if(!nav.tn.length){if(sheet.id)close();me.follow('');$('#dre').hidden=false;return fit(nav.c)}d.dest=d.car?nav.o.to:null;d.x={n:nav.n,street:nav.o.street};d.list(nav.c,nav.tn.map(t=>({...t,ic:d.icon(t),p:t.p||d.spot(t.d).p})),close,nav.last||0)};$('#dm').onclick=()=>{S.voice=!S.voice;saveS();d.mute();toast(S.voice?'Voice on':'Voice off');if(S.voice)N.say('Voice on')};d.mute()}
     if(nav.said.end){$('#de b').textContent='Arrived';$('#de span').textContent='';return}$('#de b').textContent=t?mins(t):km(tot-at);$('#de span').textContent=t?`${km(tot-at)} · ${clock(t)}`:'left'},
   mute(){const b=$('#dm');b.setAttribute('aria-label',S.voice?'Turn voice off':'Turn voice on');b.innerHTML=`<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z${S.voice?'M16 9a4 4 0 010 6M18.500 6.500a8 8 0 010 11':'M17 9.500l5 5M22 9.500l-5 5'}"/></svg>`;b.classList.toggle('off',!S.voice)},
   /* Every GPS fix while driving. */
   at(){if(!me.p||me.old)return;const a=C.along(nav.c,nav.cum,me.p,nav.off?null:nav.last),tot=nav.cum[nav.cum.length-1],lim=35+Math.min(me.acc||0,40);
     if(a.d>lim){nav.bad++;if(nav.bad>=3&&!nav.off){nav.off=true;nav.msg='';if(S.buzz)N.buzz()}}else{nav.bad=0;nav.off=false;nav.last=a.at}
     d.snap=a.d<25?d.spot(a.at):null;const at=nav.off?nav.last||0:a.at,i=nav.tn.findIndex(t=>t.d>at+4||t.end),nx=nav.tn[i],end=!nav.off&&tot-at<30;let h;
-    if(nav.said.end||end){h=`<div class="dt">${pic('end')}<div><b>You've arrived</b><span>${E(nav.n)}</span></div></div>`;if(!nav.said.end){nav.said.end=1;nav.say('You have arrived'+(/on the/.test(nx.say)?'. '+nx.say:''))}nav.off=false}
-    else if(nav.off)h=`<div class="dt">${pic('u')}<div><b>${nav.msg||'Finding a new way'}</b><span>${km(a.d)} off the route</span></div></div>`;
-    else{const g=nx.d-at,th=nav.tn[i+1];h=`<div class="dt">${pic(nx.ic)}<div><b>${km(g)}</b><span>${E(nx.end&&!nx.road?nav.n:nx.road&&!nx.ex?nx.road:nx.say)}</span></div></div>`;if(th&&th.d-nx.d<250&&g<900)h+=`<div class="then">Then ${pic(th.ic)}</div>`;d.tell(nx,i,g,th)}
-    const v=nav.off||nav.said.end?'':acc.line(at)+haz.line(at);$('#nav').className='drive'+(nav.off?' off':'');$('#nav').innerHTML=h+v;d.bar(at);$('#dre').hidden=!!me.mode;if(nav.off)d.again()},
+    if(nav.said.end||end){h=d.top('end','You\'ve arrived',nav.n);if(!nav.said.end){nav.said.end=1;nav.say('You have arrived'+(/on the/.test(nx.say)?'. '+nx.say:''))}nav.off=false}
+    else if(nav.off)h=d.top('u',nav.msg||'Finding a new way',km(a.d)+' off the route');
+    else{const g=nx.d-at,th=nav.tn[i+1];h=d.top(nx.ic,km(g),nx.end&&!nx.road?nav.n:nx.road&&!nx.ex?nx.road:nx.say)+d.then(nx,th,g);d.tell(nx,i,g,th)}
+    d.put(h,nav.off||nav.said.end?'':acc.line(at)+haz.line(at),at);if(nav.off)d.again()},
   spot(at){const u=nav.cum;let i=1;while(i<u.length-1&&u[i]<at)i++;const f=(at-u[i-1])/((u[i]-u[i-1])||1),p=nav.c[i-1],q=nav.c[i];return{p:[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f],h:C.bearing(p,q)}},
   /* Early, closer, then right before it. Faster roads get more warning. Passing several at once says only the last. */
   tell(nx,i,g,th){const v=Math.max(me.spd||0,8),far=v>21?[2200,900,Math.max(150,v*8)]:[600,Math.max(200,v*18),Math.max(45,v*5)],n=far.filter(x=>g<=x).length,was=nav.said['t'+i]||0;
@@ -175,4 +192,5 @@ const d={r:null,dest:null,x:null,m:null,run:0,busy:false,
     Object.assign(nav,{c:r.c,cum:C.cumul(r.c),tn:r.steps,last:0,bad:0,off:false,said:{},msg:'',shuts:[],haz:null,newAt:Date.now(),o:{...nav.o,tm:r.tm}});nav.keep();route.draw();nav.say('New route');d.at();acc.check();haz.check()},
   /* The map looks ahead over the car, closer in town and from further up on a highway. */
   cam(h){const p=d.snap?d.snap.p:me.p,hd=d.snap&&!nav.off?d.snap.h:h,v=me.spd||0,z=v>25?14.8:v>17?15.4:v>9?16.2:16.9,H=innerHeight,o={center:p,duration:950,easing:t=>t,pitch:calm?0:52,zoom:z,padding:{top:Math.round(H*.42),bottom:sheet.id?$('#sheet').offsetHeight:0,left:0,right:0}};if(hd!=null&&(v>1||!d.turned)){o.bearing=hd;d.turned=1}map.easeTo(o,{auto:1})}};
-const low=s=>s[0].toLowerCase()+s.slice(1);return d})();
+const low=s=>s[0].toLowerCase()+s.slice(1);
+document.getElementById('nav').addEventListener('pointerdown',e=>{if(e.target.closest('button'))d.held=Date.now()});for(const n of['pointerup','pointercancel'])addEventListener(n,()=>{if(d.held)setTimeout(()=>{d.held=0},60)});return d})();
