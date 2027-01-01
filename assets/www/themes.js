@@ -54,7 +54,7 @@ const look={css:null,on:'classic',
   /* Dark panels. For now only the Night map asks for them, in themes that are light by themselves. A choice between light and dark for each theme would go here, and `night` in an entry would be its dark map. */
   tone(){document.documentElement.classList.toggle('dim',document.body.classList.contains('night'))},
   row:()=>`<button class="li" id="lo" type="button"><div>Themes and sizes<small>${look.now.name}${haz.WEB?'':', interface '+look.SIZE.find(s=>s[0]===S.size)[1].toLowerCase()}, text ${look.TEXT.find(s=>s[0]===S.text)[1].toLowerCase()}</small></div>›</button>`,
-  SIZE:[['.85','Small'],['1','Normal'],['1.15','Large'],['1.3','Largest']],TEXT:[['1','Normal'],['1.15','Large'],['1.3','Largest']],
+  SIZE:[['.85','Small'],['1','Normal'],['1.15','Large'],['1.3','Largest']],TEXT:[['1','Normal'],['1.15','Large'],['1.3','Larger'],['1.6','Largest']],
   /* A browser enlarges the website's buttons itself, so only the app has a size for them. */
   show(){const pic=t=>`<button type="button" data-v="${t.id}" aria-pressed="${t===look.now}"><img src="themes/${t.id}.jpg" alt="" width="312" height="480" loading="lazy"><b>${t.name}</b><small>${t.say}</small></button>`;
     const b=open('theme','Themes and sizes',(haz.WEB?'':pick('size','Interface size',look.SIZE))+pick('text','Text size',look.TEXT)+(haz.WEB?'<p class="dim">To make everything bigger, use the zoom of your browser.</p>':'')+
