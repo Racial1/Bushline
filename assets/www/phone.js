@@ -48,9 +48,9 @@ const opened={on:false,pins:[],
   /* Runs f once the map can be drawn on. */
   ready(f){map&&map.style&&map.style._loaded?f():setTimeout(()=>opened.ready(f),100)},
   mark(l){for(const m of opened.pins)m.remove();opened.pins=l.map(p=>new maplibregl.Marker({color:'#e8622c'}).setLngLat(p).addTo(map))},
-  async take(){if(!opened.on)return;let o;try{o=JSON.parse(N.given()||'null')}catch(e){}if(!o)return;if(!share.box.hidden)share.hide();const f=/^[A-Z]+$/.test(o.k)&&opened[o.k];if(f)await f(o.v)},
+  async take(){if(!opened.on)return;let o;try{o=JSON.parse(N.given()||'null')}catch(e){}if(!o)return;if(!share.box.hidden)share.hide();const f=/^[A-Z]+$/.test(o.k)&&opened[o.k];if(!f)return;if(typeof steps!=='undefined')steps.fresh();await f(o.v)},
   async LINK(t){const r=Links.read(t);
-    if(r&&r.p){me.start=0;if(me.mode)me.follow('');map.jumpTo({center:r.p,zoom:14});await detail(r.p,[],{t:r.n||'Shared place',h:'',icon:'flag'});if(sheet.id==='detail')opened.mark([r.p]);return}
+    if(r&&r.p){me.start=0;if(me.mode)me.follow('');map.jumpTo({center:r.p,zoom:14});await detail(r.p,[],{t:r.n||'Shared place',h:'',icon:'flag',pin:1});return}
     /* Searching can go online, so that waits for a tap. */
     if(r&&r.q){open('link','Map link',`<p>This link has a name or address in it, but no position:</p><p><b>${E(r.q)}</b></p><button class="btn a" id="lq" type="button">Search for it</button>`);$('#lq').onclick=()=>{search.show();$('#sq').value=r.q;$('#sq').dispatchEvent(new Event('input'))};return}
     open('link','Map link',r?'<p>This short link doesn\'t say where it leads. Only Google can look that up, and Bushline doesn\'t contact Google.</p><p>Open the link in your browser, copy the coordinates and paste them into Search.</p>':'<p>Bushline found no place in this. It opens links from OpenStreetMap, Google Maps, Apple Maps, Waze, HERE WeGo, Bing Maps and Organic Maps, and coordinates such as 45.12, -78.34.</p>')},
