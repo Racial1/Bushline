@@ -1,4 +1,4 @@
-/* What themes show while no panel is open: the trails in view as a list, cards or a table, quick search buttons, or the map key. Also the extra part some themes put on the card of a trail (`hero`).
+/* What themes show while no panel is open: the trails in view as a list, cards or a table, quick search buttons, a sentence to fill in, or the map key. Also the extra part some themes put on the card of a trail (`hero`).
    Which theme shows what is in themes.js. Every figure comes from the same sums as Trail facts. Loaded before app.js. */
 'use strict';
 const home={key:'',rows:[],turn:0,t:0,got:new Map,sort:'near',up:1,d:'',len:'',MAX:{list:12,cards:12,table:40},
@@ -8,15 +8,46 @@ const home={key:'',rows:[],turn:0,t:0,got:new Map,sort:'near',up:1,d:'',len:'',M
   hide(){home.turn++;if(!look.wide()){home.on=false;$('#home').hidden=true;home.size()}look.place();if(look.wide()&&home.on)home.mark()},
   soon(){clearTimeout(home.t);home.t=setTimeout(home.draw,160);look.place()},
   /* On a wide screen it stays beside or under a panel. On a phone it makes way, and for a drive too. */
-  draw(){const k=home.kind(),e=$('#home'),W=look.wide(),show=!!k&&look.up()&&!nav.on&&(W||!sheet.id)&&$('#safe').hidden;
+  draw(){const k=home.kind(),e=$('#home'),W=look.wide(),show=!!k&&look.up()&&!nav.on&&(W||!sheet.id)&&(W&&k==='sentence'||$('#safe').hidden);
     if(!show){home.on=false;home.key='';e.hidden=true;e.className='';home.size();return}
     home.on=true;if(e.className!==k){e.className=k;e.innerHTML='';home.key=''}e.hidden=false;
-    if(k==='quick')home.quick(e);else if(k==='key')home.legend(e);else home.trails(e,k);home.size()},
+    if(k==='quick')home.quick(e);else if(k==='key')home.legend(e);else if(k==='sentence')home.ask(e);else home.trails(e,k);home.size()},
   size(){home.h=look.wide()||sheet.id||nav.on?0:$('#home').offsetHeight+(look.now.phone.bar||0);document.documentElement.style.setProperty('--home',home.h+'px')},
   legend(e){if(!e.firstChild)e.innerHTML=[1,2,3,4].map(d=>`<span>${gradeIcon(d)}${GR[d]}</span>`).join('')},
   quick(e){if(e.firstChild)return;const near=(w,x={})=>{Object.assign(finder.o,{from:here.at()?'me':'map',w,pk:'',k:'',d:'',ct:'',sk:'',...x});finder.f='';finder.show()},word=v=>{search.show();const q=$('#sq');q.value=v;q.dispatchEvent(new Event('input'))};
     const B=[['trail','Trails','M2 16V8h11v8M13 11h5l3 3v2h-2M6 16h9M4.500 18a2 2 0 104 0 2 2 0 10-4 0M15 18a2 2 0 104 0 2 2 0 10-4 0',()=>near('trail')],['camp','Camping','M3 20L12 5l9 15zM12 12l-4 8h8z',()=>near('camp')],['fuel','Fuel','M5 20V5h9v15zM7 8h5M14 11h3v6a1.500 1.500 0 003 0V9l-3-3M4 20h11',()=>word('fuel')],['water','Water','M12 3s6 7 6 11a6 6 0 01-12 0c0-4 6-11 6-11z',()=>word('water')]];
     for(const[c,n,d,f]of B){const b=el(`<button type="button" class="${c}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg>${n}</button>`);b.onclick=f;e.append(b)}},
+
+  /* ---- "Show me any trail for my 4x4 within 15 mi of Moab, Utah" ----
+     Each underlined word is a select laid over its own text. They set the same choices as the finder in near.js, which does the looking up: in its own panel on a phone, and in a list beside the map on a wide screen. */
+  spot:null,began:false,
+  /* Where it looks: 'map', 'me' or 'at', a place from Search. spot stands for the middle of the map as it was when the finder's panel opened. */
+  from:()=>{const o=finder.o;return o.from==='at'&&o.at!==home.spot?'at':o.from==='me'&&here.at()?'me':'map'},
+  WORDS:{d:()=>['Difficulty',finder.o.d,finder.opts('d').map(([v,n])=>[v,{'':'any trail','0':'trails not rated'}[v]||n.toLowerCase()+' trails'])],
+    m:()=>['Vehicle',S.mode,MODES.map(([v,n])=>[v,v==='hike'?'hiking':'my '+(v==='moto'?n.toLowerCase():n)])],
+    r:()=>['Distance',String(finder.o.r),[...new Set([5,10,15,25,50,100,finder.o.r])].filter(v=>v).sort((a,b)=>a-b).concat(0).map(v=>[String(v),v?range.u(v):'any distance'])],
+    p:()=>['Place',home.from(),[['map',home.where()||'the middle of the map'],...(here.at()?[['me',here.v?here.name():'my position']]:[]),...(finder.o.at&&finder.o.at!==home.spot?[['at',finder.o.at.n]]:[]),['new','Another place']]]},
+  ask(e){const o=finder.o,W=look.wide();if(!home.began){home.began=true;if(o.r===50)o.r=imp()?15:25;if(o.from==='me'&&!here.v)o.from='map'}
+    const word=k=>{const[n,v,l]=home.WORDS[k]();return`<span class="w ${k}"><span aria-hidden="true">${E(l.find(x=>x[0]===v)[1])}</span><select data-w="${k}" aria-label="${n}">${l.map(([a,b])=>`<option value="${E(a)}"${a===v?' selected':''}>${E(b)}</option>`).join('')}</select></span>`};
+    const h=`<div class="say">Show me ${word('d')} for ${word('m')} within ${word('r')} of ${word('p')}</div>`,key=W+h;
+    if(home.key!==key){/* Only the words change, so the list stays, and so does the keyboard's place. */const was=document.activeElement&&document.activeElement.dataset.w;home.key=key;if(!e.firstChild||!!e.querySelector('.got')!==W)e.innerHTML='<div class="ask"></div>'+(W?'<div class="got"><p class="hn" role="status">Looking</p></div>':'<button type="button" class="btn">Show trails</button>');
+      e.querySelector('.ask').innerHTML=h;if(was)e.querySelector(`[data-w="${was}"]`).focus();e.onchange=v=>home.said(v.target);e.onclick=v=>{const r=v.target.closest('[data-i]');if(r)home.pick(home.rows[+r.dataset.i]);else if(v.target.closest('.btn'))home.full()}}
+    if(W&&!sheet.id)home.seek(e)},
+  said(t){const k=t.dataset.w,v=t.value,o=finder.o;if(k==='p'&&v==='new'){t.value=home.from();return search.show(x=>{o.at={n:x.k==='camps'&&x.go.at?x.go.at.n:x.k==='Coordinates'?pos(x.p):x.n,p:x.p};o.from='at';close();map.jumpTo({center:x.p,zoom:Math.max(10,Math.min(13,map.getZoom()))});home.soon()},'Trails near','<p>Type a place or coordinates.</p>','')}
+    if(k==='d')o.d=v;if(k==='r')o.r=+v;if(k==='p')o.from=v;if(sheet.id)close();if(k==='m'){S.mode=v;saveS();cells.key='';cells.view()}if(k==='p'&&v!=='map')map.easeTo({center:v==='at'?o.at.p:here.at()});home.draw()},
+  plain:()=>Object.assign(finder.o,{w:'trail',any:false,k:'',u:'',s:'near'}),
+  /* The finder's own panel, with the choices in the sentence. */
+  full(){const o=home.plain();o.from=home.from();if(o.from==='map'){o.at=home.spot={n:home.where()||'the middle of the map',p:look.mid()};o.from='at'}finder.f='';finder.show()},
+  seeking:'',
+  async seek(e){const o=finder.o,f=home.from(),c=f==='me'?here.at():f==='at'?o.at.p:look.mid(),key=[S.mode,o.d,o.r,S.units,S.uD,S.uH,reps.n,cells.gen,cells.have.size,c.map(v=>v.toFixed(3))].join('|'),x=e.querySelector('.got');if(x.dataset.key===key||home.seeking===key)return;home.seeking=key;
+    const on=()=>home.seeking===key&&x.isConnected&&!sheet.id;home.plain();o.from=f;finder.begin(c);let L=[];
+    try{if(!await finder.run({on,n:20}))return;let B=finder.best();/* Stubs and campground loops would crowd out the trails. The button under the list has them all. */if(B.some(g=>g.len>=800))B=B.filter(g=>g.len>=800);const names=new Set(B.filter(g=>g.k!=='gov').map(g=>Facts.flat(g.n)));
+      /* A government copy of the same trail adds nothing. */
+      for(const g of B.filter(g=>g.k!=='gov'||!names.has(Facts.flat(g.n))).slice(0,12)){const q=g.L.reduce((a,b)=>b.near<a.near?b:a),s=await cells.load(q.at),i=s?(g.k==='gov'?s.g:s.w).findIndex(w=>w.i===q.ids[0]):-1;if(!on())return;if(i>=0)L.push({n:g.n,w:(g.k==='gov'?s.g:s.w)[i],k:g.k,at:g.p,r:q.at+'|'+(g.k==='gov'?'g':'w')+'|'+i,g:g.d,len:g.len,near:g.near})}
+      x.dataset.key=key;home.rows=L;x.scrollTop=0;
+      x.innerHTML=L.map((t,i)=>`<button type="button" class="ht" data-i="${i}">${t.g?gradeIcon(t.g):'<i class="g0"></i>'}<span class="n">${E(t.n)}<small>${GR[t.g]||'Not rated'}, ${km(t.near)} away</small></span><b>${km(t.len)}</b></button>`).join('')+(L.length?'':`<p class="hn" role="status">${finder.X.q.length?`No trails like that ${finder.where()}.`:'No trails here yet.'}</p>`)+'<button type="button" class="btn">All trails and filters</button>';
+      home.mark();for(const[i,t]of L.entries()){const a=await home.info(t.w).catch(()=>null),b=x.querySelector(`[data-i="${i}"] b`);if(x.dataset.key!==key||!b)return;if(a)b.textContent=km(a.len)+(a.more?'+':'')}
+    }finally{if(home.seeking===key)home.seeking=''}},
 
   /* ---- the trails in view ---- */
   /* Named trails the chosen vehicle can use, closest to the middle of the map first. null: too far out to say. */
@@ -68,7 +99,7 @@ const home={key:'',rows:[],turn:0,t:0,got:new Map,sort:'near',up:1,d:'',len:'',M
 /* The part of a trail's card that only themes have: three big figures and the trail's hills or shape. The trail itself is drawn on the map. */
 const hero={clear(){document.querySelectorAll('#edge').forEach(x=>x.remove())},
   async fill(w){const t=look.now;hero.clear();if(!t.hero)return;home.cur=w.i;home.mark();const at=$('#gl');if(!at)return;const b=el(`<div id="hero" class="${t.hero}"><div class="big"><div><b>…</b><span>long</span></div><div><b>…</b><span>climb</span></div><div><b>…</b><span>steepest</span></div></div><div id="hs"></div></div>`);at.after(b);const on=()=>b.isConnected,put=(i,v)=>b.querySelectorAll('.big b')[i].textContent=v;
-    try{const a=await home.info(w);if(!on())return;put(0,km(a.len)+(a.more?'+':''));facts.L=a.L;facts.draw();if(t.hero==='stars')hero.stars(a);
+    try{const a=await home.info(w);if(!on())return;put(0,km(a.len)+(a.more?'+':''));at.dataset.open=a.open;facts.L=a.L;facts.draw();if(t.hero==='stars')hero.stars(a);
       const h=await home.info(w,1);if(!on())return;put(1,h.why?'–':hgt(h.up));put(2,h.deg==null?'–':h.deg+'°');if(h.why)return;if(t.hero==='hills')hero.hills(h);if(t.hero==='edge')hero.edge(h)}catch(e){if(on())for(const x of b.querySelectorAll('.big b'))if(x.textContent==='…')x.textContent='–'}},
   /* The height line as points in a box w by h. */
   path(e,w,h){const lo=Math.min(...e),hi=Math.max(...e,lo+20),n=Math.min(90,e.length-1);return Array.from({length:n+1},(_,i)=>[(i/n*w).toFixed(1),(h*(1-(e[Math.round(i/n*(e.length-1))]-lo)/(hi-lo))).toFixed(1)].join(' ')).join('L')},
