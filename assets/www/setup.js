@@ -58,6 +58,6 @@ const tips={seen:null,tm:0,on:'',
   next(){const k=sheet.id;if(k)return['route','mark'].includes(k)&&!$('#cross').hidden?['cross']:[];return['hold','layers']},
   async look(){if(!tips.seen)tips.seen=await kv('set/tips');if(!tips.seen||tips.on)return;if(sheet.id==='layers')tips.done('layers');
     if(nav.on||rec.id||!$('#safe').hidden||!$('#pop').hidden||!share.box.hidden)return;const k=tips.next().find(k=>!tips.seen[k]);if(k)tips.show(k)},
-  show(k){const t=$('#tip'),s=t.style,at=(l,r,y)=>{s.left=l;s.right=r;s.top=y+'px'};t.className=k;t.innerHTML=`<p>${tips.TEXT[k]()}</p><button id="tk1">Got it</button>`;t.hidden=false;
-    const r=$(k==='layers'?'#layersB':'#cross').getBoundingClientRect();if(k==='layers')S.left?at(r.right+12+'px','auto',r.top):at('auto',innerWidth-r.left+12+'px',r.top);else at('0','0',k==='cross'?r.bottom+10:Math.round(innerHeight*.36));
+  show(k){const t=$('#tip'),s=t.style,z=grow(1),at=(l,r,y)=>{s.left=l;s.right=r;s.top=y/z+'px'};t.className=k;t.innerHTML=`<p>${tips.TEXT[k]()}</p><button id="tk1">Got it</button>`;t.hidden=false;
+    const r=$(k==='layers'?'#layersB':'#cross').getBoundingClientRect();if(k==='layers')S.left?at(r.right/z+12+'px','auto',r.top):at('auto',(innerWidth-r.left)/z+12+'px',r.top);else at('0','0',k==='cross'?r.bottom+10:Math.round(innerHeight*.36));
     $('#tk1').onclick=tips.hide;tips.done(k);tips.on=k}};

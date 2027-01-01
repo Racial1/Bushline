@@ -38,7 +38,7 @@ const places={sel:'',cur:null,at:'',mv:null,
     if(w.tr){places.cur=w.tr;places.draw()}
     const m=new maplibregl.Marker({element:wps.pin(w),anchor:'bottom',offset:[0,-5],draggable:true}).setLngLat([w.x,w.y]).addTo(map),old=wps.m[w.id];places.mv={w,m};if(old)old.getElement().style.display='none';
     m.on('drag',()=>{const q=m.getLngLat();places.to([q.lng,q.lat],1)});m.on('dragend',()=>{const q=m.getLngLat();places.to([q.lng,q.lat])});
-    map.easeTo({center:[w.x,w.y],zoom:Math.max(14,map.getZoom()),padding:{top:80,bottom:$('#sheet').offsetHeight+20,left:0,right:0}});
+    map.easeTo({center:[w.x,w.y],zoom:Math.max(14,map.getZoom()),padding:{top:grow(80),bottom:tall()+20,left:0,right:0}});
     $('#pc').onclick=()=>wps.show(w);$('#pk').onclick=()=>{const[x,y]=places.mv.p,n={...w,x,y};put('wp/'+w.id,n);close();wps.draw();undo.show('Pin moved',async()=>{const c=await kv('wp/'+w.id);if(c){put('wp/'+w.id,{...c,x:w.x,y:w.y});wps.draw();toast('Pin is back where it was')}})}},
   /* soft: still being dragged, so the pin is left under the finger. */
   to(p,soft){const v=places.mv;if(!v)return;if(v.w.tr){let b=null;for(const g of v.w.tr.g){const n=C.nearest(g,p);if(!b||n.d<b.d)b=n}if(b)p=b.q}p=[+(((p[0]+540)%360+360)%360-180).toFixed(6),+p[1].toFixed(6)];v.p=p;if(!soft)v.m.setLngLat(p);const d=C.hav([v.w.x,v.w.y],p);$('#pp').textContent=`${pos(p)} · moved ${km(d)}`;$('#pk').disabled=false},
