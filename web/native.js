@@ -30,8 +30,10 @@ async function head(f){const b=await f.slice(0,8).arrayBuffer(),v=new DataView(b
   const h=JSON.parse(await unzip(await f.slice(8,8+n).arrayBuffer()));if(!/^[a-z0-9-]{1,40}$/.test(h.id)||8+n+h.names[0]+h.names[1]!==f.size)throw Error('incomplete');
   const t=v=>String(v).slice(0,80);if(!/^\d{4}-\d\d-\d\d$/.test(h.date)||!Array.isArray(h.bbox)||h.bbox.length!==4||!h.bbox.every(Number.isFinite))throw Error('damaged'); // some of these go into the page as they are
   return{...h,name:t(h.name),country:t(h.country),ways:+h.ways||0,who:(h.who||[]).map(t),missing:(h.missing||[]).map(t),bytes:f.size,read:(at,l)=>f.slice(8+n+at,8+n+at+l).arrayBuffer()}}
-let hosted=null;
-const site=()=>hosted=hosted||web(BASE+'packs.json').then(async r=>{if(!r.ok)throw Error('HTTP '+r.status);return new Map((await r.json()).map(({base,file,...p})=>[p.id,{...p,read:(at,n)=>part(BASE+'trails/'+file,base+at,n)}]))}).catch(()=>{hosted=null;return new Map});
+/* GitHub allows a site 1 GB, so the regions are spread over this site and a second one next to it, which holds only regions. Some are on both: the newer copy wins. Until the second site exists its list is a 404, which is fine. */
+const lots=new Map,lot=at=>{if(!lots.has(at))lots.set(at,(async()=>{for(let n=0;;n++)try{const r=await web(at+'packs.json',{signal:AbortSignal.timeout(1e4)});if(r.status===404&&at!==BASE)return[];if(!r.ok)throw Error('HTTP '+r.status);return(await r.json()).map(({base,file,...p})=>({...p,read:(a,l)=>part(at+'trails/'+file,base+a,l)}))}
+  catch(e){if(n)throw e}})().catch(()=>{if(at===BASE)lots.delete(at);else toast('Some trail regions couldn\'t be loaded. Reload the page to try again.');return[]}));return lots.get(at)};
+const site=async()=>{const m=new Map;for(const l of await Promise.all([BASE,...(SITE.more?[new URL(SITE.more,BASE).href]:[])].map(lot)))for(const p of l)if(!m.has(p.id)||p.date>m.get(p.id).date)m.set(p.id,p);return m};
 /* A region opened from the computer is used unless the site has a newer copy: old closures shouldn't win. */
 const packs=async()=>{await ready;const s=await site();return new Map([...s,...[...local].filter(([id,p])=>!s.has(id)||p.date>=s.get(id).date)])};
 let gapAt=0;/* site.js sees `missed` and has the squares asked for again the next time the map moves. */
