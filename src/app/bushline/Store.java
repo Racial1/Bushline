@@ -69,6 +69,9 @@ final class Store {
     for(String k:l.keySet()) if(db(k)==d){ ContentValues c=new ContentValues(); c.put("k",k); c.put("v",l.get(k)); d.insertWithOnConflict("kv",null,c,SQLiteDatabase.CONFLICT_IGNORE); } d.setTransactionSuccessful(); }finally{ d.endTransaction(); } } }
   void pt(long rec,long t,double lon,double lat,double ele,float spd,float acc){
     user.execSQL("insert into pts(rec,t,lon,lat,ele,spd,acc) values(?,?,?,?,?,?,?)",new Object[]{rec,t,lon,lat,ele,spd,acc}); }
+  /** Hands the rows of a recording after number `after` to t, and returns the number of the last one. */
+  long read(long rec,long after,Trip t){ Cursor c=user.rawQuery("select id,t,lon,lat,spd,acc from pts where rec="+rec+" and id>"+after+" order by id",null);
+    try{ while(c.moveToNext()){ t.add(c.getLong(1),c.getDouble(2),c.getDouble(3),c.getDouble(4),c.getDouble(5)); after=c.getLong(0); } }finally{c.close();} return after; }
   String pts(long rec,long after){ StringBuilder b=new StringBuilder("[");
     Cursor c=user.rawQuery("select id,t,lon,lat,ele,spd,acc from pts where rec="+rec+" and id>"+after+" order by id",null);
     try{ while(c.moveToNext()){ if(b.length()>1)b.append(','); b.append('[').append(c.getLong(0)).append(',').append(c.getLong(1));
