@@ -13,6 +13,7 @@
 - `assets/www/rivers.js`: river and creek names come from the base map. This adds a smoother line for each river to the map tiles, and `style.js` writes the name along it.
 - `packer/parks.py`: makes the built-in parks list, `assets/www/parks.json`.
 - `packer/outlines.py`: makes the outlines that aerial photos are cropped to.
+- `assets/www/themes.js`, `home.js` and `themes/`: the themes people can pick. [THEMES.md](THEMES.md) says how to add one.
 - `web/`: the website. `build.py` puts it together from `assets/www/` and these files: `native.js` stands in for `src/` (storage, map servers, region files), `site.js` and `site.css` change what only fits a phone, `print.js` prints maps, `regions.txt` says which regions go on which of the two sites, and `second/` holds the files of the second one.
 - `test/`: automated tests, using made-up data
 

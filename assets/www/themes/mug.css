@@ -23,7 +23,7 @@ html,body{font-family:"M PLUS Rounded 1c",system-ui,sans-serif;font-weight:500}b
 #side{gap:8px;pointer-events:none}#side button{width:56px;height:56px;border:4px solid var(--rim);border-radius:28px;color:var(--fg);pointer-events:auto}#side #b3d{font-weight:900;font-size:17px}#side svg{stroke-width:2.2}#side #loc.on{color:var(--acc)}#side #loc.head,#side #b3d.on{background:var(--pri);color:var(--priT)}#compass path+path{fill:#7d9aa3}
 #layersB{order:-1}#sos{order:-2;width:56px;height:56px;border-radius:50%;background:#c8102e;color:#fff;border:3px solid #fff;font-weight:800;font-size:15px;box-shadow:0 2px 8px #0006}#side #sos{background:#c8102e;color:#fff;border:3px solid #fff;border-radius:50%;box-shadow:0 2px 8px #0006}
 #q,#setB{border:4px solid var(--rim);border-radius:28px;height:56px;color:var(--dim)}#setB{width:56px;color:var(--fg)}
-#at,#nd,#ph,#alt,#hint,#hud,#safe{border:3px solid var(--rim);border-radius:22px;font-weight:700}#alt{border-left-width:3px}#safe{border-radius:26px;padding:14px 18px}#hint{white-space:normal}
+#at,#nd,#ph,#alt,#hint,#bare,#hud,#safe{border:3px solid var(--rim);border-radius:22px;font-weight:700}#alt{border-left-width:3px}#safe{border-radius:26px;padding:14px 18px}:is(#hint,#bare){white-space:normal}
 #nav,#nav.drive{background:var(--enam) var(--spk);color:#fff;border-radius:26px}#nav.off,#nav.drive.off{background:var(--stop)}#nav b{font-weight:900}#nav button,#nav .dim{color:#fff}#nav .nv{font-weight:700}
 
 /* The sentence. Each word to choose is a real select, see-through, over its own underlined text. */
@@ -69,7 +69,7 @@ body{background:var(--enam) var(--spk)}.wide #map,.wide #wipe{inset:var(--bt) va
 @media(min-height:760px){.wide.site #sheet.detail{bottom:244px}.wide.panel body:has(#sheet.detail) .got{visibility:visible;top:auto;height:208px}.wide.panel .got .ht.on{display:none}}
 .wide.site #at{display:none}.wide.site #side,.wide.site.left #side{top:calc(var(--bt) + 20px);right:calc(var(--br) + 20px)}.wide.site #hud{right:calc(var(--br) + 20px);bottom:60px}
 .wide.site :is(#nd,#ph,#alt)[id]{top:calc(var(--bt) + 16px);left:calc(var(--bl) + 18px);right:auto;transform:none;max-width:min(560px,calc(100vw - var(--br) - 140px))}.wide.site #toast{top:calc(var(--bt) + 20px)}
-.wide.site #attr{left:calc(var(--bl) + 18px);right:calc(var(--br) + 20px);bottom:38px;text-align:right;color:#123a52;font-weight:700}.wide #cross{top:calc(50% + 69px)}.wide.site #hint{bottom:58px}.wide.site #safe{left:calc(var(--bl) + 18px);bottom:60px}.wide body:is(.night,.sat) #attr{color:#fff}
+.wide.site #attr{left:calc(var(--bl) + 18px);right:calc(var(--br) + 20px);bottom:38px;text-align:right;color:#123a52;font-weight:700}.wide #cross{top:calc(50% + 69px)}.wide.site :is(#hint,#bare){bottom:58px}.wide.site #safe{left:calc(var(--bl) + 18px);bottom:60px}.wide body:is(.night,.sat) #attr{color:#fff}
 }
 @media(min-width:900px) and (max-width:1319px){.wide.topbar.site #tabs{left:200px;gap:0}.wide.topbar.site #tabs button{padding:0 11px;font-size:16px}}@media(min-width:900px) and (max-width:1119px){.wide.topbar.site #tabs{left:88px}}
 input[type=date],label.t input[type=date]{color-scheme:light}html.dim input[type=date]{color-scheme:dark}@media(hover:hover){.site .btn:hover:not(:disabled),.site .li:hover,.site #side button:hover,.site #q:hover,.got .ht:hover{filter:brightness(.95)}}
