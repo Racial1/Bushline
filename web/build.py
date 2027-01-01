@@ -47,13 +47,13 @@ def page(hosts):
     sub(r'<html lang="en">','<html lang="en" class="site">'); sub(r"connect-src 'self'",r"connect-src "+s); sub(r'(href|src)="/(?!/)',r'\1="',5)
     sub(r'<title>Bushline</title>','<title>Bushline: free 4x4, ATV and hiking trail maps</title><meta name="description" content="Plan and print off-road routes on free trail maps of Canada, the US and beyond. No account, no ads."><link rel="icon" href="icon.svg">')
     sub(r'</head>','<link rel="stylesheet" href="site.css"></head>'); sub(r'(<script src="maplibre-gl\.js">)',r'<script src="config.js"></script><script src="native.js"></script>\1')
-    sub(r'(<script src="app\.js"></script>)',r'\1<script src="print.js"></script><script src="site.js"></script>'); return h
+    sub(r'(<script src="app\.js"></script>)',r'\1<script src="print.js"></script><script src="site.js"></script><script src="steps.js"></script>'); return h
 
 def main():
     p=argparse.ArgumentParser(); p.add_argument('out'); p.add_argument('--regions'); p.add_argument('--limit',type=float,default=900); p.add_argument('--repo',default=''); a=p.parse_args()
     if os.path.exists(a.out) and os.listdir(a.out): sys.exit(f'{a.out} is not empty')
     shutil.copytree(A,a.out,dirs_exist_ok=True); tiles,hosts=sources()
-    for f in ('native.js','print.js','site.js','site.css','icon.svg','census.html'): shutil.copy(f'{W}/{f}',a.out)
+    for f in ('native.js','print.js','site.js','steps.js','site.css','icon.svg','census.html'): shutil.copy(f'{W}/{f}',a.out)
     open(f'{a.out}/index.html','w',encoding='utf8').write(page(hosts))
     v=re.search(r'versionName="([^"]+)"',read(f'{R}/AndroidManifest.xml'))[1]
     open(f'{a.out}/config.js','w',encoding='utf8').write('window.SITE='+json.dumps({'version':v,'tiles':tiles})+';\n')
