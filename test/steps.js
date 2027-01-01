@@ -3,7 +3,7 @@
 const fs=require('fs'),path=require('path'),http=require('http'),{execFileSync}=require('child_process'),R=require('./rig.js'),T=path.join(__dirname,'tmp'),O=T+'/site',ONLY=process.argv[2],PORT=8096+(+ONLY||0)*10;
 const ok=(n,v,x='')=>console.log((v?'PASS ':'FAIL ')+n+(v?'':' '+x)),wait=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
-  for(const f of['steps.js','site.js'])fs.copyFileSync(path.join(__dirname,'../web',f),O+'/'+f);
+  for(const[d,f]of[["assets/www","steps.js"],["web","site.js"]])fs.copyFileSync(path.join(__dirname,"..",d,f),O+"/"+f);
   const srv=http.createServer((q,r)=>{const p=q.url.split('?')[0],f=p.startsWith('/Bushline/')&&O+'/'+(p.slice(10)||'index.html');if(p==='/before')return r.writeHead(200,{'content-type':'text/html'}),r.end('before');if(!f||!fs.existsSync(f)){r.writeHead(404);return r.end()}
     const b=fs.readFileSync(f),t={'.js':'text/javascript','.css':'text/css','.html':'text/html','.svg':'image/svg+xml'}[path.extname(f)]||'application/octet-stream',m=/bytes=(\d+)-(\d+)/.exec(q.headers.range||'');if(m){r.writeHead(206,{'content-type':t});return r.end(b.subarray(+m[1],+m[2]+1))}r.writeHead(200,{'content-type':t});r.end(b)});await new Promise(r=>srv.listen(PORT,r));
   const rig=await R.start(),pp=await rig.b.newPage(),own=`http://127.0.0.1:${process.env.PORT||8099}/tile/`,errs=[];await rig.p.close();await pp.setViewport({width:1360,height:820});pp.on('pageerror',e=>errs.push(e.message));pp.on('console',m=>{if(m.type()==='error'&&!/Failed to load/.test(m.text()))errs.push(m.text())});
