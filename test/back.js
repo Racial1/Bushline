@@ -2,7 +2,7 @@
 const R=require('./rig'),zz=ms=>new Promise(r=>setTimeout(r,ms)),ok=(n,v,x='')=>console.log(v?'PASS':'FAIL',n,v?'':x);
 (async()=>{R.ctl.inst=['testland'];const{b,p,srv}=await R.start(),ev=(f,...a)=>p.evaluate(f,...a),shot=n=>p.screenshot({path:`${__dirname}/tmp/b_${n}.png`});try{
 const tap=async(s,ms=700)=>{await p.$eval(s,e=>e.scrollIntoView({block:'center'}));await p.click(s);await zz(ms);return ev(()=>sheet.id)},back=async(ms=700)=>{await ev(()=>nat.back());await zz(ms);return ev(()=>sheet.id)},is=(n,a,w)=>ok(n,a===w,a),cam=()=>ev(()=>[...map.getCenter().toArray(),map.getZoom()]),near=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])<1e-4&&Math.abs(a[2]-b[2])<.01,left=()=>ev(()=>T.exited||0);
-await zz(4500);await ev((x,y)=>{const s=document.querySelector('#sk');if(s)s.click();map.jumpTo({center:[x,y+.06],zoom:12})},R.ox,R.oy);await zz(1200);
+await zz(4500);await ev((x,y)=>{T.begin();map.jumpTo({center:[x,y+.06],zoom:12})},R.ox,R.oy);await zz(1200);
 
 /* Search, a trail, its facts, and back. */
 await tap('#q');await p.type('#sq','rock ledge',{delay:20});await zz(1500);is('a result opens',await tap('#sr .li',1800),'detail');const c1=await cam();is('its facts open',await tap('#sb [data-d=facts]',2500),'facts');
@@ -36,4 +36,6 @@ await ev(async(a,b)=>{await route.add(a);await route.add(b)},R.t2[0],R.t2[6]);aw
 await ev(()=>{close();detail(map.getCenter().toArray(),[])});await zz(700);await p.click('#grab');await zz(400);await p.keyboard.press('Shift');await ev(()=>{const c=map.getCenter();detail([c.lng+.01,c.lat],[])});await zz(700);ok('another spot opens whole',!(await box()).fold);
 ok('the button is called Save spot',await ev(()=>document.querySelector('[data-s=mark]').textContent)==='Save spot');
 await p.setViewport({width:320,height:640,deviceScaleFactor:2,hasTouch:true,isMobile:true});await zz(500);ok('tab names fit a small phone',await ev(()=>[...document.querySelectorAll('#tabs button')].every(b=>b.scrollWidth<=b.clientWidth&&b.offsetHeight<=64)));await shot('small');
+/* The guided setup has three pages, and back goes through them one by one. */
+await ev(()=>close());await zz(400);await tap('#setB');is('setup opens from Settings',await tap('#su'),'setup');const h=()=>ev(()=>document.querySelector('#sh h2').textContent);await tap('#s1');await tap('#s2');const h3=await h();await back();const h2=await h();await back();ok('back goes through the setup pages',h3==='Save the map too'&&h2==='Get your trails'&&await h()==='Set up Bushline',[h3,h2,await h()].join());is('and then to Settings',await back(),'settings');
 const e=await ev(()=>T.errs);ok('no errors',!e.length,JSON.stringify(e))}catch(e){console.log('FAIL back '+e.stack)}await b.close();srv.close()})();
