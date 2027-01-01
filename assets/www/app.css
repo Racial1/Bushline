@@ -184,3 +184,5 @@ details.g summary:after{content:"";flex:none;width:9px;height:9px;margin:0 8px 4
 [data-look]:not([data-look=classic]) #sheet.detail #sb>.row:has([data-d=to]){position:sticky;bottom:calc(-16px/var(--tx,1));z-index:1;background:var(--bg);margin:0 calc(-16px/var(--tx,1));padding:2px calc(16px/var(--tx,1)) 12px}
 #edge{position:absolute;z-index:-1;left:0;bottom:calc(100% - 27px);width:100%;height:84px;overflow:visible;pointer-events:none;stroke-width:9.5;stroke-linecap:butt}#edge .f{fill:var(--bg);stroke:none}
 [data-look]:not([data-look=classic]) #sheet.detail{max-height:calc(53*var(--vh))}
+/* Made by look.acts() and only shown by themes with a bar down the side. */
+#acts{display:none}
