@@ -12,7 +12,7 @@
 - `assets/www/rivers.js`: river and creek names come from the base map. This adds a smoother line for each river to the map tiles, and `style.js` writes the name along it.
 - `packer/parks.py`: makes the built-in parks list, `assets/www/parks.json`.
 - `packer/outlines.py`: makes the outlines that aerial photos are cropped to.
-- `web/`: the website. `build.py` puts it together from `assets/www/` and these files: `native.js` stands in for `src/` (storage, map servers, region files), `site.js` and `site.css` change what only fits a phone, `print.js` prints maps, `regions.txt` says which regions get a place first.
+- `web/`: the website. `build.py` puts it together from `assets/www/` and these files: `native.js` stands in for `src/` (storage, map servers, region files), `site.js` and `site.css` change what only fits a phone, `print.js` prints maps, `regions.txt` says which regions go on which of the two sites, and `second/` holds the files of the second one.
 - `test/`: automated tests, using made-up data
 
 ## Building the app
@@ -83,7 +83,9 @@ python3 web/build.py out/site --repo owner/repo --regions https://github.com/own
 
 **Publishing:** turn on **Settings > Pages > Source: GitHub Actions** once, then run the **Publish website** workflow in the Actions tab. After that it also runs by itself after each new app version and each rebuild of the trail regions. Until that first run by hand has worked, those runs do nothing.
 
-**Limits:** GitHub allows a site 1 GB in size and about 100 GB of traffic a month. The build stops adding regions at 900 MB, in the order of `web/regions.txt`. For the rest, the site offers the region file, which people can open from their computer, and loads trails around a spot from OpenStreetMap when asked.
+**Limits:** GitHub allows a site 1 GB in size and about 100 GB of traffic a month. The build stops adding regions at 900 MB, and all regions together are larger than that, so a second site holds the rest.
+
+**The second site:** the repository `bushline-regions`, under the same owner, publishes region files only. It has the same web address in front (`owner.github.io`), so browsers treat both as one site. The website is filled from the top of `web/regions.txt`, the second site from the bottom, and the regions in the middle are on both, so neither has to know what the other holds and regions can grow. The website reads both lists and uses the newer copy. The second site looks for rebuilt regions once a day by itself. To set it up: make a public repository with that name, turn on Pages as above, copy `web/second/publish.yml` to `.github/workflows/publish.yml` and `web/second/README.md` to the top folder, and run **Publish regions**. Without it the website simply has fewer regions: for the rest, it offers the region file, which people can open from their computer, and loads trails around a spot from OpenStreetMap when asked.
 
 ## Data terms
 Map data has its own licences, separate from the code. Shared builds must keep the credits in [DATA.md](../DATA.md).
