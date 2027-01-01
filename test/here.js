@@ -5,7 +5,7 @@ const type=async(v,w=1200)=>{await ev(()=>{$('#sq').value=''});await p.type('#sq
 try{await zz(4000);await ev(()=>{if(!safe.hidden)sk.click();N.gps=()=>'denied';N.askLoc=()=>{T.asked=(T.asked||0)+1}});
 await ev(q=>{map.jumpTo({center:q,zoom:12});Object.assign(finder.o,{from:'me',w:'trail'});finder.show()},R.mid);await zz(1200);
 ok('Near me without GPS offers both ways',await ev(()=>!!$('#fp')&&!!$('#fh'))&&/can't see where you are/.test(await txt('#fw')));await shot('denied');
-await clk('#fh');await zz(600);ok('opens the location screen',await ev(()=>sheet.id==='here'&&!$('#hg')&&$('#sheet').offsetWidth>300&&$('#sq').getBoundingClientRect().height>40)&&/Type a place or coordinates/.test(await txt('#sb'))&&/sends what you typed/.test(await txt('#sr')));
+await clk('#fh');await zz(600);ok('opens the location screen',await ev(()=>sheet.id==='here'&&!$('#hg')&&$('#sheet').offsetWidth>300&&$('#sq').getBoundingClientRect().height>40)&&/Type a place or coordinates/.test(await txt('#sb'))&&/looked up online as you type/.test(await txt('#sr')));
 await type(`${R.e1[1]}, ${R.e1[0]}`);ok('coordinates are read',/Coordinates/.test(await txt('#sr')),await txt('#sr'));await shot('coords');
 await p.keyboard.press('Enter');await zz(1200);ok('Enter sets them and goes back to the list',near(await ev(()=>here.v&&here.v.p),R.e1)&&await ev(()=>sheet.id==='find'&&!$('#fw')&&near0()<50&&/^Near \d/.test($('#sh h2').textContent),await ev(()=>{window.near0=()=>finder.row[0].near})),await txt('#sheet'));await shot('near');
 ok('the spot is marked, apart from the GPS dot',await ev(()=>document.querySelectorAll('.mine').length===1&&!document.querySelector('.me')));

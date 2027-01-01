@@ -12,7 +12,7 @@ await ev(()=>[...document.querySelectorAll('#sr .li')].find(e=>/Great Test Prov/
 await ev(()=>restyle());await zz(2500);ok('outline survives a map change',(await seen()).l>0);
 await find('torrance barrens dark');await clk('#sr .li');await zz(7000);s=await seen();ok('a preserve finds its outline under its other name',s.n==='Torrance Barrens Conservation Reserve'&&s.l>0&&s.b[2]-s.b[0]<.5,JSON.stringify(s));ok('and says what it is',/Dark Sky Preserve in Ontario/.test(await txt('#sb')));await shot('torrance');
 await ev(()=>{q.click()});await zz(300);ok('outline goes when searching again',(await ev(()=>area.n))==='');
-l=await find('Ridge raod');ok('trail with a typo',l.includes('Ridge Road'),l.join('|'));l=await find('zzqxv');ok('nothing close says so',/Nothing on this phone/.test(l[0]),l.join('|'));
+l=await find('Ridge raod');ok('trail with a typo',l.includes('Ridge Road'),l.join('|'));l=await find('zzqxv');ok('nothing close says so',/Nothing fits that yet/.test(await txt('#sw')),l.join('|'));
 const asked=()=>R.ctl.log.filter(u=>/nominatim/.test(u)).length;ok('typing never asks the online search',asked()===0);
 R.ctl.osm=[{lat:'45.65',lon:'-78.5',type:'national_park',category:'boundary',name:'Algonquin <b>Provincial</b> Park',display_name:'Algonquin Provincial Park, Ontario, Canada',boundingbox:['45.16','46.15','-79.16','-77.5'],geojson:{type:'Polygon',coordinates:[[[-79.16,45.16],[-77.5,45.16],[-77.5,46.15],[-79.16,46.15],[-79.16,45.16]]]}}];
 const press=async(v,w)=>{await find(v);await p.focus('#sq');await p.keyboard.press('Enter');await zz(w)};ok('no online button',await ev(()=>!document.getElementById('sb1')));
