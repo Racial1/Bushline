@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.bushline" android:versionCode="46" android:versionName="3.40">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.bushline" android:versionCode="47" android:versionName="3.41">
   <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
   <uses-permission android:name="android.permission.INTERNET"/>
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
@@ -7,6 +7,7 @@
   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
   <uses-permission android:name="android.permission.WAKE_LOCK"/>
   <uses-permission android:name="android.permission.VIBRATE"/>
@@ -20,7 +21,22 @@
     <meta-data android:name="android.webkit.WebView.EnableSafeBrowsing" android:value="false"/>
     <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density" android:windowSoftInputMode="adjustResize">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+      <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/>
+      <!-- GPX files. Mail and chat apps often don't know the type and call them octet-stream or XML. phone.js says so when a file isn't GPX. -->
+      <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><data android:scheme="content"/><data android:mimeType="application/gpx+xml"/><data android:mimeType="application/gpx"/><data android:mimeType="application/x-gpx+xml"/><data android:mimeType="application/xml"/><data android:mimeType="text/xml"/><data android:mimeType="application/octet-stream"/></intent-filter>
+      <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><data android:scheme="content" android:host="*" android:mimeType="*/*"/><data android:pathPattern=".*\\.gpx"/><data android:pathPattern=".*\\..*\\.gpx"/></intent-filter>
+      <!-- Map links: links.js reads them. From Android 12 on, web links only come here after the person allowed it, which Settings offers. -->
+      <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="geo"/></intent-filter>
+      <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="https"/><data android:host="www.openstreetmap.org"/><data android:host="openstreetmap.org"/><data android:host="osm.org"/><data android:host="maps.google.com"/><data android:host="maps.apple.com"/><data android:host="waze.com"/><data android:host="www.waze.com"/><data android:host="share.here.com"/><data android:host="wego.here.com"/><data android:host="omaps.app"/></intent-filter>
+      <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="https" android:host="www.google.com" android:pathPrefix="/maps"/></intent-filter>
+      <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="https" android:host="www.bing.com" android:pathPrefix="/maps"/></intent-filter>
+      <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="https" android:host="racial1.github.io" android:pathPrefix="/Bushline"/></intent-filter>
+      <!-- "Share" in another app: a GPX file, or a text with a map link or coordinates in it. -->
+      <intent-filter><action android:name="android.intent.action.SEND"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="text/plain"/><data android:mimeType="application/gpx+xml"/><data android:mimeType="application/gpx"/><data android:mimeType="application/x-gpx+xml"/><data android:mimeType="application/xml"/><data android:mimeType="text/xml"/><data android:mimeType="application/octet-stream"/></intent-filter>
     </activity>
+    <!-- For the icon's shortcuts and the app's own notifications. Closed to other apps, so that none of them can start a recording. -->
+    <activity android:name=".Quick" android:exported="false" android:theme="@android:style/Theme.NoDisplay" android:taskAffinity="" android:excludeFromRecents="true"/>
+    <service android:name=".DlService" android:exported="false" android:foregroundServiceType="dataSync"/>
     <service android:name=".RecService" android:exported="false" android:foregroundServiceType="location"/>
     <service android:name=".BackupJob" android:exported="true" android:permission="android.permission.BIND_JOB_SERVICE"/>
   </application>

@@ -32,6 +32,10 @@ final class Store {
     return o.toByteArray();
   }
   byte[] tile(String s,int z,int x,int y){ return blob(map,"t","d","s=? and z="+z+" and x="+x+" and y="+y,new String[]{s}); }
+  /** Which pieces of one zoom are saved for good in this range, as x/y,x/y. */
+  String held(String s,int z,int x0,int x1,int y0,int y1){ StringBuilder b=new StringBuilder();
+    Cursor c=map.rawQuery("select x,y from t where s=? and z="+z+" and x between "+x0+" and "+x1+" and y between "+y0+" and "+y1+" and pin=1",new String[]{s});
+    try{ while(c.moveToNext()){ if(b.length()>0) b.append(','); b.append(c.getInt(0)).append('/').append(c.getInt(1)); } }finally{c.close();} return b.toString(); }
   boolean pinIfHave(String s,int z,int x,int y){
     ContentValues v=new ContentValues(); v.put("pin",1);
     return map.update("t",v,"s=? and z="+z+" and x="+x+" and y="+y,new String[]{s})>0; }
@@ -65,6 +69,9 @@ final class Store {
     for(String k:l.keySet()) if(db(k)==d){ ContentValues c=new ContentValues(); c.put("k",k); c.put("v",l.get(k)); d.insertWithOnConflict("kv",null,c,SQLiteDatabase.CONFLICT_IGNORE); } d.setTransactionSuccessful(); }finally{ d.endTransaction(); } } }
   void pt(long rec,long t,double lon,double lat,double ele,float spd,float acc){
     user.execSQL("insert into pts(rec,t,lon,lat,ele,spd,acc) values(?,?,?,?,?,?,?)",new Object[]{rec,t,lon,lat,ele,spd,acc}); }
+  /** Hands the rows of a recording after number `after` to t, and returns the number of the last one. */
+  long read(long rec,long after,Trip t){ Cursor c=user.rawQuery("select id,t,lon,lat,spd,acc from pts where rec="+rec+" and id>"+after+" order by id",null);
+    try{ while(c.moveToNext()){ t.add(c.getLong(1),c.getDouble(2),c.getDouble(3),c.getDouble(4),c.getDouble(5)); after=c.getLong(0); } }finally{c.close();} return after; }
   String pts(long rec,long after){ StringBuilder b=new StringBuilder("[");
     Cursor c=user.rawQuery("select id,t,lon,lat,ele,spd,acc from pts where rec="+rec+" and id>"+after+" order by id",null);
     try{ while(c.moveToNext()){ if(b.length()>1)b.append(','); b.append('[').append(c.getLong(0)).append(',').append(c.getLong(1));

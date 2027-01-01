@@ -38,7 +38,7 @@ const places={sel:'',cur:null,at:'',mv:null,
     if(w.tr){places.cur=w.tr;places.draw()}
     const m=new maplibregl.Marker({element:wps.pin(w),anchor:'bottom',offset:[0,-5],draggable:true}).setLngLat([w.x,w.y]).addTo(map),old=wps.m[w.id];places.mv={w,m};if(old)old.getElement().style.display='none';
     m.on('drag',()=>{const q=m.getLngLat();places.to([q.lng,q.lat],1)});m.on('dragend',()=>{const q=m.getLngLat();places.to([q.lng,q.lat])});
-    map.easeTo({center:[w.x,w.y],zoom:Math.max(14,map.getZoom()),padding:{top:80,bottom:$('#sheet').offsetHeight+20,left:0,right:0}});
+    map.easeTo({center:[w.x,w.y],zoom:Math.max(14,map.getZoom()),padding:{top:grow(80),bottom:tall()+20,left:0,right:0}});
     $('#pc').onclick=()=>wps.show(w);$('#pk').onclick=()=>{const[x,y]=places.mv.p,n={...w,x,y};put('wp/'+w.id,n);close();wps.draw();undo.show('Pin moved',async()=>{const c=await kv('wp/'+w.id);if(c){put('wp/'+w.id,{...c,x:w.x,y:w.y});wps.draw();toast('Pin is back where it was')}})}},
   /* soft: still being dragged, so the pin is left under the finger. */
   to(p,soft){const v=places.mv;if(!v)return;if(v.w.tr){let b=null;for(const g of v.w.tr.g){const n=C.nearest(g,p);if(!b||n.d<b.d)b=n}if(b)p=b.q}p=[+(((p[0]+540)%360+360)%360-180).toFixed(6),+p[1].toFixed(6)];v.p=p;if(!soft)v.m.setLngLat(p);const d=C.hav([v.w.x,v.w.y],p);$('#pp').textContent=`${pos(p)} · moved ${km(d)}`;$('#pk').disabled=false},
@@ -66,7 +66,7 @@ const places={sel:'',cur:null,at:'',mv:null,
   /* The line of the saved trail that is open. It stays after closing the panel, until something else is opened or the empty map is tapped. */
   draw(){const t=places.cur;if(!t)return;if(!map.getSource('mine')){try{map.addSource('mine',{type:'geojson',data:FCol([])});for(const[id,w,c]of[['mine_0',7,'#fff'],['mine_l',3.8,'#1f7bff']])map.addLayer({id,type:'line',source:'mine',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':c,'line-width':w}},'box')}catch(e){return}} // look still loading: ready() draws again
     src('mine',t.g.map(g=>line(C.lineCoords(g))))},
-  hide(){places.cur=null;if(map&&map.getSource('mine'))src('mine',[])},
+  hide(){places.cur=null;opened.mark([]);if(map&&map.getSource('mine'))src('mine',[])},
   html:t=>`<p>${E(KN[t.k])} · ${km(t.d)}</p><p class="dim" id="tm"></p><p class="dim">Saved from the map${t.at?' on '+date(t.at):''}.${t.cut?' It may go on past the trails that were loaded then.':''} Closures can have changed since, so check Trail facts and the signs.</p>`,
   gpx:w=>N.save(fn(w.name),C.gpx({tracks:w.tr.g.map((g,i)=>({name:w.name+(i?' '+(i+1):''),f:w.f,pts:C.lineCoords(g)}))})),
   async go(w){await wps.show(w);if(w.tr)fit(w.tr.g.flatMap(C.lineCoords));else map.easeTo({center:[w.x,w.y],zoom:Math.max(13,map.getZoom())})}};
