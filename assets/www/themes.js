@@ -26,7 +26,13 @@ const THEMES=[
     map:{bg:'#1b2358',wood:'#1c2d5e',grass:'#1e2b60',wet:'#1d3a6b',rock:'#222a63',park:'#5d72c4',water:'#35589f',wline:'#4f7cc8',wtext:'#a9ccff',road:'#6c77bd',major:'#d9bd72',case:'#10153d',track:'#8d93d4',text:'#eef0ff',halo:'#141a47',cont:'#5660a8',bld:'#2f3a7c',bound:'#7f86c9',area:'#b9c0f2',town:'#252e6b',hs:'#070a28',hi:'#4a58a8',hl:'#ffe08a',cas:'#10153d'}},
   {id:'board',name:'Trail board',say:'A list of trails first, with the map beside it',tone:'light',solid:true,hero:'hills',home:{phone:'list',wide:'table'},phone:{tab:64,foot:64,dy:4},
     wide:w=>({top:1,bar:[Math.round(Math.min(840,w*.56)),72,0,0],shut:[0,0,0,0],open:[0,0,0,0]}),
-    map:{bg:'#f6fafd',wood:'#d9e9e8',grass:'#e6f0ef',wet:'#cfe6ee',rock:'#eaf2f8',park:'#3c8a7c',water:'#86c0ee',wline:'#4f9bdc',wtext:'#0d4fa8',road:'#ffffff',major:'#9fb4c9',case:'#8ba3ba',track:'#5c738c',text:'#0c1f3d',halo:'#ffffff',cont:'#a3bdd6',bld:'#cbd8e4',bound:'#8ca0b6',area:'#4a647f',town:'#e0eaf2',hs:'#2f5584',hl:'#1443d6',cas:'#ffffff'}}];
+    map:{bg:'#f6fafd',wood:'#d9e9e8',grass:'#e6f0ef',wet:'#cfe6ee',rock:'#eaf2f8',park:'#3c8a7c',water:'#86c0ee',wline:'#4f9bdc',wtext:'#0d4fa8',road:'#ffffff',major:'#9fb4c9',case:'#8ba3ba',track:'#5c738c',text:'#0c1f3d',halo:'#ffffff',cont:'#a3bdd6',bld:'#cbd8e4',bound:'#8ca0b6',area:'#4a647f',town:'#e0eaf2',hs:'#2f5584',hl:'#1443d6',cas:'#ffffff'}},
+  {id:'lamp',name:'Red headlamp',say:'Dim red, easy on eyes used to the dark',tone:'dark',dark:true,hero:'hills',home:{phone:'',wide:'list'},phone:{tab:96,foot:0,dy:0},
+    wide:w=>({top:1,bar:[w<1200?360:420,0,0,0],shut:[0,0,0,104],open:[0,0,0,104]}),
+    map:{bg:'#170404',wood:'#1d0606',grass:'#1b0505',wet:'#1f0809',rock:'#210807',park:'#a84a3c',water:'#3d1114',wline:'#7a2a2a',wtext:'#e89387',road:'#8a3a30',major:'#c95a48',case:'#0c0101',track:'#a04a3c',text:'#ffb9ad',halo:'#170404',cont:'#4d1813',bld:'#3a120e',bound:'#8a4035',area:'#d98777',town:'#260a08',hs:'#000000',hi:'#5a1d16',hl:'#ffc4b5',cas:'#170404'}},
+  {id:'leather',name:'Saddle leather',say:'Charcoal with a stitched tan bar',tone:'dark',dark:true,hero:'hills',home:{phone:'',wide:'list'},phone:{tab:94,foot:0,dy:-52,bar:82},
+    wide:w=>({bar:[120,0,0,0],shut:[0,0,w<1200?372:436,0],open:[0,0,w<1200?372:436,0]}),
+    map:{bg:'#2b2724',wood:'#2c3029',grass:'#30312b',wet:'#2c3637',rock:'#332d29',park:'#93a878',water:'#3a5a68',wline:'#5f8a9c',wtext:'#b8d8e4',road:'#8f8379',major:'#cf9a5f',case:'#191614',track:'#ab9d90',text:'#f5ede4',halo:'#1c1917',cont:'#51473f',bld:'#453c36',bound:'#8f8277',area:'#cdbfb1',town:'#3a332e',hs:'#000000',hi:'#63564c',hl:'#ffdcae',cas:'#1c1917'}}];
 
 const look={css:null,on:'classic',
   get now(){const k=typeof S==='undefined'?look.on:S.look;return THEMES.find(t=>t.id===k)||THEMES[0]},
