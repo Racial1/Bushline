@@ -8,7 +8,7 @@ try{await up();
 // what 3.7 saved: buildings on, spoken directions off, and a route being followed
 await ev((c)=>{Native.put('set/safe','1');Native.put('set/ui',JSON.stringify({theme:'topo',mode:'atv',voice:false,vis:{roads:1,bld:1,rail:0},show:{hike:0},at:[-77.9,45.1,11]}));Native.put('set/nav',JSON.stringify({c,tn:[{d:100,say:'Turn left'}],n:'Old route'}));clearTimeout(S_t);saveS=()=>{}},[R.hw[24],R.mid,R.e1]).catch(()=>{});
 await p.reload();await up();ok('settings from 3.7 are kept',await ev(()=>S.mode==='atv'&&S.voice===false&&S.vis.rail===0&&S.show.hike===0&&S.show.track===1),await ev(()=>JSON.stringify(S)));ok('buildings start hidden, the rest starts as before',await ev(()=>S.vis.houses===0&&S.units==='met'&&S.rr===true));
-ok('a route being followed in 3.7 carries on',await until(()=>nav.on&&nav.n==='Old route'));await gps(R.hw[24]);await zz(400);ok('and guides',/left/.test(await txt('#nav')),await txt('#nav'));await clk('#ns');
+ok('a route being followed in 3.7 carries on',await until(()=>nav.on&&nav.n==='Old route'));await gps(R.hw[24]);await zz(400);ok('and guides',/left/.test(await txt('#nav')),await txt('#nav'));await ev(()=>nav.stop());
 // settings
 await clk('#setB');await zz(300);ok('new route switch is under navigation',await ev(()=>{const e=document.querySelector('#sb [data-k=rr]');e.click();return S.rr===false}));await clk('#rst');await clk('#rst');await zz(900);ok('and Reset puts it back',await ev(()=>S.rr===true&&S.voice===true&&S.mode==='atv'));
 await clk('[data-k=units] [data-v=imp]');await zz(1200);
