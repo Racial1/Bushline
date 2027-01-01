@@ -1,0 +1,22 @@
+/* Map links that other apps send, and what Bushline reads out of them. */
+globalThis.Core=require('../assets/www/core.js');const L=require('../assets/www/links.js'),fs=require('fs');let bad=0,n=0;
+const near=(p,la,lo,d=2e-5)=>p&&Math.abs(p[1]-la)<=d&&Math.abs(p[0]-lo)<=d,t=(s,la,lo,name,d)=>{n++;const r=L.read(s);if(!r||!near(r.p,la,lo,d)||(name!==undefined&&r.n!==name)){bad++;console.log('FAIL',s,JSON.stringify(r))}},q=(s,w)=>{n++;const r=L.read(s);if(!r||r.q!==w){bad++;console.log('FAIL',s,JSON.stringify(r))}},is=(s,v)=>{n++;const r=L.read(s);if(JSON.stringify(r)!==JSON.stringify(v)){bad++;console.log('FAIL',s,JSON.stringify(r))}};
+const A=45.12346,O=-78.34568;
+t('geo:45.12346,-78.34568',A,O,undefined);t('geo:45.12346,-78.34568;u=35?z=14',A,O);t('geo:0,0?q=45.12346,-78.34568(Camp%20site)',A,O,'Camp site');t('geo:45.1,-78.3?q=45.12346%2C-78.34568',A,O);t('geo:45.12346,-78.34568?q=Ridge+Camp',A,O,'Ridge Camp');q('geo:0,0?q=12+Hastings+St%2C+Bancroft','12 Hastings St, Bancroft');
+t('https://www.openstreetmap.org/?mlat=45.12346&mlon=-78.34568&zoom=16',A,O);t('https://www.openstreetmap.org/#map=14/45.12346/-78.34568',A,O);t('https://www.openstreetmap.org/?mlat=45.12346&mlon=-78.34568#map=9/44.0/-77.0',A,O);
+t('https://maps.google.com/?q=45.12346,-78.34568',A,O);t('https://www.google.com/maps?q=loc:45.12346,-78.34568',A,O);t('https://www.google.com/maps/search/?api=1&query=45.12346%2C-78.34568',A,O);t('https://www.google.com/maps/@45.12346,-78.34568,15z',A,O);
+t('https://www.google.ca/maps/place/Silent+Lake+Park/@44.9,-78.0,12z/data=!3m1!4b1!4m6!3m5!1s0x0:0x0!8m2!3d45.12346!4d-78.34568!16s',A,O,'Silent Lake Park');t('https://www.google.com/maps/place/45%C2%B007\'24.5%22N+78%C2%B020\'44.4%22W/@45.1,-78.3,17z',45.12347,-78.34567);t('https://www.google.com/maps/dir/?api=1&destination=45.12346,-78.34568',A,O);t('https://www.google.com/maps/dir/44.1,-77.5/45.12346,-78.34568/@44.5,-78,9z',A,O);
+q('https://www.google.com/maps/place/Bancroft,+ON','Bancroft, ON');q('https://maps.google.com/?q=Tim+Hortons,+Bancroft','Tim Hortons, Bancroft');is('https://maps.app.goo.gl/AbCdEf123',{short:true});is('Look at this https://goo.gl/maps/xyz',{short:true});
+t('https://maps.apple.com/?ll=45.12346,-78.34568&q=Shared%20place',A,O,undefined);t('https://maps.apple.com/?ll=45.12346,-78.34568&q=Ridge%20Camp',A,O,'Ridge Camp');t('https://maps.apple.com/place?coordinate=45.12346,-78.34568&name=Camp',A,O,'Camp');q('https://maps.apple.com/?address=1%20Main%20St','1 Main St');
+t('https://waze.com/ul?ll=45.12346,-78.34568&z=14',A,O);t('https://www.waze.com/live-map/directions?to=ll.45.12346%2C-78.34568',A,O);t('https://waze.com/ul/hezs42',42.605,-5.603,undefined,.03);
+t('https://share.here.com/l/45.12346,-78.34568?z=16&t=normal',A,O);t('https://share.here.com/l/45.12346,-78.34568,Ridge%20Camp?z=16',A,O,'Ridge Camp');t('https://wego.here.com/?map=45.12346,-78.34568,15,normal',A,O);
+t('https://www.bing.com/maps?cp=45~-78&lvl=16&sp=point.45.12346_-78.34568_Shared%20place',A,O,undefined);t('https://www.bing.com/maps?cp=45.12346~-78.34568&lvl=16',A,O);
+t('https://racial1.github.io/Bushline/#at=45.12346,-78.34568',A,O);
+/* A link made by openstreetmap.org itself: the example of its wiki, about 51.5110, 0.0549. */
+t('https://osm.org/go/0EEQjE--',51.5107,.0549,undefined,.003);
+t('Ridge Camp: 45.12346, -78.34568\nhttps://www.openstreetmap.org/?mlat=45.12346&mlon=-78.34568&zoom=16',A,O);t('We are at 45.12346, -78.34568.',A,O);t('45.12346 -78.34568',A,O);t('N45 07.4076 W78 20.7408',A,O);t('Meet here (https://maps.google.com/?q=45.12346,-78.34568).',A,O);
+for(const s of['','hello','see you at 10.30, bring 2.5 kg','https://example.com/?q=45.1,-78.3','geo:95,10','https://www.openstreetmap.org/way/123','https://omaps.app/','geo:','https://waze.com/ul/hxx','http://[bad','%','https://www.google.com/maps/place/%E0%A4%A'])is(s,s.endsWith('%A')?{q:'%E0%A4%A'}:null);
+/* Every link that Bushline itself makes must come back to the same spot. */
+const src=fs.readFileSync(require('path').join(__dirname,'../assets/www/share.js'),'utf8'),share=new Function('document','update',src+';return share')({getElementById(){}},{repo:'Racial1/Bushline'});
+for(const k in share.TO)if(k!=='none')for(const p of[[O,A],[151.2,-33.85],[-.00123,51.5],[179.99,-84.9]])t(share.url(k,p),+p[1].toFixed(5),+p[0].toFixed(5),undefined,2e-5);
+console.log(bad?'FAIL':'PASS','map links,',n,'read');if(bad)process.exit(1);
