@@ -3,7 +3,7 @@ const R=require('./rig'),zz=ms=>new Promise(r=>setTimeout(r,ms)),ok=(n,v,x='')=>
 (async()=>{R.ctl.inst=['testland'];const{b,p,srv}=await R.start(),ev=(f,...a)=>p.evaluate(f,...a),clk=s=>p.$eval(s,e=>e.click()),txt=s=>p.$eval(s,e=>e.innerText),shot=n=>p.screenshot({path:`${__dirname}/tmp/t_${n}.png`});
 const find=async(v,w=900)=>{await ev(v=>{if(sheet.id!=='search')q.click();sq.value=v;sq.dispatchEvent(new Event('input'))},v);await zz(w);return(await txt('#sr')).split('\n').filter(l=>l&&l!=='›')},over=()=>R.ctl.log.filter(u=>/overpass/.test(u)).length;
 const until=async(f,ms=15000)=>{for(const t=Date.now();Date.now()-t<ms;await zz(200))if(await ev(f))return true;return false},open1=async(v)=>{await find(v);await clk('#sr .li');await until(()=>sheet.id==='detail',6000)};
-try{await zz(4000);await ev(c=>{if(!safe.hidden)sk.click();map.jumpTo({center:c,zoom:11});q.click()},R.mid);await zz(500);R.ctl.failOnce=0;
+try{await zz(4000);await ev(c=>{T.begin();map.jumpTo({center:c,zoom:11});q.click()},R.mid);await zz(500);R.ctl.failOnce=0;
 let l=await find('Moab');ok('a town far away, with its region named',l[0]==='Moab'&&/^Town · Utah/.test(l[1])&&/Utah isn't downloaded/.test(l[2]),l.slice(0,4).join('|'));await shot('moab');
 l=await find('moab utah');ok('town and state',l[0]==='Moab'&&/Utah/.test(l[1]),l.join('|'));l=await find('whitney ontario');ok('a settlement with no known population',l[0]==='Whitney'&&/Ontario/.test(l[1]),l.join('|'));l=await find('Montreal');ok('accents',l[0]==='Montréal',l.join('|'));
 l=await find('cities in alberta');ok('cities in a province',/^Cities in Alberta/.test(l[0])&&l.includes('Medicine Hat')&&!l.some(x=>/Settlement|Town ·/.test(x)),l.slice(0,5).join('|'));

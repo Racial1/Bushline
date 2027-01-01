@@ -112,6 +112,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
         else fail.incrementAndGet();
         int n=done.incrementAndGet(); long now=SystemClock.elapsedRealtime();
         if(n==t.length||now-last.get()>300){ last.set(now); js("nat.prog("+job+","+n+","+t.length+","+bytes.get()+","+fail.get()+")"); } }}); }
+    @JavascriptInterface public String held(String src,int z,int x0,int x1,int y0,int y1){ return db.held(src,z,x0,x1,y0,y1); }
     @JavascriptInterface public void cancel(int job){ cancelled.add(job); }
     @JavascriptInterface public void free(final String src,final String csv){ net.execute(new Runnable(){ public void run(){
       db.map.beginTransaction(); try{ for(String q:csv.split(",")){ String[] a=q.split("/"); db.delTile(src,Integer.parseInt(a[0]),Integer.parseInt(a[1]),Integer.parseInt(a[2])); } db.map.setTransactionSuccessful(); }finally{ db.map.endTransaction(); } }}); }
