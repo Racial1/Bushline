@@ -45,7 +45,7 @@ const prep={tm:0,run:0,Z:{base:[14,12],dem:[12,10]},NAME:{trails:'trails',base:'
       :`<b>Not ready yet</b><small>Missing with no signal: ${say(l,true)}.${l.length<3?` Saved: ${say(all.filter(k=>!l.includes(k)))}.`:''}</small>`;
     const p=here.at(),w=$('#ow');if(w)w.hidden=!p||p[0]>b[0]&&p[0]<b[2]&&p[1]>b[1]&&p[1]<b[3]},
   /* Puts the box around the person, about 30 km wide: small enough for full detail. */
-  here(){const p=here.at(),h=map.getContainer().clientHeight;if(p)map.easeTo({center:p,zoom:9.3,bearing:0,pitch:0,duration:0,offset:[S.left?28:-28,(72+Math.max(190,sheet.top()-14)-h)/2]})}};
+  here(){const p=here.at(),h=map.getContainer().clientHeight;if(p)map.easeTo({center:p,zoom:9.3,bearing:0,pitch:0,duration:0,offset:[look.side()?0:S.left?28:-28,(72+Math.max(190,sheet.top()-14)-h)/2]})}};
 
 /* ---- one-time tips ---- */
 /* Each shows once, and only on installs that began with the guided setup: everyone else knows their way around. One at a time, never over a drive, a recording or a popup. */

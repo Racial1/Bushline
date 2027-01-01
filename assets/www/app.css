@@ -196,3 +196,5 @@ body.driving:not(.more):has(#dre:not([hidden])) #hud small{display:none}
 [data-look]:not([data-look=classic]) #sheet.detail{max-height:calc(53*var(--vh))}
 /* SOS in every theme: round, red and first, and nothing else looks like it. The second one stands in the title of a tall panel. */
 [data-look]:not([data-look=classic]) :is(#side #sos,#sos2){background:#c8102e;color:#fff}[data-look]:not([data-look=classic]) #side #sos{order:-1;border-radius:50%}[data-look]:not([data-look=classic]) #sos2{border-radius:22px;font-weight:800}
+/* Made by look.acts() and only shown by themes with a bar down the side. */
+#acts{display:none}
