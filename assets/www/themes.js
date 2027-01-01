@@ -6,7 +6,7 @@
 /* An entry:
    say: one line for the picker. tone: 'light' or 'dark' panels, for the picker's filter. dark: dark by itself. Every other theme needs colours for body.night in its stylesheet, for the Night map.
    map: colours for the Topo style, by the names in style.js. hl and cas: the picked trail or route and its edge. hi: the light side of hills.
-   solid: height profiles are a filled shape instead of a line. hero: what the card of a trail shows under its first line: 'hills', 'stars' (its shape) or 'edge' (its hills become the top of the panel).
+   solid: height profiles are a filled shape instead of a line. hero: what the card of a trail shows under its first line: 'hills', 'stars' (its shape), 'edge' (its hills become the top of the panel), 'scene' (a landscape with its hills in front) or 'lines' (its hills drawn with thin upright lines).
    home: what shows while no panel is open, on a phone and on a wide screen: 'list', 'cards', 'quick', 'table', 'key' or nothing. See home.js.
    phone: tab: height kept free at the bottom for the buttons. foot: where panels stand. dy: how much taller the top is than in the original. bar: height of the search box where it stands on top of the buttons.
    wide, for the website from 900 px: bar: what is taken off the map for good on the left, top, right and bottom. shut and open: what lies over the map besides, without and with a panel. top: the buttons run along a bar at the top. */
@@ -26,7 +26,15 @@ const THEMES=[
     map:{bg:'#1b2358',wood:'#1c2d5e',grass:'#1e2b60',wet:'#1d3a6b',rock:'#222a63',park:'#5d72c4',water:'#35589f',wline:'#4f7cc8',wtext:'#a9ccff',road:'#6c77bd',major:'#d9bd72',case:'#10153d',track:'#8d93d4',text:'#eef0ff',halo:'#141a47',cont:'#5660a8',bld:'#2f3a7c',bound:'#7f86c9',area:'#b9c0f2',town:'#252e6b',hs:'#070a28',hi:'#4a58a8',hl:'#ffe08a',cas:'#10153d'}},
   {id:'board',name:'Trail board',say:'A list of trails first, with the map beside it',tone:'light',solid:true,hero:'hills',home:{phone:'list',wide:'table'},phone:{tab:64,foot:64,dy:4},
     wide:w=>({top:1,bar:[Math.round(Math.min(840,w*.56)),72,0,0],shut:[0,0,0,0],open:[0,0,0,0]}),
-    map:{bg:'#f6fafd',wood:'#d9e9e8',grass:'#e6f0ef',wet:'#cfe6ee',rock:'#eaf2f8',park:'#3c8a7c',water:'#86c0ee',wline:'#4f9bdc',wtext:'#0d4fa8',road:'#ffffff',major:'#9fb4c9',case:'#8ba3ba',track:'#5c738c',text:'#0c1f3d',halo:'#ffffff',cont:'#a3bdd6',bld:'#cbd8e4',bound:'#8ca0b6',area:'#4a647f',town:'#e0eaf2',hs:'#2f5584',hl:'#1443d6',cas:'#ffffff'}}];
+    map:{bg:'#f6fafd',wood:'#d9e9e8',grass:'#e6f0ef',wet:'#cfe6ee',rock:'#eaf2f8',park:'#3c8a7c',water:'#86c0ee',wline:'#4f9bdc',wtext:'#0d4fa8',road:'#ffffff',major:'#9fb4c9',case:'#8ba3ba',track:'#5c738c',text:'#0c1f3d',halo:'#ffffff',cont:'#a3bdd6',bld:'#cbd8e4',bound:'#8ca0b6',area:'#4a647f',town:'#e0eaf2',hs:'#2f5584',hl:'#1443d6',cas:'#ffffff'}},
+  {id:'poster',name:'Park poster',say:'Plum and peach, with a landscape made from the trail\'s hills',tone:'dark',solid:true,hero:'scene',home:{phone:'cards',wide:'cards'},phone:{tab:64,foot:64,dy:8},
+    wide:w=>({bar:[Math.round(Math.max(360,Math.min(440,w*.31))),0,0,0],shut:[0,w<1280?140:76,0,0],open:[0,w<1280?140:76,0,0]}),
+    map:{bg:'#f2c8b6',wood:'#9db596',grass:'#cfc6a0',wet:'#a5c0b4',rock:'#edb9a3',park:'#2f6b5c',water:'#4f929a',wline:'#2f7882',wtext:'#0f4a55',road:'#fff1e2',major:'#b8452f',case:'#9a5d5c',track:'#6a3350',text:'#351733',halo:'#fbe3d5',cont:'#d2937f',bld:'#d09a88',bound:'#8d5568',area:'#5f3152',town:'#e9b7a2',hs:'#6a3a63',hi:'#ffe9da',hl:'#3d1a3f',cas:'#fff1e2'},
+    night:{bg:'#3c2048',wood:'#443453',grass:'#402a4e',wet:'#413259',rock:'#462a4f',park:'#62807d',water:'#484c70',wline:'#506b8c',wtext:'#b5c2c7',road:'#9e8591',major:'#f2946a',case:'#211228',track:'#ad959d',text:'#ffe9da',halo:'#2a1632',cont:'#634865',bld:'#573c5c',bound:'#9e8591',area:'#d0b9b7',town:'#4c3054',hs:'#000000',hi:'#775c74',hl:'#ffcf9a',cas:'#211228'}},
+  {id:'gazette',name:'Trail gazette',say:'A small-town newspaper, trails as headlines',tone:'light',solid:true,hero:'lines',home:{phone:'list',wide:'list'},phone:{tab:64,foot:64,dy:8},
+    wide:w=>({top:1,bar:[Math.round(Math.max(390,Math.min(560,w*.39))),146,0,0],shut:[0,0,0,0],open:[0,0,0,0]}),
+    map:{bg:'#efefec',wood:'#dadad5',grass:'#e6e6e1',wet:'#d8dbdb',rock:'#e9e8e4',park:'#4e4e4a',water:'#bcc3c6',wline:'#8b979c',wtext:'#3b474c',road:'#ffffff',major:'#9a9a95',case:'#7a7a75',track:'#555550',text:'#111110',halo:'#f7f7f4',cont:'#bdbdb7',bld:'#c6c6c0',bound:'#7d7d78',area:'#45453f',town:'#dededa',hs:'#383835',hl:'#111110',cas:'#ffffff'},
+    night:{bg:'#262625',wood:'#3e3e3b',grass:'#323230',wet:'#393c3c',rock:'#30302f',park:'#94948c',water:'#545a5c',wline:'#758083',wtext:'#ccd3d2',road:'#8b8b87',major:'#a9a9a2',case:'#151514',track:'#9b9b96',text:'#f0efe8',halo:'#1b1b1a',cont:'#4e4e4c',bld:'#424240',bound:'#8b8b87',area:'#c0bfb9',town:'#363635',hs:'#000000',hi:'#636260',hl:'#ffffff',cas:'#151514'}}];
 
 const look={css:null,on:'classic',
   get now(){const k=typeof S==='undefined'?look.on:S.look;return THEMES.find(t=>t.id===k)||THEMES[0]},
