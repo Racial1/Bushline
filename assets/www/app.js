@@ -501,7 +501,7 @@ const route={via:[],legs:[],m:[],g:null,busy:false,past:[],turn:0,sel:-1,
   now:()=>({of:route.via,ol:route.legs,via:route.via.slice(),legs:route.legs.slice(),by:route.by()}),
   note(was){route.past=route.past.filter(x=>x.to===was.of).slice(-49);route.past.push({...was,to:route.via})},
   can:()=>route.past.length>0&&route.past[route.past.length-1].to===route.via,
-  undo(){if(!route.can())return;const x=route.past.pop();route.turn++;route.busy=false;route.via=x.of;route.legs=x.ol;route.put(x.via,x.legs);if(x.by!==route.by())return route.redo()},
+  undo(){if(!route.can())return;const x=route.past.pop();route.turn++;route.busy=false;route.via=x.of;route.legs=x.ol;route.put(x.via,x.legs);if(x.day!=null)route.day=x.day;if(x.by!==route.by())return route.redo();if(x.day&&sheet.id==='route')route.show()},
   add(p){return route.change(async()=>{const v=route.via,l=v.length?[await route.leg(v[v.length-1],p)]:[];return[v.concat([p]),route.legs.concat(l)]})},
   async redo(){while(route.busy)await sleep(50);return route.change(async()=>{const v=route.via.slice(),l=[];for(let i=1;i<v.length;i++)l.push(await route.leg(v[i-1],v[i]));return[v,l]},1)},
   /* Only the steps on either side of the point are worked out again. */
@@ -509,7 +509,7 @@ const route={via:[],legs:[],m:[],g:null,busy:false,past:[],turn:0,sel:-1,
   drop(i){return route.change(async()=>{const v=route.via.slice(),l=route.legs.slice(),mid=i&&i<v.length-1;v.splice(i,1);l.splice(i?i-1:0,mid?2:1,...(mid?[await route.leg(v[i-1],v[i])]:[]));return[v,l]})},
   flip(){const was=route.now();route.turn++;route.busy=false;route.note(was);route.via.reverse();route.sel=-1;return route.redo()},
   /* Clear as the person taps it: Undo brings the route back. */
-  wipe(){const was=route.now(),past=route.past;route.clear();route.past=past;route.note(was);route.show()},
+  wipe(){const was={...route.now(),day:route.day},past=route.past;route.clear();route.past=past;route.note(was);route.show()},
   pick(i){route.sel=i;route.show();route.hot();if(i>=0)map.easeTo({center:route.via[i],padding:{top:90,...side(),bottom:$('#sheet').offsetHeight}})},
   /* An address, or a place an ordinary road reaches, gets driving directions (drive.js). Trails get the builder. x: see drive.road. */
   async to(p,x){if(x&&await drive.road(p,x))return drive.to(p,x);const from=here.at();if(!from){route.clear();await route.add(p);route.show();return toast('No GPS yet. Tap your start point, then tap Reverse.')}if(here.v)toast(`This route starts at ${here.name()}, the location you set`);route.clear();await route.add(from);await route.add(p);route.show();const c=route.coords();if(c.length>1)map.fitBounds(c.reduce((b,q)=>b.extend(q),new maplibregl.LngLatBounds(c[0],c[0])),{padding:{top:90,...side(),bottom:$('#sheet').offsetHeight+30}})},
