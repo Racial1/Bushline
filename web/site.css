@@ -22,7 +22,7 @@ label.t select{min-height:42px;max-width:58%;background:var(--bg2);border:1px so
   .site #sheet:after,.site #sheet:before,.site #grab{display:none}
   .site #side,.site.left #side{left:auto;right:10px;top:10px}.site .o:has([data-k=dir]),.site label.t:has([data-k=left]){display:none}
   .site #cross{left:calc(50% + 42px)}.site.panel #cross{left:calc(50% + 238px)}
-  .site #attr{left:96px;bottom:6px;right:10px}.site.panel #attr{left:488px}.site #hint{bottom:30px;left:calc(50% + 42px)}.site.panel #hint{left:calc(50% + 238px)}
+  .site #attr{left:96px;bottom:6px;right:10px}.site.panel #attr{left:488px}.site :is(#hint,#bare){bottom:30px;left:calc(50% + 42px)}.site.panel :is(#hint,#bare){left:calc(50% + 238px)}body:not(:has(#nav:not([hidden]))) #bare#bare#bare:not([hidden]){display:block}
   .site #alt,.site.left #alt{top:14px;left:calc(50% + 42px);right:auto;transform:translateX(-50%);width:max-content;max-width:min(560px,40vw)}.site.panel #alt{left:calc(50% + 238px)}.site #nd:not([hidden])~#alt,.site #ph:not([hidden])~#alt{top:66px}
   /* Right of the search box, so neither the side bar nor an open panel covers it. */
   .site #at,.site #nd,.site #ph,.site.left #at,.site.left #nd,.site.left #ph{left:488px;right:auto;top:12px;max-width:calc(100vw - 556px)}.site #at:not([hidden])~#nd,.site #at:not([hidden])~#ph{top:calc(18px + var(--ah,26px))}
