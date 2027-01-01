@@ -32,6 +32,10 @@ final class Store {
     return o.toByteArray();
   }
   byte[] tile(String s,int z,int x,int y){ return blob(map,"t","d","s=? and z="+z+" and x="+x+" and y="+y,new String[]{s}); }
+  /** Which pieces of one zoom are saved for good in this range, as x/y,x/y. */
+  String held(String s,int z,int x0,int x1,int y0,int y1){ StringBuilder b=new StringBuilder();
+    Cursor c=map.rawQuery("select x,y from t where s=? and z="+z+" and x between "+x0+" and "+x1+" and y between "+y0+" and "+y1+" and pin=1",new String[]{s});
+    try{ while(c.moveToNext()){ if(b.length()>0) b.append(','); b.append(c.getInt(0)).append('/').append(c.getInt(1)); } }finally{c.close();} return b.toString(); }
   boolean pinIfHave(String s,int z,int x,int y){
     ContentValues v=new ContentValues(); v.put("pin",1);
     return map.update("t",v,"s=? and z="+z+" and x="+x+" and y="+y,new String[]{s})>0; }
