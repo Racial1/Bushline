@@ -1,0 +1,80 @@
+/* What themes show while no panel is open: the trails in view as a list, cards or a table, quick search buttons, or the map key. Also the extra part some themes put on the card of a trail (`hero`).
+   Which theme shows what is in themes.js. Every figure comes from the same sums as Trail facts. Loaded before app.js. */
+'use strict';
+const home={key:'',rows:[],turn:0,t:0,got:new Map,sort:'near',up:1,d:'',len:'',MAX:{list:12,cards:12,table:40},
+  kind(){const h=look.now.home;return h?look.wide()?h.wide:h.phone:''},
+  /* How much of the bottom it covers on a phone, with the buttons under it. */
+  tall:()=>grow(look.now.phone.tab+(home.on?home.h:0)),on:false,h:0,
+  hide(){home.turn++;if(!look.wide()&&home.on){home.on=false;$('#home').hidden=true;document.documentElement.style.setProperty('--home','0px')}look.place();if(look.wide()&&home.on)home.mark()},
+  soon(){clearTimeout(home.t);home.t=setTimeout(home.draw,160);if(window.map)look.place()},
+  /* On a wide screen it stays beside or under a panel. On a phone it makes way, and for a drive too. */
+  draw(){const k=home.kind(),e=$('#home'),W=look.wide(),show=!!k&&!!map&&!nav.on&&(W||!sheet.id)&&$('#safe').hidden;
+    if(!show){home.on=false;home.key='';e.hidden=true;e.className='';document.documentElement.style.setProperty('--home','0px');return}
+    home.on=true;if(e.className!==k){e.className=k;e.innerHTML='';home.key=''}e.hidden=false;
+    if(k==='quick')home.quick(e);else if(k==='key')home.legend(e);else home.trails(e,k);home.size()},
+  size(){home.h=look.wide()?0:$('#home').offsetHeight;document.documentElement.style.setProperty('--home',home.h+'px')},
+  legend(e){if(!e.firstChild)e.innerHTML=[1,2,3,4].map(d=>`<span>${gradeIcon(d)}${GR[d]}</span>`).join('')},
+  quick(e){if(e.firstChild)return;const near=(w,x={})=>{Object.assign(finder.o,{from:here.at()?'me':'map',w,pk:'',k:'',d:'',ct:'',sk:'',...x});finder.f='';finder.show()},word=v=>{search.show();const q=$('#sq');q.value=v;q.dispatchEvent(new Event('input'))};
+    const B=[['trail','Trails','M2 16V8h11v8M13 11h5l3 3v2h-2M6 16h9M4.500 18a2 2 0 104 0 2 2 0 10-4 0M15 18a2 2 0 104 0 2 2 0 10-4 0',()=>near('trail')],['camp','Camping','M3 20L12 5l9 15zM12 12l-4 8h8z',()=>near('camp')],['fuel','Fuel','M5 20V5h9v15zM7 8h5M14 11h3v6a1.500 1.500 0 003 0V9l-3-3M4 20h11',()=>word('fuel')],['water','Water','M12 3s6 7 6 11a6 6 0 01-12 0c0-4 6-11 6-11z',()=>word('water')]];
+    for(const[c,n,d,f]of B){const b=el(`<button type="button" class="${c}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg>${n}</button>`);b.onclick=f;e.append(b)}},
+
+  /* ---- the trails in view ---- */
+  /* Named trails the chosen vehicle can use, closest to the middle of the map first. null: too far out to say. */
+  find(){const b=map.getBounds(),B=[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()];if(map.getZoom()<9)return null;const ids=C.cellsFor(B).filter(i=>cells.have.has(i));if(ids.length>30)return null;
+    const mid=look.mid(),kx=Math.cos(mid[1]*Math.PI/180),q=B.map(v=>v*Q),G=new Map,seen=new Set;
+    for(const id of ids){const c=cells.mem.get(id);if(!c)continue;for(const[l,gov]of[[c.w,0],[c.g,1]])l.forEach((w,i)=>{if(seen.has(w.i))return;const n=Facts.known(w),k=gov?'gov':C.kind(w.t);if(!n||k==='road'||!S.show[k]||!(gov?!w.x&&Rules.usable(w,S.mode):C.can(w.t,S.mode))||gov&&/\b(parking|office|admin|driveway)\b/i.test(n))return;
+      let d=1/0,at=0;for(let j=0;j<w.g.length;j+=2){const x=w.g[j],y=w.g[j+1];if(x<q[0]||x>q[2]||y<q[1]||y>q[3])continue;const e=Math.hypot((x/Q-mid[0])*kx,y/Q-mid[1]);if(e<d){d=e;at=j}}if(d===1/0)return;seen.add(w.i);
+      const f=Facts.flat(n),g=G.get(f),o={n,w,k,d,at:[w.g[at]/Q,w.g[at+1]/Q],r:id+'|'+(gov?'g':'w')+'|'+i,g:reps.grade(w),len:Facts.len(w)};
+      if(!g)G.set(f,o);else{/* A government copy of the same trail adds nothing. */const len=g.k==='gov'===(k==='gov')?g.len+o.len:Math.max(g.len,o.len);if(g.k==='gov'&&k!=='gov'||g.k==='gov'===(k==='gov')&&d<g.d)G.set(f,{...o,len,d:Math.min(d,g.d)});else{g.len=len;g.d=Math.min(d,g.d)}}})}
+    return[...G.values()].sort((a,b)=>a.d-b.d)},
+  /* The whole trail: length, difficulty, whether it is open, time, and with `hills` its climb and heights. Kept, because the map comes back to the same trails. */
+  info(w,hills){const k=[w.i,S.mode,reps.n,cells.gen,new Date().toDateString()].join('|'),m=home.got;let o=m.get(k);if(!o){o={a:home.sum(w)};m.set(k,o);if(m.size>300)m.delete(m.keys().next().value);o.a.catch(()=>m.delete(k))}
+    if(!hills)return o.a;return o.b=o.b||o.a.then(x=>home.hills(x)).then(x=>{if(x.why)o.b=null;return x})},
+  async sum(w){const r=await Facts.gather(w,id=>cells.load(id)),L=r.L,M=w.who?Facts.once(L):L,len=M.reduce((a,x)=>a+Facts.len(x),0),gs=[],seen=new Set,yes=()=>true;
+    if(!w.who)for(const id of new Set(L.flatMap(x=>[...Facts.squares(x)]))){const x=await cells.load(id);for(const g of x?x.g:[])if(!seen.has(g.i)){seen.add(g.i);gs.push({...g,_b:Facts.box(g.g,0)})}}
+    const s=await facts.season(L,gs,S.mode,yes),mode=facts.mode(L),rated=Facts.share(M,x=>reps.grade(x)).filter(x=>x[0]);
+    return{L,M,len,more:r.cut||r.edge,g:rated.length?rated[0][0]:0,how:Pace.grade(Facts.share(M,x=>reps.grade(x))),open:home.state(s),words:glance.open(s,S.mode,mode===S.mode),t:glance.trail(M,mode),w}},
+  /* Same limits as glance.open(). */
+  state({o,tot,own}){const bad=o.closed+o.no;return o.closed>=.97*tot?'closed':o.no>=.97*tot?'no':bad>=20||bad&&own?'some':o.open>=.97*tot?'open':o.open>=20?'part':'unk'},
+  ST:{open:['✓','Open'],closed:['✕','Closed'],no:['✕','Not allowed'],some:['!','Partly closed'],part:['?','Partly listed'],unk:['?','Not known']},
+  async hills(x){const H=Facts.chains(x.M);for(const h of H)Object.assign(h,Geo.spread(h.c),{road:!/^(hike|bike)$/.test(x.w.who?'gov':C.kind(x.w.t))});const r=await facts.heights(H,()=>true);if(!r||r.why)return{...x,H,why:1};
+    const k=Facts.hills(H,r.px),m=H[0];return{...x,H,up:k.up,lo:Math.min(...m.e),hi:Math.max(...m.e),deg:k.st?Math.round(k.st.deg):null,e:k.turn?m.e.slice().reverse():m.e,ends:k.loop?null:k.turn?[k.from,k.to]:[k.from,k.to]}},
+
+  where:()=>$('#at').textContent.split(', ').slice(0,2).join(', '),
+  title:k=>k==='cards'?'Trails near here for your '+MODES.find(m=>m[0]===S.mode)[1].replace(/^(Dirt|Hike)/,c=>c.toLowerCase()):look.now.id==='board'?(k==='table'?'Trails around ':'Around ')+(home.where()||'here'):'Trails in view',
+  trails(e,k){const l=home.find(),key=[k,S.mode,S.units,S.uD,S.uH,home.sort,home.up,home.d,home.len,l&&l.map(x=>x.w.i).join()].join('|');const h=e.querySelector('h2');if(key===home.key){if(h)h.textContent=home.title(k);return}home.key=key;
+    const y=e.querySelector('.hl')&&e.querySelector('.hl').scrollTop,turn=++home.turn;let L=l||[];if(k==='table')L=home.sift(L);const cut=L.length-home.MAX[k];L=home.rows=L.slice(0,home.MAX[k]);
+    const none=!l?'Zoom in to see trails.':!l.length?cells.have.size?'No named trails here for what you drive. Move the map or zoom out.':window.SITE?'No trails here yet.':'Get trails under Offline, then they are listed here.':'Nothing fits these filters.';
+    const sel=(id,n,o,v)=>`<select id="${id}" aria-label="${n}">${o.map(([a,b])=>`<option value="${a}"${a===v?' selected':''}>${b}</option>`).join('')}</select>`,lens=imp()?[['','Any length'],['0-8047','Under 5 mi'],['8047-32187','5 to 20 mi'],['32187-1e9','Over 20 mi']]:[['','Any length'],['0-10000','Under 10 km'],['10000-30000','10 to 30 km'],['30000-1e9','Over 30 km']];
+    const head=`<div class="hh"><h2>${E(home.title(k))}</h2>${k==='list'?sel('hm','Vehicle',MODES,S.mode):''}</div>`+(k==='table'?`<div class="hf">${sel('hm','Vehicle',MODES,S.mode)}${sel('hd','Difficulty',[['','Any difficulty'],['1','Easy'],['2','Moderate'],['3','Hard'],['4','Extreme'],['0','Not rated']],home.d)}${sel('hn','Length',lens,home.len)}</div>`:'');
+    const sign=g=>g?gradeIcon(g):'<i class="g0"></i>',cols=[['n','Trail'],['g','Difficulty'],['len','Length'],['up','Climb'],['deg','Steepest'],['open','Open today']];
+    e.innerHTML=head+(!L.length?`<p class="hn">${none}</p>`:k==='table'?`<div class="hl"><table><thead><tr>${cols.map(([c,n])=>`<th${home.sort===c?` aria-sort="${home.up>0?'ascending':'descending'}"`:''}>${/^(up|deg|open)$/.test(c)?n:`<button type="button" data-c="${c}">${n}</button>`}</th>`).join('')}</tr></thead><tbody>${L.map((x,i)=>`<tr data-i="${i}"><td><button type="button">${E(x.n)}</button></td><td>${sign(x.g)}<span>${GR[x.g]||'Not rated'}</span></td><td>${km(x.len)}</td><td>…</td><td>…</td><td>…</td></tr>`).join('')}</tbody></table>${cut>0?`<p class="dim">And ${cut} more. Zoom in to see them.</p>`:''}<p class="dim">"Not known" means the map data gives no dates. Signs and gates on the ground override this board.</p></div>`:
+      `<div class="hl">${L.map((x,i)=>`<button type="button" class="ht" data-i="${i}">${k==='list'?sign(x.g):''}<span class="n">${E(x.n)}</span><span class="s">${k==='cards'?sign(x.g)+`<span>${GR[x.g]||'Not rated'}</span>`:''}<b>${km(x.len)}</b><em></em></span><i class="lamp" hidden></i></button>`).join('')}</div>`);
+    if(y)e.querySelector('.hl').scrollTop=y;const on=(q,f)=>{const x=e.querySelector(q);if(x)x.onchange=()=>f(x.value)};
+    on('#hm',v=>{S.mode=v;saveS();cells.key='';cells.view()});on('#hd',v=>{home.d=v;home.draw()});on('#hn',v=>{home.len=v;home.draw()});
+    e.onclick=v=>{const c=v.target.closest('[data-c]'),r=v.target.closest('[data-i]');if(c){home.up=home.sort===c.dataset.c?-home.up:1;home.sort=c.dataset.c;return home.draw()}if(r)home.pick(home.rows[+r.dataset.i])};
+    home.mark();home.fill(e,k,turn)},
+  sift(l){const[a,b]=(home.len||'0-1e9').split('-').map(Number),s=home.sort;l=l.filter(x=>(home.d===''||x.g===+home.d)&&x.len>=a&&x.len<b);if(s!=='near')l=l.slice().sort((x,y)=>home.up*(s==='n'?x.n.localeCompare(y.n):x[s]-y[s]));return l},
+  /* The rows are on screen at once with what the map knows. The rest is added one trail at a time. */
+  async fill(e,k,turn){await sleep(250);const on=()=>turn===home.turn&&home.on;for(let i=0;i<home.rows.length&&on();i++){const x=home.rows[i],r=()=>e.querySelector(`[data-i="${i}"]`);try{let a=await home.info(x.w);if(!on())return;
+      const say=km(a.len)+(a.more?'+':''),[c,n]=home.ST[a.open],lamp=`<i class="lamp ${a.open}" aria-hidden="true">${c}</i>`;
+      if(k==='table'){const t=r().cells;t[2].textContent=say;t[5].innerHTML=lamp+`<span>${n}</span>`;a=await home.info(x.w,1);if(!on())return;const u=r().cells;u[3].textContent=a.why?'–':hgt(a.up);u[4].textContent=a.deg==null?'–':a.deg+'°'}
+      else{r().querySelector('.s b').textContent=say;r().querySelector('em').textContent=k==='list'&&look.now.id==='board'?', '+Pace.words(a.t):'';const l=r().querySelector('.lamp');if(l){l.className='lamp '+a.open;l.textContent=c;l.title=n;l.hidden=k!=='list'}}}catch(z){if(on()&&k==='table')for(const t of[...r().cells].slice(3))if(t.textContent==='…')t.textContent='–'}await sleep(0)}},
+  /* Opens the card of a trail and shows all of it on the map. */
+  async pick(x){home.cur=x.w.i;home.mark();me.follow('');await detail(x.at,[{layer:{id:'thit'},properties:{r:x.r,k:x.k}}]);const a=await home.info(x.w).catch(()=>null);if(a&&sheet.id==='detail'&&home.cur===x.w.i)fit(a.L.flatMap(w=>C.lineCoords(w.g)))},
+  mark(){for(const b of document.querySelectorAll('#home [data-i]'))b.classList.toggle('on',!!sheet.id&&home.rows[+b.dataset.i]&&home.rows[+b.dataset.i].w.i===home.cur)}};
+
+/* The part of a trail's card that only themes have: three big figures and the trail's hills or shape. The trail itself is drawn on the map. */
+const hero={ids:/^(detail)$/,
+  async fill(w){const t=look.now;document.querySelectorAll('#edge').forEach(x=>x.remove());if(!t.hero)return;home.cur=w.i;home.mark();const at=$('#gl');if(!at)return;const b=el(`<div id="hero" class="${t.hero}"><div class="big"><div><b>…</b><span>long</span></div><div><b>…</b><span>climb</span></div><div><b>…</b><span>steepest</span></div></div><div id="hs"></div></div>`);at.after(b);const on=()=>b.isConnected,put=(i,v)=>b.querySelectorAll('.big b')[i].textContent=v;
+    try{const a=await home.info(w);if(!on())return;put(0,km(a.len)+(a.more?'+':''));facts.L=a.L;facts.draw();if(t.hero==='stars')hero.stars(a);
+      const h=await home.info(w,1);if(!on())return;put(1,h.why?'–':hgt(h.up));put(2,h.deg==null?'–':h.deg+'°');if(h.why)return;if(t.hero==='hills')hero.hills(h);if(t.hero==='edge')hero.edge(h)}catch(e){if(on())for(const x of b.querySelectorAll('.big b'))if(x.textContent==='…')x.textContent='–'}},
+  /* The height line as points in a box w by h. */
+  path(e,w,h){const lo=Math.min(...e),hi=Math.max(...e,lo+20),n=Math.min(90,e.length-1);return Array.from({length:n+1},(_,i)=>[(i/n*w).toFixed(1),(h*(1-(e[Math.round(i/n*(e.length-1))]-lo)/(hi-lo))).toFixed(1)].join(' ')).join('L')},
+  hills(a){$('#hs').innerHTML=`<svg class="hill" viewBox="0 0 360 66" preserveAspectRatio="none" role="img" aria-label="Height along the trail, ${hgt(a.lo)} to ${hgt(a.hi)}"><path d="M0 70L0 4L${hero.path(a.e,360,58).replace(/ ([\d.]+)/g,(_,y)=>' '+(+y+4))}L360 70Z"/></svg><div class="he"><span>${a.ends?a.ends[0].replace(/^./,c=>c.toUpperCase())+' end':'Start'}</span><span>${hgt(a.lo)} to ${hgt(a.hi)}</span><span>${a.ends?a.ends[1].replace(/^./,c=>c.toUpperCase())+' end':'Back at the start'}</span></div>`},
+  /* The three stripes along the top of the panel rise and fall with the trail. */
+  edge(a){if(sheet.id!=='detail')return;const w=$('#sheet').offsetWidth,d='M-9 50L'+hero.path(a.e,w+18,50).split('L').map(p=>{const[x,y]=p.split(' ');return(+x-9).toFixed(1)+' '+y}).join('L');document.querySelectorAll('#edge').forEach(x=>x.remove());
+    $('#sheet').prepend(el(`<svg id="edge" viewBox="0 0 ${w} 84" aria-hidden="true"><path class="f" d="${d}L${w+9} 84L-9 84Z" transform="translate(0 7)"/><path class="c" d="${d}" transform="translate(0 25)"/><path class="b" d="${d}" transform="translate(0 16)"/><path class="a" d="${d}" transform="translate(0 7)"/></svg>`))},
+  /* The trail as a constellation: its line, with stars at the ends and along the way. */
+  stars(a){const H=Facts.chains(a.M).map(h=>h.c),all=H.flat(),k=Math.cos(all[0][1]*Math.PI/180),x=all.map(p=>p[0]*k),y=all.map(p=>p[1]),x0=Math.min(...x),y1=Math.max(...y),sx=Math.max(...x)-x0||1e-6,sy=y1-Math.min(...y)||1e-6,s=Math.min(300/sx,104/sy),q=p=>[(p[0]*k-x0)*s+(300-sx*s)/2+14,(y1-p[1])*s+(104-sy*s)/2+14].map(v=>v.toFixed(1)),thin=c=>c.filter((_,i)=>i%Math.ceil(c.length/80)===0||i===c.length-1),m=H[0],star=(p,r)=>{const[a,b]=q(p).map(Number),z=r*.24;return`<path class="s" d="M${a} ${b-r}L${a+z} ${b-z} ${a+r} ${b} ${a+z} ${b+z} ${a} ${b+r} ${a-z} ${b+z} ${a-r} ${b} ${a-z} ${b-z}Z"/>`};
+    $('#hs').innerHTML=`<svg class="con" viewBox="0 0 328 132" role="img" aria-label="Shape of the trail">${H.slice(0,20).map(c=>`<path d="M${thin(c).map(p=>q(p).join(' ')).join('L')}"/>`).join('')}${[0,.3,.55,.78,1].map((f,i)=>star(m[Math.round(f*(m.length-1))],i%4?7:11)).join('')}</svg>`}};

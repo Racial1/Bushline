@@ -88,7 +88,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     if(a.equals("result")){ byte[] b=results.remove(Integer.parseInt(p.get(1))); return b==null?resp(404,"text/plain",new byte[0]):resp(200,"text/plain",b); }
     if(a.equals("pts")) return resp(200,"application/json",db.pts(Long.parseLong(p.get(1)),Long.parseLong(p.get(2))).getBytes("UTF-8"));
     if(a.contains("..")) return resp(404,"text/plain",new byte[0]);
-    try{ return resp(200,a.endsWith(".js")?"application/javascript":a.endsWith(".css")?"text/css":a.endsWith(".txt")?"text/plain":a.endsWith(".json")?"application/json":a.endsWith(".jpg")?"image/jpeg":"text/html",getAssets().open("www/"+a)); }
+    try{ return resp(200,a.endsWith(".js")?"application/javascript":a.endsWith(".css")?"text/css":a.endsWith(".txt")?"text/plain":a.endsWith(".json")?"application/json":a.endsWith(".jpg")?"image/jpeg":a.endsWith(".woff2")?"font/woff2":"text/html",getAssets().open("www/"+a)); }
     catch(FileNotFoundException e){ return resp(404,"text/plain",new byte[0]); }
   }
   static final Backup.Halt never=new Backup.Halt(){ public boolean now(){ return false; }};

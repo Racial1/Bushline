@@ -14,7 +14,7 @@ const print={o:{paper:'letter',turn:'land',scale:'fit',grid:true,key:true,list:t
   /* The line to print: the saved route or track that was opened last, or else the one being built. site.js forgets the opened one when building goes on. */
   line(){const s=print.seen;if(s&&(!s.k||keys(s.k).includes(s.k)))return s;const c=route.coords(),l=route.legs.flat();return c.length>1?{n:'Route',c,tn:C.turns(l),built:1,mode:S.mode,gap:l.filter(x=>!x.w).reduce((a,x)=>a+x.len,0)}:null},
   /* The part of the map that isn't under a panel. */
-  view(){const r=map.getContainer().getBoundingClientRect(),L=wide()&&sheet.id?490:14,B=wide()||!sheet.id?r.height-14:sheet.top()-14;return[[L,wide()?14:72],[wide()?r.width-74:r.width-14,Math.max(B,190)]].map(p=>map.unproject(p).toArray())},
+  view(){const r=map.getContainer().getBoundingClientRect(),c=look.box().over,L=wide()?c[0]+14:14,B=wide()?r.height-14-c[3]:!sheet.id?r.height-14:sheet.top()-14;return[[L,wide()?14+c[1]:72+look.dy()],[wide()?r.width-74-c[2]:r.width-14,Math.max(B,190)]].map(p=>map.unproject(p).toArray())},
   /* The ground the paper covers: its middle, its scale (1 to n), and its corners. */
   frame(){const{mw,mh}=print.size(),l=print.line(),s=print.o.scale;let a,b;if(s==='route'&&l){a=[1/0,1/0];b=[-1/0,-1/0];for(const p of l.c){const q=print.xy(p);a=[Math.min(a[0],q[0]),Math.min(a[1],q[1])];b=[Math.max(b[0],q[0]),Math.max(b[1],q[1])]}}else{const[p,q]=print.view();a=print.xy(p);b=print.xy(q)}
     const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],mid=print.ll(m),ground=print.AROUND*Math.cos(mid[1]*Math.PI/180); // metres across the whole world at this latitude
@@ -46,7 +46,7 @@ const print={o:{paper:'letter',turn:'land',scale:'fit',grid:true,key:true,list:t
     if(!print.crowded(f))for(const i of C.cellsFor(f.b))if(cells.have.has(i)&&!await cells.load(i)&&!await cells.load(i))throw Error('some trails didn\'t load. Check your connection and try again.');
     const b=new maplibregl.LngLatBounds(f.b.slice(0,2),f.b.slice(2)),z=map.getZoom;map.getBounds=()=>b;map.getZoom=()=>Math.max(z.call(map),8);try{for(let i=0;i<3&&(!i||!cells.key);i++){cells.key='';await cells.view()}return structuredClone(map.getStyle())}finally{delete map.getBounds;delete map.getZoom;cells.key='';cells.view()}},
   /* 120 map pixels to the inch keeps names at about 7.5 points, and each is drawn twice as sharp. */
-  async draw(f){const{mw,mh}=print.size(),W=Math.round(mw/25.4*120),H=Math.round(mh/25.4*120),st=await print.look(f);delete st.terrain;st.sources.box.data=FCol([]);if(st.sources.avy)st.sources.avy.data=FCol([]); // a rating runs out within days, and paper can't take it back
+  async draw(f){const{mw,mh}=print.size(),W=Math.round(mw/25.4*120),H=Math.round(mh/25.4*120),st=await print.look(f);if(look.now.dark){/* Ink is for the map, not for the night around it. */look.paper=true;const y=dress();look.paper=false;for(const l of st.layers){const o=y.layers.find(x=>x.id===l.id);if(o)l.paint=o.paint}}delete st.terrain;st.sources.box.data=FCol([]);if(st.sources.avy)st.sources.avy.data=FCol([]); // a rating runs out within days, and paper can't take it back
    
     for(const k of['sat','nasa',...Object.keys(C.PHOTOS)])if(st.sources[k])st.sources[k].tileSize=((C.PHOTOS[k]||{}).px||256)/2; // photos twice as fine as on screen. The OpenStreetMap style stays as it is, to go easy on its servers.
     for(const l of st.layers){if(l.type==='raster')l.paint={...l.paint,'raster-fade-duration':0};if(l.type==='symbol'&&l.minzoom)l.minzoom-=.7} // paper has room for names a little sooner
