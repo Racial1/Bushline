@@ -163,6 +163,8 @@ const d={held:0,sure:0,more:false,car:false,r:null,dest:null,x:null,m:null,run:0
   both(){if(!me.p||!d.near)return;if(sheet.id)close();me.follow('');$('#dre').hidden=false;const p=me.p.slice(0,2);map.setPadding({top:0,bottom:0,left:0,right:0});map.fitBounds(new maplibregl.LngLatBounds(p,p).extend(d.near),{padding:{top:Math.min(innerHeight*.5,$('#nav').getBoundingClientRect().bottom+grow(30)),...side(),bottom:grow(60)},maxZoom:17,bearing:0,pitch:0})},
   /* Trail turns, and routes saved before, only have words. */
   icon(t){if(t.ic)return t.ic;if(/u-turn/i.test(t.say))return'u';const m=/\b(sharp|bear|turn) (left|right)/i.exec(t.say);return m?({sharp:'sh',bear:'sl'}[m[1].toLowerCase()]||'')+m[2][0].toLowerCase():'s'},
+  /* Themes with `ahead` list that many of the turns after the next one, with how far each still is from here. */
+  rows:(i,at)=>nav.tn.slice(i+1,i+1+look.now.ahead).map(t=>`<div class="ahd"><b>${km(t.d-at)}</b>${pic(d.icon(t))}<span>${E(t.end?nav.n||t.say:t.say)}</span></div>`).join(''),
   then:(nx,th,g)=>th&&th.d-nx.d<250&&g<900?`<div class="then">Then ${pic(d.icon(th))}</div>`:'',
   /* Writing the banner anew while a finger is on one of its buttons would lose the tap. */
   put(h,v,at){if(Date.now()-d.held>1200)d.held=0;if(!d.held){$('#nav').className='drive'+(nav.off?' off':'');$('#nav').innerHTML=h+v}d.bar(at)},
@@ -183,7 +185,7 @@ const d={held:0,sure:0,more:false,car:false,r:null,dest:null,x:null,m:null,run:0
     d.snap=a.d<25?d.spot(a.at):null;const at=nav.off?nav.last||0:a.at,i=nav.tn.findIndex(t=>t.d>at+4||t.end),nx=nav.tn[i],end=there||!nav.off&&tot-at<30;let h;
     if(nav.said.end||end){h=d.top('end','You\'ve arrived',nav.n);if(!nav.said.end){const w=there?'':nx.say;nav.said.end=1;nav.say('You have arrived'+(/on the/.test(w)?'. '+w:''))}nav.off=false}
     else if(nav.off)h=nav.msg?d.lost(a,'Off the route',nav.msg):d.top('u','Finding a new way',km(a.d)+' off the route');
-    else{const g=nx.d-at,th=nav.tn[i+1];h=d.top(nx.ic,km(g),nx.end&&!nx.road?nav.n:nx.road&&!nx.ex?nx.road:nx.say)+d.then(nx,th,g);d.tell(nx,i,g,th)}
+    else{const g=nx.d-at,th=nav.tn[i+1];h=d.top(nx.ic,km(g),nx.end&&!nx.road?nav.n:nx.road&&!nx.ex?nx.road:nx.say)+(look.now.ahead?d.rows(i,at):d.then(nx,th,g));d.tell(nx,i,g,th)}
     d.put(h,nav.off||nav.said.end?'':acc.line(at)+haz.line(at),at);if(nav.off)d.again()},
   spot(at){const u=nav.cum;let i=1;while(i<u.length-1&&u[i]<at)i++;const f=(at-u[i-1])/((u[i]-u[i-1])||1),p=nav.c[i-1],q=nav.c[i];return{p:[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f],h:C.bearing(p,q)}},
   /* Early, closer, then right before it. Faster roads get more warning. Passing several at once says only the last. */
