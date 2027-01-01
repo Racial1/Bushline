@@ -126,3 +126,6 @@ input[type=date]{background:var(--fld,#0003);color:inherit;border:1px solid #888
 #dre{position:fixed;right:10px;bottom:92px;height:48px;padding:0 18px 0 12px;border-radius:24px;background:var(--bg);color:#8ec5ff;font-weight:600;display:flex;align-items:center;gap:6px;box-shadow:0 2px 8px #0006}
 .goal{width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:#d92d20;border:3px solid #fff;box-shadow:0 1px 4px #0008}.goal:after{content:"";position:absolute;inset:7px;border-radius:50%;background:#fff}
 .eta b{font-size:30px;line-height:1.15;color:#7be495;margin-right:10px}.eta span{color:var(--dim)}#sheet.drive{max-height:52vh}.li.turn svg{flex:none;width:32px;height:32px}
+/* Recent searches: each row is two buttons, one to search again and one to remove it. */
+.ps{display:flex;align-items:center;margin-top:4px}.ps h3{flex:1;margin:10px 0}.ps button{min-height:40px;padding:0 4px;color:var(--acc);font-size:14px;font-weight:600}
+.pr{display:flex;border-bottom:1px solid var(--bg2)}.pr .li{flex:1;min-width:0;min-height:48px;border:0}.pr .li svg{flex:none;width:20px;height:20px;color:var(--dim)}.px{flex:none;width:48px;display:grid;place-items:center;color:var(--dim)}.px svg{width:20px;height:20px}
