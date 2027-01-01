@@ -6,7 +6,7 @@ final class Net {
   static { System.setProperty("http.maxConnections","10"); } // Android keeps 5 open per server, fewer than the pictures asked for at once
   static final String UA="Bushline/1.0 (personal offline trail map; Android)";
   private static final java.util.List<String> HOSTS=java.util.Arrays.asList("tiles.openfreemap.org","s3.amazonaws.com","tiles.maps.eox.at",
-    "overpass-api.de","overpass.private.coffee","ws.lioservices.lrc.gov.on.ca","basemap.nationalmap.gov","imagery.geoplatform.gov","orthos.its.ny.gov","imagery.pasda.psu.edu","tnmap.tn.gov","vginmaps.vdem.virginia.gov","services.wvgis.wvu.edu","cteco.uconn.edu","imagery.firstmap.delaware.gov","di-ingov.img.arcgis.com","kygisserver.ky.gov","tiles.arcgis.com","mdgeodata.md.gov","services.nconemap.gov","maps.nj.gov","maps.ohio.gov","imagery.oregonexplorer.info","maps.vcgi.vermont.gov","servicesmatriciels.mern.gouv.qc.ca","apps.fs.usda.gov","gis.blm.gov","geonb.snb.ca","maps.six.nsw.gov.au","data.geopf.fr","www.ign.es","service.pdok.nl","mapsneu.wien.gv.at","wmts.geo.admin.ch","ags.cuzk.gov.cz","geo.dgterritorio.gov.pt","tiles.maaamet.ee","mapservices.gov.yk.ca","gis.saskatchewan.ca","spatial-img.information.qld.gov.au","services.thelist.tas.gov.au","gibs.earthdata.nasa.gov","api.open-meteo.com","air-quality-api.open-meteo.com","services3.arcgis.com","services6.arcgis.com","geospatial.alberta.ca","firms.modaps.eosdis.nasa.gov","satepsanone.nesdis.noaa.gov","api.github.com","raw.githubusercontent.com","nominatim.openstreetmap.org","photon.komoot.io","geolocator.api.geo.ca","geocoding.geo.census.gov","datacube.services.geo.ca","github.com","objects.githubusercontent.com","release-assets.githubusercontent.com",
+    "overpass-api.de","overpass.private.coffee","ws.lioservices.lrc.gov.on.ca","basemap.nationalmap.gov","imagery.geoplatform.gov","orthos.its.ny.gov","imagery.pasda.psu.edu","tnmap.tn.gov","vginmaps.vdem.virginia.gov","services.wvgis.wvu.edu","cteco.uconn.edu","imagery.firstmap.delaware.gov","di-ingov.img.arcgis.com","kygisserver.ky.gov","tiles.arcgis.com","mdgeodata.md.gov","services.nconemap.gov","maps.nj.gov","maps.ohio.gov","imagery.oregonexplorer.info","maps.vcgi.vermont.gov","servicesmatriciels.mern.gouv.qc.ca","apps.fs.usda.gov","gis.blm.gov","geonb.snb.ca","maps.six.nsw.gov.au","data.geopf.fr","www.ign.es","service.pdok.nl","mapsneu.wien.gv.at","wmts.geo.admin.ch","ags.cuzk.gov.cz","geo.dgterritorio.gov.pt","tiles.maaamet.ee","mapservices.gov.yk.ca","gis.saskatchewan.ca","spatial-img.information.qld.gov.au","services.thelist.tas.gov.au","services.slip.wa.gov.au","imagemap.geohub.sa.gov.au","land.visualiser.nt.gov.au","gibs.earthdata.nasa.gov","api.open-meteo.com","air-quality-api.open-meteo.com","services3.arcgis.com","services6.arcgis.com","geospatial.alberta.ca","firms.modaps.eosdis.nasa.gov","satepsanone.nesdis.noaa.gov","api.github.com","raw.githubusercontent.com","nominatim.openstreetmap.org","photon.komoot.io","geolocator.api.geo.ca","geocoding.geo.census.gov","datacube.services.geo.ca","github.com","objects.githubusercontent.com","release-assets.githubusercontent.com",
     "canelevation-dem.s3.ca-central-1.amazonaws.com","elevation.nationalmap.gov","api.avalanche.ca","api.avalanche.org","aws.slf.ch","api01.nve.no","avalanche.report","regions.avalanches.org");
   private static String base; private static long baseAt;
   static class Http extends IOException { final int code; Http(int c,String m){ super(m); code=c; } }
@@ -83,6 +83,9 @@ final class Net {
     return name="Bushline/"+v+(r.matches("[\\w.-]+/[\\w.-]+")?" (+https://github.com/"+r+")":" (Android)"); }
   /** A tile's edges in web map metres: west, south, east, north. */
   private static String box(int z,int x,int y){ double w=40075016.68557849/(1<<z),l=-20037508.342789244+x*w,u=20037508.342789244-y*w; return String.format(java.util.Locale.US,"%.3f,%.3f,%.3f,%.3f",l,u-w,l+w,u); }
+  /** The same in degrees. */
+  private static String degrees(int z,int x,int y){ double n=1<<z; return String.format(java.util.Locale.US,"%.7f,%.7f,%.7f,%.7f",x/n*360-180,lat(y+1,n),(x+1)/n*360-180,lat(y,n)); }
+  private static double lat(int y,double n){ return Math.toDegrees(Math.atan(Math.sinh(Math.PI*(1-2*y/n)))); }
   /** One byte in place of a picture tells the page that the server refused, because by then the page has already been told 200. Anything else that went wrong breaks off the answer. */
   static byte[] refused(IOException e) throws IOException { if(e instanceof Http&&((Http)e).code>=400&&((Http)e).code<500) return new byte[]{4}; throw e; }
   /** A NASA tile with nothing in it, because no satellite passed or the day isn't published yet. Not kept, since it can fill in later. */
@@ -136,6 +139,10 @@ final class Net {
     else if(s.equals("yka")) t="https://mapservices.gov.yk.ca/imagery/rest/services/Aerial/Aerial_Imagery/ImageServer/exportImage?bbox="+box(z,x,y)+"&bboxSR=3857&imageSR=3857&size=256,256&format=jpgpng&f=image&mosaicRule=%7B%22mosaicMethod%22%3A%22esriMosaicNorthwest%22%2C%22where%22%3A%22Category%3D1%20AND%20LowPS%3C%3D1%22%7D";
     else if(s.equals("sk")) t="https://gis.saskatchewan.ca/imagery/rest/services/SGIC_Public_Orthophotos/ImageServer/exportImage?bbox="+box(z,x,y)+"&bboxSR=3857&imageSR=3857&size=256,256&format=jpgpng&f=image";
     else if(s.equals("qld")) t="https://spatial-img.information.qld.gov.au/arcgis/rest/services/Basemaps/LatestStateProgram_AllUsers/ImageServer/tile/{z}/{y}/{x}";
+    else if(s.equals("wa")) t="https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Locate/MapServer/export?bbox="+box(z,x,y)+"&bboxSR=3857&imageSR=3857&size=512,512&format=jpg&f=image";
+    else if(s.equals("sa")) t="https://imagemap.geohub.sa.gov.au/arcgis/rest/services/BaseMaps/SAPublicMosaic_wmas/ImageServer/exportImage?bbox="+box(z,x,y)+"&bboxSR=3857&imageSR=3857&size=512,512&format=jpgpng&f=image";
+    // This server knows degrees only. Within one tile that makes no visible difference.
+    else if(s.equals("nt")) t="https://land.visualiser.nt.gov.au/wms/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=NTLISGoogleEarth&STYLES=&SRS=EPSG:4283&FORMAT=image/jpeg&WIDTH=512&HEIGHT=512&BBOX="+degrees(z,x,y);
     else if(s.equals("tas")) t="https://services.thelist.tas.gov.au/arcgis/rest/services/Basemaps/Orthophoto/MapServer/tile/{z}/{y}/{x}";
     else if(s.matches("nasa-[LS]-\\d{4}-\\d\\d-\\d\\d")) t="https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/HLS_"+s.charAt(5)+"30_Nadir_BRDF_Adjusted_Reflectance/default/"+s.substring(7)+"/GoogleMapsCompatible_Level12/{z}/{y}/{x}.png";
     else if(s.equals("lidar")){ double w=40075016.68557849/(1<<z),l=-20037508.342789244+x*w,u=20037508.342789244-y*w;
@@ -144,7 +151,7 @@ final class Net {
     else throw new Http(404,"Unknown map");
     boolean cz=s.equals("cz"); if(cz) CZ.acquireUninterruptibly();
     try{ byte[] b=get(t.replace("{z}",""+z).replace("{x}",""+x).replace("{y}",""+y),20000,8<<20);
-      if(t.endsWith("f=image")||s.equals("yka")||s.equals("pt")||s.equals("cz")||s.equals("ee")) picture(b); return b; }
+      if(t.endsWith("f=image")||s.equals("yka")||s.equals("nt")||s.equals("pt")||s.equals("cz")||s.equals("ee")) picture(b); return b; }
     catch(Http e){ if(e.code==404||e.code==204) return new byte[0]; throw e; }
     finally{ if(cz) CZ.release(); }
   }
