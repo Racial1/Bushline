@@ -38,7 +38,7 @@ label.t select{min-height:42px;max-width:58%;background:var(--bg2);border:1px so
   .topbar.site #tabs{z-index:6;left:190px;right:auto;top:0;width:auto;height:var(--bt);display:flex;align-items:center;gap:4px;padding:0;border:0;background:none}
   .topbar.site #tabs button,.topbar.site #app{display:flex;align-items:center;position:static;width:auto;height:48px;padding:0 14px;font-size:16px;font-weight:600;white-space:nowrap;color:var(--bart,var(--fg));background:none}.topbar.site #tabs svg{display:none}
   .topbar.site header{z-index:6;left:auto;right:20px;top:calc((var(--bt) - 48px)/2);width:min(360px,24vw)}.topbar #setB{box-shadow:none}
-  @media(max-width:1379px){.topbar.site #app{display:none}}@media(max-width:1119px){.topbar #brand b{display:none}.topbar.site #tabs{left:90px;gap:0}.topbar.site #tabs button{padding:0 10px}}
+  @media(max-width:1519px){.topbar.site #app{display:none}}@media(max-width:1119px){.topbar #brand b{display:none}html.topbar.wide.site #tabs{left:90px;gap:0}.topbar.site #tabs button{padding:0 10px}}@media(max-width:1019px){html.topbar.wide.site #tabs button{padding:0 7px;font-size:15px}html.topbar.wide.site header{width:200px}}
 }
 /* A low window: shorter buttons, so the ones at the foot of the side bar stay clear of those at the top. */
 @media(min-width:900px) and (max-height:559px){.site #tabs{grid-auto-rows:52px;padding-top:0}#app,:is(.site:not([data-look]),.site[data-look=classic]) #tabs #setB{height:52px;bottom:20px}:is(.site:not([data-look]),.site[data-look=classic]) #tabs #setB{bottom:72px}#ver{bottom:4px}}
