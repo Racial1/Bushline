@@ -40,5 +40,5 @@ const where={w:null,files:new Map,
   look(){clearTimeout(where.t);where.t=0;where.last=Date.now();if(!where.w)return where.load();const e=$('#at'),[x,y]=$('#cross').offsetWidth?aim():look.mid(),l=where.name([((x+180)%360+360)%360-180,y],map.getZoom()),t=l.join(', ');if(e.textContent!==t)e.textContent=t;e.hidden=!t},
   /* While the map moves, a few times a second is enough. */
   soon(){if(!where.t)where.t=setTimeout(where.look,Math.max(0,120-(Date.now()-where.last||0)))},
-  start(){/* A long name takes two lines, and what sits under it makes room. */for(const[q,v]of[['#at','--ah'],['#ph','--ph']])new ResizeObserver(()=>document.documentElement.style.setProperty(v,$(q).offsetHeight+'px')).observe($(q));map.on('move',where.soon);map.on('idle',where.soon);map.on('sourcedata',e=>{if(e.sourceId==='base'&&e.tile)where.soon()});where.look()}};
+  start(){/* A long name takes two lines, and what sits under it makes room. */for(const[q,v]of[['#at','--ah'],['#ph','--ph'],['#attr','--cred']])new ResizeObserver(()=>document.documentElement.style.setProperty(v,$(q).offsetHeight+'px')).observe($(q));map.on('move',where.soon);map.on('idle',where.soon);map.on('sourcedata',e=>{if(e.sourceId==='base'&&e.tile)where.soon()});where.look()}};
 if(typeof module!=='undefined')module.exports=where;
