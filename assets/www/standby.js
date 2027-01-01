@@ -1,11 +1,11 @@
-/* A second map for when the first one's server fails or stalls. Each style has a stand-in from a different server: NASA's Landsat photos for Satellite, OpenStreetMap's pictures for Topo and Night, and Topo for the two picture styles.
+/* A second map for when the first one's server fails or stalls. Each style has a stand-in from a different server: NASA's Landsat photos for Satellite, OpenStreetMap's pictures for Topo and Night, and Bushline's own Topo for the two picture maps, OpenStreetMap and the US government's.
    Shares S, N, C, map and the small helpers with app.js, whose tile() reports how each request went. */
 const stand={on:false,mute:0,why:'',from:'',weak:false,trying:false,not:0,wait:3e4,ended:0,seen:[],pend:new Map,key:'',tick:0,last:0,since:0,ok:0,due:false,pause:2e4,cur:'',hold:()=>offline.busy,
   FAILS:3,HUNG:8e3,SLOW:12e3,PROBE:5e3,
-  main:()=>({sat:'sat',osm:'osm',ustopo:'ustopo'}[S.theme]||'base'),
+  main:()=>({sat:'sat',osm:'osm',ustopo:'ustopo'}[ustopo.style()]||'base'),
   other:()=>({sat:'weld',base:'osm'}[stand.main()]||'base'),
   /* The style that is drawn. The picture styles are replaced as a whole. The others keep their own look, with the stand-in under whatever still loads. */
-  full:()=>stand.on&&(S.theme==='osm'||S.theme==='ustopo'),look:()=>stand.full()?'topo':S.theme,
+  full:()=>stand.on&&flat(),look:()=>stand.full()?'topo':ustopo.style(),
   spare:()=>stand.on&&!stand.full()?stand.other():'',
 
   /* ---- how the first map is doing ---- */
@@ -44,5 +44,5 @@ const stand={on:false,mute:0,why:'',from:'',weak:false,trying:false,not:0,wait:3
   sync(){const m=stand.main();if(m===stand.cur)return;stand.cur=m;stand.clear();Object.assign(stand,{key:'',wait:3e4,pause:2e4,not:0})},
 
   /* ---- words ---- */
-  say(){const e=$('#alt'),bad=stand.why==='slow'?' slow to load right now':'n\'t loading right now',t=stand.on?{sat:`The satellite photos are${bad}. Showing older, softer ones from NASA until they're back.`,base:`The map is${bad}. Showing OpenStreetMap's own map until it's back.`,osm:`OpenStreetMap is${bad}. Showing Topo until it's back.`,ustopo:`The US topo map is${bad}. Showing Topo until it's back.`}[stand.from]:
+  say(){const e=$('#alt'),bad=stand.why==='slow'?' slow to load right now':'n\'t loading right now',t=stand.on?{sat:`The satellite photos are${bad}. Showing older, softer ones from NASA until they're back.`,base:`The map is${bad}. Showing OpenStreetMap's own map until it's back.`,osm:`OpenStreetMap is${bad}. Showing Topo until it's back.`,ustopo:`The US government's map is${bad}. Showing Bushline's own until it's back.`}[stand.from]:
       stand.weak&&!flat()?'The map isn\'t loading. Your connection may be weak.':'';if(e.textContent!==t)e.textContent=t;e.hidden=!t;vis.note()}};
