@@ -32,7 +32,7 @@ document.body.append(el('<div id="paper"></div>'));
 /* ---- mouse and keyboard ---- */
 /* Right-click is the mouse's long press. It counts when the button comes up in the same spot, because a right drag turns the map. */
 {let at=null;const m=$('#map');m.addEventListener('contextmenu',e=>e.preventDefault());m.addEventListener('mousedown',e=>at=e.button===2?[e.clientX,e.clientY]:null,true);
-  addEventListener('mouseup',e=>{if(e.button!==2||!at)return;const far=Math.hypot(e.clientX-at[0],e.clientY-at[1])>4;at=null;if(far||!window.map||['route','mark','measure','print'].includes(sheet.id))return;const p=map.unproject([e.clientX,e.clientY]);detail([p.lng,p.lat],[])},true)}
+  addEventListener('mouseup',e=>{if(e.button!==2||!at)return;const far=Math.hypot(e.clientX-at[0],e.clientY-at[1])>4;at=null;if(far||!window.map||['route','mark','measure','print','move','folder'].includes(sheet.id))return;const p=map.unproject([e.clientX,e.clientY]);detail([p.lng,p.lat],[])},true)}
 addEventListener('keydown',e=>{if(!share.box.hidden){if(e.key==='Escape')share.hide()}else if(e.key==='Escape'){if(!$('#pop').hidden)update.hide();else if(sheet.id)close()}else if(e.key==='/'&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();search.show()}});
 
 /* While saving a waypoint, a click brings that spot under the cross. */
