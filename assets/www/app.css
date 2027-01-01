@@ -199,3 +199,5 @@ body.driving:not(.more):has(#dre:not([hidden])) #hud small{display:none}
 /* Made by look.acts() and only shown by themes with a bar down the side. */
 #acts{display:none}
 [data-look]:not([data-look=classic]) .go.ok{color:var(--good)}[data-look]:not([data-look=classic]) #sheet.detail #sb>.row>.btn{white-space:nowrap;padding-left:6px;padding-right:6px}
+
+.lic{white-space:pre-wrap;overflow-wrap:anywhere;font-size:calc(13px*var(--tx,1))}.lk{display:inline;min-height:44px;color:var(--link);text-decoration:underline;padding:0}
