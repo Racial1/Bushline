@@ -31,7 +31,9 @@ for(const t of all.slice(1)){if(only&&!only.includes(t.id))continue;const say=[]
   await card('trail');await ev(()=>{S.theme='night';restyle()});await zz(900);await card('trail at night');await ev(()=>settings());await zz(400);await see('settings at night');
   await ev(()=>{S.theme='topo';S.left=true;S.size='1.3';S.text='1.3';tune();restyle();close()});await zz(1200);await see('largest, left-handed');await card('trail, largest');await ev(()=>{S.left=false;S.size='1';S.text='1';tune();close()});await zz(300);
   /* A drive, and the calm screen it has. */
+  const k0=await ev(()=>document.documentElement.style.getPropertyValue('--home'));
   await ev(c=>nav.start(c,[{d:1112,p:c[1],say:'Turn right onto Ridge Road'}],'x'),[R.mid,[R.mid[0]+.01,R.mid[1]+.005],[R.mid[0]+.02,R.mid[1]+.02]]);await ev(q=>nat.loc(q[0],q[1],300,8,null,6,Date.now(),false),R.mid);await zz(900);await see('driving');await p.screenshot({path:`${__dirname}/tmp/th_${t.id}_drive.png`});await ev(()=>nav.stop());await zz(300);
+  if(parseFloat(k0)>0&&!await p.waitForFunction(()=>parseFloat(document.documentElement.style.getPropertyValue('--home'))>0,{timeout:5000}).catch(()=>0))say.push('the home part did not come back after the drive');
   ok(t.id+' can be used everywhere',!say.length,'\n  '+say.join('\n  '))}
 /* Kept for the next start, and back to the original without a trace. */
 await ev(()=>{look.pick('park')});await zz(2200);await p.reload();await zz(4000);ok('the theme is kept',await ev(()=>S.look==='park'&&document.documentElement.dataset.look==='park'&&!!document.querySelector('link[href="themes/park.css"]')));
