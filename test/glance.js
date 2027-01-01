@@ -2,7 +2,7 @@
 const R=require('./rig'),zz=ms=>new Promise(r=>setTimeout(r,ms)),ok=(n,v,x='')=>console.log(v?'PASS':'FAIL',n,v?'':x);
 (async()=>{R.ctl.inst=['testland'];const{b,p,srv}=await R.start(),ev=(f,...a)=>p.evaluate(f,...a),clk=s=>p.$eval(s,e=>e.click()),txt=s=>p.$eval(s,e=>e.innerText),shot=n=>p.screenshot({path:`${__dirname}/tmp/gl_${n}.png`}),till=(f,...a)=>p.waitForFunction(f,{timeout:9000},...a).then(()=>true,()=>false),
  tap=async q=>{await ev(q=>{close();map.jumpTo({center:q,zoom:12.5})},q);await zz(1800);const o=await ev(q=>{const r=map.project(q);return[r.x,r.y]},q);await p.mouse.click(...o);await till(()=>sheet.id==='detail')},done=()=>till(()=>document.querySelector('#gl')&&/estimate/.test(gl.innerText));
-try{await zz(3500);await clk('#sk');
+try{await zz(3500);await ev(()=>T.begin());
 /* One line says it all. */
 await tap(R.t2[15]);ok('the line fills in',await done(),await txt('#sb'));await zz(300);let t=await txt('#sb');await shot('trail');
 ok('difficulty, length and opening in one line',/^Hard, [\d.]+ km, not known if open\n/.test(await txt('#gl')),await txt('#gl'));ok('with a time by the chosen vehicle',/to .* by 4x4, without stops/.test(await txt('#gl')),await txt('#gl'));
