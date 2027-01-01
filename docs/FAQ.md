@@ -16,6 +16,8 @@ The website shows the listed fires only, because NASA's and NOAA's servers don't
 
 **What about closures in Canada?** Ontario marks some forest roads as closed, private or restricted, and Bushline uses that. Neither Ontario nor BC publishes season dates with this data, so closures such as spring thaw do not show, and trails there say **Not known**.
 
+**What does Daily driver change?** It is for an ordinary road car. Routes, Near me and the time estimates then use roads, and only those tracks that the map marks as firm or smooth enough, with no ford and no 4x4 tag. In the US, a Forest Service road counts when it is listed for passenger cars. A track the map says nothing about is left out, so some easy ones are missing. Maps can be wrong, and you assume all the risk when you go off-road.
+
 **What do routes avoid?** Trails listed as closed on the trip date, private, or not open to the chosen vehicle, and trails reported closed on the phone. Trails with no information can still be used, and the route says how much of it that is. Restricted roads are used only when other ways are much longer, with a warning.
 
 **What happens after a missed turn?** The phone works out a new route from the trails saved on it, with no signal. It goes by today's closures. If there is no open way, it says so and keeps the old line. **Settings > New route after a missed turn** turns it off.
