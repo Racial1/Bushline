@@ -23,7 +23,7 @@ const setup={got:null,tm:0,
     if($('#rl')){regions.list();const g=$('#s2'),any=setup.any();g.textContent=any?'Next':'Skip for now';g.classList.toggle('a',!!any);$('#sl').hidden=!!here.at()||N.gps()!=='denied'}
     else if($('#s3')){const r=regions.q.length&&regions.cat.regions.find(r=>r.id===regions.q[0]),g=$('#s3');
       /* Fetching the same trails a second time for the area would be slow, so the region goes first. */
-      const t=r?`<p class="dim">Downloading ${E(r.name)}. Keep the app open.</p><div class="bar"><i style="width:${100*regions.got/r.size}%"></i></div>`:'';if($('#sd').innerHTML!==t)$('#sd').innerHTML=t;g.disabled=!!r;g.textContent=r?'Ready when the trails are':'Choose my first area'}
+      const t=r?`<p class="dim">Downloading ${E(r.name)}. You can use other apps meanwhile.</p><div class="bar"><i style="width:${100*regions.got/r.size}%"></i></div>`:'';if($('#sd').innerHTML!==t)$('#sd').innerHTML=t;g.disabled=!!r;g.textContent=r?'Ready when the trails are':'Choose my first area'}
     else return;setup.tm=setTimeout(setup.tick,700)}};
 
 /* ---- ready for no signal? ---- */

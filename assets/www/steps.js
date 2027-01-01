@@ -11,8 +11,8 @@ let i=old?old.i:0,cur=all[i]={id:null,raw:[],made:0},act=0,popAct=-1,jumpAct=-1,
 /* The name before a slash is the screen's id. LIVE ones are put together anew, because what they show can have changed or they draw on the map.
    All others, also ones not listed here, come back exactly as they were left, with what was typed. */
 const BY={layers:[window,'layers'],settings:[window,'settings'],setup:[setup,'show'],'setup/region':[setup,'region'],'setup/last':[setup,'last'],about:[window,'about'],regions:[regions,'show'],region:[regions,'one'],source:[regions,'source'],detail:[window,'detail'],wp:[wps,'show'],mark:[window,'mark'],saved:[window,'saved'],route:[route,'show'],move:[places,'move'],folder:[places,'edit'],trk:[window,'showTrack'],rte:[window,'showRoute'],
-  rep:[reps,'edit'],wx:[window,'weather'],named:[search,'about'],search:[search,'show'],here:[here,'show'],avy:[avy,'show'],facts:[facts,'show'],fire:[haz,'card'],'fire/heat':[haz,'heat'],fd:[finder,'one'],find:[finder,'show'],photo:[pinfo,'open'],measure:[measure,'show'],print:[print,'show'],offline:[offline,'show'],area:[offline,'area'],rec:[rec,'show'],backup:[backup,'show'],sos:[window,'sos'],drive:[drive,'sheet'],'drive/list':[drive,'list']};
-const LIVE=new Set(['layers','settings','setup','regions','region','detail','wp','move','saved','route','trk','rte','wx','avy','facts','fire','fd','find','photo','measure','print','drive','offline','area','rec','backup','sos']),last={};
+  rep:[reps,'edit'],wx:[window,'weather'],named:[search,'about'],search:[search,'show'],here:[here,'show'],avy:[avy,'show'],facts:[facts,'show'],fire:[haz,'card'],'fire/heat':[haz,'heat'],fd:[finder,'one'],find:[finder,'show'],photo:[pinfo,'open'],measure:[measure,'show'],print:[print,'show'],offline:[offline,'show'],area:[offline,'area'],rec:[rec,'show'],backup:[backup,'show'],sos:[window,'sos'],gpx:[gpxIn,'show'],drive:[drive,'sheet'],'drive/list':[drive,'list']};
+const LIVE=new Set(['layers','settings','setup','regions','region','detail','wp','move','saved','route','trk','rte','wx','avy','facts','fire','fd','find','photo','measure','print','drive','offline','area','rec','backup','sos','gpx']),last={};
 for(const by in BY){const[o,n]=BY[by],f=o[n],id=by.split('/')[0];if(!f)continue;o[n]=function(...a){if(by!=='drive'||!listing)last[id]={by,raw:a};if(by!=='drive/list')return f.apply(this,a);listing=true;try{return f.apply(this,a)}finally{listing=false}}}
 /* A screen drawn again for the same thing is not a step. Functions and clicks handed along don't say what it is about. */
 const about=e=>{const a=e.id==='drive'?[e.dest]:e.id==='print'?[]:e.raw.map(x=>typeof x==='function'||x instanceof Event?undefined:x);while(a.length&&a[a.length-1]==null)a.pop();return a};
@@ -30,7 +30,7 @@ const write=(how,e,n)=>{if(APP)return;const s={bl:1,s:sid,i:n,id:e.id,by:e.by},p
 
 /* ---- going somewhere new ---- */
 /* Buttons that finish a form or delete something. Going back to that screen would save it twice or show what is gone. */
-const DONE='#ws,#ok,#rk,#rx,#tk,#td,#dr,#re,#d,#gg,#bk2,#pk,#fk,#fz,#sheet.wp [data-d=x]',BACK='#sb [data-d=back],#dk,#f3,#bk,#gb';
+const DONE='#ws,#gk,#ok,#rk,#rx,#tk,#td,#dr,#re,#d,#gg,#bk2,#pk,#fk,#fz,#sheet.wp [data-d=x]',BACK='#sb [data-d=back],#dk,#f3,#bk,#gb';
 const step=e=>{if(same(cur,e)){cur.raw=e.raw;return}hold();const t=target&&target.closest?target:null,prev=all[i-1];e.made=act;e.jumped=jumpAct===act;
   /* A Back button in a screen does what the browser's does. */
   if(prev&&same(prev,e)&&(cur.made===act||t&&t.closest(DONE+','+BACK))){cur=prev;cur.raw=e.raw;i--;if(!APP)return history.back();all.length=i+1;return}
@@ -92,4 +92,4 @@ else addEventListener('popstate',ev=>{const s=ev.state;
   let moved=false;for(let k=Math.min(from,i)+1;k<=Math.max(from,i);k++)if(all[k]&&all[k].jumped)moved=true;
   show(cur,dir,moved||s.s!==sid)});
 write('replaceState',cur,i);
-return{back,get at(){return i},get id(){return cur.id},all}})();
+return{back,/* Something from outside, such as a link or a shortcut, is new, even right after Back. */fresh:()=>press(),get at(){return i},get id(){return cur.id},all}})();

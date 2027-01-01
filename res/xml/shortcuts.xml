@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What holding the app's icon offers. phone.js answers them. "Quick" is not open to other apps, so only the launcher can ask for these. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+  <shortcut android:shortcutId="record" android:enabled="true" android:icon="@drawable/s_rec" android:shortcutShortLabel="@string/s_rec" android:shortcutLongLabel="@string/s_rec2"><intent android:action="app.bushline.RECORD" android:targetPackage="app.bushline" android:targetClass="app.bushline.Quick"/></shortcut>
+  <shortcut android:shortcutId="spot" android:enabled="true" android:icon="@drawable/s_spot" android:shortcutShortLabel="@string/s_spot" android:shortcutLongLabel="@string/s_spot2"><intent android:action="app.bushline.SPOT" android:targetPackage="app.bushline" android:targetClass="app.bushline.Quick"/></shortcut>
+  <shortcut android:shortcutId="near" android:enabled="true" android:icon="@drawable/s_near" android:shortcutShortLabel="@string/s_near" android:shortcutLongLabel="@string/s_near"><intent android:action="app.bushline.NEAR" android:targetPackage="app.bushline" android:targetClass="app.bushline.Quick"/></shortcut>
+</shortcuts>

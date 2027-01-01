@@ -78,6 +78,8 @@ The website shows the listed fires only, because NASA's and NOAA's servers don't
 
 **Why does the map still load inside a downloaded region?** A region holds trails, camps and search. The roads, lakes and names underneath are its **Map picture**, a separate and larger download offered with the region or later from its page. Hills and satellite are never part of it. They are saved for a trip area on the **Offline** screen. On a region's border, the last few kilometres of the picture can be cut off.
 
+**Do I have to keep the app open during a download?** No. Use other apps or turn the screen off. A notification shows how far it is and has a **Stop** button. Swiping Bushline away from the recent apps pauses the download. Tap the notification to carry on with what was left. On Wi-Fi it also carries on by itself the next time you open the app. Some phones close background apps to save power, which setting Bushline's battery use to Unrestricted prevents.
+
 **How is it kept up to date?** Region files are set to rebuild monthly, and **Offline > Download trails > Update** fetches the new copy. Regions over three months old are flagged. A new copy date does not mean the trail was rechecked.
 
 **How exact is the measuring tool?** It is under **Route > Measure distance or area**, or **Measure from here** after holding a finger on the map. Lines are straight and measured flat. Climb comes from terrain data with one height about every 20 to 35 m on the ground, and steepness is averaged over 100 m or more, so ledges and washouts don't show. Without saved hills for the whole line, it gives the distance and says the climb isn't available.
@@ -114,6 +116,10 @@ You can also ask for a dark or very dark sky. Being on the list doesn't make a s
 ## Privacy and cost
 
 **What can be saved to My Places?** Trails, campsites, parks, search results and any other spot: open it, then tap **Save**. For a spot with nothing on it, hold a finger on the map (right-click on the website). A trail is saved whole, with its line, so it still shows if its region is deleted. Its closures are not saved with it, because they change. Routes, recorded tracks and trail reports are in the same list. My Places on the website and in the app are separate: **Export all** and **Import GPX** copy them across, without photos.
+
+**Can I open a GPX file from an email or a chat?** Yes. Tap it and pick Bushline, or use **Share** and pick Bushline. The file is shown on the map first, and only kept when you tap **Save to My Places**. Some mail and chat apps don't offer other apps for a GPX file. Save the file there and open it from the phone's file app, or use **Import GPX**.
+
+**How do I open a map link in Bushline?** Use **Share** on the link, or on the message it is in, and pick Bushline. It reads links from OpenStreetMap, Google Maps, Apple Maps, Waze, HERE WeGo, Bing Maps, Organic Maps and Bushline's website, and plain coordinates. Links that start with geo: open when you tap them. Since Android 12, web links open in the browser unless you allow an app to take them: **Settings > Map links from other apps** leads to that switch. Google's short links (maps.app.goo.gl) don't say where they lead, and Bushline doesn't ask Google. Open those in the browser and paste the coordinates into Search.
 
 **How do folders work?** **My Places > New folder** groups places, trails, routes and tracks, for example by trip. Each thing is in one folder at most, and a folder is there as long as something is in it. Removing a folder keeps what was in it. **Edit folder** changes its name and contents, and **Export folder** makes one GPX file of it.
 
