@@ -123,6 +123,7 @@ Government lines and OpenStreetMap trails that run within 25 m of each other in 
 
 ## Crown land in Canada
 - Ontario, Quebec, New Brunswick and Nova Scotia publish their own outlines. Everywhere else the shading comes from a 2020 national map with squares 250 m wide, so edges can be off by a few hundred metres, and small private lots don't show. The app says so.
+- Haida Gwaii has no Crown land shading, because BC recognised Haida title to it in 2024. Nor has a wide box around the title land of the Tsilhqot'in west of Williams Lake, because no open outline of it was found.
 - Ontario's atlas doesn't cover most of the far north, so that part has no shading.
 - BC's shading has private, federal and First Nations lots over 2 hectares cut out.
 - Where kinds of land overlap, the app shows only the stricter one: protected land, then parks, then land someone else runs, then Crown land.
