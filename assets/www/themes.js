@@ -5,8 +5,8 @@
 'use strict';
 /* An entry:
    say: one line for the picker. tone: 'light' or 'dark' panels, for the picker's filter. dark: dark by itself. Every other theme needs colours for body.night in its stylesheet, for the Night map.
-   map: colours for the Topo style, by the names in style.js. hl and cas: the picked trail or route and its edge. hi: the light side of hills.
-   solid: height profiles are a filled shape instead of a line. hero: what the card of a trail shows under its first line: 'hills', 'stars' (its shape) or 'edge' (its hills become the top of the panel).
+   map: colours for the Topo style, by the names in style.js. hl and cas: the picked trail or route and its edge. hi: the light side of hills. edge and cw: another colour and width for the edge of a route.
+   solid: height profiles are a filled shape instead of a line. hero: what the card of a trail shows under its first line: 'hills', 'stars' (its shape), 'edge' (its hills become the top of the panel) or 'notes' (written out mile by mile). ahead: how many turns after the next one are listed while driving.
    home: what shows while no panel is open, on a phone and on a wide screen: 'list', 'cards', 'quick', 'table', 'key' or nothing. See home.js.
    phone: tab: height kept free at the bottom for the buttons. foot: where panels stand. dy: how much taller the top is than in the original. bar: height of the search box where it stands on top of the buttons.
    wide, for the website from 900 px: bar: what is taken off the map for good on the left, top, right and bottom. shut and open: what lies over the map besides, without and with a panel. top: the buttons run along a bar at the top. */
@@ -26,7 +26,10 @@ const THEMES=[
     map:{bg:'#1b2358',wood:'#1c2d5e',grass:'#1e2b60',wet:'#1d3a6b',rock:'#222a63',park:'#5d72c4',water:'#35589f',wline:'#4f7cc8',wtext:'#a9ccff',road:'#6c77bd',major:'#d9bd72',case:'#10153d',track:'#8d93d4',text:'#eef0ff',halo:'#141a47',cont:'#5660a8',bld:'#2f3a7c',bound:'#7f86c9',area:'#b9c0f2',town:'#252e6b',hs:'#070a28',hi:'#4a58a8',hl:'#ffe08a',cas:'#10153d'}},
   {id:'board',name:'Trail board',say:'A list of trails first, with the map beside it',tone:'light',solid:true,hero:'hills',home:{phone:'list',wide:'table'},phone:{tab:64,foot:64,dy:4},
     wide:w=>({top:1,bar:[Math.round(Math.min(840,w*.56)),72,0,0],shut:[0,0,0,0],open:[0,0,0,0]}),
-    map:{bg:'#f6fafd',wood:'#d9e9e8',grass:'#e6f0ef',wet:'#cfe6ee',rock:'#eaf2f8',park:'#3c8a7c',water:'#86c0ee',wline:'#4f9bdc',wtext:'#0d4fa8',road:'#ffffff',major:'#9fb4c9',case:'#8ba3ba',track:'#5c738c',text:'#0c1f3d',halo:'#ffffff',cont:'#a3bdd6',bld:'#cbd8e4',bound:'#8ca0b6',area:'#4a647f',town:'#e0eaf2',hs:'#2f5584',hl:'#1443d6',cas:'#ffffff'}}];
+    map:{bg:'#f6fafd',wood:'#d9e9e8',grass:'#e6f0ef',wet:'#cfe6ee',rock:'#eaf2f8',park:'#3c8a7c',water:'#86c0ee',wline:'#4f9bdc',wtext:'#0d4fa8',road:'#ffffff',major:'#9fb4c9',case:'#8ba3ba',track:'#5c738c',text:'#0c1f3d',halo:'#ffffff',cont:'#a3bdd6',bld:'#cbd8e4',bound:'#8ca0b6',area:'#4a647f',town:'#e0eaf2',hs:'#2f5584',hl:'#1443d6',cas:'#ffffff'}},
+  {id:'rally',name:'Rally book',say:'The trail written out mile by mile, with a yellow highlighter',tone:'light',solid:true,hero:'notes',ahead:2,home:{phone:'list',wide:'list'},phone:{tab:76,foot:76,dy:4},
+    wide:w=>({top:1,bar:[Math.round(Math.min(460,w*.4)),72,0,0],shut:[0,0,0,0],open:[0,0,0,0]}),
+    map:{bg:'#fbfafd',wood:'#e9eee6',grass:'#f1f3ec',wet:'#dfebee',rock:'#f3f0f6',park:'#5b7d52',water:'#bcd7ea',wline:'#7fb0d2',wtext:'#1f5b86',road:'#ffffff',major:'#b9b2c6',case:'#8d8699',track:'#6d6579',text:'#1d1429',halo:'#ffffff',cont:'#cfc8da',bld:'#dcd6e4',bound:'#9a92a8',area:'#5c5468',town:'#ece8f1',hs:'#6f667f',hl:'#4a1a8c',cas:'#ffffff',edge:'#ffe52e',cw:16}}];
 
 const look={css:null,on:'classic',
   get now(){const k=typeof S==='undefined'?look.on:S.look;return THEMES.find(t=>t.id===k)||THEMES[0]},
@@ -36,6 +39,8 @@ const look={css:null,on:'classic',
   foot:()=>look.now.phone.foot,dy:()=>look.now.phone.dy,
   /* The theme's own map colours, or nothing where the map style isn't drawn by the app. A dark theme keeps them on the Night style too. */
   map(style){const t=look.now;return look.paper?null:style==='night'?t.night||t.dark&&t.map||null:style==='topo'&&t.map||null},
+  /* What the line of a route is called. Themes have their own colours for it. */
+  line:()=>(look.map(stand.look())||{}).hl?'marked line':'pink line',
   ground:s=>(look.map(s)||{bg:s==='night'?'#18211d':'#efe9d9'}).bg,
   /* Lengths taken by bars and panels: bar is off the map, over lies on it. Both are [left, top, right, bottom]. */
   box(open=!!sheet.id){const w=look.now.wide(innerWidth);return{bar:w.bar,over:open?w.open:w.shut}},

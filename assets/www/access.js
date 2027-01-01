@@ -58,7 +58,7 @@ const acc={MO:{truck:'4x4s',atv:'ATVs',moto:'dirt bikes',hike:'walking'},IC:{ope
     const tries=t&&Date.now()-t.t<12e4?t.n+1:0;if(!around&&t&&tries&&(Date.now()-t.t<4000*2**Math.min(tries,4)||C.hav(p,t.p)<40))return;nav.tried={t:Date.now(),p,n:tries};nav.busy=true;nav.msg='Looking for another way';let r=null;
     try{r=await acc.find(p,around)}catch(e){}finally{nav.busy=false}
     if(!nav.on||nav.c!==c||(!around&&!nav.off))return;
-    if(!r||!r.legs){nav.msg=(r&&r.why?r.why+' ':'')+(around?'No open way around on your saved trails.':'No other way on your saved trails. Head back to the pink line.');if(around)toast(nav.msg);else nav.say('No other way found. Head back to the route.');return nav.at()}
+    if(!r||!r.legs){nav.msg=(r&&r.why?r.why+' ':'')+(around?'No open way around on your saved trails.':'No other way on your saved trails. Head back to the '+look.line()+'.');if(around)toast(nav.msg);else nav.say('No other way found. Head back to the route.');return nav.at()}
     const n=C.join(r.legs),len=C.length(n),q=acc.sum(r.legs);nav.c=n.concat(r.rest.filter((x,i)=>i||C.hav(x,n[n.length-1])>.5));nav.cum=C.cumul(nav.c);nav.tn=C.turns(r.legs).concat(r.tn.map(t=>({...t,d:t.d+len})));nav.last=0;nav.bad=0;nav.off=false;nav.said={};nav.msg='';nav.shuts=[];nav.haz=null;nav.newAt=Date.now();if(r.via)nav.o={...nav.o,via:r.via};nav.keep();route.draw();
     nav.warn='New route. '+(q.lim>30?km(q.lim)+' has a restriction. ':'')+(q.none>200?km(q.none)+' has no open or closed information.':'');
     let i=1;while(i<n.length-1&&nav.cum[i]<30)i++;const back=me.spd>1.5&&me.brg!=null&&Math.abs((C.bearing(n[0],n[i])-me.brg+540)%360-180)>120;
