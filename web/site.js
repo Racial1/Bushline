@@ -27,7 +27,7 @@ maps.sync=maps.refresh=async()=>{maps.cat=null};
 /* There it covers no map worth showing, so dragging it down closes it instead of folding it. */
 sheet.folds=()=>!wide();
 {const f=sheet.top,g=sheet.cross;sheet.top=()=>wide()?innerHeight-62:f();sheet.cross=()=>{if(!wide())return g();const{bar:b,over:o}=look.box();$('#cross').style.top=(innerHeight+b[1]+o[1]-b[3]-o[3])/2+'px'}}
-for(const[n,at]of[['fitBounds',1],['easeTo',0]]){const f=maplibregl.Map.prototype[n];maplibregl.Map.prototype[n]=function(...a){const o=a[at];if(wide()&&o&&o.padding&&o.padding.bottom!=null&&this===window.map){const{padding,...q}=o,c=look.box().over;a[at]=n==='easeTo'?q.center?{...q,offset:[(c[0]-c[2])/2,(c[1]-c[3])/2]}:q:{...q,padding:{top:40+c[1],right:80+c[2],bottom:40+c[3],left:c[0]+(sheet.id?24:36)}}}return f.apply(this,a)}}
+for(const[n,at]of[['fitBounds',1],['easeTo',0]]){const f=maplibregl.Map.prototype[n];maplibregl.Map.prototype[n]=function(...a){const o=a[at];if(wide()&&o&&o.padding&&o.padding.bottom!=null&&this===window.map){const{padding,...q}=o,c=look.box().over;a[at]=n==='easeTo'?q.center?{...q,offset:[(c[0]-c[2])/2,(c[1]-c[3])/2]}:q:{...q,padding:{top:40+c[1],right:(c[1]||c[2]||look.now.id!=='classic'?100:80)+c[2],bottom:40+c[3],left:c[0]+(sheet.id?24:36)}}}return f.apply(this,a)}}
 {const add=(id,n,t,d)=>{const b=el(`<button id="${id}" aria-label="${n}" title="${n}"><svg viewBox="0 0 24 24"><path d="M5 12h14${d}"/></svg></button>`);b.onclick=()=>map[t]();return b};$('#side').prepend(add('zin','Zoom in','zoomIn','M12 5v14'),add('zout','Zoom out','zoomOut',''))}
 for(const[id,n]of[['compass','Point north'],['layersB','Map layers'],['b3d','3D view'],['loc','My location'],['setB','Settings']])$('#'+id).title=n;
 document.body.append(el('<div id="paper"></div>'));
