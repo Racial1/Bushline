@@ -20,6 +20,10 @@ The website shows the listed fires only, because NASA's and NOAA's servers don't
 
 **What happens after a missed turn?** The phone works out a new route from the trails saved on it, with no signal. It goes by today's closures. If there is no open way, it says so and keeps the old line. **Settings > New route after a missed turn** turns it off.
 
+**How do I change a route I'm building?** With the Route screen open, drag a numbered point on the map, or tap its number to move or remove it. **Undo** steps back through every change, including **Clear** and **Reverse**.
+
+**Where did the other buttons go while I follow a route?** Only the next turn, your speed, SOS, sound and **End** stay, in a size that works with gloves. **More** brings back search, layers, recording and the rest. **End** needs two taps, so a bump can't end the route.
+
 **Can I turn off vibration?** Yes, with **Settings > Vibration on routes**. The phone vibrates when you leave a route, and when a listed closure or a wildfire is ahead on it. Spoken and written warnings stay on. Android's own settings decide whether notifications vibrate.
 
 **How do driving directions work?** Open an address, a business or any place an ordinary road reaches, tap **Route here**, then **Start**. The next turn is at the top, the arrival time at the bottom, and a missed turn gets a new route by itself. Trails, and places closer to a trail than to a road, open the route builder instead. The phone works out the way from your downloaded regions, so it needs no signal and no server is told where you start or where you are going.
