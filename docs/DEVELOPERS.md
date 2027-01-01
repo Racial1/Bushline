@@ -9,6 +9,7 @@
 - `packer/sky.py`: makes the light pollution layer, `assets/www/sky.bin`. It only needs running again to use newer satellite images.
 - `packer/towns.py`: makes the built-in towns list, `assets/www/towns.json`.
 - `packer/areas.py`: makes the names of countries, provinces, states, counties and districts, `assets/www/areas.json`. `names.js` draws them and hands them to search. Run it after `towns.py`.
+- `packer/bounds.py`: makes the outlines of towns, counties, provinces and countries, `assets/www/bounds/`. `where.js` uses them for the line by the search box that names the spot in the middle of the map. Run it after `areas.py`.
 - `assets/www/rivers.js`: river and creek names come from the base map. This adds a smoother line for each river to the map tiles, and `style.js` writes the name along it.
 - `packer/parks.py`: makes the built-in parks list, `assets/www/parks.json`.
 - `packer/outlines.py`: makes the outlines that aerial photos are cropped to.
