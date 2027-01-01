@@ -157,9 +157,10 @@ const d={r:null,dest:null,x:null,m:null,run:0,busy:false,
   mute(){const b=$('#dm');b.setAttribute('aria-label',S.voice?'Turn voice off':'Turn voice on');b.innerHTML=`<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z${S.voice?'M16 9a4 4 0 010 6M18.500 6.500a8 8 0 010 11':'M17 9.500l5 5M22 9.500l-5 5'}"/></svg>`;b.classList.toggle('off',!S.voice)},
   /* Every GPS fix while driving. */
   at(){if(!me.p||me.old)return;const a=C.along(nav.c,nav.cum,me.p,nav.off?null:nav.last),tot=nav.cum[nav.cum.length-1],lim=35+Math.min(me.acc||0,40);
-    if(a.d>lim){nav.bad++;if(nav.bad>=3&&!nav.off){nav.off=true;nav.msg='';if(S.buzz)N.buzz()}}else{nav.bad=0;nav.off=false;nav.last=a.at}
-    d.snap=a.d<25?d.spot(a.at):null;const at=nav.off?nav.last||0:a.at,i=nav.tn.findIndex(t=>t.d>at+4||t.end),nx=nav.tn[i],end=!nav.off&&tot-at<30;let h;
-    if(nav.said.end||end){h=`<div class="dt">${pic('end')}<div><b>You've arrived</b><span>${E(nav.n)}</span></div></div>`;if(!nav.said.end){nav.said.end=1;nav.say('You have arrived'+(/on the/.test(nx.say)?'. '+nx.say:''))}nav.off=false}
+    /* Having arrived, or parked beside the place just off the road, is not being off the route. */const there=nav.said.end||a.d>lim&&(me.spd||0)<5&&nav.o.to&&C.hav(me.p,nav.o.to)<40;
+    if(there)nav.bad=0;else if(a.d>lim){nav.bad++;if(nav.bad>=3&&!nav.off){nav.off=true;nav.msg='';nav.buzz()}}else{nav.bad=0;nav.off=false;nav.last=a.at}
+    d.snap=a.d<25?d.spot(a.at):null;const at=nav.off?nav.last||0:a.at,i=nav.tn.findIndex(t=>t.d>at+4||t.end),nx=nav.tn[i],end=there||!nav.off&&tot-at<30;let h;
+    if(nav.said.end||end){h=`<div class="dt">${pic('end')}<div><b>You've arrived</b><span>${E(nav.n)}</span></div></div>`;if(!nav.said.end){const w=there?'':nx.say;nav.said.end=1;nav.say('You have arrived'+(/on the/.test(w)?'. '+w:''))}nav.off=false}
     else if(nav.off)h=`<div class="dt">${pic('u')}<div><b>${nav.msg||'Finding a new way'}</b><span>${km(a.d)} off the route</span></div></div>`;
     else{const g=nx.d-at,th=nav.tn[i+1];h=`<div class="dt">${pic(nx.ic)}<div><b>${km(g)}</b><span>${E(nx.end&&!nx.road?nav.n:nx.road&&!nx.ex?nx.road:nx.say)}</span></div></div>`;if(th&&th.d-nx.d<250&&g<900)h+=`<div class="then">Then ${pic(th.ic)}</div>`;d.tell(nx,i,g,th)}
     const v=nav.off||nav.said.end?'':acc.line(at)+haz.line(at);$('#nav').className='drive'+(nav.off?' off':'');$('#nav').innerHTML=h+v;d.bar(at);$('#dre').hidden=!!me.mode;if(nav.off)d.again()},
