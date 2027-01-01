@@ -1,7 +1,7 @@
 #!/bin/sh
 # Needs Node, a JDK (javac), Chrome (set CHROME to its path) and: pip install osmium numpy shapely cryptography
 set -e; cd "$(dirname "$0")"; npm install --no-audit --no-fund --silent; mkdir -p tmp
-node core.test.js; node measure.test.js; node rules.test.js; node facts.test.js; node camp.test.js; node avy.test.js; node fires.test.js; node tidy.test.js; node addr.test.js; node drive.test.js; node layers.test.js
+node core.test.js; node measure.test.js; node rules.test.js; node facts.test.js; node camp.test.js; node avy.test.js; node fires.test.js; node tidy.test.js; node addr.test.js; node drive.test.js; node rivers.test.js; node layers.test.js
 python3 land.test.py
 { node match.js; node vault.js; } | tee tmp/match.txt; ! grep -E '^FAIL' tmp/match.txt
 node dem.js | tee tmp/dem.txt; ! grep -E '^FAIL' tmp/dem.txt
