@@ -95,6 +95,8 @@ label.t .sz{flex:none;width:74px;text-align:right;color:var(--dim);font-size:14p
 .li .bar{margin:6px 0 2px;height:6px}
 #sheet.offline{max-height:calc(52*var(--vh))}#sheet.regions{max-height:calc(74*var(--vh))}
 td a,p a{color:var(--acc)}.li img{flex:none}
+/* Room for the position before it is known, so the call buttons don't move when it arrives. */
+#sw{min-height:104px}
 /* First start only. It sits beside the map, not over it all, and steps aside for sheets and navigation. */
 #safe{position:fixed;left:10px;right:68px;bottom:182px;z-index:2;background:var(--bg);border-radius:10px;padding:10px 14px;box-shadow:0 2px 8px #0006;font-size:14px}#safe .btn{min-height:44px}#sheet:not([hidden])~#safe,#nav:not([hidden])~#safe{display:none}
 /* The update popup covers the app, but stays under the toast and the splash. Long notes scroll, the buttons don't. */
