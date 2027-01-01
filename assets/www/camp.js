@@ -14,8 +14,8 @@ const camp={
     return'unk'},
   /* What kind of land this is for a camper: ok where camping is usually free, park where a park's own rules apply, no where camping is barred or has rules of its own, or nothing certain. */
   land(l){const d=l.d||'';if(l.s==='on')return/^(general use|enhanced management)/i.test(d)?'ok':/^provincial park/i.test(d)?'park':/reserve|wilderness|wildlife|protected|recommended/i.test(d)?'no':'';
-    if(l.s==='us'){if(/^(XA|RA)$/.test(l.x||''))return'no';if(/^NPS\b/i.test(d))return'park';return/^(BLM|USFS|FS)\b/i.test(d)?'ok':'no'}return''}, // agencies' records can overlap, and then the stricter one counts,
-  type:l=>l.s==='on'?'Crown land':/^BLM/i.test(l.d)?'BLM land':'National forest land',
+    if(l.s==='us'){if(/^(XA|RA)$/.test(l.x||''))return'no';if(/^NPS\b/i.test(d))return'park';return/^(BLM|USFS|FS)\b/i.test(d)?'ok':'no'}if(l.s==='ca'){const k=caLand.kind(l);return k==='crown'?(caLand.RULES[l.r]||{}).ok?'ok':'':k==='park'?'park':'no'}return''}, // agencies' records can overlap, and then the stricter one counts,
+  type:l=>l.s==='on'||l.s==='ca'?'Crown land':/^BLM/i.test(l.d)?'BLM land':'National forest land',
   /* Is a point inside these polygons? The first ring of each is its outline and the rest are holes. */
   within(ps,x,y){for(const p of ps){let inn=false;for(const r of p)for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if(a[1]>y!==b[1]>y&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])inn=!inn}if(inn)return true}return false},
   box(ps){const b=[180,90,-180,-90];for(const p of ps)for(const c of p[0]){if(c[0]<b[0])b[0]=c[0];if(c[1]<b[1])b[1]=c[1];if(c[0]>b[2])b[2]=c[0];if(c[1]>b[3])b[3]=c[1]}return b},
@@ -38,10 +38,10 @@ const camp={
 
   /* ---- in the Camping list ---- */
   /* Called once for each square as it is read: prices for its campsites, and an entry for each piece of public land a vehicle can reach. */
-  take(X,x,e,P){const A=camp.areas(x.l||[]);const miss=(x.miss||[]).some(m=>camp.LAND.test(m));if(miss||e.half&&camp.source(e.id)==='on'||x.noland&&!(x.l||[]).length)X.bare.push({...e,miss}); // half: the region brought US land, but Ontario's side isn't here yet
+  take(X,x,e,P){const A=camp.areas(x.l||[]);const miss=(x.miss||[]).some(m=>camp.LAND.test(m));if(miss||e.half&&camp.source(e.id)==='on'||x.noland&&!camp.got(e.id,x.l||[]))X.bare.push({...e,miss}); // half: the region brought US land, but Ontario's side isn't here yet
     for(const s of P){if(!camp.SITE.test(s.p.k))continue;s.cost=camp.cost(s.p);if(s.cost!=='unk')continue;if(A.park.some(a=>camp.hit(a,...s.q)))s.cost='park';else if(s.p.k==='camp_wild'&&A.ok.some(a=>camp.hit(a,...s.q))&&!A.no.some(a=>camp.hit(a,...s.q)))s.cost='likely'}
     if(!A.ok.length)return;const V=['truck','atv','moto'],W=x.w.filter(w=>{const k=C.kind(w.t);return k!=='road'&&!reps.shut(w)&&V.some(m=>C.can(w.t,m))}).concat(x.g.filter(w=>!w.x&&!reps.shut(w)&&V.some(m=>Rules.usable(w,m))));
-    for(const r of camp.reach(A,W,X.c)){const n=r.w.t&&(r.w.t.name||r.w.t.ref)||r.w.n||'';X.P.push({p:{k:'land',i:r.key,t:{name:r.l.n||camp.type(r.l)}},q:r.q,d:C.hav(X.c,r.q),cost:'likely',land:r.key,r:e.id+'|l|'+r.i,ty:camp.type(r.l),s:r.l.s,by:n||'an unnamed '+(r.w.t&&C.kind(r.w.t)==='gravel'?'road':'track')})}},
+    for(const r of camp.reach(A,W,X.c)){const n=r.w.t&&(r.w.t.name||r.w.t.ref)||r.w.n||'';X.P.push({p:{k:'land',i:r.key,t:{name:r.l.n||camp.type(r.l)}},q:r.q,d:C.hav(X.c,r.q),cost:'likely',land:r.key,r:e.id+'|l|'+r.i,ty:camp.type(r.l),s:r.l.s,r0:r.l.r,q0:r.l.q,by:n||'an unnamed '+(r.w.t&&C.kind(r.w.t)==='gravel'?'road':'track')})}},
   /* How dark the sky is at each entry not looked at yet. */
   skies:X=>X.sp=(X.sp||Promise.resolve()).then(async()=>{for(;X.sk<X.P.length;X.sk++){const e=X.P[X.sk];if(e.cost)e.sky=sky.covers(e.q)?await sky.at(e.q).catch(()=>-1):-1}}), // one at a time: a new search can start while the last one still looks
   /* A closure the source reports. Forest Service sites are often closed only for the winter, so those stay in the Free list with a note. */
@@ -61,17 +61,20 @@ const camp={
     if(!e.land)return place(e.p,c?{t,h:`${camp.shut(e)?`<div class="warn">${camp.shut(e)}. ${E(e.p.t.Closure||'It may only be closed for the season.')}</div>`:''}<p><b>${camp.SAY[c]}.</b> ${W}</p>${sk}`}:null);
     const us=e.s==='us',blm=e.ty==='BLM land';
     detail(e.q,[{layer:{id:'land'},properties:{r:e.r}}],{t,h:`<p><b>${e.ty}, usually free to camp on.</b> This is where ${E(e.by)} runs through it, not a marked campsite.</p>`+
-      (us?blm?'<p>Usually up to 14 days in any 28, unless posted. <a href="https://www.blm.gov/programs/recreation/camping">BLM camping rules</a></p>':'<p>Often up to 14 days, but each forest sets its own limit and how far you may drive off the road. Some wilderness areas need a paid permit. Its motor vehicle use map says where.</p>':
+      (e.s==='ca'?caLand.rule({r:e.r0})+(e.q0?caLand.ROUGH:''):us?blm?'<p>Usually up to 14 days in any 28, unless posted. <a href="https://www.blm.gov/programs/recreation/camping">BLM camping rules</a></p>':'<p>Often up to 14 days, but each forest sets its own limit and how far you may drive off the road. Some wilderness areas need a paid permit. Its motor vehicle use map says where.</p>':
         '<p>Up to 21 days on one site each year. North of the French and Mattawa rivers, most visitors from outside Canada need a paid permit, about $11 a night each, and can\'t camp in the green zones. <a href="https://www.ontario.ca/page/recreational-activities-on-crown-land">Ontario\'s rules</a></p>')+'<p>Look for private land signs and fire bans before you set up.</p>'+sk})},
   /* What the list can't know here, and a way to load the land when there is a signal. */
-  note(X){if(camp.busy)return`<p class="dim">${camp.busy}</p>`;if(!X.q.length||X.q[0].d>3e4)return'';const here=Math.floor(X.c[0]*4)+'_'+Math.floor(X.c[1]*4),own=cells.regs.filter(r=>r.set.has(here)),bc=own.some(r=>r.id==='british-columbia'),L=camp.near(X),has=own.some(r=>r.country==='United States')&&!X.bare.some(e=>e.id===here); // has: the region brought its land, as in Alaska, where there is no live source
-    if(!has&&!camp.source(here)&&(bc||!L.length))return`<p class="dim">${bc?'Most of BC is Crown land, where you can usually camp up to 14 days in a row, except in towns and on posted, leased or protected land. This list can\'t show which land that is.':'Public land is only known for Ontario and the US, so this lists campsites only.'}</p>`;
+  note(X){if(camp.busy)return`<p class="dim">${camp.busy}</p>`;if(!X.q.length||X.q[0].d>3e4)return'';const here=Math.floor(X.c[0]*4)+'_'+Math.floor(X.c[1]*4),own=cells.regs.filter(r=>r.set.has(here)),ca=own.some(r=>r.country==='Canada'),L=camp.near(X),has=(own.some(r=>r.country==='United States')||caLand.has(here))&&!X.bare.some(e=>e.id===here); // has: the region brought its land, as in Alaska, where there is no live source
+    if(!has&&!camp.source(here)&&(ca||!L.length))return`<p class="dim">${ca?'Crown land here comes with a newer copy of your trail region. Update the region under Offline to add it.':'Public land is only known for Canada and the US, so this lists campsites only.'}</p>`;
+    if(has&&!L.length){const r=(own.map(r=>caLand.CODE[r.id]).find(Boolean));if(r&&!(caLand.RULES[r]||{}).ok)return`<p class="dim">${r==='AB'?'Alberta asks for a pass to camp on much of its public land, so that land isn\'t listed as free.':`This lists campsites only, because Bushline doesn\'t have ${caLand.NAME[r]}\'s rules for camping on Crown land.`}</p>`}
     if(!L.length)return'';const e=L[0],on=N.online(),mb=L.reduce((a,e)=>a+(camp.source(e.id)==='us'?2.5:.1),0),go=e.miss?'Try again':e.d?'Load more':'Load it';
     return`<div class="cov"><span>${e.miss?`Some public land ${e.d?`from about ${km(e.d)} away`:'near here'} couldn\'t be loaded.`:e.d?`Public land is only listed up to about ${km(e.d)} away.`:'Public land near here isn\'t on this phone yet.'}${on?mb<2?'':` ${e.miss?'That':e.d?'Loading more':'Loading it'} takes about ${Math.round(mb)} MB.`:' You can load it when you have a signal.'}</span>${on?`<button data-g="land">${go}</button>`:''}</div>`},
+  /* Whether this square's land is here. A region in Canada brings its own side of a border square, and the other side may still be missing. */
+  got(id,l){const s=camp.source(id);return s?l.some(o=>o.s===s):l.length>0||caLand.has(id)},
   /* Which government server has land for a square: the same split as fetchCell, less the squares of regions that lie elsewhere. */
   source(id){const b=C.cellBox(id),m=(b[0]+b[2])/2,top=usTop(m),own=cells.regs.filter(r=>r.set.has(id)),all=f=>own.length&&own.every(f);
     if(b[1]<top&&m>-125&&m<-66.8&&b[3]>24&&!usLand.has(id)&&!all(r=>/^(Canada|Mexico)$/.test(r.country)))return'us';
-    return b[2]>-95.2&&b[0]<-74.3&&b[3]>41.6&&b[1]<56.9&&b[3]>top-.6&&!all(r=>r.country!=='Canada'||/^(quebec|manitoba)$/.test(r.id))?'on':''},
+    return!caLand.on(id)&&b[2]>-95.2&&b[0]<-74.3&&b[3]>41.6&&b[1]<56.9&&b[3]>top-.6&&!all(r=>r.country!=='Canada'||/^(quebec|manitoba)$/.test(r.id))?'on':''},
   /* The closest squares without land, a few at a time. */
   near:X=>X.bare.filter(e=>e.d<=Math.min(finder.lim(),1e5)&&camp.source(e.id)).slice(0,9),
   /* Land squares inside a region are small, so many are kept, on a list of their own: they must not push out trails loaded around a searched place. Squares of saved offline areas are never dropped. */
