@@ -8,7 +8,7 @@ from osmium.filter import KeyFilter
 OUT_ENV=os.environ.get('BL_OUT'); HERE=os.path.dirname(os.path.abspath(__file__)); W=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else os.path.join(HERE,'work'))
 OUT=OUT_ENV or os.path.join(HERE,'regions'); Q=100000; CELL=4
 ROADS=set('motorway trunk primary secondary tertiary motorway_link trunk_link primary_link secondary_link tertiary_link unclassified residential living_street road track path bridleway'.split())
-KEEP='highway name ref surface tracktype smoothness 4wd_only access vehicle motor_vehicle motorcar 4wd atv ohv motorcycle snowmobile foot bicycle horse oneway width maxwidth maxwidth:physical seasonal winter_service operator mtb:scale sac_scale description ford bridge incline trail_visibility junction'.split()
+KEEP='highway name ref surface tracktype smoothness 4wd_only access vehicle motor_vehicle motorcar 4wd atv ohv motorcycle snowmobile foot bicycle horse oneway width maxwidth maxwidth:physical seasonal winter_service operator mtb:scale sac_scale description ford bridge incline trail_visibility junction maxspeed destination toll'.split()
 PKEEP='name fee reservation capacity drinking_water toilets power_supply tents caravans backcountry access operator phone website opening_hours description ele openfire shower seasonal sport climbing:grade:yds_class wheelchair'.split()
 def say(*a): print(time.strftime('%H:%M:%S'),*a,flush=True)
 
@@ -82,7 +82,7 @@ PROTECTED=('national_park','protected_area')   # many big parks and national for
 KEYS=('highway','tourism','amenity','natural','leisure','ford','barrier','place','sport','information','canoe','whitewater')
 
 def filter_province(p):
-    out=f'{W}/{p}.v2.pbf'
+    out=f'{W}/{p}.v3.pbf'
     if os.path.exists(out): return out
     src=f'{W}/{p}.osm.pbf'; say(p,'downloading'); get_province(p,src)
     say(p,'picking out trails and roads'); tmp=f'{W}/{p}.tmp.pbf'
@@ -94,6 +94,7 @@ def filter_province(p):
         for o in osmium.FileProcessor(src).with_filter(osmium.filter.TagFilter(*[('boundary',v) for v in PROTECTED])):   # and the boundary key every town limit
             t=dict(o.tags)
             if 'name' in t and not any(k in t for k in KEYS): w.add(o)
+        for o in osmium.FileProcessor(src).with_filter(osmium.filter.TagFilter(('type','restriction'))): w.add(o)   # no left turn and the like, for driving directions
     os.replace(tmp,out)
     gc.collect()
     if '--keep' not in sys.argv:
@@ -101,8 +102,16 @@ def filter_province(p):
         except OSError: pass   # Windows can hold the file a little longer; it is only disk space
     return out
 
+def ban(t,members):
+    """A turn restriction as (from way, via node, to way, 1 if it is the only way allowed), or None when it isn't for cars, isn't always, or isn't at one junction."""
+    v=t.get('restriction') or t.get('restriction:motorcar') or ''
+    if not re.match('(no|only)_',v) or v=='no_u_turn' or 'motorcar' in t.get('except','').split(';'): return None
+    a=[m[1] for m in members if m[2]=='from' and m[0]=='w']; n=[m[1] for m in members if m[2]=='via']; b=[m[1] for m in members if m[2]=='to' and m[0]=='w']
+    if len(a)!=1 or len(n)!=1 or len(b)!=1 or [m for m in members if m[2]=='via'][0][0]!='n': return None
+    return a[0],n[0],b[0],int(v.startswith('only_'))
 def fresh():
-    global wid,off,refs,X,Y,tags,pois,seen,intern
+    global wid,off,refs,X,Y,tags,pois,seen,intern,bans
+    bans=[]
     wid=array('q'); off=array('q',[0]); refs=array('q'); X=array('i'); Y=array('i'); tags=[]; pois={}; seen=set(); intern={}
 def load(path):
     centre={}; sm=osmium.FileProcessor(path).with_locations()
@@ -123,6 +132,10 @@ def load(path):
             k=poi_kind(t)
             if k: pois['w%d'%o.id]=(k,(c[0]+c[2])//2,(c[1]+c[3])//2,{a:t[a] for a in PKEEP if a in t})
         elif o.is_relation():
+            if t.get('type')=='restriction':
+                q=ban(t,[(m.type,m.ref,m.role) for m in o.members])
+                if q: bans.append(q)
+                continue
             k=poi_kind(t); cs=[centre[m.ref] for m in o.members if m.type=='w' and m.ref in centre] if k else []
             if cs: pois['r%d'%o.id]=(k,(min(c[0] for c in cs)+max(c[2] for c in cs))//2,(min(c[1] for c in cs)+max(c[3] for c in cs))//2,{a:t[a] for a in PKEEP if a in t})
 
@@ -152,7 +165,13 @@ def build(rid):
     name,country,_=regions.ALL.get(rid,(rid.title(),'Canada',rid)); fresh(); f=filter_province(rid); say(rid,'reading'); load(f)
     if not len(wid): raise RuntimeError('no trails found in the download')
     x=np.frombuffer(X,np.int32).astype(np.int64); y=np.frombuffer(Y,np.int32).astype(np.int64); r=np.frombuffer(refs,np.int64); o=np.frombuffer(off,np.int64)
-    say('finding junctions'); s=np.argsort(r,kind='stable'); rs=r[s]; same=np.zeros(len(r),bool); eq=rs[1:]==rs[:-1]; same[s[1:][eq]]=True; same[s[:-1][eq]]=True; same[o[:-1]]=True; same[o[1:]-1]=True
+    S0=Q//CELL; say('finding junctions'); s=np.argsort(r,kind='stable'); rs=r[s]; same=np.zeros(len(r),bool); eq=rs[1:]==rs[:-1]; same[s[1:][eq]]=True; same[s[:-1][eq]]=True; same[o[:-1]]=True; same[o[1:]-1]=True
+    B={}   # by square: [from, x, y, to, only]
+    if bans:
+        at=np.minimum(np.searchsorted(rs,[b[1] for b in bans]),len(rs)-1)
+        for (a,v,c,only),k in zip(bans,at.tolist()):
+            if rs[k]==v and a in seen and c in seen: px,py=int(x[s[k]]),int(y[s[k]]); B.setdefault((px//S0+100000)*1000000+(py//S0+1000),[]).append([a,px,py,c,only])
+        say(f'{sum(map(len,B.values())):,} turn restrictions')
     del s,rs; idx=thin(x,y,same); say(f'{len(x):,} points thinned to {len(idx):,}')
     x=x[idx]; y=y[idx]; o=np.searchsorted(idx,o); n=len(wid); way=np.repeat(np.arange(n),np.diff(o)); S=Q//CELL
     code=(x//S+100000)*1000000+(y//S+1000); pr=np.unique(np.stack([code,way],1),axis=0); say(f'{len(pr):,} way pieces')
@@ -191,7 +210,7 @@ def build(rid):
     with open(body,'wb') as fo:
         for c,a,b in zip(cells,st,en):
             ws=','.join(f'{{"i":{wid[w]},"t":{tags[w]},"g":[{",".join(map(str,D[o[w]:o[w+1]].ravel().tolist()))}]}}' for w in pr[a:b,1].tolist())
-            j=f'{{"v":2,"t":{now},"w":[{ws}],"p":{json.dumps(P.get(c,[]),ensure_ascii=False,separators=(",",":"))},"g":{json.dumps(G.get(c,[]),ensure_ascii=False,separators=(",",":"))},"l":{json.dumps(L.get(c,[]),ensure_ascii=False,separators=(",",":")) if L else "[]"},"miss":[]{"" if L is not None else NOLAND}}}'
+            j=f'{{"v":2,"t":{now},"w":[{ws}],"p":{json.dumps(P.get(c,[]),ensure_ascii=False,separators=(",",":"))},"g":{json.dumps(G.get(c,[]),ensure_ascii=False,separators=(",",":"))},"l":{json.dumps(L.get(c,[]),ensure_ascii=False,separators=(",",":")) if L else "[]"},"r":{json.dumps(B.get(c,[]),separators=(",",":"))},"miss":[]{"" if L is not None else NOLAND}}}'
             z=gzip.compress(j.encode(),9,mtime=0); fo.write(z); index[cid(c)]=[pos,len(z)]; pos+=len(z)
     say('writing search names'); names={}
     def add(nm,k,a,b):
