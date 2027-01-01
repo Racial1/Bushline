@@ -1,0 +1,26 @@
+/* Recent searches: what gets listed, searching again, and removing. */
+const R=require('./rig'),zz=ms=>new Promise(r=>setTimeout(r,ms)),ok=(n,v,x='')=>console.log(v?'PASS':'FAIL',n,v?'':x);
+(async()=>{R.ctl.inst=['testland'];const{b,p,srv}=await R.start(),ev=(f,...a)=>p.evaluate(f,...a),shot=n=>p.screenshot({path:`${__dirname}/tmp/h_${n}.png`});
+const open=async()=>{await ev(()=>{if(sheet.id)close();q.click()});await zz(700)},type=async(v,w=1500)=>{await ev(v=>{sq.value=v;sq.dispatchEvent(new Event('input'))},v);await zz(w)},list=()=>ev(()=>sp.hidden?null:[...document.querySelectorAll('#sp .li')].map(e=>e.innerText.trim())),saved=()=>ev(()=>JSON.parse(T.kv.get('set/past')||'null')),is=async(n,want)=>{const g=await list();ok(n,JSON.stringify(g)===JSON.stringify(want),JSON.stringify(g))};
+try{await zz(4000);await ev(c=>{if(!safe.hidden)sk.click();map.jumpTo({center:c,zoom:11})},R.mid);await zz(500);
+await open();await is('nothing is listed before the first search',null);
+await type('rock led');ok('half-typed words are not kept',await saved()===null);await ev(()=>document.querySelector('#sr .li').click());await zz(1500);ok('opening a result keeps its whole name',JSON.stringify(await saved())==='["Rock Ledge Trail"]',JSON.stringify(await saved()));
+await open();await is('and it is listed under the empty box',['Rock Ledge Trail']);
+await type('provincial parks in ontario',300);await is('the list makes room while typing',null);await zz(1000);await p.focus('#sq');await p.keyboard.press('Enter');await zz(1500);await ev(()=>document.querySelector('#sr .li').click());await zz(1500);
+await open();await is('a question is kept as typed, once',['provincial parks in ontario','Rock Ledge Trail']);
+await p.focus('#sq');await p.click('#sp .pr:nth-child(3) .li');await zz(1500);ok('tapping one searches again',await ev(()=>sq.value==='Rock Ledge Trail'&&/Rock Ledge Trail/.test(sr.innerText)&&sp.hidden));
+await type('');await is('and moves it to the top',['Rock Ledge Trail','provincial parks in ontario']);
+await type('rock  ledge TRAIL');await p.focus('#sq');await p.keyboard.press('Enter');await zz(1200);ok('the same words are listed once',(await saved()).length===2,JSON.stringify(await saved()));
+await type('<b>zz</b> & "q"');await p.focus('#sq');await p.keyboard.press('Enter');await zz(1200);await type('');ok('words are shown as text',(await list())[0]==='<b>zz</b> & "q"'&&await ev(()=>!sp.querySelector('b')),JSON.stringify(await list()));await shot('list');
+await p.focus('#sq');await p.click('#sp .pr:nth-child(3) .px');await zz(300);ok('x removes that one and keeps the keyboard up',(await list()).length===2&&!(await list()).some(x=>/ledge/i.test(x))&&await ev(()=>document.activeElement===sq&&sheet.id==='search'),JSON.stringify(await list()));
+await open();ok('it stays removed',(await list()).length===2);
+await ev(()=>{for(let i=1;i<=40;i++)past.add('place '+i)});await open();ok('three are shown, and the newest 30 kept',(await list()).length===3&&(await list())[0]==='place 40'&&(await saved()).length===30);await shot('full');await p.setViewport({width:392,height:480,deviceScaleFactor:1.5,hasTouch:true,isMobile:true});await zz(400);await shot('keyboard');await p.setViewport({width:392,height:800,deviceScaleFactor:1.5,hasTouch:true,isMobile:true});await zz(400);
+await p.$eval('#sp [data-more]',e=>e.click());ok('the rest on request',(await list()).length===30);
+await p.$eval('#sp [data-c]',e=>e.click());ok('Clear all asks once more',(await list()).length===30);await p.$eval('#sp [data-c]',e=>e.click());ok('then empties the list',await list()===null&&await saved()===null);
+await ev(()=>past.add('only'));await open();await p.focus('#sp [data-x]');await p.keyboard.press('Enter');ok('removing the last one by keyboard goes back to the box',await ev(()=>document.activeElement===sq)&&await list()===null);
+await ev(()=>{past.add('12 hast',{n:'12 Hastings Street South',rest:'Bancroft, Ontario',house:true})});ok('an address keeps its town',(await saved())[0]==='12 Hastings Street South, Bancroft',JSON.stringify(await saved()));
+await ev(()=>{past.add('45.1, -77.9',{n:'45.10000, -77.90000',k:'Coordinates'})});ok('coordinates stay as typed',(await saved())[0]==='45.1, -77.9');
+await ev(()=>{close();here.show()});await zz(700);ok('setting your location by hand has no list',await ev(()=>!document.querySelector('#sp')));await type('ridge road');await ev(()=>document.querySelector('#sr .li').click());await zz(700);ok('and adds nothing to it',(await saved()).length===2);
+await p.reload();await zz(4000);await ev(()=>{if(!safe.hidden)sk.click()});await open();await is('it survives a restart',['45.1, -77.9','12 Hastings Street South, Bancroft']);
+await ev(()=>{search.parks=search.dark=search.T=null;search.load=(f=>async()=>{await new Promise(r=>setTimeout(r,1500));return f()})(search.load)});await open();await p.click('#sp .pr:nth-child(3) .li');await zz(200);ok('a tap before the lists are read waits for them',await ev(()=>/Searching/.test(sr.innerText)));await zz(3000);ok('and then searches',await ev(()=>!/Searching/.test(sr.innerText)&&sq.value==='12 Hastings Street South, Bancroft'),await ev(()=>sb.innerText));
+ok('no errors',await ev(()=>T.errs.length)===0,await ev(()=>T.errs.join()))}catch(e){console.log('ERR',e.stack);await shot('err')}await b.close();srv.close()})();
