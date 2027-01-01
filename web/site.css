@@ -1,5 +1,5 @@
 /* The website's own look: what a phone needs and a browser doesn't is hidden, wide screens get a side panel, and paper gets its pages. */
-.site #sos,.site #gn,.site #tf,.site #tb,.site #rs.btn,.site #au,.site .o:has([data-k=upd]),.site .o:has([data-k=dir]),.site label.t:has([data-k=voice],[data-k=rr],[data-k=buzz],[data-k=awake]){display:none}
+.site #sos,.site #gn,.site #dgo,.site #tf,.site #tb,.site #rs.btn,.site #au,.site .o:has([data-k=upd]),.site .o:has([data-k=dir]),.site label.t:has([data-k=voice],[data-k=rr],[data-k=buzz],[data-k=awake]){display:none}
 .site #tabs>[hidden]{display:none!important}
 html.site:not(.touch) #ad{display:none}#app{display:none}#hint[data-load]{cursor:pointer;background:var(--acc);color:#16231c;font-weight:600}
 .site #sb,.site #pb{user-select:text;-webkit-user-select:text}.site button{cursor:pointer}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
