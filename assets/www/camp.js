@@ -43,7 +43,7 @@ const camp={
     if(!A.ok.length)return;const V=['truck','atv','moto'],W=x.w.filter(w=>{const k=C.kind(w.t);return k!=='road'&&!reps.shut(w)&&V.some(m=>C.can(w.t,m))}).concat(x.g.filter(w=>!w.x&&!reps.shut(w)&&V.some(m=>Rules.usable(w,m))));
     for(const r of camp.reach(A,W,X.c)){const n=r.w.t&&(r.w.t.name||r.w.t.ref)||r.w.n||'';X.P.push({p:{k:'land',i:r.key,t:{name:r.l.n||camp.type(r.l)}},q:r.q,d:C.hav(X.c,r.q),cost:'likely',land:r.key,r:e.id+'|l|'+r.i,ty:camp.type(r.l),s:r.l.s,r0:r.l.r,q0:r.l.q,by:n||'an unnamed '+(r.w.t&&C.kind(r.w.t)==='gravel'?'road':'track')})}
     /* The closest stretch of a forest road where the official map allows camping beside it. */
-    const F={...A,ok:A.ok.filter(a=>roadcamp.FS.test(a.l.d))},M=F.ok.length?roadcamp.ways(x.g.filter(w=>!reps.shut(w)&&!acc.mark(w)&&V.some(m=>Rules.usable(w,m)))):[];
+    const F={...A,ok:A.ok.filter(a=>roadcamp.FS.test(a.l.d))},M=F.ok.length?roadcamp.ways(x.g):[];
     if(M.length)for(const r of camp.reach(F,M,X.c)){const g=r.w.rc,key='road|'+r.key;X.P.push({p:{k:'land',i:key,t:{name:r.w.n||'Forest road '+roadcamp.id(g)}},q:r.q,d:C.hav(X.c,r.q),cost:'likely',land:key,r:e.id+'|l|'+r.i,ty:'Beside a forest road',s:r.l.s,rc:g,by:r.w.n||'a forest road'})}},
   /* How dark the sky is at each entry not looked at yet. */
   skies:X=>X.sp=(X.sp||Promise.resolve()).then(async()=>{for(;X.sk<X.P.length;X.sk++){const e=X.P[X.sk];if(e.cost)e.sky=sky.covers(e.q)?await sky.at(e.q).catch(()=>-1):-1}}), // one at a time: a new search can start while the last one still looks

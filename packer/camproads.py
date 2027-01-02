@@ -16,16 +16,16 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import gov
 W=os.path.abspath(sys.argv[1]) if len(sys.argv)>1 else '.'; OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../assets/www/camproads.json')
 IDX='https://services1.arcgis.com/gGHDlz6USftL5Pau/arcgis/rest/services/R4_MVUM_Footprints_PUBLIC_VIEW/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&maxAllowableOffset=0.003&geometryPrecision=3&f=geojson'
 NF=' National Forest'
-# ft: how far off the road, from the map. says: words that must still be on a map before it is used again. seen: the sheet is a picture, so the sentence was read by eye on that date.
+# ft: how far off the road, from the map. says: words that must still be on a map before it is used again, on: the sheets that have them, if not all. seen: the sheet is a picture, so the sentence was read by eye on that date.
 # no: roads a note on the map takes out of it. tabs: sheets with a table of road numbers.
 F={'Dixie':dict(ft=150,all=1,says=r'dispersed camping is permitted for up to 150 feet from the centerline of all roads'),
  'Caribou-Targhee':dict(ft=300,all=1,x='where it does no damage',says=r'off of designated roads for the purpose of Dispersed Camping is permitted for up to 300'),
  'Fishlake':dict(ft=150,all=1,says=r'dispersed camping is permitted on National Forest Lands for up to 150 feet'),
  'Manti-La Sal':dict(ft=150,all=1,seen='20250430',no=['50089']), # Peavine Corridor: only 33 feet
  'Salmon-Challis':dict(ft=300,says=r'dispersed camping is permitted for up to 300'),
- 'Boise':dict(ft=300,no=['261','364']), # Grimes Creek
- 'Payette':dict(ft=300,no=['50073','50089'],tabs=[38]), # closed, and no camping within 1,200 ft
- 'Uinta-Wasatch-Cache':dict(ft=150,tabs=[67,68,70,75,76,77,78,79,80,81,82])}
+ 'Boise':dict(ft=300,says=r'dispersed camping is permitted for up to 300 feet from the centerline of the road',on=[41,42,44,45,47,48],no=['261','364']), # Grimes Creek
+ 'Payette':dict(ft=300,says=r'this use is permitted for up to 300 ft\. from the centerline of roads',on=[38],no=['50073','50089'],tabs=[38]), # closed, and no camping within 1,200 ft
+ 'Uinta-Wasatch-Cache':dict(ft=150,says=r'150 feet off (of )?center ?line',on=[67,68,70,75,76,77,78,80,82,83],tabs=[67,68,70,75,76,77,78,79,80,81,82])}
 # Campground loops, offices and trailheads are designated roads too, but not places to camp beside.
 SITE=re.compile(r'\b(CG|C\.G\.|CMPGD|GS|RS|TH|ADMIN)\b|CAMPGROUND|PICNIC|DAY USE|GUARD|WORK CENTER|BOAT|TRAILHEAD|PARKING|RANGER STA|RESIDENCE|LOOKOUT|DUMP ST|CEMETERY|VISITOR')
 T=pyproj.Transformer.from_crs(4326,32612,always_xy=True).transform; NUM=r'-?\d*\.?\d+'
@@ -123,6 +123,7 @@ def short(f,i):
     i=i.replace('-',''); m=re.match(r'(\d{5})(?!\d)(.*)',i)
     return i if not m else (m[1][2:] if f!='Payette' or m[1][1]=='0' else m[1][1:])+m[2]
 
+def give(S): global FR; FR=S
 def job(a): k,c=a; return k,marked(c,FR)[:2]
 def main():
     os.makedirs(W,exist_ok=True); SH=cached('sheets4.json',sheets)
@@ -130,7 +131,8 @@ def main():
     R=cached('roads4.json',roads); M=collections.defaultdict(list); out={}
     for s in SH:
         d=pymupdf.open(pdf(s['id'])); day=(d.metadata.get('creationDate') or '')[2:10]; f=F[s['f']]; txt=' '.join(d[0].get_text().split())
-        if 'says' in f and not f.get('tabs'): assert re.search(f['says'],txt,re.I),f"{s['f']} {s['n']}: the camping sentence has changed, read the map again"
+        assert 'says' in f or 'seen' in f,s['f']+': nothing to check its maps with'
+        if 'says' in f and s['id'] in f.get('on',[s['id']]): assert re.search(f['says'],txt,re.I),f"{s['f']} {s['n']}: the camping sentence has changed, read the map again"
         if 'seen' in f: assert day==f['seen'],f"{s['f']} {s['n']}: a new picture, read the map again"
         g=s['g']['coordinates']; M[s['f']].append([title(s['n']),day[:4]+'-'+day[4:6],s['u'],round(os.path.getsize(pdf(s['id']))/1e6),[[v for q in p[0][:-1] for v in q] for p in(g if s['g']['type']=='MultiPolygon' else [g])]])
     L=[(f,p['id'],p['name'] or '',np.c_[T(*np.array(l,float)[:,:2].T)]) for f,p,g in R for l in([g['coordinates']] if g['type']=='LineString' else g['coordinates']) if p.get('id') and len(l)>1]
@@ -138,8 +140,7 @@ def main():
     with mp.Pool() as P:
         S=frames(P.map(dots,[s['id'] for s in SH if s['f'] in dotted],chunksize=1),tree); print(len(S),'frames with dots, offset in metres',[round(s[0]) for s in S])
         tabs={f:set().union(*P.map(table,F[f]['tabs'],chunksize=1)) for f in F if F[f].get('tabs')}; print({f:len(t) for f,t in tabs.items()},'numbers in tables')
-    global FR; FR=S
-    with mp.Pool() as P: H=dict(P.imap_unordered(job,[(k,l[3]) for k,l in enumerate(L) if l[0] in dotted],chunksize=100))
+    with mp.Pool(initializer=give,initargs=(S,)) as P: H=dict(P.imap_unordered(job,[(k,l[3]) for k,l in enumerate(L) if l[0] in dotted],chunksize=100))
     back=pyproj.Transformer.from_crs(32612,4326,always_xy=True).transform
     for f,c in F.items():
         mine=[(k,l) for k,l in enumerate(L) if l[0]==f]; no=set(c.get('no',[])); site={l[1] for _,l in mine if SITE.search(l[2].upper())}; say=f'{f}: {len({l[1] for _,l in mine})} roads'

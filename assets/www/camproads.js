@@ -3,7 +3,11 @@
    Loaded before near.js and app.js, whose names are only used once something is called. */
 'use strict';
 const roadcamp={D:null,p:null,memo:new WeakMap,NEAR:90,STEP:30,
-  load(){return roadcamp.D||!roadcamp.p&&(roadcamp.p=fetch('/camproads.json').then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{roadcamp.p=null;if(d)roadcamp.set(d);return roadcamp.D})),roadcamp.p||Promise.resolve(roadcamp.D)},
+  /* Nothing waits long for the list: WAIT ms at most, which only a slow website needs. If it comes later, or had to be asked for again, gen goes up: the map and the camping list then look again. */
+  WAIT:2500,AGAIN:3e4,gen:0,late:false,tm:0,
+  load(){if(roadcamp.D)return Promise.resolve(true);
+    if(!roadcamp.p)roadcamp.p=fetch('/camproads.json').then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{roadcamp.p=null;if(d){roadcamp.set(d);if(roadcamp.late){roadcamp.late=false;roadcamp.gen++;cells.key='';cells.view()}}else{roadcamp.late=true;clearTimeout(roadcamp.tm);roadcamp.tm=setTimeout(roadcamp.load,roadcamp.AGAIN)}});
+    return Promise.race([roadcamp.p,new Promise(r=>setTimeout(r,roadcamp.WAIT))]).then(()=>{if(!roadcamp.D)roadcamp.late=true;return!!roadcamp.D})},
   set(d){for(const f of Object.values(d.f)){f.no=new Set(f.no);f.r=new Set(f.r)}roadcamp.D=d;roadcamp.memo=new WeakMap},
   FS:/^(USFS|FS)\b/i,fs:g=>/Forest Service/.test(g&&g.who||''),
   /* Region files and squares fetched straight from the server name these differently. Only roads count: the maps treat trails on their own terms. "Special Designation" is used for both, and only a region file says which it is. */
@@ -29,13 +33,17 @@ const roadcamp={D:null,p:null,memo:new WeakMap,NEAR:90,STEP:30,
   html(g,p,by=''){const o=roadcamp.of(g);if(!o)return'';const f=o.f,h='<h3>Camping beside this road</h3>';
     if(!o.parts)return h+`<p><b>Not known.</b> ${f?`Bushline found no camping mark for it on the ${E(o.name)}'s motor vehicle map.`:'Bushline has no official camping marks for this forest yet.'} That doesn't mean camping is allowed or banned here. Check the forest's motor vehicle map, or ask its ranger station.</p>${f?roadcamp.maps(f,p):''}`;
     return h+`<p><b>The official map allows it, up to ${roadcamp.far(f)} off the road${o.whole?'':', on parts of this road'}.</b> That is how far the ${E(o.name)} lets you drive off ${by?'it':'this road'} to camp, on national forest land only${f.x?' and '+f.x:''}.${o.whole?'':' Green dots on the map show which parts.'}${f.all?' Private land along the road doesn\'t count.':''}${f.some?' Some marks are for one side only, which the official map shows.':''}</p>${by?`<p class="dim">${by}</p>`:''}${roadcamp.maps(f,p)}<p class="dim">${roadcamp.RULES}</p>`},
-  /* Trails from OpenStreetMap often run along a forest road. Only one that is marked and runs along most of it counts. */
-  beside(w,gs,p){if(!roadcamp.D)return'';const L=C.length(C.lineCoords(w.g)),x=Rules.beside(w,gs.filter(g=>{const o=roadcamp.of(g);return o&&o.parts}),'truck',new Date(),reps.shut).find(x=>x.len>L/2);
-    return x?roadcamp.html(x.g,p,`From the Forest Service road that runs along it${x.g.n?': '+E(x.g.n):''}.`):''},
-  /* For the map: a line for each marked stretch. Roads drawn as closed get none. */
-  /* A sentence for a whole forest takes no notice of private land that a road crosses, so where the land is known, only stretches on national forest land count. */
-  draw(gs,seen,put,ls=[]){let on=null;const land=()=>{const A=camp.areas(ls),F=A.ok.filter(a=>roadcamp.FS.test(a.l.d)),N=A.no.concat(A.park);return(x,y)=>F.some(a=>camp.hit(a,x,y))&&!N.some(a=>camp.hit(a,x,y))};
-    for(const g of gs){const o=roadcamp.of(g);if(!o||!o.parts||seen.has('rc'+g.i)||acc.mark(g))continue;seen.add('rc'+g.i);const ps=o.f.all&&ls.some(l=>l.s==='us')?o.parts.flatMap(q=>roadcamp.cut(q,on=on||land())):o.parts;for(const q of ps)put({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:C.lineCoords(q)}})}},
+  /* Whether a motor vehicle may be on this road today. Not only the one in use: someone on foot, or with an ordinary car, must not be sent to a road that is closed for the season. */
+  open:(g,d=new Date())=>['car','truck','atv','moto'].some(m=>/open|unk/.test(acc.st(g,m,d).s)),
+  /* Trails from OpenStreetMap often run along a forest road, which can come in several pieces. Marked ones have to run along most of it. */
+  beside(w,gs,p){if(!roadcamp.D)return'';const L=C.length(C.lineCoords(w.g)),l=Rules.beside(w,gs.filter(g=>{const o=roadcamp.of(g);return o&&o.parts}),'truck',new Date(),reps.shut);if(l.reduce((a,x)=>a+x.len,0)<=L/2)return'';
+    const x=l.reduce((a,x)=>C.nearest(x.g.g,p).d<C.nearest(a.g.g,p).d?x:a);return roadcamp.html(x.g,p,`From the Forest Service road that runs along it${x.g.n?': '+E(x.g.n):''}.`)},
+  /* For the map: a line for each marked stretch in these squares (id to contents). Roads closed today get none.
+     A sentence for a whole forest takes no notice of private land that a road crosses, so in squares whose land is known, only stretches on national forest land count. */
+  draw(cs,put){const seen=new Set,A=new Map,land=(x,y)=>{const id=Math.floor(x*4)+'_'+Math.floor(y*4);let a=A.get(id);if(a===undefined){const ls=(cs.get(id)||{}).l||[],t=ls.some(l=>l.s==='us')&&camp.areas(ls);A.set(id,a=t?{F:t.ok.filter(a=>roadcamp.FS.test(a.l.d)),N:t.no.concat(t.park)}:null)}return!a||a.F.some(z=>camp.hit(z,x,y))&&!a.N.some(z=>camp.hit(z,x,y))};
+    for(const c of cs.values())for(const g of c.g){const o=roadcamp.of(g);if(!o||!o.parts||seen.has(g.i)||!roadcamp.open(g))continue;seen.add(g.i);
+      for(const q of o.f.all?o.parts.flatMap(q=>roadcamp.cut(q,land)):o.parts)put({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:C.lineCoords(q)}})}},
+  async show(cs,still){if(![...cs.values()].some(c=>c.g.some(roadcamp.fs)))return src('rcamp',[]);if(!roadcamp.D&&!await roadcamp.load()||!still())return;const R=[];roadcamp.draw(cs,f=>R.push(f));src('rcamp',R)},
   /* For the free camping list: marked stretches as ways, so that camp.reach can find the closest one inside the forest. */
-  ways:gs=>gs.flatMap(g=>{const o=roadcamp.of(g);return o&&o.parts?o.parts.map(q=>({g:q,n:g.n,rc:g})):[]})};
+  ways:gs=>gs.flatMap(g=>{const o=roadcamp.of(g);return o&&o.parts&&roadcamp.open(g)?o.parts.map(q=>({g:q,n:g.n,rc:g})):[]})};
 if(typeof module!=='undefined')module.exports=roadcamp;
