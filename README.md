@@ -39,7 +39,7 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 **Coverage:** Canada, the US, Mexico, Australia and New Zealand, downloaded by region.
 
 ## Setup
-1. Install `Bushline.apk`.
+1. Install `Bushline.apk` on Android. For an iPhone, see [Bushline on an iPhone](docs/IPHONE.md).
 2. Choose your vehicle, units and trail region when Bushline asks. **Settings > Guided setup** opens this again, and more regions are under **Offline > Download trails**.
 3. Before a trip, open **Offline**, move the map until the orange box covers the area, and tap **Save**. It says **Ready for no signal** once trails, map and hills are on the phone. Photos and lidar are under **More**.
 
