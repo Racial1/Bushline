@@ -45,7 +45,22 @@ label.t select{min-height:42px;max-width:58%;background:var(--bg2);border:1px so
   .topbar.site #tabs{z-index:6;left:190px;right:auto;top:0;width:auto;height:var(--bt);display:flex;align-items:center;gap:4px;padding:0;border:0;background:none}
   .topbar.site #tabs button,.topbar.site #app{display:flex;align-items:center;position:static;width:auto;height:48px;padding:0 14px;font-size:16px;font-weight:600;white-space:nowrap;color:var(--bart,var(--fg));background:none}.topbar.site #tabs svg{display:none}
   .topbar.site header{z-index:6;left:auto;right:20px;top:calc((var(--bt) - 48px)/2);width:min(360px,24vw)}.topbar #setB{box-shadow:none}
-  @media(max-width:1519px){.topbar.site #app{display:none}}@media(max-width:1119px){.topbar #brand b{display:none}html.topbar.wide.site #tabs{left:90px;gap:0}.topbar.site #tabs button{padding:0 10px}}@media(max-width:1019px){html.topbar.wide.site #tabs button{padding:0 7px;font-size:15px}html.topbar.wide.site header{width:200px}}
+  @media(max-width:1519px){.topbar.site #app{display:none}html.topbar.wide.site #tabs button{padding:0 11px}}@media(max-width:1119px){.topbar #brand b{display:none}html.topbar.wide.site #tabs{left:90px;gap:0}html.topbar.wide.site #tabs button{padding:0 8px}}@media(max-width:1019px){html.topbar.wide.site #tabs button{padding:0 5px;font-size:15px}html.topbar.wide.site header{width:200px}}
+}
+/* Following a route in a theme. First the map alone, as on a phone. With More the theme's own buttons come back, and the turn stands beside the panel. */
+@media(min-width:900px){
+  html.wide.site[data-look]:not([data-look=classic]) body.driving:not(.more){--bl:0px;--br:0px;--bt:0px;--bb:0px;--fl:0px;--fr:0px;--ft:0px;--fb:0px;--cx:0px}
+  html.wide.site[data-look]:not([data-look=classic]) body.driving:not(.more) :is(#brand,#tabs,header,#home),html.wide.site[data-look]:not([data-look=classic]) body.driving :is(#at,#home,#hero){display:none!important}
+  html.wide.site[data-look]:not([data-look=classic]) .driving #map{inset:var(--bt,0px) 0 76px 0;border-radius:0}
+  html.wide.site[data-look]:not([data-look=classic]) .driving #nav.drive{inset:12px auto auto 12px;width:min(460px,46vw);border-radius:max(1px,var(--r,14px))}
+  html.wide.site[data-look]:not([data-look=classic]) .driving.more #nav.drive{inset:calc(max(var(--bt,0px),84px) + 12px) auto auto 12px;width:min(400px,38vw)}
+  html.wide.pl.site[data-look]:not([data-look=classic]) .driving.more #nav.drive{left:auto;right:92px}
+  html.wide.site[data-look]:not([data-look=classic]) .driving #hud{inset:auto auto 92px 12px;width:max-content;max-width:min(420px,40vw);text-align:left}
+  html.wide.pl.site[data-look]:not([data-look=classic]) .driving.more #hud{left:auto;right:92px}
+  html.wide.site[data-look]:not([data-look=classic]) .driving #dbar{inset:auto 0 0 0}
+  html.wide.site[data-look]:not([data-look=classic]) .driving.more #sheet{bottom:88px;max-height:none}html.wide.site[data-look]:not([data-look=classic]) .driving #nav.drive .dt b{font-size:min(1.9em,32px);line-height:1.15;white-space:normal}
+  html.wide.site[data-look]:not([data-look=classic]) .driving #attr{inset:auto 92px 80px auto;text-align:right}
+  html.wide.site[data-look]:not([data-look=classic]):not([data-look=sky]) .driving:not(.more) #side{inset:12px 12px auto auto}
 }
 /* A low window: shorter buttons, so the ones at the foot of the side bar stay clear of those at the top. */
 @media(min-width:900px) and (max-height:619px){.site #tabs{grid-auto-rows:46px;padding-top:0}#app,:is(.site:not([data-look]),.site[data-look=classic]) #tabs #setB{height:52px;bottom:20px}:is(.site:not([data-look]),.site[data-look=classic]) #tabs #setB{bottom:72px}#ver{bottom:4px}}
