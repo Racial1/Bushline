@@ -56,7 +56,7 @@ const acc={MO:{car:'ordinary cars',truck:'4x4s',atv:'ATVs',moto:'dirt bikes',hik
       let a=p,legs=[],ok=1;for(const v of pts){const l=await step(a,v.q,legs.length?60:lim);if(!l){ok=0;break}legs=legs.concat(l);a=v.q}if(ok)return{legs,via:[p,...pts.map(v=>v.q)],rest:[],tn:[]}}
     if(!around){const b=acc.ahead(c,cum,p,last),l=b.d<1/0&&await step(p,b.q,lim);if(l)return{legs:l,via:o.via&&[p,b.q,c[c.length-1]],rest:c.slice(b.i),tn:nav.tn.filter(t=>t.d>b.at).map(t=>({...t,d:t.d-b.at}))}}
     const x=Rules.nearBlocked(blocked,p);return{why:x?`You're on ${x.n||'a trail'}, ${x.s==='closed'?'listed as closed today':'not listed for '+acc.MO[o.mode||S.mode]}.`:''}},
-  async again(around){if(!nav.on||nav.busy||!me.p||me.old||(!around&&!S.rr))return;const t=nav.tried,p=me.p.slice(),c=nav.c;/* Driving on past a new route asks for another. The wait doubles each time, so it doesn't talk without a break. */
+  async again(around){if(!nav.on||nav.peer||nav.busy||!me.p||me.old||(!around&&!S.rr))return;const t=nav.tried,p=me.p.slice(),c=nav.c;/* Driving on past a new route asks for another. The wait doubles each time, so it doesn't talk without a break. */
     const tries=t&&Date.now()-t.t<12e4?t.n+1:0;if(!around&&t&&tries&&(Date.now()-t.t<4000*2**Math.min(tries,4)||C.hav(p,t.p)<40))return;nav.tried={t:Date.now(),p,n:tries};nav.busy=true;nav.msg='Looking for another way';let r=null;
     try{r=await acc.find(p,around)}catch(e){}finally{nav.busy=false}
     if(!nav.on||nav.c!==c||(!around&&!nav.off))return;

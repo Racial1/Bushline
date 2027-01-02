@@ -120,7 +120,7 @@ const aloud=m=>{const f=(n,w)=>n+' '+w+(n==1?'':'s');if(imp()){const mi=m/MI;ret
 /* Countries this app has regions for where people drive on the left. */
 const lefty=p=>p[0]>110&&p[1]<-9;
 const way=()=>({tolls:S.dtoll===true,big:S.dhwy!==false,dirt:S.ddirt!==false});
-const d={aloud,held:0,sure:0,more:false,car:false,r:null,dest:null,x:null,m:null,run:0,busy:false,
+const d={ARROW,lefty,aloud,held:0,sure:0,more:false,car:false,r:null,dest:null,x:null,m:null,run:0,busy:false,
   /* Whether "Route here" means driving there: an address or business always, other places when an ordinary road is at least as close as the nearest trail for vehicles. Trails keep the route builder. */
   async road(p,x={}){if(x.trail)return false;if(x.spot)return true;const y=900/111195,k=y/Math.cos(p[1]*Math.PI/180),ids=C.cellsFor([p[0]-k,p[1]-y,p[0]+k,p[1]+y]).filter(i=>cells.have.has(i));if(!ids.length)return!!x.found;let r=1/0,t=1/0;
     for(const id of ids){const c=await cells.load(id);if(c)for(const w of c.w){const h=w.t.highway,tr=h==='track'||C.kind(w.t)==='atv'||C.kind(w.t)==='track';if(!tr&&!Drive.can(w.t))continue;const g=w.g;if(Math.abs(g[0]/Q-p[0])>.3||Math.abs(g[1]/Q-p[1])>.3)continue;const n=C.nearest(g,p).d;if(tr){if(n<t)t=n}else if(n<r)r=n}}
@@ -172,11 +172,13 @@ const d={aloud,held:0,sure:0,more:false,car:false,r:null,dest:null,x:null,m:null
   calm(){clearTimeout(d.st);d.sure=0;const b=$('#dx');if(b){b.textContent='End';b.classList.remove('sure')}},
   quit(){const n=Date.now();if(!nav.said.end){if(!d.sure){d.sure=n;$('#dx').textContent='Tap again';$('#dx').classList.add('sure');d.st=setTimeout(d.calm,4000);return}if(n-d.sure<350)return}if(sheet.id)close();nav.stop()},
   end(){d.more=false;d.calm();d.face();$('#dbar').hidden=true;$('#dre').hidden=true;if(!d.car)return;d.car=false;d.run++;d.snap=null;d.dest=null;if(d.m)d.m.remove();d.m=null;me.follow('');d.flat()},
-  bar(at){const T=nav.o.tm,c=nav.cum,tot=c[c.length-1];let i=1;while(i<c.length-1&&c[i]<at)i++;const f=Math.max(0,Math.min(1,(at-c[i-1])/((c[i]-c[i-1])||1))),t=T&&T.length===c.length?T[T.length-1]-(T[i-1]+(T[i]-T[i-1])*f):0;
+  /* What is left from here: m metres, t seconds, or 0 where the route has no times. */
+  rest(at){const T=nav.o.tm,c=nav.cum;let i=1;while(i<c.length-1&&c[i]<at)i++;const f=Math.max(0,Math.min(1,(at-c[i-1])/((c[i]-c[i-1])||1)));return{m:c[c.length-1]-at,t:T&&T.length===c.length?T[T.length-1]-(T[i-1]+(T[i]-T[i-1])*f):0}},
+  bar(at){const{m,t}=d.rest(at);
     if(!$('#dx')){$('#dbar').innerHTML=`<button id="dx">End</button><button id="de" aria-label="See every turn"><b></b><span></span></button><button id="dm"></button><button id="dmore"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span></span></button>`;$('#dx').onclick=d.quit;$('#dmore').onclick=()=>{d.more=!d.more;if(!d.more&&sheet.id)close();d.face()};d.face();
       /* A track has no turns to list, so the whole line is shown instead. */
       $('#de').onclick=()=>{if(sheet.id==='drive')return sheet.again();if(!nav.tn.length){if(sheet.id)close();me.follow('');$('#dre').hidden=false;return fit(nav.c)}d.dest=d.car?nav.o.to:null;d.x={n:nav.n,street:nav.o.street};d.list(nav.c,nav.tn.map(t=>({...t,ic:d.icon(t),p:t.p||d.spot(t.d).p})),close,nav.last||0)};$('#dm').onclick=()=>{S.voice=!S.voice;saveS();d.mute();toast(S.voice?'Voice on':'Voice off');if(S.voice)N.say('Voice on')};d.mute()}
-    if(nav.said.end){$('#de b').textContent='Arrived';$('#de span').textContent='';return}$('#de b').textContent=t?mins(t):km(tot-at);$('#de span').textContent=t?`${km(tot-at)} · ${clock(t)}`:'left'},
+    if(nav.said.end){$('#de b').textContent='Arrived';$('#de span').textContent='';return}$('#de b').textContent=t?mins(t):km(m);$('#de span').textContent=t?`${km(m)} · ${clock(t)}`:'left'},
   mute(){const b=$('#dm');b.setAttribute('aria-label',S.voice?'Turn voice off':'Turn voice on');b.innerHTML=`<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z${S.voice?'M16 9a4 4 0 010 6M18.500 6.500a8 8 0 010 11':'M17 9.500l5 5M22 9.500l-5 5'}"/></svg>`;b.classList.toggle('off',!S.voice)},
   /* Every GPS fix while driving. */
   at(){if(!me.p||me.old)return;const a=C.along(nav.c,nav.cum,me.p,nav.off?null:nav.last),tot=nav.cum[nav.cum.length-1],lim=35+Math.min(me.acc||0,40);
@@ -193,11 +195,11 @@ const d={aloud,held:0,sure:0,more:false,car:false,r:null,dest:null,x:null,m:null
     if(!n){const prev=i?nav.tn[i-1].d:0;if(!was&&nx.d-prev>3e3&&!nav.said['k'+i]&&nx.d-g-prev>60){nav.said['k'+i]=1;nav.say('Continue for '+aloud(g))}return}
     if(n<=was)return;nav.said['t'+i]=n;if(n<3&&/^(s|ml|mr)$/.test(nx.ic))return; /* going straight on needs no early warning */if(was&&n===2&&far[0]-far[1]<150)return;const then=n===3&&th&&!th.end&&th.d-nx.d<180?', then '+low(th.say):'',s=nx.end?'You are almost there':nx.say;nav.say(n===3?s+then:nx.end?'Your destination is in '+aloud(g):`In ${aloud(g)}, ${low(nx.say)}`)},
   /* Left the route: a new one from here, at most every few seconds and less often when it keeps happening. */
-  async again(){if(d.busy||!S.rr){if(!S.rr)nav.msg='Head back to the route';return}const t=nav.tried,now=Date.now(),n=t&&now-t.t<9e4?t.n+1:0;if(t&&n&&now-t.t<2500*2**Math.min(n,5))return;nav.tried={t:now,n};d.busy=true;const c=nav.c,moving=me.spd>2&&me.brg!=null;let r;
+  async again(){if(nav.peer)return;if(d.busy||!S.rr){if(!S.rr)nav.msg='Head back to the route';return}const t=nav.tried,now=Date.now(),n=t&&now-t.t<9e4?t.n+1:0;if(t&&n&&now-t.t<2500*2**Math.min(n,5))return;nav.tried={t:now,n};d.busy=true;const c=nav.c,moving=me.spd>2&&me.brg!=null;let r;
     try{r=await d.find(me.p.slice(0,2),nav.o.to,{name:nav.o.street,head:moving?me.brg:null})}catch(e){r={why:'bad'}}finally{d.busy=false}
     if(!nav.on||nav.c!==c||!nav.off||r.why==='stop')return;if(r.why){nav.msg='No new way found. Head back to the route';if(!nav.said.lost){nav.said.lost=1;nav.say('No new way found. Head back to the route.')}return}
     Object.assign(nav,{c:r.c,cum:C.cumul(r.c),tn:r.steps,last:0,bad:0,off:false,said:{},msg:'',shuts:[],haz:null,newAt:Date.now(),o:{...nav.o,tm:r.tm,dirt:r.dirt}});nav.keep();route.draw();nav.say('New route');d.at();acc.check();haz.check()},
   /* The map looks ahead over the car, closer in town and from further up on a highway. h: where the car points, road: where the route goes there. glide.js moves the map to this. */
-  view(h,road){const v=me.spd||0,Z=[[6,16.9],[13,16.2],[21,15.4],[28,14.8]],i=Z.findIndex(z=>v<z[0]),H=innerHeight,o={pitch:calm?0:52,zoom:i<0?14.8:!i?16.9:Z[i-1][1]+(Z[i][1]-Z[i-1][1])*(v-Z[i-1][0])/(Z[i][0]-Z[i-1][0]),padding:{top:Math.round(H*.42),bottom:sheet.id?tall():0}},hd=road!=null&&!nav.off?road:h;if(hd!=null&&(v>1||!d.turned)){o.bearing=hd;d.turned=1}return o}};
+  view(h,road){const v=me.spd||0,Z=[[6,16.9],[13,16.2],[21,15.4],[28,14.8]],i=Z.findIndex(z=>v<z[0]),H=innerHeight-(window.dash?dash.pad.top+dash.pad.bottom:0),o={pitch:calm?0:52,zoom:(i<0?14.8:!i?16.9:Z[i-1][1]+(Z[i][1]-Z[i-1][1])*(v-Z[i-1][0])/(Z[i][0]-Z[i-1][0]))+(window.dash&&dash.near||0),padding:{top:Math.round(H*.42),bottom:sheet.id?tall():0}},hd=road!=null&&!nav.off?road:h;if(hd!=null&&(v>1||!d.turned)){o.bearing=hd;d.turned=1}return o}};
 const low=s=>s[0].toLowerCase()+s.slice(1);
 document.getElementById('nav').addEventListener('click',e=>{if(e.target.closest('#nb'))d.both()});document.getElementById('nav').addEventListener('pointerdown',e=>{if(e.target.closest('button'))d.held=Date.now()});for(const n of['pointerup','pointercancel'])addEventListener(n,()=>{if(d.held)setTimeout(()=>{d.held=0},60)});return d})();

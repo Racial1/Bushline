@@ -39,7 +39,7 @@ const g={s:null,key:[],p:null,t:0,at:null,h:null,last:0,raf:0,on:false,held:0,lo
     if(v.bearing!=null){o.bearing=round(map.getBearing(),v.bearing,dt,400);busy=busy||gap(o.bearing,v.bearing)>.1}
     /* On a wide screen the panel is beside the map, so the vehicle sits next to it. While driving with no panel open it looks ahead as on a phone. */
     g.ofs=near(g.ofs,side,dt,250);if(Math.abs(g.ofs-side)<.5)g.ofs=side;else busy=true;
-    const p=map.getPadding(),pad={left:0,right:0};for(const e of['top','bottom']){const q=p[e]||0,to=side?0:v.padding[e]||0;pad[e]=near(q,to,dt,250);if(Math.abs(pad[e]-to)<.5)pad[e]=to;else busy=true}
+    /* In a car, Android's own card and buttons lie over the edges of the map. */const p=map.getPadding(),pad={left:0,right:0},box=window.dash&&dash.pad;for(const e of box?['top','bottom','left','right']:['top','bottom']){const q=p[e]||0,to=(side?0:v.padding[e]||0)+(box?box[e]:0);pad[e]=near(q,to,dt,250);if(Math.abs(pad[e]-to)<.5)pad[e]=to;else busy=true}
     /* Every picture is a whole move to MapLibre, but what follows a move (loading trails, the notes on the map) is only needed once a second. */
     const t=performance.now(),look=calm||t-g.looked>1000;if(look)g.looked=t;g.owed=!look;const e={auto:1,glide:!look};
     if(g.ofs){map.jumpTo({padding:pad},{auto:1,glide:true});map.easeTo({...o,offset:[g.ofs,0],duration:0},e)}else map.jumpTo({...o,padding:pad},e);return busy},

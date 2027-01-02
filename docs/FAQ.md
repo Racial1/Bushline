@@ -223,6 +223,8 @@ You can also ask for a dark or very dark sky. Being on the list doesn't make a s
 
 **Is there an iPhone app?** Yes, from this GitHub page instead of the App Store. It is installed from a computer with a free Apple ID, and Apple makes that run out after 7 days unless it is refreshed. [How to install it, and what is different](IPHONE.md)
 
+**My phone says "App not verified" and blocks the install. Is something wrong?** Some phones, such as a Vivo sold in China, show this for apps whose maker hasn't registered with them, and Bushline hasn't. If you got the file from this GitHub page, tap the small **allow this installation** link under the warning. It may come back with each update.
+
 **How are app updates installed?** The app checks GitHub each time you open it or come back to it while online, or weekly or only when asked, as set in **Settings**. When there is a new version, a popup shows what changed and downloads it there. Tap **Install** when it is done, then confirm when Android asks. A finished download is kept, so you can install it later without downloading again. **Later** puts that version off for a day. **Settings > App updates** opens it any time.
 
 **Does it show Meshtastic radios?** No.

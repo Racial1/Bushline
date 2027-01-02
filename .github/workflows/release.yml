@@ -19,7 +19,7 @@ jobs:
       - name: Install build tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq aapt dalvik-exchange zipalign apksigner
+          sudo apt-get install -y -qq aapt zipalign apksigner
           [ -f "$ANDROID_HOME/platforms/android-34/android.jar" ] || (set +o pipefail; yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" >/dev/null)
       - name: Build and sign
         env:

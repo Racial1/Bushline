@@ -6,7 +6,7 @@ final class Net {
   static { System.setProperty("http.maxConnections","10"); } // Android keeps 5 open per server, fewer than the pictures asked for at once
   static final String UA="Bushline/1.0 (personal offline trail map; Android)";
   private static final java.util.List<String> HOSTS=java.util.Arrays.asList("tiles.openfreemap.org","s3.amazonaws.com","tiles.maps.eox.at",
-    "overpass-api.de","overpass.private.coffee","ws.lioservices.lrc.gov.on.ca","basemap.nationalmap.gov","imagery.geoplatform.gov","orthos.its.ny.gov","imagery.pasda.psu.edu","tnmap.tn.gov","vginmaps.vdem.virginia.gov","services.wvgis.wvu.edu","cteco.uconn.edu","imagery.firstmap.delaware.gov","di-ingov.img.arcgis.com","kygisserver.ky.gov","tiles.arcgis.com","mdgeodata.md.gov","services.nconemap.gov","maps.nj.gov","maps.ohio.gov","imagery.oregonexplorer.info","maps.vcgi.vermont.gov","servicesmatriciels.mern.gouv.qc.ca","apps.fs.usda.gov","gis.blm.gov","geonb.snb.ca","maps.six.nsw.gov.au","data.geopf.fr","www.ign.es","service.pdok.nl","mapsneu.wien.gv.at","wmts.geo.admin.ch","api3.geo.admin.ch","ags.cuzk.gov.cz","geo.dgterritorio.gov.pt","tiles.maaamet.ee","mapservices.gov.yk.ca","gis.saskatchewan.ca","spatial-img.information.qld.gov.au","services.thelist.tas.gov.au","services.slip.wa.gov.au","imagemap.geohub.sa.gov.au","land.visualiser.nt.gov.au","gibs.earthdata.nasa.gov","api.open-meteo.com","air-quality-api.open-meteo.com","geo.weather.gc.ca","services3.arcgis.com","services6.arcgis.com","geospatial.alberta.ca","firms.modaps.eosdis.nasa.gov","satepsanone.nesdis.noaa.gov","api.github.com","raw.githubusercontent.com","nominatim.openstreetmap.org","photon.komoot.io","geolocator.api.geo.ca","geocoding.geo.census.gov","datacube.services.geo.ca","github.com","objects.githubusercontent.com","release-assets.githubusercontent.com",
+    "overpass-api.de","overpass.private.coffee","ws.lioservices.lrc.gov.on.ca","basemap.nationalmap.gov","imagery.geoplatform.gov","orthos.its.ny.gov","imagery.pasda.psu.edu","tnmap.tn.gov","vginmaps.vdem.virginia.gov","services.wvgis.wvu.edu","cteco.uconn.edu","imagery.firstmap.delaware.gov","di-ingov.img.arcgis.com","kygisserver.ky.gov","tiles.arcgis.com","mdgeodata.md.gov","services.nconemap.gov","maps.nj.gov","maps.ohio.gov","imagery.oregonexplorer.info","maps.vcgi.vermont.gov","servicesmatriciels.mern.gouv.qc.ca","apps.fs.usda.gov","gis.blm.gov","geonb.snb.ca","maps.six.nsw.gov.au","data.geopf.fr","www.ign.es","service.pdok.nl","mapsneu.wien.gv.at","wmts.geo.admin.ch","api3.geo.admin.ch","ags.cuzk.gov.cz","geo.dgterritorio.gov.pt","tiles.maaamet.ee","mapservices.gov.yk.ca","gis.saskatchewan.ca","spatial-img.information.qld.gov.au","services.thelist.tas.gov.au","services.slip.wa.gov.au","imagemap.geohub.sa.gov.au","land.visualiser.nt.gov.au","gibs.earthdata.nasa.gov","api.open-meteo.com","air-quality-api.open-meteo.com","geo.weather.gc.ca","services3.arcgis.com","services6.arcgis.com","geospatial.alberta.ca","firms.modaps.eosdis.nasa.gov","satepsanone.nesdis.noaa.gov","racial1.github.io","api.github.com","raw.githubusercontent.com","nominatim.openstreetmap.org","photon.komoot.io","geolocator.api.geo.ca","geocoding.geo.census.gov","datacube.services.geo.ca","github.com","objects.githubusercontent.com","release-assets.githubusercontent.com",
     "canelevation-dem.s3.ca-central-1.amazonaws.com","elevation.nationalmap.gov","api.avalanche.ca","api.avalanche.org","aws.slf.ch","api01.nve.no","avalanche.report","regions.avalanches.org");
   private static String base; private static long baseAt;
   static class Http extends IOException { final int code; Http(int c,String m){ super(m); code=c; } }
@@ -15,6 +15,11 @@ final class Net {
     Network n=m.getActiveNetwork(); NetworkCapabilities k=n==null?null:m.getNetworkCapabilities(n);
     return k!=null&&k.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET); }
 
+  /** The speed Android expects, whether the connection is paid by use, and whether Android's own Data Saver is on. */
+  static String speed(Context c){ android.net.ConnectivityManager m=(android.net.ConnectivityManager)c.getSystemService(Context.CONNECTIVITY_SERVICE); android.net.Network n=m.getActiveNetwork(); android.net.NetworkCapabilities k=n==null?null:m.getNetworkCapabilities(n);
+      return "{\"kbps\":"+(k==null?0:k.getLinkDownstreamBandwidthKbps())+",\"metered\":"+m.isActiveNetworkMetered()+",\"saver\":"+(m.getRestrictBackgroundStatus()==android.net.ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED)+"}"; }
+  /** Which country's phone network this is, or the SIM's when there's no signal. Needs no permission. */
+  static String country(Context c){ try{ android.telephony.TelephonyManager t=(android.telephony.TelephonyManager)c.getSystemService(Context.TELEPHONY_SERVICE); String k=t.getNetworkCountryIso(); return k==null||k.isEmpty()?"sim:"+t.getSimCountryIso():k; }catch(Exception e){ return ""; } }
   /** Mobile data, or Wi-Fi that the phone was told to go easy on. */
   static boolean metered(Context c){ return ((ConnectivityManager)c.getSystemService(Context.CONNECTIVITY_SERVICE)).isActiveNetworkMetered(); }
 
@@ -35,6 +40,8 @@ final class Net {
       i.close(); whole=true; return o.toByteArray();
     } finally { if(!whole) c.disconnect(); } // after a whole answer the connection stays open, so the next picture from that server needs no new handshake
   }
+  /** Part of a file. A server that ignores the range would send all of it, so that counts as a failure. */
+  static byte[] part(String u,long at,int n) throws IOException { byte[] b=get(u,20000,n,3,"bytes="+at+"-"+(at+n-1)); if(b.length!=n) throw new IOException("Short answer"); return b; }
   interface Tick { boolean at(long done); }
   /** Downloads a big file, picking up where a dropped connection left off, and checks its fingerprint at the end. */
   static void file(String url,File part,long size,String sha,Tick t) throws Exception { IOException last=null; long at=part.length();

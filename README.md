@@ -36,6 +36,7 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 - Rain and snow radar for Canada and the US, with its age on the map and the last hour at a tap, and the moon's phase, rise and set worked out with no signal
 - Wildfires, smoke and air quality for the US and Canada, saved for use with no signal, and a warning when a route passes near a fire
 - One tap saves the map, hills and trails along a planned route, up to 25 km to each side
+- Android Auto: the map, the next turn, search, My Places and trails near you on the car's screen. It takes [a few extra steps](docs/ANDROID-AUTO.md) to show up
 - Track recording with photos pinned along the way, moving time, top speed and height. It pauses by itself while you are parked. The notification shows the distance and time as you go
 - Hold the app icon to record, save a spot or see trails near you
 - Opens GPX files and map links from email, messages and other apps

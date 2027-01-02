@@ -5,6 +5,7 @@
 *.p12
 # Built or downloaded
 out/
+.libs/
 Bushline.apk
 Bushline.ipa
 *.idsig
