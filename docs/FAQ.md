@@ -141,7 +141,7 @@ You can also ask for a dark or very dark sky. Being on the list doesn't make a s
 
 **Does the website back up by itself?** Yes, once you turn it on under **Settings > Backup and phone**. Chrome and Edge on a computer save to a folder you pick and keep the last five files. Other browsers put the file in your downloads. Both happen only while Bushline is open.
 
-**How do I open a map link on the website?** Paste it into Search or anywhere on the map, drop it there, or use **Settings > Map links and files**. GPX files can be dropped on the map too.
+**How do I open a map link on the website?** Paste it into Search or anywhere on the map, drop it there, or use **Settings > Map links and files**. GPX files can be dropped on the map too. Once Bushline is installed from Chrome or Edge, it is also in the Share menu of other apps on Android, and on a computer it can open GPX files and Bushline backups. Firefox and Safari don't offer that to websites.
 
 **How do I open a map link in Bushline?** Use **Share** on the link, or on the message it is in, and pick Bushline. It reads links from OpenStreetMap, Google Maps, Apple Maps, Waze, HERE WeGo, Bing Maps, Organic Maps and Bushline's website, and plain coordinates. Links that start with geo: open when you tap them. Since Android 12, web links open in the browser unless you allow an app to take them: **Settings > Map links from other apps** leads to that switch. Google's short links (maps.app.goo.gl) don't say where they lead, and Bushline doesn't ask Google. Open those in the browser and paste the coordinates into Search.
 

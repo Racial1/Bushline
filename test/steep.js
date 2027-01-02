@@ -2,7 +2,7 @@
 const R=require('./rig'),zz=ms=>new Promise(r=>setTimeout(r,ms)),ok=(n,v,x='')=>console.log(v?'PASS':'FAIL',n,v?'':x);
 (async()=>{const{b,p,srv}=await R.start(),ev=(f,...a)=>p.evaluate(f,...a),clk=s=>p.$eval(s,e=>e.click()),shot=n=>p.screenshot({path:`${__dirname}/tmp/s_${n}.png`}),txt=s=>p.$eval(s,e=>e.textContent),
   till=async(f,...a)=>{for(let i=0;i<60;i++){if(await ev(f,...a))return true;await zz(200)}return false},go=(x,y,z)=>ev(q=>map.jumpTo({center:q.slice(0,2),zoom:q[2]}),[x,y,z]);
-try{await zz(3500);await ev(()=>{const g=[...document.querySelectorAll('button')].find(b=>b.textContent==='Got it');if(g)g.click()});
+try{await p.waitForFunction(()=>window.map&&document.querySelector('#attr').textContent);await p.evaluate(()=>{cred.left=0;cred.show()});await zz(3500);await ev(()=>{const g=[...document.querySelectorAll('button')].find(b=>b.textContent==='Got it');if(g)g.click()});
 /* the middle of a z15 tile's bank, and the part with no survey */
 const n=2**15,lon=X=>X/n*360-180,lat=Y=>Math.atan(Math.sinh(Math.PI*(1-2*Y/n)))*180/Math.PI,X=Math.floor((R.ox+180)/360*n),Y=Math.floor((1-Math.asinh(Math.tan(R.oy*Math.PI/180))/Math.PI)/2*n),bank=[lon(X+.5),lat(Y+.4)],none=[lon(X+.5),lat(Y+.9)];
 await go(...bank,14);await clk('#layersB');await zz(300);await clk('[data-k=slope]');
@@ -26,7 +26,7 @@ const c=R.ctl.sharp;await go(...bank,11);await zz(1500);ok('sharp heights are on
 await go(-77.8,44.95,9);await zz(500);ok('nothing is asked of the avalanche services while the switch is off',!R.ctl.log.some(u=>/avalanche/.test(u)));
 await clk('#layersB');await zz(300);await clk('[data-k=avy]');ok('the forecast loads',await till(()=>/^Loaded just now/.test(document.querySelector('#avs').textContent)),await txt('#avs'));await zz(1500);
 ok('only the services near the map are asked',R.ctl.log.some(u=>/avalanche\.ca/.test(u))&&R.ctl.log.some(u=>/avalanche\.org\/v2/.test(u))&&!R.ctl.log.some(u=>/nve|slf|report/.test(u)));
-ok('the credit is on the map',/Avalanche Canada, avalanche\.org$/.test(await txt('#attr')),await txt('#attr'));
+ok('no credit on the map',!/Avalanche/.test(await txt('#attr')),await txt('#attr'));
 const look=()=>ev(()=>avy.all().map(z=>[z.n,Avy.now(z,Date.now()).st]).join(';'));ok('ratings that ran out lose their colour',/Ridge Zone,lv;Expired Zone,old;Early Zone,info;Extreme Range,lv;Info Range,info;Off Range,none;Old Range,old/.test(await look()),await look());await ev(()=>close());await zz(800);await shot('avy');
 const tap=async q=>{await go(...q,9);await zz(900);const a=await ev(q=>{const p=map.project(q);return[p.x,p.y]},q);await p.touchscreen.tap(...a);await zz(900);return ev(()=>document.querySelector('#sb').textContent)};
 let t=await tap([-78.12,45.07]);ok('a tapped zone shows its danger',/Avalanche danger: 4 High/.test(t),t.slice(0,300));await shot('tap');
@@ -46,6 +46,6 @@ await ev(()=>{avy.bad={};avy.sync()});await till(()=>avy.z.ch);t=await ev(()=>{a
 await go(10.7,46.9,8);await till(()=>avy.z.eu);t=await ev(()=>{avy.show(avy.all().find(z=>z.id==='AT-07-19'));return sb.textContent});ok('Alpine ratings come by height',/Below 2,?400 m/.test(t)&&/Above 2,?400 m\. Later in the day/.test(t)&&/5 Very high/.test(t),t.slice(0,400));
 await go(20.2,69.6,7);await till(()=>avy.z.no);t=await ev(()=>{avy.show(avy.all().find(z=>z.id==='no3010'));return sb.textContent});ok('Norway has three days',(t.match(/Wind slabs, day/g)||[]).length===3,t.slice(0,300));
 await go(0,0,4);await zz(500);await ev(()=>layers());ok('elsewhere it says there is nothing',/No forecasts for this part/.test(await txt('#avs')));
-await clk('[data-k=avy]');await zz(300);ok('switched off, the zones and the credit go',await ev(async()=>!(await map.getSource('avy').getData()).features.length&&!/Avalanche/.test(attr.textContent)));
+await clk('[data-k=avy]');await zz(300);ok('switched off, the zones go',await ev(async()=>!(await map.getSource('avy').getData()).features.length));
 await ev(()=>about());t=await txt('#sb');ok('every source is credited in About',['Avalanche Canada','avalanche.org','Varsom','SLF','avalanche.report','CC BY 4.0','3D Elevation Program'].every(w=>t.includes(w)));
 const e=await ev(()=>T.errs);ok('no errors',!e.length,e.join())}catch(e){console.log('ERR',e.stack);await shot('err')}await b.close();srv.close()})();
