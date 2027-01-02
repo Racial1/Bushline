@@ -49,7 +49,8 @@ $('#map').addEventListener('click',e=>{if(touch||!window.map||sheet.id!=='mark'|
 stand.hold=()=>print.busy;
 update.quiet=async()=>{};
 /* Squares that failed to load are asked for again on the next move, but only after this round has drawn the rest. */
-{const f=cells.view;cells.view=async()=>{await f();if(Native.missed){Native.missed=false;cells.key=''}}}
+/* Only once no other drawing is going on, because that one would stop halfway and leave the map without trails. */
+{const f=cells.view;let n=0;cells.view=async()=>{n++;try{await f()}finally{n--}if(!n&&Native.missed){Native.missed=false;cells.key=''}}}
 /* A website links its map credit to the licence. */
 {const f=credit;window.credit=(...x)=>{f(...x);const a=$('#attr');if(!a.querySelector('a'))a.innerHTML=E(a.textContent).replace('© OpenStreetMap contributors','<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">$&</a>')}}
 /* The website's own privacy words: a browser and a web host are involved here. */
