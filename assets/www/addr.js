@@ -55,7 +55,7 @@ const where=(v,c)=>{const ca=id=>/^(alberta|british-columbia|manitoba|new-brunsw
 /* Government addresses. When the words alone fit nothing, the town in the middle of the map is added: "12 Main St" usually means here. Not for "near me": that town would come from the person's own position, and the privacy note says it never does. */
 const gov=async(v,c,me,typing)=>{const r=read(v),w=where(v,c);if(!r.n||typing&&!enough(v)||w.c!=='ca'&&w.c!=='us')return[];const one=t=>w.c==='ca'?call('ca',{q:t,lang:/^fr/i.test(navigator.language)?'fr':'en',keys:'locate'}).then(canada):call('us',{address:t.slice(0,100),benchmark:'Public_AR_Current',format:'json'}).then(census);
   const good=l=>l.filter(x=>x.num===r.n&&lack(v,x.full)<2);let l=await one(v);if(!good(l).length&&!me&&w.town&&!words(v).includes(words(w.town.n)[0]))l=l.concat(await one(`${v}, ${w.town.n}, ${w.town.s}`));return l};
-/* While someone types, the government is only asked once there is a number, a street and something more, such as "12 hastings st" or "1002 mountcastle pickering". */
+/* While someone types, the government is only asked once there is a number, a street and something more, such as "12 hastings st" or "100 example ottawa". */
 const enough=v=>{const w=words(v);return read(v).n&&w.length>2&&w.slice(1).some(x=>x.length>2&&!TYPE.has(x))};
 const setup=(v,c)=>{const me2=here.at(),mid=/\s+near\s+me\s*$/i.test(v)&&me2?me2:c,q=v.replace(/\s+near\s+me\s*$/i,'').replace(/\s+(near|close to|around)\s+/i,' ').trim(),key=words(q).join(' ')+'|'+mid.map(x=>Math.round(x*4)).join();return{mid,q,key}};
 /* An answer that was kept, or null. old: with no connection, however old it is and wherever the map was. */
