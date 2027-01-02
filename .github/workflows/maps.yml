@@ -49,6 +49,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
+      # Some of GitHub's machines can't reach the map server at all. Waiting doesn't help them, so those stop here instead of after 40 minutes. Start the region again and it gets another machine.
+      - run: curl -fsSI --retry 4 --retry-delay 15 --retry-all-errors --connect-timeout 20 -o /dev/null https://download.geofabrik.de/
       - run: pip install osmium numpy   # build_pack.py, which does the downloading, needs them
       - run: |
           curl -fsSL --retry 5 -o planetiler.jar "https://github.com/onthegomap/planetiler/releases/download/$JAR_VERSION/planetiler.jar"
