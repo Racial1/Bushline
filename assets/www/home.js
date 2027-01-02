@@ -24,7 +24,7 @@ const home={key:'',rows:[],turn:0,t:0,got:new Map,sort:'near',up:1,d:'',len:'',M
   /* Where it looks: 'map', 'me' or 'at', a place from Search. spot stands for the middle of the map as it was when the finder's panel opened. */
   from:()=>{const o=finder.o;return o.from==='at'&&o.at!==home.spot?'at':o.from==='me'&&here.at()?'me':'map'},
   WORDS:{d:()=>['Difficulty',finder.o.d,finder.opts('d').map(([v,n])=>[v,{'':'any trail','0':'trails not rated'}[v]||n.toLowerCase()+' trails'])],
-    m:()=>['Vehicle',S.mode,MODES.map(([v,n])=>[v,v==='hike'?'hiking':'my '+(v==='moto'?n.toLowerCase():n)])],
+    m:()=>['Vehicle',S.mode,MODES.map(([v,n])=>[v,v==='hike'?'hiking':'my '+(v==='moto'||v==='car'?n.toLowerCase():n)])],
     r:()=>['Distance',String(finder.o.r),[...new Set([5,10,15,25,50,100,finder.o.r])].filter(v=>v).sort((a,b)=>a-b).concat(0).map(v=>[String(v),v?range.u(v):'any distance'])],
     p:()=>['Place',home.from(),[['map',home.where()||'the middle of the map'],...(here.at()?[['me',here.v?here.name():'my position']]:[]),...(finder.o.at&&finder.o.at!==home.spot?[['at',finder.o.at.n]]:[]),['new','Another place']]]},
   ask(e){const o=finder.o,W=look.wide();if(!home.began){home.began=true;if(o.r===50)o.r=imp()?15:25;if(o.from==='me'&&!here.v)o.from='map'}
@@ -73,7 +73,7 @@ const home={key:'',rows:[],turn:0,t:0,got:new Map,sort:'near',up:1,d:'',len:'',M
     const k=Facts.hills(H,r.px),m=H[0];return{...x,H,up:k.up,lo:Math.min(...m.e),hi:Math.max(...m.e),deg:k.st?Math.round(k.st.deg):null,e:k.turn?m.e.slice().reverse():m.e,ends:k.loop?null:k.turn?[k.from,k.to]:[k.from,k.to]}},
 
   where:()=>$('#at').textContent.split(', ').slice(0,2).join(', '),
-  title:k=>k==='cards'?'Trails near here for your '+MODES.find(m=>m[0]===S.mode)[1].replace(/^(Dirt|Hike)/,c=>c.toLowerCase()):look.now.id==='board'?(k==='table'?'Trails around ':'Around ')+(home.where()||'here'):'Trails in view',
+  title:k=>k==='cards'?'Trails near here for your '+MODES.find(m=>m[0]===S.mode)[1].replace(/^(Dirt|Hike|Daily)/,c=>c.toLowerCase()):look.now.id==='board'?(k==='table'?'Trails around ':'Around ')+(home.where()||'here'):'Trails in view',
   trails(e,k){const l=home.find(),key=[k,S.mode,S.units,S.uD,S.uH,home.sort,home.up,home.d,home.len,l&&l.map(x=>x.w.i).join()].join('|');const h=e.querySelector('h2');if(key===home.key){if(h)h.textContent=home.title(k);return}home.key=key;
     const y=e.querySelector('.hl')&&e.querySelector('.hl').scrollTop,turn=++home.turn;let L=l||[];if(k==='table')L=home.sift(L);const cut=L.length-home.MAX[k];L=home.rows=L.slice(0,home.MAX[k]);
     const none=!l?'Zoom in to see trails.':!l.length?cells.have.size?'No named trails here for what you drive. Move the map or zoom out.':window.SITE?'No trails here yet.':'Get trails under Offline, then they are listed here.':'Nothing fits these filters.';
