@@ -13,6 +13,14 @@ label.t select{min-height:48px;max-width:58%;background:var(--bg2);border:1px so
 #drk button{display:grid;gap:8px;min-width:260px;min-height:160px;place-content:center;border-radius:20px;color:#6f7a72;background:#000;font-size:16px;text-align:center}#drk b{font-size:20px}#drk .held{background:#16231c;color:#fff}#drk :focus-visible{outline-color:#333}
 .site #attr a{color:inherit;pointer-events:auto}
 
+/* Pulling a list down past its top would reload the page on Android, in the middle of a recording too. */
+.site,.site body{overscroll-behavior:none}.site #sb{overscroll-behavior:contain}
+/* Under 16 pixels an iPhone zooms in on a field and stays there. */
+.touch :is(input,textarea,select){font-size:max(16px,1em)}
+/* The offer to install, on a phone. A panel takes its place. */
+#inst{position:fixed;z-index:4;left:10px;right:10px;bottom:calc(var(--tab) + var(--home) + 12px);max-width:420px;margin:0 auto;padding:12px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 14px #0008;animation:fade .25s}#inst small{display:block;color:var(--dim);font-size:14px}#inst .btn{min-height:48px}.panel #inst{display:none}
+.how{margin:10px 0;padding-left:24px}.how li{margin:8px 0;padding-left:4px}.how svg{width:20px;height:20px;vertical-align:-4px}
+
 @media(hover:hover){.site .btn:hover:not(:disabled),.site .li:hover,.site #side button:hover,.site #q:hover{filter:brightness(1.18)}.site #tabs button:hover,#app:hover{color:var(--fg)}}
 
 @media(min-width:900px){

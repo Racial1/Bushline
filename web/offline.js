@@ -46,13 +46,12 @@ prep.NAME.site='this website';
  prep.check=async b=>{const l=await g(b);if(l&&!await N.store.site())l.push('site');return l}}
 
 /* ---- keeping it ---- */
-/* Browsers offer to install a page at a moment of their own. It is kept until the person asks. */
-let offer=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e;if($('#ins'))advice()});addEventListener('appinstalled',()=>{offer=null;if($('#ins'))advice()});
-const app=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true,apple=/iP(hone|ad|od)/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1,safari=/Safari\//.test(navigator.userAgent)&&!/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Android/.test(navigator.userAgent);
+/* Installing is in install.js. */
+const{apple,safari}=pwa;pwa.hear(()=>{if($('#ins'))advice()});
 const advice=async()=>{const b=$('#sb');if(!$('#go'))return;const safe=await N.store.safe();if(!$('#go'))return;let x=$('#ins');if(!x)b.append(x=el('<div id="ins"></div>'));
-  const t=app()?'':apple?'To keep saved areas on an iPhone or iPad, tap Share in the browser, then Add to Home Screen. Open Bushline from there and save your areas in that copy. Safari can delete what a page keeps after a week without a visit.':safari?'Safari can delete what a page keeps after a week without a visit. To stop that, choose File, then Add to Dock, and save your areas in that copy.':safe?'':'This browser may clear saved areas when the device runs low on space.'+(offer?' Installing Bushline makes that less likely.':'');
-  x.innerHTML=(t||offer?'<h3>Keep it ready</h3>':'')+(t?`<p class="dim">${t}</p>`:'')+(offer?'<button class="btn" id="in" type="button">Install Bushline</button><p class="dim">It opens from its own icon, also with no signal.</p>':'');
-  if($('#in'))$('#in').onclick=async()=>{const o=offer;offer=null;o.prompt();await o.userChoice.catch(()=>{});advice()}};
+  const t=pwa.on()?'':apple?'To keep saved areas on an iPhone or iPad, install Bushline and save your areas in the installed copy. Safari can delete what a page keeps after a week without a visit.':safari?'Safari can delete what a page keeps after a week without a visit. To stop that, choose File, then Add to Dock, and save your areas in that copy.':safe?'':'This browser may clear saved areas when the device runs low on space.'+(pwa.offer?' Installing Bushline makes that less likely.':'');
+  x.innerHTML=(t||pwa.able()?'<h3>Keep it ready</h3>':'')+(t?`<p class="dim">${t}</p>`:'')+(pwa.able()?'<button class="btn" id="in" type="button">Install Bushline</button><p class="dim">It opens from its own icon, also with no signal.</p>':'');
+  if($('#in'))$('#in').onclick=pwa.ask};
 const extra={offline:b=>{if(!b.querySelector('#go'))return; // the same screen also shows a download that is going on
   for(const k of off)b.querySelector(`[data-k=${k}]`).closest('label').hidden=true;advice()},area:b=>{const a=$('#u');if(a&&whole().length)b.append(el('<p class="dim">Trails are saved by the region. To free their space too, delete the region under Offline, Download trails.</p>'))}};
 {const f=window.open;window.open=(id,t,h)=>{const b=f(id,t,h);if(extra[id])extra[id](b);return b}}
