@@ -74,3 +74,4 @@ html[data-look] #sheet.detail[class] #sb>.row:has([data-d=to])>.btn{padding-left
 
 /* Driving in a wide window, with More open. */
 @media(min-width:900px){html.wide.site[data-look=comic] .driving.more #side[id]{right:20px}}
+@media(max-height:519px){html:not(.wide) body:not(.driving) #side{grid-auto-flow:column;grid-template-rows:repeat(3,auto);direction:rtl}html.left:not(.wide) body:not(.driving) #side{direction:ltr}}
