@@ -16,13 +16,15 @@ label.t select{min-height:48px;max-width:58%;background:var(--bg2);border:1px so
 @media(hover:hover){.site .btn:hover:not(:disabled),.site .li:hover,.site #side button:hover,.site #q:hover{filter:brightness(1.18)}.site #tabs button:hover,#app:hover{color:var(--fg)}}
 
 @media(min-width:900px){
+  /* --strip: room at the foot of the side bar for the strip where browsers show a link's address or what is loading. It lies over the page, in this corner. */
+  .site{--strip:22px}
   /* --fl, --ft, --fr and --fb: how much bars and panels take on the left, top, right and bottom. --bl and so on: how much of that the map gives up for good. --cx: how far the middle of the rest is from the middle of the window. look.place() in themes.js sets them. */
   .site #map{inset:var(--bt,0px) var(--br,0px) var(--bb,0px) var(--bl,0px)}
   .site #tabs{top:0;right:auto;width:84px;height:auto;grid-template-columns:1fr;grid-auto-rows:72px;align-content:start;padding-top:8px;border-top:0;border-right:1px solid var(--line)}
   .site #tabs button{box-shadow:none}.site #tabs:before{display:none}.site #tabs button.on{background:var(--bg2)}
-  #app{display:grid;place-items:center;align-content:center;gap:2px;position:absolute;bottom:24px;left:0;right:0;height:72px;font-size:12.5px;color:var(--dim);text-decoration:none;text-align:center}
-  :is(.site:not([data-look]),.site[data-look=classic]) #tabs #setB{position:absolute;bottom:96px;left:0;right:0;width:auto;height:72px;align-content:center;gap:2px;border-radius:0;box-shadow:none}:is(.site:not([data-look]),.site[data-look=classic]) #tabs #setB:not(.on){background:none}:is(.site:not([data-look]),.site[data-look=classic]) #tabs #setB:active{transform:none}#tabs #setB span{display:block}
-  :is(.site:not([data-look]),.site[data-look=classic]) #ver{display:block;position:absolute;bottom:10px;left:0;right:0;font-size:12px;line-height:16px;color:var(--dim);text-align:center}
+  #app{display:grid;place-items:center;align-content:center;gap:2px;position:absolute;bottom:calc(24px + var(--strip));left:0;right:0;height:72px;font-size:12.5px;color:var(--dim);text-decoration:none;text-align:center}
+  :is(.site:not([data-look]),.site[data-look=classic]) #tabs #setB{position:absolute;bottom:calc(96px + var(--strip));left:0;right:0;width:auto;height:72px;align-content:center;gap:2px;border-radius:0;box-shadow:none}:is(.site:not([data-look]),.site[data-look=classic]) #tabs #setB:not(.on){background:none}:is(.site:not([data-look]),.site[data-look=classic]) #tabs #setB:active{transform:none}#tabs #setB span{display:block}
+  :is(.site:not([data-look]),.site[data-look=classic]) #ver{display:block;position:absolute;bottom:calc(10px + var(--strip));left:0;right:0;font-size:12px;line-height:16px;color:var(--dim);text-align:center}
   .site header{left:96px;right:auto;width:380px}
   .site #sheet,.site #sheet.find,.site #sheet.route,.site #sheet.measure,.site #sheet.mark,.site #sheet.detail{left:96px;right:auto;top:70px;bottom:auto;width:380px;height:auto;max-height:calc(100vh - 100px);border-radius:14px;box-shadow:0 2px 14px #0008}
   .site #sheet:after,.site #sheet:before,.site #grab{display:none}
@@ -65,7 +67,8 @@ label.t select{min-height:48px;max-width:58%;background:var(--bg2);border:1px so
   html.wide.site[data-look]:not([data-look=classic]):not([data-look=sky]) .driving:not(.more) #side{inset:12px 12px auto auto}
 }
 /* A low window: shorter buttons, so the ones at the foot of the side bar stay clear of those at the top. */
-@media(min-width:900px) and (max-height:619px){.site #tabs{grid-auto-rows:46px;padding-top:0}#app,:is(.site:not([data-look]),.site[data-look=classic]) #tabs #setB{height:52px;bottom:20px}:is(.site:not([data-look]),.site[data-look=classic]) #tabs #setB{bottom:72px}#ver{bottom:4px}}
+@media(min-width:900px) and (max-height:639px){.site #tabs{grid-auto-rows:46px;padding-top:0}#app,:is(.site:not([data-look]),.site[data-look=classic]) #tabs #setB{height:52px;bottom:calc(20px + var(--strip))}:is(.site:not([data-look]),.site[data-look=classic]) #tabs #setB{bottom:calc(72px + var(--strip))}:is(.site:not([data-look]),.site[data-look=classic]) #ver{bottom:calc(4px + var(--strip))}}
+@media(min-width:900px) and (max-height:429px){.site{--strip:0px}}
 
 /* ---- paper ---- */
 @media print{
