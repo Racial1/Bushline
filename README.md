@@ -2,11 +2,13 @@
 
 Free, open source, offline trail maps for Android. No account, no ads, no subscription.
 
-![Trails, 3D, camping, offline maps and satellite](docs/screens.jpg)
+![3D satellite view, trail details, spoken route directions, free camping and rain radar, each in a different theme](docs/screens.jpg)
 
 **[Download the app](https://github.com/Racial1/Bushline/releases/latest)** (Android 8 or newer)
 
-![Night, steepness, lidar and satellite layers](docs/layers.jpg)
+![Light pollution, trails near you, steepness, the trail list and the theme picker, in five more themes](docs/themes.jpg)
+
+18 themes to pick from, most with a light and a dark version.
 
 ## Features
 - 4x4, ATV, dirt bike, hiking, cycling and snowmobile trails
