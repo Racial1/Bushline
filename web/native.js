@@ -96,7 +96,7 @@ window.fetch=async(u,o)=>{let p=String(u.url||u);if(p.startsWith(location.origin
   if(s[0]==='cell')return cell(s[1]);
   if(s[0]==='packs')return json(JSON.stringify([...(await packs()).values()].map(({at,...p})=>p)));
   if(s[0]==='result'){const v=results.get(+s[1]);results.delete(+s[1]);return v==null?none():json(v)}
-  if(s[0]==='pts')return json('[]');
+  if(s[0]==='pts')return json(JSON.stringify(Native.pts(+s[1],+s[2])));
   return web(BASE+p.slice(1),o)};
 
 /* ---- actions ---- */
@@ -106,12 +106,9 @@ const give=(blob,name)=>{const a=document.createElement('a');a.href=typeof blob=
 let frame=null;const asks=new Map;addEventListener('message',e=>{if(!frame||e.source!==frame.contentWindow||!e.data)return;const{id,t}=e.data,f=asks.get(id);if(f){asks.delete(id);f(typeof t==='string'?t:null)}});
 const census=async(id,u)=>{if(!frame){const f=document.createElement('iframe');f.hidden=true;f.setAttribute('sandbox','allow-scripts');f.src=BASE+'census.html';const up=new Promise(ok=>{f.onload=ok;setTimeout(ok,1e4)});document.body.append(f);frame=f;frame.up=up}await frame.up;
   const t=await new Promise(ok=>{asks.set(id,ok);frame.contentWindow.postMessage({id,q:new URL(u).search},'*');setTimeout(()=>{if(asks.delete(id))ok(null)},2e4)});t==null?got(id,0):got(id,200,t)};
-let loc='denied',watch=0,room=[0,0];
-const follow=ok=>{if(watch||!navigator.geolocation)return;watch=navigator.geolocation.watchPosition(g=>{const c=g.coords;loc='ok';nat.loc(c.longitude,c.latitude,c.altitude,c.speed||0,c.heading,c.accuracy,g.timestamp,false);if(ok){ok();ok=null}},
-  e=>{if(e.code===1){loc='denied';navigator.geolocation.clearWatch(watch);watch=0}if(ok&&e.code===1&&!here.v&&(!sheet.id||sheet.id==='find'))here.show();if(ok)toast(e.code===1?'Your browser isn\'t sharing your location with this page. You can type it here instead.':'Your browser couldn\'t work out where you are.')},{enableHighAccuracy:true,maximumAge:3e4,timeout:3e4})};
-if(navigator.permissions)navigator.permissions.query({name:'geolocation'}).then(p=>{if(p.state==='granted'){loc='ok';addEventListener('load',()=>follow())}}).catch(()=>{});
+let room=[0,0];
 const measureRoom=()=>navigator.storage&&navigator.storage.estimate&&navigator.storage.estimate().then(e=>room=[e.usage||0,(e.quota||0)-(e.usage||0)]).catch(()=>{});measureRoom();
-const act={mine:new Set,missed:false,put:(k,v)=>keep(k,v),del:k=>keep(k,null),keys:p=>JSON.stringify([...names].filter(k=>k.startsWith(p)).sort()),online:()=>navigator.onLine!==false,/* Safari and Firefox don't tell. There, a touch screen counts as a phone on mobile data. */metered:()=>{const c=navigator.connection;return!c?matchMedia('(pointer:coarse)').matches:!!(c.saveData||c.type==='cellular'||/2g|3g/.test(c.effectiveType||''))},space:()=>room.join(),version:()=>SITE.version,country:()=>'',
+const act={mine:new Set,missed:false,put:(k,v)=>keep(k,v),del:k=>keep(k,null),keys:p=>JSON.stringify([...names].filter(k=>k.startsWith(p)).sort()),online:()=>navigator.onLine!==false,/* Safari and Firefox don't tell. There, a touch screen counts as a phone on mobile data. */metered:()=>{const c=navigator.connection;return!c?matchMedia('(pointer:coarse)').matches:!!(c.saveData||c.type==='cellular'||/2g|3g/.test(c.effectiveType||''))},space:()=>room.join(),version:()=>SITE.version,
   /* The list of regions is on this site, because GitHub's download server doesn't answer web pages. */
   async fetch(id,u){if(/\/releases\/download\/trails\/catalog\.json$/.test(u))u=BASE+'catalog.json';if(u.startsWith('https://geocoding.geo.census.gov/'))return census(id,u);try{const r=await web(u,{signal:AbortSignal.timeout(12e4)});r.ok?got(id,200,await r.text()):got(id,r.status)}catch(e){got(id,0)}},
   async seek(id,...a){let v=[];try{v=await find(...a)}catch(e){}got(id,200,JSON.stringify(v))},
@@ -122,8 +119,7 @@ const act={mine:new Set,missed:false,put:(k,v)=>keep(k,v),del:k=>keep(k,null),ke
   packDel(id){local.delete(id);lists.delete(id);if(db)store('packs','readwrite').delete(id)},
   own:id=>local.has(id),
   async share(t){if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{return await navigator.share({text:t})}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);toast('Copied. Paste it into a message.')}catch(e){prompt('Copy this:',t)}},
-  save(n,t){give(new Blob([t],{type:'application/gpx+xml'}),n)},
-  gps:()=>navigator.geolocation?loc:'off',askLoc:()=>follow(()=>me.follow('on')),rec:()=>'0'};
-/* Whatever else the app may ask of a phone does nothing here. */
+  save(n,t){give(new Blob([t],{type:'application/gpx+xml'}),n)}};
+/* Location, voice, recording and calls are in trip.js. Whatever else the app may ask of a phone does nothing here. */
 act.shelf=shelf;window.Native=new Proxy(act,{get:(o,k)=>o[k]||(()=>{})});
 })();

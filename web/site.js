@@ -9,16 +9,16 @@ document.documentElement.classList.toggle('touch',touch);
 lineup.max=64;ahead.MAX=24;
 
 /* ---- tabs ---- */
-/* Recording needs the phone app, and offline areas are replaced by printing. Their buttons stay in the page, hidden, because the app keeps them up to date. */
+/* Offline areas are replaced by printing. That button stays in the page, hidden, because the app keeps it up to date. */
 (()=>{const t=$('#tabs'),add=(s,n,d)=>{const b=el(`<button data-s="${s}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg>${n}</button>`);t.append(b)};
-  for(const s of['offline','rec'])t.querySelector(`[data-s=${s}]`).hidden=true;
+  for(const s of['offline'])t.querySelector(`[data-s=${s}]`).hidden=true;
   add('print','Print','M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z');add('regions','Regions','M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14');
   t.append(el('<a id="app" href="https://github.com/Racial1/Bushline/releases/latest" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 3h8a1 1 0 011 1v16a1 1 0 01-1 1H8a1 1 0 01-1-1V4a1 1 0 011-1zM11 18h2"/></svg>Get the app</a>'));
   t.append(el(`<small id="ver">ver ${E(N.version())}</small>`)); // from the app's manifest when the site is built, so it follows each release
   /* On a wide screen Settings sits at the foot of the side bar, above the app link. On a narrow one it stays by the search box, as in the app. */
   const gear=$('#setB'),big=matchMedia('(min-width:900px)'),put=()=>{if(big.matches)t.insertBefore(gear,$('#app'));else $('header').append(gear);gear.classList.toggle('on',big.matches&&sheet.id==='settings')};
   gear.dataset.s='settings';gear.append(el('<span>Settings</span>'));put();big.addEventListener('change',put);
-  TABS.splice(0,TABS.length,'route','mark','saved','print','regions');
+  TABS.splice(0,TABS.length,'route','rec','mark','saved','print','regions');
   const mine={print:()=>{if(sheet.id==='route')print.seen=null;print.show()},regions:()=>regions.show(),settings:()=>settings()};
   t.addEventListener('click',e=>{const b=e.target.closest('button'),s=b&&b.dataset.s;if(!mine[s])return;e.stopPropagation();sheet.id===s?sheet.again():mine[s]()},true)})();
 offline.show=()=>regions.show();
@@ -30,7 +30,9 @@ maps.sync=maps.refresh=async()=>{maps.cat=null};
 /* There it covers no map worth showing, so dragging it down closes it instead of folding it. */
 sheet.folds=()=>!wide();
 sheet.top=()=>wide()?innerHeight-62:innerHeight-64-$('#sheet').offsetHeight;
-for(const[n,at]of[['fitBounds',1],['easeTo',0]]){const f=maplibregl.Map.prototype[n];maplibregl.Map.prototype[n]=function(...a){const o=a[at];if(wide()&&o&&o.padding&&o.padding.bottom!=null&&this===window.map){const{padding,...q}=o;a[at]=n==='easeTo'?q.center?{...q,offset:[sheet.id?238:42,0]}:q:{...q,padding:{top:40,right:80,bottom:40,left:sheet.id?500:120}}}return f.apply(this,a)}}
+for(const[n,at]of[['fitBounds',1],['easeTo',0]]){const f=maplibregl.Map.prototype[n];maplibregl.Map.prototype[n]=function(...a){const o=a[at];
+  /* While driving, the view looks ahead over the car, as on a phone. Taking all the room back at the end is left alone too. */const own=n==='easeTo'&&o&&o.padding&&(q=>nav.on&&!sheet.id?!!q.top:!o.center&&!q.top&&!q.bottom&&!q.left&&!q.right)(o.padding);
+  if(wide()&&!own&&o&&o.padding&&o.padding.bottom!=null&&this===window.map){const{padding,...q}=o;a[at]=n==='easeTo'?q.center?{...q,offset:[sheet.id?238:42,0]}:q:{...q,padding:{top:40,right:80,bottom:40,left:sheet.id?500:120}}}return f.apply(this,a)}}
 {const add=(id,n,t,d)=>{const b=el(`<button id="${id}" aria-label="${n}" title="${n}"><svg viewBox="0 0 24 24"><path d="M5 12h14${d}"/></svg></button>`);b.onclick=()=>map[t]();return b};$('#side').prepend(add('zin','Zoom in','zoomIn','M12 5v14'),add('zout','Zoom out','zoomOut',''))}
 for(const[id,n]of[['compass','Point north'],['layersB','Map layers'],['b3d','3D view'],['loc','My location'],['setB','Settings']])$('#'+id).title=n;
 document.body.append(el('<div id="paper"></div>'));
@@ -53,7 +55,7 @@ update.quiet=async()=>{};
 /* A website links its map credit to the licence. */
 {const f=credit;window.credit=(...x)=>{f(...x);const a=$('#attr');if(!a.querySelector('a'))a.innerHTML=E(a.textContent).replace('© OpenStreetMap contributors','<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">$&</a>')}}
 /* The website's own privacy words: a browser and a web host are involved here. */
-window.privacy=()=>'<p>Bushline has no accounts, ads, cookies or tracking. Its makers get no information about you or where you go.</p><p>Your waypoints and routes stay in this browser unless you share or export them.</p>'+SEES+'<p>GitHub hosts this website and sees your internet address when you open it. If you use My location, your browser works out where you are, and many browsers ask a Google service to do that. You can type a place instead. A position you share can include a link to a map service you pick. If someone opens it, that service sees the position and their internet address. Google Maps and Waze both belong to Google.</p>';
+window.privacy=()=>'<p>Bushline has no accounts, ads, cookies or tracking. Its makers get no information about you or where you go.</p><p>Your saved spots, routes and recorded tracks stay in this browser unless you share or export them.</p>'+SEES+'<p>GitHub hosts this website and sees your internet address when you open it. If you use My location, driving, recording or SOS, your browser works out where you are, and many browsers ask a Google service to do that. You can type a place instead. A position you share can include a link to a map service you pick. If someone opens it, that service sees the position and their internet address. Google Maps and Waze both belong to Google.</p>';
 /* Runs after each screen is put together. */
 const extra={saved:b=>b.append(el('<p class="dim">These are kept in this browser only. Clearing its data deletes them, and Safari can delete them after a week without a visit, so turn on automatic backup above. The same screen moves everything to or from the phone app, photos and folders included.</p>')),
   region:b=>{const h=[...cells.regs].find(r=>r.name===$('#sh h2').textContent);if(h&&!Native.own(h.id))$('#dr').hidden=true},
@@ -61,7 +63,7 @@ const extra={saved:b=>b.append(el('<p class="dim">These are kept in this browser
   route:b=>{if(!touch&&wide())$('#cross').hidden=true;if(!route.legs.length&&b.querySelector('.dim'))b.querySelector('.dim').textContent=route.ask?'Click the map where you start.':route.via.length?'Now click the next point.':'Click the map to set your start, then each place you want to go through.'}};
 {const f=open;window.open=(id,t,h)=>{const b=f(id,t,h);document.documentElement.classList.add('panel');if(extra[id])extra[id](b);return b};const g=close;window.close=()=>{g();document.documentElement.classList.remove('panel')};$('#x').onclick=()=>window.close()}
 /* Under a route: paper and phone instead of offline maps. */
-strip.show=(c,name)=>{const x=$('#al');if(!x||c.length<2)return;const n=name||'Route';x.innerHTML=`<div class="row"><button class="btn" id="pr">Print</button>${name?'':'<button class="btn" id="px">Save as GPX</button>'}</div><p class="dim">To follow it on the trail, open the GPX file in the Bushline app: My Places, then Import GPX.</p>`;
+strip.show=(c,name)=>{const x=$('#al');if(!x||c.length<2)return;const n=name||'Route';x.innerHTML=`<div class="row"><button class="btn" id="pr">Print</button>${name?'':'<button class="btn" id="px">Save as GPX</button>'}</div><p class="dim">Start guides you while this page is open and the screen is on. To go on with the screen off, open the GPX file in the Bushline app: My Places, then Import GPX.</p>`;
   $('#pr').onclick=()=>{if(!name)print.seen=null;print.show(null,true)};if($('#px'))$('#px').onclick=()=>N.save(fn(n),C.gpx({routes:[{name:n,c}]}))};
 {const f=showRoute;window.showRoute=r=>{f(r);print.seen={n:r.name,c:r.c,tn:r.tn||[],k:'rte/'+r.id,gap:r.gap,mode:r.mode}};
  const t=showTrack;window.showTrack=async m=>{await t(m);const c=showTrack.cur;if(c)print.seen={n:m.name,c:Array.isArray(c[0][0])?c.flat():c,tn:[],trk:1,k:'trk/'+m.id}};
@@ -80,7 +82,9 @@ share.site=()=>location.origin+location.pathname.replace(/[^/]*$/,'');
 
 /* ---- words ---- */
 /* The app's sentences are written for a phone. These are changed as they appear, so new screens are covered too. */
-const say=[[/^Start here: tap Offline.*/,'The trails couldn\'t be loaded. Check your connection and reload the page.'],[/^Tap Offline to save the map.*/,''],[/^No trails here yet\. Tap Offline.*/,'No trails here yet. Click to load them from OpenStreetMap.'],[/^Map not saved here\. Lakes and roads may be missing\./,'Some map pieces haven\'t loaded. Lakes and roads may be missing.'],
+const say=[[/^Records where you go, with no signal and with the screen off\./,'Records where you go while this page is open and the screen is on, also with no signal.'],[/^If your phone kills background apps.*/,touch?'The screen stays on by itself. Dark screen, which shows once you start, saves the battery. To record with the screen off, use the Bushline app for Android.':'Meant for a phone or tablet. A computer without GPS only knows roughly where it is.'],[/^Recording\. This keeps going with the screen off\./,'Recording. Keep this page open and the screen on.'],[/^If your phone doesn't ask, open its settings, then Apps, Bushline, Permissions\./,'If your browser doesn\'t ask, open the settings next to the address and allow Location there.'],[/^Location is turned off in your phone settings\./,'This browser has no location.'],
+  ...(touch&&navigator.vibrate?[]:[[/^Vibration on routes$/,'Sound when you leave a route']]),
+  [/^Start here: tap Offline.*/,'The trails couldn\'t be loaded. Check your connection and reload the page.'],[/^Tap Offline to save the map.*/,''],[/^No trails here yet\. Tap Offline.*/,'No trails here yet. Click to load them from OpenStreetMap.'],[/^Map not saved here\. Lakes and roads may be missing\./,'Some map pieces haven\'t loaded. Lakes and roads may be missing.'],
   [/^Trails, camps and search for a whole region, with no signal needed\.( Each region can bring its map picture too[^.]*\.)?/,'Regions marked Ready load by themselves as you move the map. For the others, press Get to save the file, then Load from file.'],[/ It can be saved under Offline\./,''],[/^US topo map not saved here\./,'The US topo map hasn\'t loaded here.'],[/^On phone$/,'Ready'],[/^On this phone$/,'Ready'],[/^Add to this phone$/,'Add to this browser'],[/^Checking\. This can take a while on older phones$/,'Checking'],[/^Delete from phone$/,'Remove'],[/Trail regions on this phone/,'Trail regions on this website'],
   [/, and everything named in your downloaded regions \([^)]*\)\. Works with no signal\./,', and every named trail, lake and camp near the middle of the map.'],[/ isn't one of your downloaded regions, so most of its places can't be found here\./,' isn\'t on this website, so most of its places can\'t be found here.'],[/This place may be outside your downloaded regions \([^)]*\)\. It could also be spelled/,'Trails, lakes and camps are found near the middle of the map, so try moving it closer. The name could also be spelled'],[/ isn't one of your downloaded regions\. Get it to have all its trails and camps, also with no signal\./,' isn\'t on this website, but you can open its file.'],[/isn't downloaded$/,'isn\'t on this website'],[/in (your|the) (downloaded|trail) regions/g,'on this website'],
   [/Save hills for this area to see the climb\./,'The hills didn\'t load, so the climb can\'t be shown.'],[/No hills are saved for this spot/,'The hills for this spot didn\'t load'],[/ Save Hills and contours for this area in the Offline tab while you have signal\./,' Check your connection and try again.'],[/ Save a smaller area in the Offline tab to get finer ones\./,''],
