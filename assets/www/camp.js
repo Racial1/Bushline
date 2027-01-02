@@ -49,7 +49,7 @@ const camp={
   fits:(e,o)=>(!o.ct||!/clos(ed|ure)/i.test(e.p.t.Closure||''))&&(!o.ct||camp.OK.includes(e.cost)||o.ct==='m'&&e.cost==='unk')&&(!o.sk||e.sky>=0&&e.sky<=+o.sk),
   /* What the list shows, nearest first. The same land comes up again only when it is over 15 km further on. */
   list(X,o,sure){const key=X.P.length+'|'+sure;if(X.cl&&X.cl.key===key)return X.cl.L.filter(e=>(!o.pk||e.p.k===o.pk)&&camp.fits(e,o));
-    const U=new Map,L=camp.twins(X.P.filter(e=>(PG[e.p.k]==='camp'||e.land)&&e.d<=sure).sort((a,b)=>a.d-b.d),C.hav).filter(e=>{if(!e.land)return true;let l=U.get(e.land);if(!l)U.set(e.land,l=[]);if(l.some(q=>C.hav(q,e.q)<15e3))return false;l.push(e.q);return true});
+    const U=new Map,L=camp.twins(X.P.filter(e=>(PG[e.p.k]==='camp'&&e.p.k!=='wc'||e.land)&&e.d<=sure).sort((a,b)=>a.d-b.d),C.hav).filter(e=>{if(!e.land)return true;let l=U.get(e.land);if(!l)U.set(e.land,l=[]);if(l.some(q=>C.hav(q,e.q)<15e3))return false;l.push(e.q);return true});
     X.cl={key,L};return camp.list(X,o,sure)},
   more:(X,o,sure)=>o.ct==='f'?camp.list(X,{...o,ct:'m'},sure).filter(e=>e.cost==='unk').length:0,
   dark:e=>e.sky>=0&&e.sky<3?sky.key[e.sky][1]+' sky':'',

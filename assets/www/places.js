@@ -59,7 +59,7 @@ const places={sel:'',cur:null,at:'',mv:null,
   /* The saved copy of what is on screen, if there is one. A trail counts from any piece of it, and also after being renamed. */
   same(p,n,way,tr){const q=way?[way.g[0]/Q,way.g[1]/Q]:p,t=way?Facts.name(way):tr?tr.n:'',f=Facts.flat;return wps.L.find(w=>way||tr?w.tr&&f(w.tr.n)===f(t)&&w.tr.g.some(g=>C.nearest(g,q).d<(way?20:100)):!w.tr&&!!n&&w.name===n&&C.hav([w.x,w.y],p)<60)},
   /* Fitting icons for places from the map. The rest get a star. */
-  ICON:{camp:'camp',camp_wild:'camp',shelter:'home',picnic:'camp',trailhead:'trailhead',view:'view',fish:'fish',launch:'launch',paddle:'launch',falls:'water',water:'water',lake:'water',swim:'water',fuel:'fuel',ford:'ford',gate:'gate',peak:'peak'},
+  ICON:{camp:'camp',camp_wild:'camp',shelter:'home',picnic:'camp',trailhead:'trailhead',view:'view',fish:'fish',launch:'launch',paddle:'launch',falls:'water',water:'water',lake:'water',swim:'water',fuel:'fuel',e0:'fuel',propane:'fuel',trailer:'truck',rest:'truck',repair:'truck',shower:'water',air:'truck',ford:'ford',gate:'gate',peak:'peak'},
   /* Opens the form for something on the map. way: a piece of the trail, or tr: a search result for one, which only knows its name and place. */
   async keep(p,n,{way,tr,k,icon}={}){const from=sheet.id,had=places.same(p,n,way,tr);if(had)return wps.show(had);if(!way&&tr){way=await facts.seek(tr);if(sheet.id!==from)return}
     if(way)p=C.nearest(way.g,p).q;mark(p,n,null,{type:icon||(way?'trailhead':places.ICON[k])||'star',trail:way&&places.trail(way).catch(()=>null)})},
