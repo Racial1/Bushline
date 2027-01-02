@@ -37,7 +37,7 @@ for(const t of all.slice(1)){if(only&&!only.includes(t.id))continue;const say=[]
   ok(t.id+' can be used everywhere',!say.length,'\n  '+say.join('\n  '))}
 /* Kept for the next start, and back to the original without a trace. */
 await ev(()=>{look.pick('park')});await zz(2200);await p.reload();await zz(4000);ok('the theme is kept',await ev(()=>S.look==='park'&&document.documentElement.dataset.look==='park'&&!!document.querySelector('link[href="themes/park.css"]')));
-await ev(()=>{look.pick('sky');look.pick('board');look.pick('classic')});await zz(1500);ok('back to the original',await ev(()=>!document.querySelector('link[href^="themes/"]')&&$('#home').hidden&&getComputedStyle($('#sheet')).getPropertyValue('--bg').trim()==='#16231c'&&$('#layersB').offsetWidth===48));
+await ev(()=>{look.pick('sky');look.pick('board');look.pick('classic')});await zz(1500);ok('back to the original',await ev(()=>!document.querySelector('link[href^="themes/"]')&&$('#home').hidden&&getComputedStyle($('#sheet')).getPropertyValue('--bg').trim()==='#16231c'&&$('#layersB').offsetWidth===56));
 await ev(()=>look.show());await clk('[data-t=light]');ok('the picker sorts light and dark',await ev(()=>[...document.querySelectorAll('.skins [data-v]')].every(e=>e.hidden===(THEMES.find(t=>t.id===e.dataset.v).tone!=='light'))));
 const errs=await ev(()=>T.errs);ok('no errors',!errs.length,errs.join(' | '));
 }catch(e){console.log('ERR',e.stack||e);await p.screenshot({path:__dirname+'/tmp/th_err.png'})}await b.close();srv.close()})();
