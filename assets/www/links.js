@@ -1,6 +1,6 @@
 'use strict';
 /* Finds the place in a link from another map app, or in a text with such a link or with coordinates in it. Used when something is opened in or shared to Bushline (phone.js).
-   read() gives {p:[lon,lat],n:name if the link has one}, {q:words to search for}, {short:true} for a link that only its maker can look up, or null. Nothing is sent anywhere. */
+   read() gives {p:[lon,lat],n:name if the link has one}, {q:words to search for}, {m:a measurement, see Geo.tidy}, {short:true} for a link that only its maker can look up, or null. Nothing is sent anywhere. */
 const Links=(()=>{
   const ok=(la,lo)=>{la=+la;lo=+lo;return Number.isFinite(la)&&Number.isFinite(lo)&&Math.abs(la)<=85&&Math.abs(lo)<=180&&(la||lo)?[lo,la]:null};
   const pair=s=>{const m=/^\s*(?:loc:|ll\.|point:)?\s*([+-]?\d{1,2}(?:\.\d+)?)\s*[,~_ ]\s*([+-]?\d{1,3}(?:\.\d+)?)(?!\d|\.\d)/.exec(s||'');return m&&ok(m[1],m[2])};
@@ -16,7 +16,7 @@ const Links=(()=>{
     return at(pair(q),n)||(p?at(p,n||tidy(q)):q?{q:tidy(q)}:null)}
   function web(s){let u;try{u=new URL(s)}catch(e){return null}const h=u.hostname.toLowerCase().replace(/^(www|m)\./,''),g=k=>u.searchParams.get(k)||'',path=u.pathname,seg=path.split('/').filter(Boolean).map(dec),any=(...k)=>{for(const x of k){const p=pair(g(x));if(p)return p}return null};
     if(/^(maps\.app\.)?goo\.gl$|^g\.co$/.test(h))return{short:true};
-    if(/\.github\.io$/.test(h)){const m=/^#at=(.+)$/.exec(u.hash);return m?at(pair(dec(m[1]))):null}
+    if(/\.github\.io$/.test(h)){const ms=typeof Geo!=='undefined'&&Geo.read(u.hash);if(ms)return{m:ms};const m=/^#at=(.+)$/.exec(u.hash);return m?at(pair(dec(m[1]))):null}
     if(h==='osm.org'||h==='openstreetmap.org'){if(seg[0]==='go')return at(osm(seg[1]||''));const m=/map=\d+(?:\.\d+)?\/(-?[\d.]+)\/(-?[\d.]+)/.exec(u.hash);return at(ok(g('mlat')||NaN,g('mlon')||NaN)||m&&ok(m[1],m[2]))||(g('query')?{q:tidy(g('query'))}:null)}
     if(/(^|\.)google\.[a-z.]{2,6}$/.test(h)){const i=seg.indexOf('place'),name=i>=0&&seg[i+1]&&seg[i+1][0]!=='@'?tidy(seg[i+1]):'',pin=[...s.matchAll(/!3d(-?[\d.]+)!4d(-?[\d.]+)/g)].pop(),eye=/@(-?[\d.]+),(-?[\d.]+)/.exec(path),to=seg.indexOf('dir')>=0?seg.filter(x=>pair(x)&&x[0]!=='@').pop():'',num=name&&coord(name);
       const q=g('q')||g('query')||g('destination')||g('daddr'),near=/^(.*?)@\s*(-?[\d.]+,\s*-?[\d.]+)$/.exec(q);
@@ -28,7 +28,7 @@ const Links=(()=>{
     if(h==='omaps.app'||h==='ge0.me')return seg[0]?at(organic(seg[0].slice(0,10)),tidy(seg[1])):null;
     return null}
   function read(t){t=String(t||'').trim();let short=null,words=null;if(/^geo:[^\n]*$/i.test(t))return geo(t); // a label in it can have spaces
-    for(const m of t.match(/(?:geo:|https?:\/\/)[^\s<>"]+/gi)||[]){const u=m.replace(/[.,;!?\]]+$/,''),r=/^geo:/i.test(u)?geo(m):web(u);if(!r)continue;if(r.p)return r;if(r.short)short=r;else words=words||r}
+    for(const m of t.match(/(?:geo:|https?:\/\/)[^\s<>"]+/gi)||[]){const u=m.replace(/[.,;!?\]]+$/,''),r=/^geo:/i.test(u)?geo(m):web(u);if(!r)continue;if(r.p||r.m)return r;if(r.short)short=r;else words=words||r}
     const rest=t.replace(/(?:geo:|https?:\/\/)[^\s<>"]+/gi,' ').trim();
     for(const l of[rest,...rest.split('\n')]){const s=l.trim();let p=s&&s.length<80&&coord(s);if(!p){const m=/(?:^|[^\d.-])(-?\d{1,2}\.\d{3,})°?\s*[,; ]\s*(-?\d{1,3}\.\d{3,})(?!\d|\.\d)/.exec(s);p=m&&ok(m[1],m[2])}if(p&&Math.abs(p[1])<=85)return{p}}
     return words||short}
