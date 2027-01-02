@@ -3,7 +3,7 @@
 set -e; cd "$(dirname "$0")"; npm install --no-audit --no-fund --silent; mkdir -p tmp
 node core.test.js; node measure.test.js; node rules.test.js; node facts.test.js; node camp.test.js; node avy.test.js; node fires.test.js; node tidy.test.js; node addr.test.js; node drive.test.js; node links.test.js; node rivers.test.js; node layers.test.js; node glance.test.js; node where.test.js
 python3 land.test.py
-{ node match.js; node vault.js; node trip.js; } | tee tmp/match.txt; ! grep -E '^FAIL' tmp/match.txt
+{ node match.js; node vault.js; node trip.js; node page.js; } | tee tmp/match.txt; ! grep -E '^FAIL' tmp/match.txt
 node dem.js | tee tmp/dem.txt; ! grep -E '^FAIL' tmp/dem.txt
 node mkosm.js tmp/testland.osm
 python3 -c "import osmium,os;p='tmp/testland.osm.pbf';os.path.exists(p) and os.remove(p);w=osmium.SimpleWriter(p);[w.add(o) for o in osmium.FileProcessor('tmp/testland.osm')];w.close()"
