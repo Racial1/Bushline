@@ -72,7 +72,7 @@ const look={css:null,on:'classic',
   mid(){const c=map.getCenter();if(look.now.id==='classic')return[c.lng,c.lat];const r=map.getContainer().getBoundingClientRect();let x=r.width/2,y=r.height/2;
     if(look.wide()){const{over:o}=look.box();x+=(o[0]-o[2])/2;y+=(o[1]-o[3])/2}else if(!sheet.id){const top=grow(62+look.dy());y=(top+Math.max(top+80,r.bottom-home.tall()))/2-r.top}const p=map.unproject([x,y]);return[p.lng,p.lat]},
   /* Puts the theme on. The new stylesheet is in before the old one goes, so the screen never shows without either. */
-  apply(){const t=look.now;if(t.id===look.on&&document.documentElement.dataset.look===t.id)return;look.on=t.id;try{localStorage.look=t.id}catch(e){}look.sheet(t.id);look.place()},
+  apply(){const t=look.now;if(t.id===look.on&&document.documentElement.dataset.look===t.id)return;look.on=t.id;try{localStorage.look=t.id}catch(e){}look.sheet(t.id);look.place();look.tone()},
   sheet(id){const h=document.documentElement,old=look.css,done=()=>{/* All others, also one that was passed over before it had loaded. */for(const l of document.querySelectorAll('link[href^="themes/"]'))if(l!==look.css)l.remove();h.dataset.look=id;h.classList.remove('menu');if(look.css===n&&look.up()){map.resize();home.soon();sheet.cross()}};let n=null;
     if(id!=='classic'){n=document.createElement('link');n.rel='stylesheet';n.href='themes/'+id+'.css';n.onload=()=>look.css===n&&done();n.onerror=()=>{n.remove();if(look.css===n)look.css=old};document.head.append(n)}look.css=n;if(!n)done()},
   /* A theme with a map style of its own turns it on, and the next theme gets the old one back. S.was is that old one, emptied as soon as the user picks a style themselves. No photos are asked for with no signal or while saving data: then the map stays, and the user is told. Night at sunset goes on working, with the daytime style swapped under it. */
@@ -80,21 +80,23 @@ const look={css:null,on:'classic',
     if(s==='sat'&&(!N.online()||saver.soft()))return toast(N.online()?'Data saver is on, so your map stays. For photos, choose Satellite in Map layers.':'No signal, so your map stays. For photos, choose Satellite in Map layers.');S.was=old;S.day='';S.theme=s},
   pick(id){const was=look.mark(S.theme).hl,old=S.theme;look.swap(look.now,THEMES.find(t=>t.id===id)||THEMES[0]);S.look=id;saveS();look.apply();home.key='';if(was||look.mark(S.theme).hl||S.theme!==old)nav.on?restyle():wipe(restyle);setTimeout(()=>{if(look.up())map.resize()},400)},
   /* Dark panels. For now only the Night map asks for them, in themes that are light by themselves. A choice between light and dark for each theme would go here, and `night` in an entry would be its dark map. */
-  tone(){document.documentElement.classList.toggle('dim',document.body.classList.contains('night'))},
+  tone(){const h=document.documentElement,n=document.body.classList.contains('night'),d=look.now.id==='classic'&&S.lit==='day'&&!n&&look.up0();h.classList.toggle('dim',n);h.classList.toggle('lite',d||look.now.tone==='light'&&!n);if(h.classList.contains('day')!==d){h.classList.toggle('day',d);try{localStorage.day=d?1:''}catch(e){}}},
+  /* The original look has light panels by day, if the user wants them: from sunrise to sunset where they are, and never on the Night map. */
+  up0:()=>{const t=Date.now();return dusk.key(t,dusk.at(t))[0]==='d'},
   row:()=>`<button class="li" id="lo" type="button"><div>Themes and sizes<small>${look.now.name}${haz.WEB?'':', interface '+look.SIZE.find(s=>s[0]===S.size)[1].toLowerCase()}, text ${look.TEXT.find(s=>s[0]===S.text)[1].toLowerCase()}</small></div>›</button>`,
   SIZE:[['.85','Small'],['1','Normal'],['1.15','Large'],['1.3','Largest']],TEXT:[['1','Normal'],['1.15','Large'],['1.3','Larger'],['1.6','Largest']],
   /* A browser enlarges the website's buttons itself, so only the app has a size for them. */
   show(){const pic=t=>`<button type="button" data-v="${t.id}" aria-pressed="${t===look.now}"><img src="themes/${t.id}.jpg" alt="" width="312" height="480" loading="lazy"><b>${t.name}</b><small>${t.say}</small></button>`;
     const b=open('theme','Themes and sizes',(haz.WEB?'':pick('size','Interface size',look.SIZE))+pick('text','Text size',look.TEXT)+(haz.WEB?'<p class="dim">To make everything bigger, use the zoom of your browser.</p>':'')+
-      `<h3>Theme</h3><div class="chips sets tones">${[['','All'],['light','Light'],['dark','Dark']].map(([v,n])=>`<button type="button" data-t="${v}"${v?'':' class="on"'}>${n}</button>`).join('')}</div><div class="skins">${THEMES.map(pic).join('')}</div><p class="dim">Themes change colours, letters, layout and the Topo map. Satellite, OpenStreetMap and US topo look the same in all of them.</p>`);
-    segs(b,(k,v)=>{S[k]=v;saveS();tune();if(k==='text')restyle();home.key='';home.soon()});
+      `<div id="lit"${look.now.id==='classic'?'':' hidden'}>${pick('lit','Panels in the original theme',[['','Dark'],['day','Light by day']])}<p class="dim">Light panels are easier to read in the sun. They turn dark after sunset and on the Night map.</p></div><h3>Theme</h3><div class="chips sets tones">${[['','All'],['light','Light'],['dark','Dark']].map(([v,n])=>`<button type="button" data-t="${v}"${v?'':' class="on"'}>${n}</button>`).join('')}</div><div class="skins">${THEMES.map(pic).join('')}</div><p class="dim">Themes change colours, letters, layout and the Topo map. Satellite, OpenStreetMap and US topo look the same in all of them.</p>`);
+    segs(b,(k,v)=>{S[k]=v;saveS();if(k==='lit')return look.tone();tune();if(k==='text')restyle();home.key='';home.soon()});
     b.onclick=e=>{const f=e.target.closest('[data-t]'),x=e.target.closest('.skins [data-v]');if(f){for(const o of f.parentNode.children)o.classList.toggle('on',o===f);for(const o of b.querySelectorAll('.skins [data-v]'))o.hidden=!!f.dataset.t&&THEMES.find(t=>t.id===o.dataset.v).tone!==f.dataset.t}
-      else if(x&&x.dataset.v!==look.now.id){look.pick(x.dataset.v);for(const o of b.querySelectorAll('.skins [data-v]'))o.setAttribute('aria-pressed',o===x)}}},
+      else if(x&&x.dataset.v!==look.now.id){look.pick(x.dataset.v);$('#lit').hidden=look.now.id!=='classic';for(const o of b.querySelectorAll('.skins [data-v]'))o.setAttribute('aria-pressed',o===x)}}},
   start(){const ro=new ResizeObserver(look.low);for(const i of['sheet','dbar'])ro.observe(document.getElementById(i));new MutationObserver(look.acts).observe(document.getElementById('sb'),{childList:true,subtree:true,characterData:true});
-    addEventListener('resize',()=>{look.place();if(look.up())home.soon()});
+    setInterval(()=>look.up()&&look.tone(),6e4);document.addEventListener('visibilitychange',()=>document.hidden||look.up()&&look.tone());addEventListener('resize',()=>{look.place();if(look.up())home.soon()});
     /* Themes without a row of buttons at the bottom of a phone fold them into a menu. */
     const h=document.documentElement,m=document.getElementById('menu'),set=v=>{h.classList.toggle('menu',v);m.setAttribute('aria-expanded',v)};m.onclick=()=>set(!h.classList.contains('menu'));
     addEventListener('click',e=>{if(h.classList.contains('menu')&&!e.target.closest('#menu'))set(false)},true);document.getElementById('rq').onclick=()=>document.querySelector(window.SITE?'#tabs [data-s=route]':'#recB').click()}};
 /* The last theme, straight away: the settings take a moment to read. */
-try{const k=localStorage.look;if(THEMES.some(t=>t.id===k)&&k!=='classic'){look.on=k;document.documentElement.dataset.look=k;look.sheet(k)}}catch(e){}
+try{const k=localStorage.look;if((!k||k==='classic')&&localStorage.day)document.documentElement.classList.add('day');if(THEMES.some(t=>t.id===k)&&k!=='classic'){look.on=k;document.documentElement.dataset.look=k;look.sheet(k)}}catch(e){}
 look.start();
