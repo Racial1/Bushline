@@ -24,7 +24,7 @@ const sets={KEYS:['show','pg','vis','mode','only','land','contours','slope','slo
     if(p.mode)o.mode=p.mode;else if(k==='drive'&&S.mode==='hike')o.mode='truck';return o},
   at:k=>k.includes('.')?S[k.split('.')[0]][k.split('.')[1]]:S[k],
   now:()=>Object.keys(sets.L).find(k=>Object.entries(sets.want(k)).every(([x,v])=>typeof v==='string'?sets.at(x)===v:!!sets.at(x)===!!v))||'',
-  html:()=>`<h3>Set up the map for</h3><div class="chips sets">${Object.entries(sets.L).map(([k,p])=>`<button type="button" data-set="${k}">${p.n}</button>`).join('')}</div><div class="cov"><span id="sets"></span><button id="had" type="button" aria-label="Undo, put back what was shown before" hidden>Undo</button></div>`,
+  html:()=>`<h3>Set up the map for</h3><div class="chips sets">${Object.entries(sets.L).map(([k,p])=>`<button type="button" data-set="${k}">${p.n}</button>`).join('')}</div><div class="cov"><span id="sets"></span><button id="had" type="button" aria-label="Clear, put back what was shown before" hidden>Clear</button></div>`,
   say(){const on=sets.now(),p=$('#sets');if(!p)return;for(const b of document.querySelectorAll('#sb [data-set]')){b.classList.toggle('on',b.dataset.set===on);b.setAttribute('aria-pressed',b.dataset.set===on)}
     p.textContent=on?'Shows '+sets.L[on].d.replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase())+(sets.L[on].mode?' Also sets "I\'m using" to Hike.':''):'One tap picks what to show. The map style stays.';$('#had').hidden=!on||!S.had},
   done(){const a=S.avy;saveS();restyle();if(a){avy.draw();avy.sync()}steep.sync();if(S.fire||S.smoke)haz.refresh(36e5);fold.again()},
