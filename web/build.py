@@ -1,8 +1,9 @@
 """Builds the website: the app's own screens from assets/www plus the files in web/, which stand in for the Android parts.
-python3 web/build.py OUT [--regions DIR_OR_URL] [--limit MB] [--repo owner/name] [--more ADDRESS]
+python3 web/build.py OUT [--regions DIR_OR_URL] [--limit MB] [--repo owner/name] [--more ADDRESS] [--maps ADDRESS]
 python3 web/build.py OUT --regions DIR_OR_URL --second [--live ADDRESS]
 --regions takes a folder of .blp files with a catalog.json, or the address of the trails release. Without it the site has no trails of its own.
 One GitHub site can't hold every region. --second builds a site with regions only, filled from the other end of web/regions.txt, and --more tells the website where that one is.
+--maps is the list of background maps people can download (catalog.json of the maps release).
 --live is the second site's own address: when it already has the same files, nothing is built."""
 import sys,os,re,json,gzip,struct,shutil,hashlib,argparse,urllib.request,urllib.error
 W=os.path.dirname(os.path.abspath(__file__)); R=os.path.dirname(W); A=f'{R}/assets/www'
@@ -45,6 +46,13 @@ def regions(src,out,limit,used,second=False,live=''):
     if not second: json.dump(cat,open(f'{out}/catalog.json','w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))
     print(f'{len(have)} regions, {used/1e6:.0f} MB in all.'+(f' No room for: {", ".join(left)}' if left else '')); return have
 
+def maps(src,out):
+    """The list of background maps. GitHub's download server doesn't answer web pages, so the site carries a copy. Without it the site offers none, which is no reason to stop."""
+    try:
+        with urllib.request.urlopen(src,timeout=60) if src.startswith('https://') else open(src,'rb') as f: cat=json.load(f)
+        with open(f'{out}/maps.json','w',encoding='utf8') as f: json.dump(cat,f,ensure_ascii=False,separators=(',',':'))
+    except (OSError,ValueError) as e: print('No list of background maps:',e)
+
 def served(live):
     """The region files a site has now. None yet, if it was never published."""
     try:
@@ -59,13 +67,25 @@ def page(hosts):
         nonlocal h
         if len(re.findall(a,h))<n: sys.exit(f'web/build.py: index.html no longer has {a}')
         h=re.sub(a,lambda m:m.expand(b),h)
-    sub(r'<html lang="en">','<html lang="en" class="site">'); sub(r"connect-src 'self'",r"connect-src "+s); sub(r'(href|src)="/(?!/)',r'\1="',5)
-    sub(r'<title>Bushline</title>','<title>Bushline: free 4x4, ATV and hiking trail maps</title><meta name="description" content="Plan and print off-road routes on free trail maps of Canada, the US and beyond. No account, no ads."><link rel="icon" href="icon.svg">')
-    sub(r'</head>','<link rel="stylesheet" href="site.css"></head>'); sub(r'(<script src="maplibre-gl\.js">)',r'<script src="config.js"></script><script src="native.js"></script>\1')
-    sub(r'(<script src="app\.js"></script>)',r'\1<script src="print.js"></script><script src="site.js"></script>'); return h
+    sub(r'<html lang="en">','<html lang="en" class="site">'); sub(r"connect-src 'self'",r"connect-src "+s); sub(r"worker-src blob:",r"worker-src 'self' blob:"); sub(r'(href|src)="/(?!/)',r'\1="',5)
+    sub(r'<title>Bushline</title>','<title>Bushline: free 4x4, ATV and hiking trail maps</title><meta name="description" content="Plan and print off-road routes on free trail maps of Canada, the US and beyond. No account, no ads."><link rel="icon" href="icon.svg"><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon-apple.png"><meta name="theme-color" content="#16231c">')
+    sub(r'</head>','<link rel="stylesheet" href="site.css"></head>'); sub(r'(<script src="maplibre-gl\.js">)',r'<script src="config.js"></script><script src="native.js"></script><script src="store.js"></script>\1')
+    sub(r'(<script src="app\.js"></script>)',r'\1<script src="print.js"></script><script src="site.js"></script><script src="offline.js"></script>'); return h
+
+def stamp(out,conf):
+    """Puts a fingerprint behind the name of every file the page asks for, and gives the list to the service worker, which keeps them all for use with no signal."""
+    mark=lambda f:hashlib.sha256(open(f'{out}/{f}','rb').read()).hexdigest()[:12]; skip={'index.html','config.js','sw.js','packs.json','catalog.json','maps.json'}
+    files={f:mark(f) for f in sorted(os.path.relpath(os.path.join(d,x),out).replace(os.sep,'/') for d,_,l in os.walk(out) for x in l) if f not in skip and not f.startswith('trails/')}
+    with open(f'{out}/config.js','w',encoding='utf8') as f: f.write('window.SITE='+json.dumps({**conf,'files':files})+';\n')
+    files['config.js']=mark('config.js'); h=read(f'{out}/index.html')
+    h=re.sub(r'(href|src)="([\w./-]+)"',lambda m:f'{m[1]}="{m[2]}?v={files[m[2]]}"' if m[2] in files else m[0],h)
+    with open(f'{out}/index.html','w',encoding='utf8') as f: f.write(h)
+    files['index.html']=mark('index.html'); s=read(f'{W}/sw.js')
+    if s.count('const FILES={};')!=1: sys.exit('web/build.py could not find the list of files in sw.js.')
+    with open(f'{out}/sw.js','w',encoding='utf8') as f: f.write(s.replace('const FILES={};','const FILES='+json.dumps(files)+';'))
 
 def main():
-    p=argparse.ArgumentParser(); p.add_argument('out'); p.add_argument('--regions'); p.add_argument('--limit',type=float,default=900); p.add_argument('--repo',default=''); p.add_argument('--more',default=''); p.add_argument('--second',action='store_true'); p.add_argument('--live',default=''); a=p.parse_args()
+    p=argparse.ArgumentParser(); p.add_argument('out'); p.add_argument('--regions'); p.add_argument('--limit',type=float,default=900); p.add_argument('--repo',default=''); p.add_argument('--more',default=''); p.add_argument('--maps',default=''); p.add_argument('--second',action='store_true'); p.add_argument('--live',default=''); a=p.parse_args()
     if os.path.exists(a.out) and os.listdir(a.out): sys.exit(f'{a.out} is not empty')
     if a.second:
         packs=regions(a.regions,a.out,a.limit*1e6,0,True,a.live)
@@ -73,11 +93,12 @@ def main():
         shutil.copy(f'{W}/second/index.html',a.out)
         return json.dump(packs,open(f'{a.out}/packs.json','w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))
     shutil.copytree(A,a.out,dirs_exist_ok=True); tiles,hosts=sources()
-    for f in ('native.js','print.js','site.js','site.css','icon.svg','census.html'): shutil.copy(f'{W}/{f}',a.out)
+    for f in ('native.js','print.js','site.js','store.js','offline.js','site.css','icon.svg','icon-192.png','icon-512.png','icon-full.png','icon-apple.png','app.webmanifest','census.html'): shutil.copy(f'{W}/{f}',a.out)
     open(f'{a.out}/index.html','w',encoding='utf8').write(page(hosts))
     v=re.search(r'versionName="([^"]+)"',read(f'{R}/AndroidManifest.xml'))[1]
-    open(f'{a.out}/config.js','w',encoding='utf8').write('window.SITE='+json.dumps({'version':v,'tiles':tiles,**({'more':a.more} if a.more else {})})+';\n')
     with open(f'{a.out}/repo.txt','w') as f: f.write(a.repo)
+    stamp(a.out,{'version':v,'tiles':tiles,**({'more':a.more} if a.more else {})})
+    if a.maps: maps(a.maps,a.out)
     used=sum(os.path.getsize(os.path.join(d,f)) for d,_,l in os.walk(a.out) for f in l)
     packs=regions(a.regions,a.out,a.limit*1e6,used) if a.regions else []
     json.dump(packs,open(f'{a.out}/packs.json','w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))
