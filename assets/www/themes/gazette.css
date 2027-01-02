@@ -43,3 +43,5 @@ input[type=date],label.t input[type=date]{color-scheme:light}html.dim input[type
 
 /* A low window: the map buttons in two columns. */
 @media(max-height:639px){.wide.site #side{grid-auto-flow:column;grid-template-rows:repeat(4,auto)}}
+/* A phone on its side: three rows of map buttons. */
+@media(max-height:519px){html:not(.wide) body:not(.driving) #side{grid-auto-flow:column;grid-template-rows:repeat(3,auto);direction:rtl}html.left:not(.wide) body:not(.driving) #side{direction:ltr}}
