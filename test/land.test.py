@@ -34,6 +34,8 @@ with open(f,'a') as o: o.write('\n'+json.dumps([{**E,'i':'pad5','r':'NV'},{'type
 C=land.cut(f,'utah',set(),box,4); ok('no square without trails on a state line, or with only a sliver of land',code(-440,152) not in C and not any(e['i']=='pad6' for v in C.values() for e in v) and code(-438,152) in C)
 H={'type':'MultiPolygon','coordinates':[[sq(0,0,4,4)],[sq(1,1,2,2)[::-1]],[sq(5,0,6,1)]]}
 ok('a hole sent as an area of its own stays open',abs(land.mend(land.shape(H)).area-16)<1e-9); ok('areas that overlap are joined',abs(land.mend(land.shape({'type':'MultiPolygon','coordinates':[[sq(0,0,2,2)],[sq(1,0,3,2)]]})).area-6)<1e-9)
+L={'type':'MultiPolygon','coordinates':[[sq(x,y,x+1,y+1)] for x,y in((1,0),(0,1),(2,1),(1,2))]+[[sq(1,1,2,2)],[sq(10,10,15,15)],[sq(11,11,12,12)[::-1]],[sq(10,13,11,14)[::-1]]]}
+ok('squares that meet stay land beside a shape with holes, also one on its edge',abs(land.mend(land.shape(L)).area-28)<1e-6,land.mend(land.shape(L)).area)
 real=land.shapely.make_valid
 def fails(g,**k):
     if k or len(land.shapely.get_parts(g))>1: raise land.shapely.errors.GEOSException('made up')

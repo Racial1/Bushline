@@ -45,17 +45,23 @@ def named(p,d):
     if re.fullmatch(r'(bureau of land management|national public lands|forest service)',n,re.I) or (m and len(m)>4 and re.fullmatch(re.escape(m)+r'[ #-]*\d*',n,re.I)): return ''
     return n[:120]
 def colour(d,x): return '#868e96' if x=='XA' or d=='DOD' else {'BLM':'#f2b51d','USFS':'#74b816','NPS':'#2f9e44','FWS':'#1098ad','ST':'#5c7cfa','LG':'#b197fc'}.get(d,'#868e96')
+def flat(g): return shapely.MultiPolygon([q for p in shapely.get_parts(g) for q in shapely.get_parts(p) if q.geom_type=='Polygon' and q.area>0])
 def mend(g):
-    """A shape without crossed lines. ArcGIS servers send some holes as areas of their own, drawn the other way round. Only the older way of mending leaves those open, and the newer one would fill private land in. The newer way suits the rest, as it joins areas that overlap. Each fails on a few shapes, which are then put together ring by ring."""
-    ps=[p for p in shapely.get_parts(g) if p.geom_type=='Polygon' and not p.is_empty]; flat=lambda g: [q for p in shapely.get_parts(g) for q in shapely.get_parts(p) if q.geom_type=='Polygon' and q.area>0]
+    """A shape without crossed lines. ArcGIS servers send some holes as areas of their own, drawn the other way round, and the usual way of mending would fill them with land. Those shapes are put together area by area, and so are the few that the usual way fails on."""
+    ps=[p for p in shapely.get_parts(g) if p.geom_type=='Polygon' and not p.is_empty]
     if not ps: return shapely.MultiPolygon()
-    way=max(ps,key=lambda p:p.area).exterior.is_ccw; mixed=any(p.exterior.is_ccw!=way for p in ps)
-    try: return shapely.MultiPolygon(flat(shapely.make_valid(g) if mixed else shapely.make_valid(g,method='structure',keep_collapsed=False)))
-    except shapely.errors.GEOSException: pass
-    out=shapely.MultiPolygon()
-    for p in sorted(ps,key=lambda p:-p.area):   # the biggest first, so that land inside a hole comes back
-        q=shapely.MultiPolygon(flat(shapely.make_valid(p))); out=shapely.MultiPolygon(flat((shapely.union if p.exterior.is_ccw==way else shapely.difference)(out,q,grid_size=1e-7)))
-    return out
+    way=max(ps,key=lambda p:p.area).exterior.is_ccw; same=[p.exterior.is_ccw==way for p in ps]
+    if all(same):
+        try: return flat(shapely.make_valid(g,method='structure',keep_collapsed=False))
+        except shapely.errors.GEOSException: pass
+    V=[flat(shapely.make_valid(p)) for p in ps]; own=[i for i,k in enumerate(same) if k]; outer=own[:]; T=shapely.STRtree([V[i] for i in outer]); H={}; fine=1e-7
+    for i,k in enumerate(same):
+        if k or not V[i].area: continue
+        # A hole belongs to the smallest larger area around it. With none around it, it is land drawn the wrong way round
+        c=[outer[n] for n in T.query(V[i]) if V[outer[n]].area>V[i].area and shapely.intersection(V[outer[n]],V[i],grid_size=fine).area>.5*V[i].area]
+        if c: H.setdefault(min(c,key=lambda n:V[n].area),[]).append(V[i])
+        else: own.append(i)
+    return flat(shapely.union_all([shapely.difference(V[i],shapely.union_all(H[i],grid_size=fine),grid_size=fine) if i in H else V[i] for i in own],grid_size=fine))
 def clip(g,*box):
     """The parts of a shape inside a box. The quick way fails on a few shapes, and the slow way then does those."""
     try: return shapely.get_parts(shapely.clip_by_rect(g,*box))
