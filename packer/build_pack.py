@@ -252,7 +252,8 @@ def build(rid):
     os.remove(body); os.replace(out+'.part',out); sha=hashlib.sha256()
     with open(out,'rb') as f:
         for b in iter(lambda:f.read(1<<20),b''): sha.update(b)
-    json.dump({**info,'size':os.path.getsize(out),'sha256':sha.hexdigest(),'file':f'{rid}-{info["date"]}.blp'},open(f'{OUT}/{rid}.json','w',encoding='utf8'),ensure_ascii=False)
+    # The checksum in the name keeps a second build on one day from replacing a file the app's list still points to. trails.yml removes the old file once the new list is up.
+    json.dump({**info,'size':os.path.getsize(out),'sha256':sha.hexdigest(),'file':f'{rid}-{info["date"]}-{sha.hexdigest()[:8]}.blp'},open(f'{OUT}/{rid}.json','w',encoding='utf8'),ensure_ascii=False)
     say(f'{name} READY. {n:,} trails and roads, {len(pois)+len(gp):,} places, {os.path.getsize(out)/1e6:.1f} MB'+(f'. Left out (server trouble): {", ".join(bad)}' if bad else ''))
     return bad
 

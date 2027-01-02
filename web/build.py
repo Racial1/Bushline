@@ -69,14 +69,14 @@ def page(hosts,under):
         h=re.sub(a,lambda m:m.expand(b),h)
     sub(r'<html lang="en">','<html lang="en" class="site">'); sub(r"connect-src 'self'",r"connect-src "+s); sub(r"worker-src blob:",r"worker-src 'self' blob:"); sub(r'(href|src)="/(?!/)',r'\1="',5)
     sub(r"img-src 'self'",r"img-src 'self' "+' '.join('https://'+u.split('/')[2] for u in under.values()))
-    sub(r'<title>Bushline</title>','<title>Bushline: free 4x4, ATV and hiking trail maps</title><meta name="description" content="Plan and print off-road routes on free trail maps of Canada, the US and beyond. No account, no ads."><link rel="icon" href="icon.svg"><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon-apple.png"><meta name="theme-color" content="#16231c">')
+    sub(r'<title>Bushline</title>','<title>Bushline: free 4x4, ATV and hiking trail maps</title><meta name="description" content="Plan and print off-road routes on free trail maps of Canada, the US and beyond. No account, no ads."><link rel="icon" href="icon.svg"><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon-apple.png"><meta name="apple-mobile-web-app-title" content="Bushline"><meta name="theme-color" content="#16231c">')
     sub(r'</head>','<link rel="stylesheet" href="site.css"></head>'); sub(r'(<script src="maplibre-gl\.js">)',r'<script src="config.js"></script><script src="native.js"></script><script src="store.js"></script><script src="trip.js"></script>\1')
-    sub(r'(<script src="app\.js"></script>)',r'\1<script src="print.js"></script><script src="satellite.js"></script><script src="vault.js"></script><script src="keep.js"></script><script src="open.js"></script><script src="under.js"></script><script src="site.js"></script><script src="offline.js"></script>'); return h
+    sub(r'(<script src="app\.js"></script>)',r'\1<script src="print.js"></script><script src="satellite.js"></script><script src="vault.js"></script><script src="keep.js"></script><script src="open.js"></script><script src="install.js"></script><script src="under.js"></script><script src="site.js"></script><script src="offline.js"></script>'); return h
 
 def stamp(out,conf):
     """Puts a fingerprint behind the name of every file the page asks for, and gives the list to the service worker, which keeps them all for use with no signal."""
     mark=lambda f:hashlib.sha256(open(f'{out}/{f}','rb').read()).hexdigest()[:12]; skip={'index.html','config.js','sw.js','packs.json','catalog.json','maps.json'}
-    files={f:mark(f) for f in sorted(os.path.relpath(os.path.join(d,x),out).replace(os.sep,'/') for d,_,l in os.walk(out) for x in l) if f not in skip and not f.startswith('trails/')}
+    files={f:mark(f) for f in sorted(os.path.relpath(os.path.join(d,x),out).replace(os.sep,'/') for d,_,l in os.walk(out) for x in l) if f not in skip and not f.startswith(('trails/','shots/'))}
     with open(f'{out}/config.js','w',encoding='utf8') as f: f.write('window.SITE='+json.dumps({**conf,'files':files})+';\n')
     files['config.js']=mark('config.js'); h=read(f'{out}/index.html')
     h=re.sub(r'(href|src)="([\w./-]+)"',lambda m:f'{m[1]}="{m[2]}?v={files[m[2]]}"' if m[2] in files else m[0],h)
@@ -94,7 +94,8 @@ def main():
         shutil.copy(f'{W}/second/index.html',a.out)
         return json.dump(packs,open(f'{a.out}/packs.json','w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))
     shutil.copytree(A,a.out,dirs_exist_ok=True); tiles,under,hosts=sources()
-    for f in ('native.js','trip.js','print.js','site.js','store.js','offline.js','site.css','icon.svg','icon-192.png','icon-512.png','icon-full.png','icon-apple.png','app.webmanifest','census.html','vault.js','satellite.js','keep.js','open.js','under.js'): shutil.copy(f'{W}/{f}',a.out)
+    for f in ('native.js','trip.js','print.js','site.js','store.js','offline.js','site.css','icon.svg','icon-192.png','icon-512.png','icon-full.png','icon-apple.png','app.webmanifest','census.html','vault.js','satellite.js','keep.js','open.js','install.js','under.js','icon-rec.png','icon-spot.png','icon-near.png'): shutil.copy(f'{W}/{f}',a.out)
+    shutil.copytree(f'{W}/shots',f'{a.out}/shots')  # only browsers' install screens show these, so they aren't kept for use with no signal
     open(f'{a.out}/index.html','w',encoding='utf8').write(page(hosts,under))
     v=re.search(r'versionName="([^"]+)"',read(f'{R}/AndroidManifest.xml'))[1]
     with open(f'{a.out}/repo.txt','w') as f: f.write(a.repo)
