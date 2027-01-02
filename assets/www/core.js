@@ -159,22 +159,30 @@ function climb(e){let up=0,dn=0,r=e[0];for(const v of e){if(v-r>=5){up+=v-r;r=v}
    A track is a list of [lon, lat, height, time]. A fifth value of 1 starts a new piece after a pause, and nothing is counted across that gap. */
 const HOT=.4; // m/s. Phones report less than this when standing still
 /* Turns the raw GPS log into a track, one point at a time. The log on disk is never thinned, so this can always be worked out again.
-   Parked means 5 minutes within 25 m of one spot with no real speed. Only then is GPS wander dropped, so a slow crawl keeps its line and its time. */
-function trip(){const o={pts:[],paused:0,off:0,top:0,still:0};let brk=0,ai=0,hot=null,cold=0,stay=false,ls=null;const P=o.pts;
+   Parked means 5 minutes within 25 m of one spot with no real speed. Only then is GPS wander dropped, so a slow crawl keeps its line and its time.
+   With `park`, such a stop is also a pause, from when it began until the last moment before driving off. It is worked out from the log and GPS never stops, so nothing of the way on is missed. `auto` is when it began, or 0. */
+function trip(park){const o={pts:[],paused:0,off:0,top:0,still:0,auto:0};let brk=0,ai=0,hot=null,cold=0,stay=false,ls=null,seen=0;const P=o.pts;
   o.add=([,t,lon,lat,ele,spd,acc])=>{
-    if(acc<0){if(acc===-1)o.paused=o.paused||t;else if(o.paused){o.off+=t-o.paused;o.paused=0}brk=1;stay=false;hot=ls=null;return}
-    if(o.paused)return;const l=P[P.length-1],p=[lon,lat,ele,t],dt=l?(t-l[3])/1000:1,s=l?hav(l,p):0,put=q=>{P.push(q);o.still=q[3]};if(dt<=0)return;
+    if(acc<0){if(o.auto){o.off+=Math.max(0,t-o.auto);o.auto=0}if(acc===-1)o.paused=o.paused||t;else if(o.paused){o.off+=t-o.paused;o.paused=0}brk=1;stay=false;hot=ls=null;return}
+    if(o.paused)return;const l=P[P.length-1],p=[lon,lat,ele,t],dt=l?(t-l[3])/1000:1,s=l?hav(l,p):0,put=q=>{P.push(q);o.still=q[3]};if(dt<=0)return;const quiet=park&&seen&&t-seen>6e4;seen=t;if(quiet)hot=null; // some browsers say nothing while the phone stands still
     if(!l||brk){if(l)p.push(1);brk=0;put(p);ai=P.length-1;cold=t;return}
     if(s/dt>70)return;
     if(ls&&t-ls[0]<=15e3)o.top=Math.max(o.top,Math.min(spd,ls[1]));ls=[t,spd]; // two readings in a row, so one bad one can't set the record
     const a=P[ai],fast=spd>=HOT,far=hav(a,p)>Math.max(25,acc);
-    if(far||(fast&&hot)){if(stay&&hot)put(hot);stay=false;if(fast||hav(P[P.length-1],p)>=12)put(p);ai=P.length-1;hot=fast?p:null;cold=t;return}
-    hot=fast?p:null;if(!fast)cold=t;
-    if(t-a[3]>=3e5){stay=true;P.length=ai+1;if(cold>a[3])P.push([a[0],a[1],a[2],cold]);o.still=a[3];return}
+    if(far||(fast&&hot)){if(o.auto){o.off+=cold-o.auto;o.auto=0}if(stay&&hot)put(hot);stay=false;if(fast||hav(P[P.length-1],p)>=12)put(p);ai=P.length-1;hot=fast?p:null;cold=t;return}
+    hot=fast?p:null;if(!fast||quiet)cold=t;
+    if(t-a[3]>=3e5){stay=true;if(park)o.auto=a[3];P.length=ai+1;if(cold>a[3])P.push(park?[a[0],a[1],a[2],cold,1]:[a[0],a[1],a[2],cold]);o.still=a[3];return}
     if(fast||s>=12)put(p)};
   return o}
 /* Distance, time and moving time. A stop is over a minute at under 0.1 m/s; a hard crawl is several times faster than that. */
 function sum(pts){let d=0,s=0,mv=0;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if(b[4])continue;const m=hav(a,b),dt=a[3]&&b[3]>a[3]?(b[3]-a[3])/1000:0;d+=m;s+=dt;if(dt<=60||m/dt>=.1)mv+=dt}return{d,s,mv}}
+/* Where a track was at a time: [lon, lat], or null when that is more than 5 minutes before its start or after its end. In a pause it is the nearer end of it. */
+function when(pts,t){const n=pts.length;if(!n||!(t>=pts[0][3]-3e5&&t<=pts[n-1][3]+3e5))return null;const i=pts.findIndex(p=>p[3]>=t);if(i<1)return(i?pts[n-1]:pts[0]).slice(0,2);const a=pts[i-1],b=pts[i],f=(t-a[3])/(b[3]-a[3]||1);if(b[4])return(f<.5?a:b).slice(0,2);return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]}
+/* When a photo was taken, from the first part of a JPEG file, or 0. Cameras write their own local time, and newer ones also how far it is from UTC. Nothing else in there is looked at. */
+function shotAt(buf){try{const d=new DataView(buf),str=(o,n)=>{let s='';for(let i=0;i<n;i++)s+=String.fromCharCode(d.getUint8(o+i));return s};if(d.getUint16(0)!==0xFFD8)return 0;
+  for(let o=2;d.getUint8(o)===0xFF;o+=2+d.getUint16(o+2)){if(d.getUint8(o+1)!==0xE1||str(o+4,4)!=='Exif')continue;const T=o+10,le=d.getUint16(T)===0x4949,u2=x=>d.getUint16(x,le),u4=x=>d.getUint32(x,le);
+    const dir=at=>{const m={};for(let i=0,n=u2(at);i<n;i++){const e=at+2+i*12;m[u2(e)]=e}return m},sub=dir(T+u4(T+4))[0x8769];if(!sub)return 0;const m=dir(T+u4(sub+8)),txt=(k,n)=>m[k]?str(T+u4(m[k]+8),n):'';
+    const s=/^(\d{4}):(\d\d):(\d\d) (\d\d:\d\d:\d\d)$/.exec(txt(0x9003,19)),z=txt(0x9011,6);return s&&+new Date(`${s[1]}-${s[2]}-${s[3]}T${s[4]}${/^[+-]\d\d:\d\d$/.test(z)?z:''}`)||0}}catch(e){}return 0}
 /* The pieces of a track as lines to draw. */
 const parts=pts=>{const o=[];for(const p of pts){if(p[4]||!o.length)o.push([]);o[o.length-1].push(p.slice(0,2))}return o.filter(c=>c.length>1)};
 
@@ -284,5 +292,5 @@ const ask=(q,names)=>{q=q.slice();while(q.length>1&&/^(show|find|list|all|any|th
   /* A name, then its province or state: Moab Utah. */
   for(let n=Math.min(4,q.length-1);n>0;n--){const area=areaOf(q.slice(-n),names,true);if(area)return{want:null,head:q.slice(0,-n),area,near:null,soft:true}}
   return null};
-G.Core={ask,wanted,areaOf,plain:t=>PLAIN.has(t),fold,words,slips,match,marks,sift,far,darkWords,sosNumber,landHere,PHOTOS,photoHere,smooth,cutTile,hav,bearing,length,cellsFor,cellBox,tilesFor,countTiles,boxesAlong,tilesAlong,cellsAlong,thin,can,kind,grade,tagAccess,overpassQL,parseOverpass,mergeCells,landEdges,lineCoords,clipPolys,buildGraph,route,join,turns,label,along,nearest,boxDist,cumul,climb,trip,sum,parts,gpx,parseCoord,Q};
+G.Core={ask,wanted,areaOf,plain:t=>PLAIN.has(t),fold,words,slips,match,marks,sift,far,darkWords,sosNumber,landHere,PHOTOS,photoHere,smooth,cutTile,hav,bearing,length,cellsFor,cellBox,tilesFor,countTiles,boxesAlong,tilesAlong,cellsAlong,thin,can,kind,grade,tagAccess,overpassQL,parseOverpass,mergeCells,landEdges,lineCoords,clipPolys,buildGraph,route,join,turns,label,along,nearest,boxDist,cumul,climb,trip,sum,when,shotAt,parts,gpx,parseCoord,Q};
 if(typeof module!=='undefined')module.exports=G.Core})(typeof window!=='undefined'?window:globalThis);
