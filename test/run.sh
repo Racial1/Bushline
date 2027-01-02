@@ -4,7 +4,7 @@ set -e; cd "$(dirname "$0")"; npm install --no-audit --no-fund --silent; mkdir -
 # Runs the tests named after the first word, keeps what they say in tmp/<first word>.txt, and stops here if one of them failed or crashed.
 t(){ l=tmp/$1.txt; shift; for x in "$@"; do node $x.js || echo "ERR $x.js crashed"; done | tee $l; if grep -E '^(FAIL|ERR)' $l; then exit 1; fi; }
 node core.test.js; node grid.test.js; node measure.test.js; node rules.test.js; node facts.test.js; node camp.test.js; node camproads.test.js; node avy.test.js; node fires.test.js; node satellite.test.js; node tidy.test.js; node addr.test.js; node drive.test.js; node links.test.js; node rivers.test.js; node layers.test.js; node glance.test.js; node where.test.js; node glide.test.js; node radar.test.js; node moon.test.js; node calls.test.js; node stops.test.js
-python3 land.test.py; python3 crown.test.py; python3 stops.test.py
+python3 maps.test.py; python3 land.test.py; python3 crown.test.py; python3 stops.test.py
 t match match vault webvault trip page
 t dem dem
 node mkosm.js tmp/testland.osm
