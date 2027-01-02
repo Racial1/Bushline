@@ -18,7 +18,7 @@ const where={w:null,files:new Map,
   at:(l,p)=>l.filter(s=>where.inBox(s,p,where.NEAR)).map(s=>[s,where.has(s,p)?0:where.off(s,p)]).filter(e=>e[1]<where.NEAR).sort((a,b)=>a[1]-b[1]).map(e=>e[0]),
   json:f=>fetch('/bounds/'+f+'.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}),
   load(){if(where.w||where.busy)return;where.busy=true;Promise.all([where.json('index'),names.load()]).then(([j,a])=>{if(!a)throw Error('areas');
-    where.w={land:a.countries.map(c=>c[0]),areas:j.areas.map(([f,n,c,...r])=>where.shape(n,r,{f,c})),world:j.world.map(([n,...r])=>where.shape(n,r))}}).catch(()=>{}).then(()=>{where.busy=false;if(where.w)where.look();else setTimeout(where.load,20000)})},
+    where.w={land:a.countries.map(c=>c[0]),areas:j.areas.map(([f,n,c,...r])=>where.shape(n,r,{f,c})),world:j.world.map(([n,...r])=>where.shape(n,r))}}).catch(()=>{}).then(()=>{where.busy=false;if(where.w){where.look();ustopo.look()}else setTimeout(where.load,20000)})},
   /* The towns of one province or state, read when the map gets there. The last few are kept. undefined: not here yet. */
   file(f){const m=where.files,v=m.get(f);if(v){m.delete(f);m.set(f,v);return v.t&&v}if(v===undefined){m.set(f,null);if(m.size>6)m.delete(m.keys().next().value);
     where.json(f).then(j=>{m.set(f,{t:j.t.map(([n,...r])=>where.shape(n,r)),d:j.d.map(([n,...r])=>where.shape(n,r)),p:j.p});where.look()}).catch(()=>setTimeout(()=>{if(!m.get(f))m.delete(f)},15000))}},
