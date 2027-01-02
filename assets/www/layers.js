@@ -4,15 +4,15 @@
 /* Each row can be folded open. A group's line says how many of its switches are on, so nothing is hidden unseen. They stay as they were left until the app closes. */
 const fold={open:new Set,keep:false,
   /* The meaning of the trail colours, shown here and by the Key button on the map. */
-  key(){const line=(c,n,g)=>`<span>${g?gradeIcon(g):''}<i style="background:${c}"></i>${n}</span>`;return'<div class="key">'+line('#3fae5a','Easy',1)+line('#3b8fe0','Moderate',2)+line('#f0a020','Hard',3)+line('#e23d3d','Extreme',4)+line('#9a5b22','Not rated')+line('#c2255c','Government-mapped, not rated')+line('#8b5fd6','Snowmobile')+line('repeating-linear-gradient(90deg,#111 0 3px,#ede6d3 3px 7px)','Closed today or private')+'</div><p class="dim">Difficulty is estimated from map tags, not surveyed. The symbols appear as you zoom in.</p>'},
+  key(){const line=(c,n,g)=>`<span>${g?gradeIcon(g):''}<i style="background:${c}"></i>${n}</span>`;return'<div class="key">'+[[1,'Easy'],[2,'Moderate'],[3,'Hard'],[4,'Extreme'],[0,'Not rated']].map(([d,n])=>line(TRAIL.of(stand.look())[d],n,d)).join('')+line(TRAIL.gov,'Government-mapped, not rated')+line(TRAIL.snow,'Snowmobile')+line('repeating-linear-gradient(90deg,#111 0 3px,#ede6d3 3px 7px)','Closed today or private')+'</div><p class="dim">Difficulty is estimated from map tags, not surveyed. The symbols appear as you zoom in.</p>'},
   /* Draws the screen again after something else changed it, without moving it. */
   again(){fold.keep=true;try{layers()}finally{fold.keep=false}},
   html:(id,name,body,x='')=>`<details class="g" data-g="${id}" ${fold.open.has(id)?'open':''} ${x}><summary><span>${name}<small></small></span></summary><div>${body}</div></details>`,
   say(){for(const g of document.querySelectorAll('#sb details.g')){const l=[...g.querySelectorAll('input[data-k]:not(:disabled)')].filter(i=>i.dataset.k!=='only'),n=l.filter(i=>i.checked).length;
-    g.querySelector('small').textContent=!l.length?'':(g.dataset.g==='trails'?MODES.find(m=>m[0]===S.mode)[1]+' · ':'')+(n===l.length?'All on':n?`${n} of ${l.length} on`:'All off')}},
+    g.querySelector('small').textContent=!l.length?'':(g.dataset.g==='trails'?MODES.find(m=>m[0]===S.mode)[1]+' · ':'')+(n===l.length?'All on':n?`${n} of ${l.length} on`:g.dataset.g==='fire'?'Extras off':'All off')}},
   watch(b){for(const g of b.querySelectorAll('details.g'))g.ontoggle=()=>fold.open[g.open?'add':'delete'](g.dataset.g)}};
 
-/* One tap sets what the map shows for an outing. Roads, water, names, saved places, fires and hazards are always on in them, and the map style is left alone. S.had is what was shown before, so it can be put back. */
+/* One tap sets what the map shows for an outing. Roads, water, names, saved spots, fires and hazards are always on in them, and the map style is left alone. S.had is what was shown before, so it can be put back. */
 const sets={KEYS:['show','pg','vis','mode','only','land','contours','slope','slopeBy','lidar','sky','avy','fire','smoke'],
   L:{drive:{n:'Trail driving',d:'4x4, ATV and government trails, unpaved roads, public land, fuel and hazards.',show:['track','gravel','atv','gov']},
     camp:{n:'Camping',d:'Campsites, activities and public land, with the tracks, roads and hiking trails to reach them.',show:['track','gravel','hike','gov'],pg:['camp','act']},
@@ -55,7 +55,7 @@ function layers(){const y=fold.keep&&sheet.id==='layers'?$('#sb').scrollTop:0,sw
   const b=open('layers','Map layers',`<div class="seg looks" data-k="theme">${[['topo','Topo'],['sat','Satellite'],['night','Night'],['osm','Open<wbr>StreetMap'],['ustopo','US topo']].map(([k,n])=>`<button type="button" data-v="${k}" class="${k===S.theme?'on':''}"><img src="looks/${k}.jpg" alt=""><span>${n}</span></button>`).join('')}</div><p class="dim" id="vo" hidden></p>`+
     fold.html('sat','Satellite photo options',nasa.html()+`<div id="pz">${tog('pinfo','Photo source, date and detail',S.pinfo,'A note on the map about the photo in the middle. Tap it for more.')}</div>`,S.theme==='sat'?'':'hidden')+
     sets.html()+
-    '<div class="warn" id="vw" hidden>Some trails, roads, water, saved places, wildfires or hazards are hidden. Closed and private markings are hidden along with their trails. Show all, under All layers, brings them back.</div><h3>Show on the map</h3>'+
+    '<div class="warn" id="vw" hidden>Some trails, roads, water, saved spots, wildfires or hazards are hidden. Closed and private markings are hidden along with their trails. Show all, under All layers, brings them back.</div><h3>Show on the map</h3>'+
     tog('land','Crown and public land',S.land,'Ontario and the US only. Tap a coloured area to see who runs it')+tog('pg.camp','Camping and picnic sites',S.pg.camp)+tog('pg.sup','Supplies and hazards',S.pg.sup,'Fuel, water, info, crossings, closed gates')+tog('fire','Wildfires',S.fire,'US and Canada. Tap one for details')+tog('contours','Contour lines',S.contours,'Up close, one every '+(imp('H')?'20 ft':'5 m')+'. Small bumps and ledges can be missed.')+vis.html('pins')+
     fold.html('all','All layers',tog('dusk','Night map after sunset',S.dusk,'Your other style comes back at sunrise')+fold.html('key','Trail colours and symbols',fold.key())+
     fold.html('trails','Trails','<h3>I\'m using</h3>'+daily.row('layers')+tog('only','Hide what this can\'t use',S.only)+sw(['track','4x4 tracks'],['gravel','Unpaved roads'],['atv','ATV and dirt bike'],['hike','Hiking'],['bike','Cycling'],['snow','Snowmobile'],['gov','Government trails and forest roads'])+vis.html('sym'))+
