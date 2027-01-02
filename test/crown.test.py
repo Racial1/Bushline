@@ -13,6 +13,7 @@ ok('parks and other protected land',T('A - Park')==('park','Provincial park') an
 ok('private nature reserves are not public',T('Private Conservation Land')[0]=='hole' and T('Conservation Easement')[0]=='hole' and T('Nature Reserve',5)[0]=='hole')
 ok('an animal habitat changes nothing for a visitor',T('Migratory Bird Sanctuary')[0]=='kept' and T('Waterfowl gathering area') is None and T('Wildlife Habitat Area') is None)
 ok('a ring with too few points is dropped',crown.geo({'geometry':{'type':'Polygon','coordinates':[[[0,0],[1,1],[0,0]]]}})==[] and len(crown.geo(F([sq(0,0,1,1),[[.1,.1],[.2,.2],[.1,.1]]])))==1)
+ok('a hole sent as an area of its own stays open',abs(sum(p.area for p in crown.geo({'geometry':{'type':'MultiPolygon','coordinates':[[sq(0,0,4,4)],[sq(1,1,2,2)[::-1]]]}}))-15)<1e-9)
 ok('shapes that only touch leave nothing behind',crown.both(shapely.box(0,0,1,1),shapely.box(1,0,2,1)).is_empty and crown.less(crown.join([]),shapely.box(0,0,1,1)).is_empty)
 try: land.clip(shapely.Polygon([(0,0),(2,2),(2,0),(0,2)]),0,0,1,1); ok('a crossed outline can be cut',True)
 except Exception as e: ok('a crossed outline can be cut',False,e)
