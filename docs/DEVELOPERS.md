@@ -13,7 +13,7 @@
 - `assets/www/rivers.js`: river and creek names come from the base map. This adds a smoother line for each river to the map tiles, and `style.js` writes the name along it.
 - `packer/parks.py`: makes the built-in parks list, `assets/www/parks.json`.
 - `packer/outlines.py`: makes the outlines that aerial photos are cropped to.
-- `web/`: the website. `build.py` puts it together from `assets/www/` and these files: `native.js` stands in for `src/` (storage, map servers, region files), `site.js` and `site.css` change what only fits a phone, `print.js` prints maps, `regions.txt` says which regions go on which of the two sites, and `second/` holds the files of the second one.
+- `web/`: the website. `build.py` puts it together from `assets/www/` and these files: `native.js` stands in for `src/` (storage, map servers, region files), `trip.js` answers for GPS, voice, recording and calls (test: `webtrip.js`), `site.js` and `site.css` change what only fits a phone, `print.js` prints maps, `regions.txt` says which regions go on which of the two sites, and `second/` holds the files of the second one.
 - `test/`: automated tests, using made-up data
 
 ## Building the app
@@ -31,7 +31,7 @@ JAR=/path/to/android-34/android.jar BUSHLINE_PASS=signing-password BUSHLINE_REPO
 Needs Node, Chrome (with `CHROME` set to its path) and Python.
 
 ```sh
-pip install osmium numpy shapely cryptography
+pip install osmium numpy shapely rasterio pyogrio cryptography
 sh test/run.sh
 ```
 
@@ -46,7 +46,7 @@ sh test/run.sh
 **On other systems:**
 
 ```sh
-pip install osmium numpy shapely
+pip install osmium numpy shapely rasterio pyogrio
 python packer/build_pack.py work ontario utah
 ```
 
