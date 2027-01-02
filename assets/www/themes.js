@@ -93,13 +93,11 @@ const look={css:null,on:'classic',
   line:()=>look.mark(stand.look()).hl?'marked line':'pink line',
   ground:s=>(look.map(s)||{bg:s==='night'?'#18211d':'#efe9d9'}).bg,
   /* Lengths taken by bars and panels: bar is off the map, over lies on it. Both are [left, top, right, bottom]. */
-  /* On a drive in a wide window the map has the whole screen, until More brings the theme's bars back. */
-  calm:()=>look.wide()&&look.now.id!=='classic'&&document.body.classList.contains('driving')&&!document.body.classList.contains('more'),
-  box(open=!!sheet.id){if(look.calm())return{bar:[0,0,0,0],over:[0,0,0,0]};const w=look.now.wide(innerWidth);return{bar:w.bar,over:open?w.open:w.shut}},
+  box(open=!!sheet.id){const w=look.now.wide(innerWidth);return{bar:w.bar,over:open?w.open:w.shut}},
   /* Tells the stylesheets how much room there is, and where its middle is. */
   place(){const h=document.documentElement,s=(k,v)=>h.style.setProperty(k,v+'px'),W=look.wide(),t=look.now.phone;h.classList.toggle('wide',W);h.classList.toggle('topbar',W&&!!look.now.wide(innerWidth).top);h.classList.toggle('twin',look.twin());if(look.side())s('--side',look.side());else h.style.removeProperty('--side');look.low();look.acts();const m=document.getElementById('tmap');if(m)m.textContent=look.now.home&&look.now.home.wide==='table'?'Trails':'Map';
-    if(!W){for(const k of['--bl','--bt','--br','--bb','--fl','--ft','--fr','--fb','--ot','--ob','--cx','--nl'])h.style.removeProperty(k);s('--tab',t.tab);s('--foot',t.foot);s('--dy',t.dy);return}
-    for(const k of['--tab','--foot','--dy'])h.style.removeProperty(k);const{bar:b,over:o}=look.box();['l','t','r','b'].forEach((k,i)=>{s('--b'+k,b[i]);s('--f'+k,b[i]+o[i])});/* What covers the top and the bottom with or without a panel. */const v=look.now.wide(innerWidth),c=!look.calm();s('--ot',c?b[1]+Math.max(v.shut[1],v.open[1]):0);s('--ob',c?b[3]+Math.max(v.shut[3],v.open[3]):0);s('--nl',t===THEMES[0].phone?488:b[0]+o[0]+14);s('--cx',(b[0]+o[0]-b[2]-o[2])/2)},
+    if(!W){for(const k of['--bl','--bt','--br','--bb','--fl','--ft','--fr','--fb','--cx','--nl'])h.style.removeProperty(k);s('--tab',t.tab);s('--foot',t.foot);s('--dy',t.dy);return}
+    for(const k of['--tab','--foot','--dy'])h.style.removeProperty(k);const{bar:b,over:o}=look.box();['l','t','r','b'].forEach((k,i)=>{s('--b'+k,b[i]);s('--f'+k,b[i]+o[i])});s('--nl',t===THEMES[0].phone?488:b[0]+o[0]+14);s('--cx',(b[0]+o[0]-b[2]-o[2])/2)},
   /* The spot in the middle of the map that can be seen. */
   mid(){const c=map.getCenter();if(look.now.id==='classic')return[c.lng,c.lat];const r=map.getContainer().getBoundingClientRect();let x=r.width/2,y=r.height/2;
     if(look.wide()){const{over:o}=look.box();x+=(o[0]-o[2])/2;y+=(o[1]-o[3])/2}else if(!sheet.id){const top=grow(62+look.dy());y=(top+Math.max(top+80,r.bottom-home.tall()))/2-r.top}const p=map.unproject([x,y]);return[p.lng,p.lat]},
@@ -122,8 +120,7 @@ const look={css:null,on:'classic',
     segs(b,(k,v)=>{S[k]=v;saveS();tune();if(k==='text')restyle();home.key='';home.soon()});
     b.onclick=e=>{const f=e.target.closest('[data-t]'),x=e.target.closest('.skins [data-v]');if(f){for(const o of f.parentNode.children)o.classList.toggle('on',o===f);for(const o of b.querySelectorAll('.skins [data-v]'))o.hidden=!!f.dataset.t&&THEMES.find(t=>t.id===o.dataset.v).tone!==f.dataset.t}
       else if(x&&x.dataset.v!==look.now.id){look.pick(x.dataset.v);for(const o of b.querySelectorAll('.skins [data-v]'))o.setAttribute('aria-pressed',o===x)}}},
-  start(){let cm=false;new MutationObserver(()=>{const c=look.calm();if(c!==cm){cm=c;look.place();if(look.up())map.resize()}}).observe(document.body,{attributes:true,attributeFilter:['class']});
-    const ro=new ResizeObserver(look.low);for(const i of['sheet','dbar'])ro.observe(document.getElementById(i));new MutationObserver(look.acts).observe(document.getElementById('sb'),{childList:true,subtree:true,characterData:true});
+  start(){const ro=new ResizeObserver(look.low);for(const i of['sheet','dbar'])ro.observe(document.getElementById(i));new MutationObserver(look.acts).observe(document.getElementById('sb'),{childList:true,subtree:true,characterData:true});
     addEventListener('resize',()=>{look.place();if(look.up())home.soon()});
     /* Themes without a row of buttons at the bottom of a phone fold them into a menu. */
     const h=document.documentElement,m=document.getElementById('menu'),set=v=>{h.classList.toggle('menu',v);m.setAttribute('aria-expanded',v)};m.onclick=()=>set(!h.classList.contains('menu'));
