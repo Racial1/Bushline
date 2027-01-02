@@ -14,4 +14,4 @@ ok('nothing north of the line is counted',0<len(after)<len(before) and min(after
 low=int((1-b.math.asinh(b.math.tan(b.math.radians(69)))/b.math.pi)/2*4096)
 ok('the part south of it stays as it was',all(after[y]==v for y,v in before.items() if y>low) and max(after)==max(before))
 ok('a notch in the outline stays out',any(len(v)==4 for v in after.values()))
-write(body); b.trim(f,89); ok('a line beyond the region changes nothing',b.inside(b.rings(f))==before)
+write(body); before=b.inside(b.rings(f)); b.trim(f,89); ok('a line beyond the region changes nothing',b.inside(b.rings(f))==before)
