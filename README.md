@@ -17,6 +17,8 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 - Free camping: campsites with their price where it is known, public land you can drive to, and how dark the sky is
 - Crown land and parks across Canada, and public land across the US, offline, with the camping rules where they are published
 - Campsites, fuel, water, viewpoints and other stops
+- Stops near you: trailer parking, rest areas, tire and car repair, air, propane, showers and dump stations
+- About 17,700 gas stations with ethanol-free gas in the US and Canada, with no signal
 - Search for street addresses and businesses when online, with nothing sent to Google
 - Offline topo, satellite, 3D terrain, steepness, slope direction and light pollution shading
 - Official avalanche forecasts for Canada, the US, Norway, Switzerland and parts of the Alps
@@ -65,3 +67,5 @@ The code was written with AI help. The trail data was not.
 
 ## More
 [Common questions](docs/FAQ.md) · [Report a problem](https://github.com/Racial1/Bushline/issues) · [Build from source](docs/DEVELOPERS.md) · [GPL-3.0 licence](LICENSE)
+
+The code licence does not cover the map data. The list of ethanol-free gas stations is for non-commercial use only ([details](assets/www/e0-LICENSE.txt)).

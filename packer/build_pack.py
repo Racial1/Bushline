@@ -9,7 +9,7 @@ OUT_ENV=os.environ.get('BL_OUT'); HERE=os.path.dirname(os.path.abspath(__file__)
 OUT=OUT_ENV or os.path.join(HERE,'regions'); Q=100000; CELL=4
 ROADS=set('motorway trunk primary secondary tertiary motorway_link trunk_link primary_link secondary_link tertiary_link unclassified residential living_street road track path bridleway'.split())
 KEEP='highway name ref surface tracktype smoothness 4wd_only access vehicle motor_vehicle motorcar 4wd atv ohv motorcycle snowmobile foot bicycle horse oneway width maxwidth maxwidth:physical seasonal winter_service operator mtb:scale sac_scale description ford bridge incline trail_visibility junction maxspeed destination toll'.split()
-PKEEP='name fee reservation capacity drinking_water toilets power_supply tents caravans backcountry access operator phone website opening_hours description ele openfire shower seasonal sport climbing:grade:yds_class wheelchair'.split()
+PKEEP='name fee reservation capacity drinking_water toilets power_supply tents caravans backcountry access operator phone website opening_hours description ele openfire shower seasonal sport climbing:grade:yds_class wheelchair fuel:diesel fuel:propane fuel:lpg compressed_air sanitary_dump_station trailer caravan motorhome hgv capacity:trailer capacity:caravan capacity:motorhome maxstay surface brand'.split()
 def say(*a): print(time.strftime('%H:%M:%S'),*a,flush=True)
 
 def fetch(url,out,tries=12):
@@ -48,6 +48,10 @@ def keep_way(t):
     if h in ROADS: return True
     if h in('footway','cycleway'): return 'name' in t and t.get('footway') not in('sidewalk','crossing')
     return h=='service' and ('name' in t or 'service' not in t) and t.get('access') not in('private','no','customers')
+def towable(t):
+    """A car park that says it takes trailers, motorhomes or trucks, or is called a staging area or the like. Lots kept for heavy trucks alone don't count. core.js has the same rule."""
+    if t.get('access') in('no','private','customers','permit','delivery','residents') or t.get('trailer')=='no': return False
+    return any(t.get(k) in('yes','designated','permissive') or re.match('[1-9]',t.get('capacity:'+k,'')) for k in('trailer','caravan','motorhome')) or t.get('hgv')=='yes' or bool(re.search(r'\b(trailers?|staging|sno-?park|snow ?park|snowmobile|sled)\b',t.get('name',''),re.I))
 def poi_kind(t):
     u=t.get('tourism'); a=t.get('amenity'); l=t.get('leisure'); n=t.get('natural'); i=t.get('information'); sp=t.get('sport','')
     if t.get('waterway')=='waterfall': return 'falls'
@@ -65,6 +69,12 @@ def poi_kind(t):
     if u in('camp_site','camp_pitch','caravan_site'): return 'camp_wild' if t.get('backcountry')=='yes' else 'camp'
     if a=='shelter' and t.get('shelter_type') in('public_transport','bus_stop'): return ''
     if u=='wilderness_hut' or t.get('amenity')=='shelter': return 'shelter'
+    if a=='shower': return 'shower'
+    if t.get('highway') in('rest_area','services'): return 'rest'
+    if a!='fuel' and (t.get('shop')=='gas' or t.get('vending')=='gas'): return 'propane'
+    if a!='fuel' and t.get('shop') in('car_repair','tyres'): return 'repair'
+    if a=='compressed_air': return '' if t.get('bicycle') in('yes','designated') or t.get('motor_vehicle')=='no' else 'air'
+    if a=='water_point' or t.get('man_made')=='water_tap' and t.get('drinking_water')=='yes': return 'water'
     if u=='viewpoint': return 'view'
     if u=='picnic_site': return 'picnic'
     if t.get('amenity')=='fuel': return 'fuel'
@@ -73,16 +83,17 @@ def poi_kind(t):
     if t.get('ford') and t.get('ford')!='no' and 'highway' not in t: return 'ford'
     if t.get('barrier') in('gate','lift_gate','swing_gate','bollard','block') and t.get('access') in('no','private'): return 'gate'
     if t.get('natural')=='peak': return 'peak'
+    if a=='parking' and towable(t): return 'trailer'
     if t.get('place') in('city','town','village','hamlet','locality'): return 'place'
     if 'name' in t:
         if t.get('natural')=='water': return 'lake'
         if t.get('leisure') in('park','nature_reserve') or t.get('boundary') in PROTECTED: return 'park'
     return ''
 PROTECTED=('national_park','protected_area')   # many big parks and national forests have only this tag
-KEYS=('highway','tourism','amenity','natural','leisure','ford','barrier','place','sport','information','canoe','whitewater')
+KEYS=('highway','tourism','amenity','natural','leisure','ford','barrier','place','sport','information','canoe','whitewater','shop','vending','man_made')
 
 def filter_province(p):
-    out=f'{W}/{p}.v3.pbf'
+    out=f'{W}/{p}.v4.pbf'
     if os.path.exists(out): return out
     src=f'{W}/{p}.osm.pbf'; say(p,'downloading'); get_province(p,src)
     say(p,'picking out trails and roads'); tmp=f'{W}/{p}.tmp.pbf'
@@ -179,6 +190,9 @@ def build(rid):
     cid=lambda c:f'{c//1000000-100000}_{c%1000000-1000}'
     P={}
     for i,(k,a,b,t) in pois.items(): P.setdefault((a//S+100000)*1000000+(b//S+1000),[]).append({'i':i,'k':k,'x':a,'y':b,'t':t})
+    near=lambda a,b:[v for i in(-1,0,1) for j in(-1,0,1) for v in by.get((a//500+i,b//500+j),())]; by={}
+    for v in pois.values():
+        if v[0] in('wc','water'): by.setdefault((v[1]//500,v[2]//500),[]).append(v)
     G={}; gn=[]; gp=[]; who=set(); mine=set(np.unique(pr[:,0]).tolist())
     ll=[(c//1000000-100000)/CELL for c in mine]; la=[(c%1000000-1000)/CELL for c in mine]; neg=[v for v in ll if v<0]; west=neg if 2*len(neg)>len(ll) else [v for v in ll if v>=0]   # Alaska and New Zealand have islands across the date line
     box=[min(west),min(la),max(west)+1/CELL,max(la)+1/CELL]
@@ -187,7 +201,9 @@ def build(rid):
         for m,l in enumerate(open(f'{W}/gov/{f}',encoding='utf8')):
             j=json.loads(l)
             if 'pt' in j:   # campgrounds and activity sites
-                a,b=round(j['pt'][0]*Q),round(j['pt'][1]*Q); c=(a//S+100000)*1000000+(b//S+1000)
+                a,b=round(j['pt'][0]*Q),round(j['pt'][1]*Q)
+                if j.get('once') and any(k==j['k'] and abs(y-b)<130 and abs(x-a)<180 for k,x,y,_ in near(a,b)): continue   # OpenStreetMap has it already
+                c=(a//S+100000)*1000000+(b//S+1000)
                 if country!='United States' or c in mine: P.setdefault(c,[]).append({'i':j['i'],'k':j['k'],'x':a,'y':b,'t':{'name':j['n'],**j['t'],'source':j['who']}}); gp.append((j['n'],j['k'],a,b))
                 continue
             a=np.array(j['g'],float); gx=np.round(a[:,0]*Q).astype(np.int64); gy=np.round(a[:,1]*Q).astype(np.int64)
@@ -226,7 +242,7 @@ def build(rid):
             t=json.loads(tags[w]); m=(o[w]+o[w+1])//2; add(t['name'],name_kind(t),int(x[m]),int(y[m])) if 'name' in t else None
     for g in gn+gp: add(*g)
     nz=gzip.compress(''.join(f'{norm(nm)}\t{nm}\t{k}\t{a}\t{b}\n' for (nm,k,_,_),(a,b) in names.items()).encode(),9)
-    info={'id':rid,'name':name,'country':country,'date':time.strftime('%Y-%m-%d'),'who':sorted(who),'ways':n,'bbox':box,'missing':bad}
+    info={'id':rid,'name':name,'country':country,'date':time.strftime('%Y-%m-%d'),'who':sorted(who),'ways':n,'bbox':box,'missing':bad,'stops':1}   # stops: has trailer parking, repair shops and the like, so the app needn't say they are missing
     h=gzip.compress(json.dumps({**info,'cells':index,'names':[pos,len(nz)]},ensure_ascii=False,separators=(',',':')).encode(),9)
     os.makedirs(OUT,exist_ok=True); out=f'{OUT}/{rid}.blp'
     with open(out+'.part','wb') as fo:

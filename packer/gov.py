@@ -64,6 +64,27 @@ def fs_sites(box):
     for i,(p,c,a) in S.items():
         o,n=p.get('open_season_start'),p.get('open_season_end')
         yield {'i':f'fs{i}','k':min((kind_of(x) for x in a),key=[k for k,_ in ACT].index) if a else 'info','n':text(p['recareaname'],120),'pt':[c[0],c[1]],'t':{'Activities':', '.join(a),'Season':f'{o} to {n}' if o and n else None,'Status':p.get('openstatus') if str(p.get('openstatus')).lower()!='none' else None,'About':text(p.get('recareadescription'),400),'Fees':text(p.get('feedescription'),250),'Reservations':text(p.get('reservation_info'),250),'Restrictions':text(p.get('restrictions'),300),'Forest':p.get('forestname'),'website':p.get('recareaurl')}}
+INF=os.environ.get('BL_US','https://apps.fs.usda.gov')+'/arcx/rest/services/EDW/EDW_RecInfraRecreationSites_02/MapServer/'
+TOW=re.compile(r'(trailer|truck[- ]and[- ]trailer|rv) (parking|unloading)|(parking|room|space|spaces|spots|sites|suitable|unloading|turn.?around) (area )?(for|of) (\w+,? (and |or )?){0,5}trailers?\b|pull[- ]?(through|thru) (parking|spaces|spots)|staging area|large (parking|staging) (lot|area)[^.]{0,60}trailers?',re.I)
+NOTOW=re.compile(r"\b(no|not|isn't|aren't|limited|little|without|difficult|cannot|can't|lacks?|insufficient)\b[^.]{0,60}\b(trailers?|staging)\b|trailers?\b[^.]{0,40}\b(not|prohibited|discouraged|difficult|cannot)\b",re.I)
+def fs_tow(box):
+    """Places to leave a truck and trailer: off-road staging areas and snow parks, and trailheads whose own description says there is room for trailers."""
+    for f in arcgis('0','objectid,site_cn,site_name,public_site_name,site_type,recarea_description,directions,restrictions,seasonal_operational_status,fee_charged,open_season,water_availability,restroom_availability,usda_portal_url',box,INF):
+        p=f['properties']; g=f.get('geometry'); k=p.get('site_type'); about=text(p.get('recarea_description'),3000)
+        if not g or k not in('OHV STAGING AREA','SNOWPARK','TRAILHEAD') or k=='TRAILHEAD' and (not TOW.search(about) or NOTOW.search(about)): continue
+        n=text(p.get('public_site_name') or p.get('site_name'),120)
+        if re.fullmatch(r'[\d\W]*',n): n=''   # some are only a number
+        said=lambda v: v if v and str(v).strip().lower() not in('none','n/a','no data') else None
+        yield {'i':f'fst{p["objectid"]}','k':'trailer','n':re.sub(r'\b(Ohv|Atv|Orv|Th)\b',lambda m:'Trailhead' if m[0]=='Th' else m[0].upper(),n.title()) if n.isupper() else n,'pt':g['coordinates'][:2],'t':{'Type':{'SNOWPARK':'Snow park','OHV STAGING AREA':'Off-road staging area'}.get(k,'Trailhead with room for trailers'),'Status':(p.get('seasonal_operational_status') or '').capitalize(),'Fee':{'Y':'Yes','N':'No'}.get(p.get('fee_charged')),'Season':said(text(p.get('open_season'),120)),'About':None if re.search(r'\((trailhead|snowpark|ohv staging area)\)$',about,re.I) else about[:400],'Getting there':said(text(p.get('directions'),400)),'Restrictions':said(text(p.get('restrictions'),300)),'Water':said(text(p.get('water_availability'),80)),'Toilets':said(text(p.get('restroom_availability'),80)),'website':said(p.get('usda_portal_url'))}}
+BRC=os.environ.get('BL_BLM','https://gis.blm.gov')+'/arcgis/rest/services/recreation/BLM_Natl_Recs_pts/MapServer/'
+def blm_stops(box):
+    """Staging areas, toilets, drinking water and dump stations on BLM land. once: left out where OpenStreetMap has the same thing."""
+    K={'Staging Area':'trailer','Toilet':'wc','Potable Water':'water','RV Dump Station':'dump'}
+    for f in arcgis('23','OBJECTID,FET_SUBTYPE,FET_NAME,DESCRIPTION,WEB_LINK,UNIT_NAME,WEB_DISPLAY',box,BRC):
+        p=f['properties']; g=f.get('geometry'); s=p.get('FET_SUBTYPE'); k=K.get(s)
+        if not k or not g or str(p.get('WEB_DISPLAY')).upper()!='YES': continue
+        w=str(p.get('WEB_LINK') or '').strip()
+        yield {'i':f'blr{p["OBJECTID"]}','k':k,'n':text(p.get('FET_NAME'),120),'pt':g['coordinates'][:2],'once':int(k in('wc','water')),'t':{'Type':s if k=='trailer' else None,'About':text(p.get('DESCRIPTION'),400),'Field office':text(p.get('UNIT_NAME'),80),'website':w if w.startswith('https://www.blm.gov/') else None}}
 def bc_sites():
     for f in wfs('WHSE_FOREST_TENURE.FTEN_REC_SITE_POINTS_SVW',''):
         p=f['properties']; g=f.get('geometry')
@@ -83,7 +104,7 @@ def run(folder,rid,country,box,say):
     todo=[(*x,None) for x in SRC if x[0].startswith({'ontario':'ontario_','british-columbia':'bc_'}.get(rid,'none'))]
     if rid=='british-columbia': todo.append(('bc_sites','BC recreation site',bc_sites,None,'pt'))
     if country=='United States':
-        todo=[(f'us_roads_{rid}',FS,lambda:arcgis('1',MF+',surfacetype',box),us_mvum,'mvr'),(f'us_trails_{rid}',FS,lambda:arcgis('2',MF,box),us_mvum,'mvt'),(f'us_sites_{rid}','US Forest Service recreation site',lambda:fs_sites(box),None,'pt')]
+        todo=[(f'us_roads_{rid}',FS,lambda:arcgis('1',MF+',surfacetype',box),us_mvum,'mvr'),(f'us_trails_{rid}',FS,lambda:arcgis('2',MF,box),us_mvum,'mvt'),(f'us_sites_{rid}','US Forest Service recreation site',lambda:fs_sites(box),None,'pt'),(f'us_tow_{rid}','US Forest Service recreation site',lambda:fs_tow(box),None,'pt'),(f'blm_stops_{rid}','Bureau of Land Management recreation site',lambda:blm_stops(box),None,'pt')]
         todo+=[(f'blm{n}_{rid}',BL,(lambda n:lambda:arcgis(str(n),BF,box,BLM))(n),blm(k),f'blm{n}_') for n,k in((0,'road'),(1,'road'),(2,'trail'),(3,'trail'),(4,'foot'),(5,'foot'))]
     for key,who,src,conv,tag in todo:
         out=f'{folder}/{key}.jsonl'
