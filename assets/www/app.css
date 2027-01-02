@@ -167,7 +167,7 @@ header,#side,#tabs,#sheet,#nav,#hud,#hint,#nd,#ph,#at,#alt,#toast,#safe,#pop,#sh
 .looks img{display:block;width:100%;aspect-ratio:9/5;object-fit:cover;border-radius:6px;background:var(--line);margin-bottom:4px}
 .sets button{flex:auto;font-weight:600}.sets button.on{background:var(--fg);color:var(--bg)}
 details.g{border-bottom:1px solid var(--bg2)}details.g summary{display:flex;align-items:center;gap:12px;min-height:54px;cursor:pointer;list-style:none}details.g summary::-webkit-details-marker{display:none}details.g summary span{flex:1}details.g small{display:block;color:var(--dim)}
-details.g summary:after{content:"";flex:none;width:9px;height:9px;margin:0 8px 4px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .18s}details.g[open]>summary:after{transform:rotate(225deg);margin-bottom:-4px}details.g>div{padding:0 0 10px 12px;border-left:3px solid var(--line);margin-bottom:10px}
+details.g summary:after{content:"";flex:none;width:9px;height:9px;margin:0 8px 4px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .18s}details.g[open]>summary:after{transform:rotate(225deg);margin-bottom:-4px}details.g>div{padding:0 0 10px 12px;border-left:3px solid var(--line);margin-bottom:10px}#rl details.g>div{padding:0;border:0;margin:0}#rl details.g[open]>summary{border-bottom:1px solid var(--bg2)}#rl details.g .li:last-child{border:0}#rl summary span{font-weight:600}#rl summary small{font-weight:400}
 .key .gs{width:22px;height:22px;margin-right:4px;vertical-align:middle}
 /* ---- within reach: the Key button, SOS in the title of a tall panel, the arrow back to the route, large text ---- */
 #keyB{font-weight:700;font-size:14px}#shh{outline:0}
