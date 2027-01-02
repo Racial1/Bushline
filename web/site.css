@@ -5,6 +5,8 @@ html.site:not(.touch) #ad{display:none}#app,#ver,#setB span{display:none}#hint[d
 .site #sb,.site #pb{user-select:text;-webkit-user-select:text}.site button{cursor:pointer}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 label.t select{min-height:42px;max-width:58%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:4px 10px}label.t select option{background:var(--bg)}
 @media(max-width:899px){.touch #zin,.touch #zout{display:none}}
+#drop:not([hidden]){position:fixed;inset:12px;z-index:60;display:grid;place-items:center;border:3px dashed var(--acc);border-radius:16px;background:#000a;color:#fff;font-size:20px;font-weight:600;text-align:center;pointer-events:none}#drop p{padding:24px}
+#under{position:absolute;inset:0;overflow:hidden;pointer-events:none}#under div{position:absolute;left:0;top:0;transform-origin:0 0}#under img{position:absolute;display:block}
 #paper{display:none}
 .site #attr a{color:inherit;pointer-events:auto}
 
