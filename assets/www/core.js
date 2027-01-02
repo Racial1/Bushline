@@ -187,8 +187,9 @@ function gpx({wps=[],routes=[],tracks=[]}){const P=(n,p)=>`<${n} lat="${p[1].toF
   wps.map(w=>`${P('wpt',[w.x,w.y])}<name>${esc(w.name)}</name><desc>${esc(w.note)}</desc><sym>${esc(w.type)}</sym>${ext(w)}</wpt>\n`).join('')+
   routes.map(r=>`<rte><name>${esc(r.name)}</name>${ext({f:r.f})}${r.c.map(p=>P('rtept',p)+'</rtept>').join('')}</rte>\n`).join('')+
   tracks.map(t=>`<trk><name>${esc(t.name)}</name>${ext({f:t.f})}<trkseg>${t.pts.map((p,i)=>`${p[4]&&i?'</trkseg><trkseg>':''}${P('trkpt',p)}<ele>${(p[2]||0).toFixed(1)}</ele>${p[3]?`<time>${new Date(p[3]).toISOString()}</time>`:''}</trkpt>`).join('')}</trkseg></trk>\n`).join('')+'</gpx>\n'}
-/* Accepts decimal pairs, N/W letters, and degrees-minutes(-seconds). */
-function parseCoord(s){const m=s.toUpperCase().replace(/−/g,'-').replace(/[°º'′"″,;()]/g,' ').trim().match(/^([NS])?\s*(-?[\d.]+)(?:\s+([\d.]+))?(?:\s+([\d.]+))?\s*([NS])?\s+([EW])?\s*(-?[\d.]+)(?:\s+([\d.]+))?(?:\s+([\d.]+))?\s*([EW])?$/);if(!m)return null;
+/* Accepts decimal pairs, N/W letters, degrees-minutes(-seconds), UTM and MGRS. */
+const Grid=G.Grid||require('./grid.js');
+function parseCoord(s){const g=Grid.read(s);if(g)return Math.abs(g.p[1])<=85?g.p:null;const m=s.toUpperCase().replace(/−/g,'-').replace(/[°º'′"″,;()]/g,' ').trim().match(/^([NS])?\s*(-?[\d.]+)(?:\s+([\d.]+))?(?:\s+([\d.]+))?\s*([NS])?\s+([EW])?\s*(-?[\d.]+)(?:\s+([\d.]+))?(?:\s+([\d.]+))?\s*([EW])?$/);if(!m)return null;
   if((m[3]===undefined)!==(m[8]===undefined))return null;
   const f=(d,a,b,neg)=>{const v=Math.abs(+d)+(+a||0)/60+(+b||0)/3600;return+d<0||neg?-v:v},y=f(m[2],m[3],m[4],(m[1]||m[5])==='S'),x=f(m[7],m[8],m[9],(m[6]||m[10])==='W');return Math.abs(y)<=85&&Math.abs(x)<=180?[x,y]:null}
 /* The number for the SOS screen. The network says which country it is; without one, a rough box around the GPS position does, then the SIM. 112 works from mobile phones in most of the world. */
