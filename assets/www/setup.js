@@ -7,14 +7,14 @@
 const setup={got:null,tm:0,
   /* Units to begin with on a new install. The phone's network says the country, else its language does. Both are only looked at here. */
   guess(){const c=String(N.country()||'').replace('sim:','')||(/-([a-z]{2})$/i.exec(navigator.language||'')||[])[1]||'';return/^(us|lr|mm)$/i.test(c)?'imp':'met'},
-  start(){S.units=setup.guess();saveS();if(imp('H'))restyle();put('set/tips',tips.seen={});setup.show()},
+  start(){S.units=setup.guess();saveS();if(imp('H'))restyle();put('set/tips',tips.seen={});simple.ask()},
   show(){const web=!!window.SITE,b=open('setup','Set up Bushline',`<h3>What do you use most?</h3>${daily.row('setup')}<p class="dim">Routes and Near me start with this.</p><h3>Units</h3>${seg('units',[['met','Metric'],['imp','Imperial'],...(S.units==='mix'?[['mix','Custom']]:[])],S.units)}<p class="dim">You can change both at any time.</p><div class="foot"><button class="btn a" id="s1">${web?'Done':'Next: your trails'}</button></div>`);
     segs(b,(k,v)=>{S[k]=v;saveS();if(k==='units'){restyle();me.h=0;me.draw()}else cells.view()});$('#s1').onclick=()=>web?close():setup.region()},
   /* The same list as under Offline, Download trails. regions.ask() comes back here when it was opened from here. */
   region(){regions.f='';open('setup','Get your trails',`<p>Choose where you go. Its trails, camps and search then work with no signal.</p><button class="btn" id="sl" hidden>Use my location to find it</button><input class="f" id="rf" autocomplete="off" placeholder="Find a country, province or state"><div id="rl"></div><div class="foot"><button class="btn a" id="s2"></button></div>`);
     $('#rf').oninput=e=>{regions.f=e.target.value;regions.list()};$('#sl').onclick=()=>N.askLoc();$('#s2').onclick=setup.last;regions.refresh();maps.refresh();setup.tick()},
   any:()=>cells.regs.length||regions.q.length,
-  last(){open('setup','Save the map too',`<div id="sd"></div><p>Trails are saved by region. The map under them and the hills are saved for each area you're going to. Do it for your first area now, or later under Offline.</p><div class="foot"><button class="btn a" id="s3"></button><button class="btn" id="s4">Go to the map</button></div>`);
+  last(){open('setup','Save the map too',`<div id="sd"></div><p>Trails are saved by region. The map under them and the hills are saved for each area you're going to. Do it for your first area now, or later ${simple.on()?'from the menu, with Save this area':'under Offline'}.</p><div class="foot"><button class="btn a" id="s3"></button><button class="btn" id="s4">Go to the map</button></div>`);
     $('#s3').onclick=async()=>{setup.go(true);await offline.show();prep.here()};$('#s4').onclick=()=>{close();setup.go()};setup.tick()},
   /* Shows the person's surroundings, or the region they chose when there is no position. */
   go(near){const p=here.at(),r=setup.got&&cells.regs.find(r=>r.id===setup.got);if(p){if(!near)map.jumpTo({center:p,zoom:Math.max(10,map.getZoom())})}else if(r)map.fitBounds(r.bbox,{padding:30,animate:false})},
@@ -55,7 +55,7 @@ const tips={seen:null,tm:0,on:'',
   done(...l){if(!tips.seen)return;for(const k of l){tips.seen[k]=1;if(tips.on===k)tips.hide()}put('set/tips',tips.seen)},
   hide(){tips.on='';$('#tip').hidden=true},
   soon(){const k=sheet.id;if(tips.on&&(tips.on==='cross'?!['route','mark'].includes(k):k))tips.hide();clearTimeout(tips.tm);tips.tm=setTimeout(tips.look,700)},
-  next(){const k=sheet.id;if(k)return['route','mark'].includes(k)&&!$('#cross').hidden?['cross']:[];return['hold','layers']},
+  next(){const k=sheet.id;if(k)return['route','mark'].includes(k)&&!$('#cross').hidden?['cross']:[];return simple.on()?['hold']:['hold','layers']},
   async look(){if(!tips.seen)tips.seen=await kv('set/tips');if(!tips.seen||tips.on)return;if(sheet.id==='layers')tips.done('layers');
     if(nav.on||rec.id||!$('#safe').hidden||!$('#pop').hidden||!share.box.hidden)return;const k=tips.next().find(k=>!tips.seen[k]);if(k)tips.show(k)},
   show(k){const t=$('#tip'),s=t.style,z=grow(1),at=(l,r,y)=>{s.left=l;s.right=r;s.top=y/z+'px'};t.className=k;t.innerHTML=`<p>${tips.TEXT[k]()}</p><button id="tk1">Got it</button>`;t.hidden=false;

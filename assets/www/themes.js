@@ -81,7 +81,7 @@ const look={css:null,on:'classic',
   /* Whether there is a map yet. Until app.js has made one, the name means the page's own box for it. */
   up(){try{return!!map&&!!map.getCenter}catch(e){return false}},
   wide:()=>!!window.SITE&&innerWidth>=900,
-  foot:()=>look.now.phone.foot,dy:()=>look.now.phone.dy,
+  foot:()=>look.now.phone.foot,/* Night sky has its search box at the bottom, and in simple mode at the top. */dy:()=>simple.on()&&look.now.id==='sky'?0:look.now.phone.dy,
   /* Width of the bar down the side of a phone, or 0. Narrower where the screen is, and two columns where one would leave too little height for each button, as on a phone on its side. */
   side(){const n=look.now.phone.side;if(!n||look.wide())return 0;const k=typeof S==='undefined'?1:grow(1);return look.twin()?132:innerWidth/k<340?72:n},
   twin:()=>!!look.now.phone.side&&!look.wide()&&innerHeight/(typeof S==='undefined'?1:grow(1))<470,
@@ -101,8 +101,8 @@ const look={css:null,on:'classic',
   /* Lengths taken by bars and panels: bar is off the map, over lies on it. Both are [left, top, right, bottom]. */
   box(open=!!sheet.id){const w=look.now.wide(innerWidth);return{bar:w.bar,over:open?w.open:w.shut}},
   /* Tells the stylesheets how much room there is, and where its middle is. */
-  place(){const h=document.documentElement,s=(k,v)=>h.style.setProperty(k,v+'px'),W=look.wide(),t=look.now.phone;h.classList.toggle('wide',W);h.classList.toggle('topbar',W&&!!look.now.wide(innerWidth).top);h.classList.toggle('twin',look.twin());{/* Panels on the left: then what belongs to a drive goes to the right. */const w=look.now.wide(innerWidth);h.classList.toggle('pl',W&&(w.open[0]>0||w.bar[0]>100))}if(look.side())s('--side',look.side());else h.style.removeProperty('--side');look.low();look.acts();const m=document.getElementById('tmap');if(m)m.textContent=look.now.home&&look.now.home.wide==='table'?'Trails':'Map';
-    if(!W){for(const k of['--bl','--bt','--br','--bb','--fl','--ft','--fr','--fb','--cx','--nl'])h.style.removeProperty(k);s('--tab',t.tab);s('--foot',t.foot);s('--dy',t.dy);return}
+  place(){const h=document.documentElement,s=(k,v)=>h.style.setProperty(k,v+'px'),W=look.wide(),t=look.now.phone;h.classList.toggle('wide',W);h.classList.toggle('topbar',W&&!!look.now.wide(innerWidth).top);h.classList.toggle('twin',look.twin());{/* Panels on the left: then what belongs to a drive goes to the right. */const w=look.now.wide(innerWidth);h.classList.toggle('pl',W&&(w.open[0]>0||w.bar[0]>100))}if(look.side())s('--side',look.side());else h.style.removeProperty('--side');look.low();look.acts();const m=document.getElementById('tmap');if(m)m.textContent=look.now.home&&look.now.home.wide==='table'&&!simple.on()?'Trails':'Map';
+    if(!W){for(const k of['--bl','--bt','--br','--bb','--fl','--ft','--fr','--fb','--cx','--nl'])h.style.removeProperty(k);s('--tab',t.tab);s('--foot',t.foot);s('--dy',look.dy());return}
     for(const k of['--tab','--foot','--dy'])h.style.removeProperty(k);const{bar:b,over:o}=look.box();['l','t','r','b'].forEach((k,i)=>{s('--b'+k,b[i]);s('--f'+k,b[i]+o[i])});s('--nl',t===THEMES[0].phone?488:b[0]+o[0]+14);s('--cx',(b[0]+o[0]-b[2]-o[2])/2)},
   /* The spot in the middle of the map that can be seen. */
   mid(){const c=map.getCenter();if(look.now.id==='classic')return[c.lng,c.lat];const r=map.getContainer().getBoundingClientRect();let x=r.width/2,y=r.height/2;

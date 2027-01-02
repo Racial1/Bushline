@@ -24,6 +24,10 @@ await ev(()=>{S.rr=false});for(let i=0;i<5;i++)await gps([start[0],start[1]-.01]
 const co=await ask('find','45.06,-77.9');ok('coordinates are found',co.rows&&co.rows.length===1&&Math.abs(co.rows[0].ll[1]-45.06)<1e-6,co);ok('nothing is found in words',/Nothing found/.test((await ask('find','Qzxwvk')).why||''));
 await ev(()=>dash.night(true));ok('the car at night gets the Night map',await until(()=>S.theme==='night'&&map.isStyleLoaded()));await zz(800);await shot('night');await ev(()=>dash.night(false));ok('and the day map after',await ev(()=>S.theme==='topo'));
 ok('no errors in the car page',!(await ev(()=>T.errs)).length,await ev(()=>T.errs));
+/* Simple mode is a choice made on the phone. The car keeps its own screen with it on. */
+await ev(()=>{simple.set(true);return saveS()});await zz(300);await p.reload();ok('the car starts with simple mode on',await until(()=>window.dash&&dash.on&&simple.on(),25000),await ev(()=>T.errs));await ev(()=>dash.area(260,60,10,20));await ev(s=>nat.loc(s[0],s[1],300,0,null,5,Date.now(),false),start);await zz(1500);
+ok('and still shows only the map, its credits and the speed',await ev(()=>[...document.body.children].filter(e=>getComputedStyle(e).display!=='none'&&e.tagName!=='SCRIPT').every(e=>/^(map|attr|hud|wipe|splash)$/.test(e.id))));const sn=await ask('near');ok('with the same list of trails',sn.rows&&sn.rows.some(r=>/Ridge Road|Rock Ledge/.test(r.t)),sn);await shot('simple');
+ok('and no errors',!(await ev(()=>T.errs)).length,await ev(()=>T.errs));await ev(()=>{simple.set(false);return saveS()});await zz(300);
 /* ---- the phone's page ---- */
 await p.goto(p.url().split('?')[0]);await until(()=>typeof map!=='undefined'&&map&&map.loaded());ok('the phone has nothing of it',await ev(()=>!window.dash&&!document.documentElement.classList.contains('dash')));await gps(start);
 await ev(c=>{put('set/nav',{c,tn:[{d:900,say:'Turn left onto Ridge Road'}],n:'From the car',o:{mode:'truck'}});T.said=[];return nat.nav(true)},R.hw.slice(8,30));ok('the phone takes over what the car started',await ev(()=>nav.on&&nav.n==='From the car'&&nav.peer));

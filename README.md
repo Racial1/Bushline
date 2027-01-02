@@ -6,9 +6,11 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 
 **[Download the app](https://github.com/Racial1/Bushline/releases/latest)** (Android 8 or newer)
 
+**[Open the website](https://racial1.github.io/Bushline/)** on a phone or computer. It can also be [put on your home screen like an app](#use-the-website-like-an-app).
+
 ![Light pollution, trails near you, steepness, the trail list and the theme picker, in five more themes](docs/themes.jpg)
 
-18 themes to pick from, most with a light and a dark version.
+18 themes to pick from, most with a light and a dark version. Simple mode cuts the screen down to three big buttons: Trails, Camping and My Places.
 
 ## Features
 - 4x4, ATV, dirt bike, hiking, cycling and snowmobile trails
@@ -49,6 +51,25 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 1. Install `Bushline.apk` on Android. For an iPhone, see [Bushline on an iPhone](docs/IPHONE.md).
 2. Choose your vehicle, units and trail region when Bushline asks. **Settings > Guided setup** opens this again, and more regions are under **Offline > Download trails**.
 3. Before a trip, open **Offline**, move the map until the orange box covers the area, and tap **Save**. It says **Ready for no signal** once trails, map and hills are on the phone. Photos and lidar are under **More**.
+
+## Use the website like an app
+Nothing to download from GitHub: add [racial1.github.io/Bushline](https://racial1.github.io/Bushline/) to your phone's home screen. It gets its own icon, fills the screen, opens with no signal and updates by itself.
+
+**Android**
+1. Open the website in Chrome.
+2. Tap **Install** on the card that appears after a few seconds on the map, or open **Settings > Install Bushline**.
+3. Confirm when Chrome asks. Holding the new icon offers Record, Save spot and Near me.
+
+**iPhone and iPad**
+1. Open the website in Safari.
+2. Tap the **Share** button. It can be behind the button with three dots.
+3. Choose **Add to Home Screen**. If it isn't there, scroll down or tap **View More**.
+4. If there is a switch called **Open as Web App**, leave it on. Then tap **Add**.
+
+**Good to know**
+- Save the trails and map you need under **Offline** before you lose signal.
+- On an iPhone the home screen copy starts empty. Save your offline areas there, and bring places you already saved along with a file from **Settings > Backup and phone**.
+- GPS stops when the screen is off or another app is open, so the website keeps the screen on while it records or guides you. The Android app also records with the screen off.
 
 > **Not for use as the only map.** Trails can be wrong, closed or on private land, and difficulty is only an estimate. Signs and gates on the ground always win.
 
