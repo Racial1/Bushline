@@ -28,8 +28,10 @@ offline.first=async(a,fresh)=>{const cs=offline.cells(a),l=[...wanted(cs),...(fr
   offline.job=0;await cells.sync();search.stale=true;return miss};
 /* Regions are fetched by the list of regions or by an area, and each hears only its own. */
 regions.side={};{const f=nat.pk;nat.pk=(j,s,x)=>regions.side[j]?regions.side[j](s,x):f(j,s,x)}
-/* On a wide screen the box is the map beside the panel. */
-const room=()=>{const r=map.getContainer().getBoundingClientRect(),s=$('#sheet').getBoundingClientRect();return{l:s.right+14,r:r.width-76,t:16,b:r.height-34}};
+/* On a wide screen the box is the map beside the panel, which some themes have on the right, and clear of the buttons. Counted from the map's own corner. */
+const room=()=>{const m=map.getContainer().getBoundingClientRect(),q={l:14,t:16,r:m.width-14,b:m.height-34};
+  for(const id of['#sheet','#side']){const r=$(id).getBoundingClientRect(),l=r.left-m.left,e=r.right-m.left,wide=r.width>r.height;if(!r.width||e<=0||l>=m.width||id==='#side'&&(wide||r.bottom<=m.top||r.top>=m.bottom))continue;/* The panel may still be on its way up from below. */if((l+e)/2<m.width/2)q.l=Math.max(q.l,e+14);else q.r=Math.min(q.r,l-14)}
+  return q.r-q.l<120||q.b-q.t<120?{l:14,t:16,r:m.width-14,b:m.height-34}:q};
 {const f=offline.bounds;offline.bounds=()=>{if(!wide())return f();const q=room(),a=map.unproject([q.l,q.t]),b=map.unproject([q.r,q.b]);return[a.lng,b.lat,b.lng,a.lat].map(v=>+v.toFixed(5))};
  const g=prep.here;prep.here=()=>{const p=here.at();if(!p||!wide())return g();const q=room(),m=map.getContainer();map.easeTo({center:p,zoom:9.3,bearing:0,pitch:0,duration:0,offset:[(q.l+q.r-m.clientWidth)/2,(q.t+q.b-m.clientHeight)/2]})}}
 {const f=offline.show;offline.show=async()=>{await N.measure();return f()}}
