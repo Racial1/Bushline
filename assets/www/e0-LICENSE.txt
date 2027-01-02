@@ -1,0 +1,9 @@
+e0.json: ethanol-free gas stations in the US and Canada
+
+Source: Pure-Gas.org, https://www.pure-gas.org
+Licence: Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)
+         https://creativecommons.org/licenses/by-nc/4.0/
+
+NON-COMMERCIAL USE ONLY. Bushline's own code licence, GPL-3.0, does not cover this file. Anyone who uses or passes on Bushline commercially has to leave e0.json out. The rest of the app works without it.
+
+Changed from the original by packer/e0.py: stations listed twice at one spot joined, notes on how each position was found left out, fields shortened. Pure-Gas.org has not checked or endorsed this copy. It comes with no warranty.
