@@ -205,12 +205,16 @@ def build(rid):
             if not os.path.exists(f): say(land.WHO,'downloading'); land.fetch(f,rid,box,say)
             L=land.cut(f,rid,mine,box,CELL); who.add(land.WHO)
         except Exception as e: bad=sorted({*bad,land.WHO}); say('SKIPPED',land.WHO,'-',e)
+    flag=NOLAND if L is None else ''
+    if country=='Canada' and '--nogov' not in sys.argv:
+        import crown   # the flag stays: a square on a border still has another side to fetch
+        L=crown.build(rid,f'{W}/gov',mine,box,CELL,fetch,say); who.add(crown.WHO)   # a failure stops the region here, so that the last good file stays up. Without this land there would be none to load live
     cells=sorted(set(np.unique(pr[:,0]).tolist())|set(P)|set(G)|set(L or {})); st=np.searchsorted(pr[:,0],cells); en=np.searchsorted(pr[:,0],cells,'right')
     say(f'writing {len(cells):,} map squares'); body=f'{W}/body.tmp'; index={}; pos=0; now=int(time.time()*1000)
     with open(body,'wb') as fo:
         for c,a,b in zip(cells,st,en):
             ws=','.join(f'{{"i":{wid[w]},"t":{tags[w]},"g":[{",".join(map(str,D[o[w]:o[w+1]].ravel().tolist()))}]}}' for w in pr[a:b,1].tolist())
-            j=f'{{"v":2,"t":{now},"w":[{ws}],"p":{json.dumps(P.get(c,[]),ensure_ascii=False,separators=(",",":"))},"g":{json.dumps(G.get(c,[]),ensure_ascii=False,separators=(",",":"))},"l":{json.dumps(L.get(c,[]),ensure_ascii=False,separators=(",",":")) if L else "[]"},"r":{json.dumps(B.get(c,[]),separators=(",",":"))},"miss":[]{"" if L is not None else NOLAND}}}'
+            j=f'{{"v":2,"t":{now},"w":[{ws}],"p":{json.dumps(P.get(c,[]),ensure_ascii=False,separators=(",",":"))},"g":{json.dumps(G.get(c,[]),ensure_ascii=False,separators=(",",":"))},"l":{json.dumps(L.get(c,[]),ensure_ascii=False,separators=(",",":")) if L else "[]"},"r":{json.dumps(B.get(c,[]),separators=(",",":"))},"miss":[]{flag}}}'
             z=gzip.compress(j.encode(),9,mtime=0); fo.write(z); index[cid(c)]=[pos,len(z)]; pos+=len(z)
     say('writing search names'); names={}
     def add(nm,k,a,b):
