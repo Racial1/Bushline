@@ -1,6 +1,6 @@
 /* Themes: how the whole app looks. Settings > Theme picks one, and `look` puts it on.
    A theme is one entry here, one stylesheet in themes/ (loaded after app.css, and only while the theme is on), a picture of it in themes/ for the picker, and its fonts in fonts/.
-   Nothing else has to know about it. What a screen holds, its words, the difficulty colours and the satellite, OpenStreetMap and US topo styles are the same in every theme.
+   Nothing else has to know about it. What a screen holds, its words, the difficulty colours and the satellite, OpenStreetMap and US government maps are the same in every theme.
    Loaded before app.js, whose names are only used once something is called. */
 'use strict';
 /* An entry:

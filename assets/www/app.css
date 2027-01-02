@@ -47,7 +47,7 @@ canvas.prof{width:100%;height:96px;display:block;margin-top:8px}
 .big{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 8px;margin:6px 0}.big b{display:block;font-size:23px;font-variant-numeric:tabular-nums;line-height:1.150}.big span{font-size:13px;color:var(--dim)}
 #hud{position:fixed;left:10px;bottom:calc(var(--tab) + var(--home) + 34px);background:var(--bg);border-radius:var(--r);padding:8px 14px;box-shadow:var(--sh);font-variant-numeric:tabular-nums}#hud b{font-size:26px;line-height:1}#hud small{color:var(--dim)}
 #nav{position:fixed;top:calc(66px + var(--dy));left:10px;right:calc(var(--sb) + 20px);background:var(--bg);border-radius:var(--r);padding:10px 14px;box-shadow:var(--sh)}#nav.off{background:var(--stop);color:var(--goT)}#nav.off .dim{color:inherit}#nav b{font-size:20px;display:block}#nav button{color:var(--acc);min-height:48px;font-weight:600}
-#bare:not([hidden])~#hint,body:has(#nav:not([hidden])) #bare,body:has(#sheet:not([hidden]):not([data-fold])) #bare{display:none}#bare{background:var(--acc)!important;color:var(--ink);font:inherit;font-weight:600;border:0;cursor:pointer;min-height:48px}:is(#hint,#bare){position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tab) + var(--home) + 34px);background:var(--bg);border-radius:18px;padding:7px 16px;font-size:14px;box-shadow:var(--sh);max-width:calc(70*var(--vw));text-align:center}
+#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tab) + var(--home) + 34px);background:var(--bg);border-radius:18px;padding:7px 16px;font-size:14px;box-shadow:var(--sh);max-width:calc(70*var(--vw));text-align:center}
 /* The place in the middle of the map, under the search box. What else sits there moves down a line. */
 #at{position:fixed;top:calc(64px + var(--dy));left:10px;max-width:calc(100*var(--vw) - 40px - var(--sb));background:var(--bg);border-radius:13px;padding:4px 12px;line-height:1.3;box-shadow:var(--sh);pointer-events:none}#at[hidden],body:has(#nav:not([hidden])) #at{display:none}html.left #at{left:auto;right:10px}#at:not([hidden])~#nd,#at:not([hidden])~#ph,#at:not([hidden])~#alt{top:calc(66px + var(--dy) + var(--atg))}#at:not([hidden])~#nd:not([hidden])~#alt,#at:not([hidden])~#ph:not([hidden])~#alt{top:calc(72px + var(--dy) + var(--atg) + max(44px,var(--ph,44px)))}
 #attr{position:fixed;left:6px;bottom:calc((var(--tab) + var(--home))*var(--ui,1) + 3px);right:6px;font-size:10px;color:var(--attr);text-shadow:0 0 3px #fff,0 0 3px #fff;pointer-events:none;line-height:1.200}body.osm #attr{font-size:12px}body.osm #attr a{color:#0b4f8a;pointer-events:auto}label.t.na{opacity:.45}html.mapdark body.topo #attr,body.night #attr,body.sat #attr{color:var(--attrN);text-shadow:0 0 3px #000,0 0 3px #000}
@@ -81,16 +81,17 @@ input[type=range]{width:100%;height:48px;accent-color:var(--acc)}
 #sh{position:relative;touch-action:none;padding-top:18px}#grab{position:absolute;top:0;left:50%;width:96px;height:24px;margin-left:-48px}#grab:before{content:"";position:absolute;top:7px;left:29px;width:38px;height:4px;border-radius:2px;background:var(--line)}
 /* Folded to its title bar. The page keeps its place because only its height goes. */
 #sheet[data-fold]{height:auto!important}#sheet[data-fold] #sb{flex:0 0 0px;height:0;padding-top:0;padding-bottom:0;visibility:hidden}#sheet[data-fold] #sh{padding-bottom:12px}#sheet[data-fold] h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sheet[data-fold] #grab:before{background:var(--dim)}
-body:has(#sheet[data-fold]:not([hidden])) :is(#hint,#bare){bottom:calc(var(--tab) + 76px)}body:has(#sheet[data-fold]:not([hidden])) #dre{bottom:136px}
+body:has(#sheet[data-fold]:not([hidden])) #hint{bottom:calc(var(--tab) + 76px)}body:has(#sheet[data-fold]:not([hidden])) #dre{bottom:136px}
 .ghost{position:absolute;left:0;right:0;pointer-events:none;overflow:hidden;padding:4px 16px 16px}
 #tabs button{transition:color .2s}#tabs button svg{transition:transform .3s var(--ease)}#tabs button.on svg{transform:translateY(-1px) scale(1.1)}
 #tabs:before{content:"";position:absolute;top:-1px;left:0;width:20%;height:3px;border-radius:0 0 3px 3px;background:var(--acc);transform:translateX(calc(var(--t,0)*100%)) scaleX(var(--v,0));transition:transform .32s var(--ease)}
 .btn,.types button,#side button,#q,.li,.seg button{transition:transform .14s var(--ease),background-color .18s,color .18s,outline-color .18s}
 .btn:active,.types button:active,#side button:active{transform:scale(.95)}#q:active,.li:active{transform:scale(.985)}
 .bar i{transition:width .3s linear}#compass svg{transition:transform .12s linear}
-#nav:not([hidden]){animation:drop .38s var(--ease)}#hud:not([hidden]){animation:rise .3s var(--ease)}#hint:not([hidden]),#bare:not([hidden]){animation:rise2 .3s var(--ease)}
+#nav:not([hidden]){animation:drop .38s var(--ease)}#hud:not([hidden]){animation:rise .3s var(--ease)}#hint:not([hidden]){animation:rise2 .3s var(--ease)}
 #toast{transform:translate(-50%,-14px) scale(.96);transition:opacity .2s,transform .3s var(--ease)}#toast.on{transform:translate(-50%,0)}
 @keyframes drop{from{opacity:0;transform:translateY(-24px)}}@keyframes rise{from{opacity:0;transform:translateY(16px)}}@keyframes rise2{from{opacity:0;transform:translate(-50%,16px)}}
+#still{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}#still[hidden]{display:none}
 #wipe{position:fixed;inset:0 0 calc(var(--tab)*var(--ui,1));z-index:3;pointer-events:none;visibility:hidden}
 #splash{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-content:center;justify-items:center;pointer-events:none;transition:opacity .45s,transform .6s var(--ease)}#splash.go{opacity:0;transform:scale(1.12)}
 #splash svg{width:170px;height:170px;stroke:none}#splash .m{fill:var(--fg);animation:rise .6s var(--ease) both}#splash .t{fill:none;stroke:var(--acc);stroke-width:5;stroke-dasharray:1;animation:draw .8s .25s ease-out both}#splash b{font-size:26px;font-weight:600;margin-top:-22px;animation:rise .6s .35s var(--ease) both}
@@ -105,7 +106,7 @@ label.t .sz{flex:none;width:74px;text-align:right;color:var(--dim);font-size:14p
 #sheet.offline{max-height:calc(52*var(--vh))}#sheet.regions{max-height:calc(74*var(--vh))}
 td a,p a{color:var(--acc)}.li img{flex:none}
 /* Room for the position before it is known, so the call buttons don't move when it arrives. */
-#sw{min-height:104px}
+#sw:has(+#s1){min-height:104px}
 /* First start only. It sits beside the map, not over it all, and steps aside for sheets and navigation. */
 #safe{position:fixed;left:10px;right:calc(var(--sb) + 20px);bottom:calc(var(--tab) + var(--home) + 118px);z-index:2;background:var(--bg);border-radius:var(--r);padding:10px 14px;box-shadow:var(--sh);font-size:14px}#safe p{margin-bottom:0}#safe .lk{min-height:48px}#safe .btn{min-height:48px;margin-top:0}#sheet:not([hidden])~#safe,#nav:not([hidden])~#safe{display:none}
 /* The update popup covers the app, but stays under the toast and the splash. Long notes scroll, the buttons don't. */
@@ -116,7 +117,7 @@ td a,p a{color:var(--acc)}.li img{flex:none}
 #shr{position:fixed;inset:0;z-index:8;background:var(--veil);display:grid;place-items:center;padding:20px}#shr:not([hidden]){animation:fade .2s}#shr>div{width:100%;max-width:400px;max-height:calc(100*var(--vh) - 40px);overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px 18px 12px;box-shadow:0 8px 30px #000a;animation:rise .3s var(--ease)}
 #shr h2{margin:0 0 10px;font-size:20px;font-weight:600;outline:0}#shr h3{margin:12px 0 4px}#sht2{background:var(--bg2);border-radius:var(--r);padding:10px 12px;margin:0;font-size:14px;overflow-wrap:anywhere;white-space:pre-line;user-select:text;-webkit-user-select:text}#shr .chips button.on{background:var(--fg);color:var(--bg);font-weight:600}#shn{min-height:3em;margin:6px 0}
 header{display:flex;gap:8px}#q{flex:1;min-width:0;width:auto}#setB{flex:none;width:48px;height:48px;border-radius:var(--r);background:var(--bg);display:grid;place-items:center;box-shadow:var(--sh);transition:transform .14s var(--ease)}#setB:active{transform:scale(.95)}
-body:has(#hud:not([hidden])) :is(#hint,#bare){bottom:calc(var(--tab) + var(--home) + 112px)}
+body:has(#hud:not([hidden])) #hint{bottom:calc(var(--tab) + var(--home) + 112px)}
 /* Open, closed or not known. Shape and words carry it too, not only colour. */
 .st{display:flex;gap:10px;align-items:flex-start;border-radius:8px;padding:9px 12px;margin:8px 0;background:var(--unk)}.st i,.stl i{font-style:normal;font-weight:700;flex:none;width:22px;height:22px;line-height:22px;border-radius:50%;text-align:center;background:var(--maybe);color:var(--lampT)}.st small{display:block;font-size:14px;margin-top:2px}.st.open{background:var(--open)}.st.closed,.st.no{background:var(--shut)}.st.open i,.stl .open i{background:var(--yes)}.st.closed i,.st.no i{background:var(--no)}
 .stl{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0;font-size:14px}.stl span{display:flex;gap:6px;align-items:center}
@@ -126,10 +127,10 @@ input[type=date]{background:var(--fld,#0003);color:inherit;border:1px solid #888
 /* ---- choices from Settings: interface size (--ui), text size (--tx) and left-handed buttons ---- */
 /* Everything over the map grows together, the map and its centre cross don't. Zoom also enlarges vh and vw, so --vh and --vw take that back out. */
 :root{--vh:calc(1vh/var(--ui,1));--vw:calc(1vw/var(--ui,1))}
-header,#side,#tabs,#sheet,#nav,#hud,#hint,#bare,#nd,#ph,#at,#alt,#toast,#safe,#pop,#shr,#dbar,#dre,#undo,#tip,#home{zoom:var(--ui,1)}
+header,#side,#tabs,#sheet,#nav,#hud,#hint,#nd,#ph,#at,#alt,#toast,#safe,#pop,#shr,#dbar,#dre,#undo,#tip,#home{zoom:var(--ui,1)}
 .o{padding:10px 0 2px;border-bottom:1px solid var(--bg2)}.o .seg button{white-space:nowrap}
 #sb>*,.ghost>*,#pb>*{zoom:var(--tx,1)}.foot{bottom:calc(-16px/var(--tx,1));margin:0 calc(-16px/var(--tx,1));padding-left:calc(16px/var(--tx,1));padding-right:calc(16px/var(--tx,1))}
-#sh h2{font-size:calc(19px*var(--tx,1))}#q{font-size:calc(16px*var(--tx,1))}#tabs button{font-size:min(12.5px*var(--tx,1),3.7*var(--vw))}#nav,#hud,#toast{font-size:calc(16px*var(--tx,1))}#nav b{font-size:1.25em}#hud b{font-size:1.625em}#nav .dim,#hint,#bare,#nd,#ph,#at,#alt,#safe,#safe .btn{font-size:calc(14px*var(--tx,1))}
+#sh h2{font-size:calc(19px*var(--tx,1))}#q{font-size:calc(16px*var(--tx,1))}#tabs button{font-size:min(12.5px*var(--tx,1),3.7*var(--vw))}#nav,#hud,#toast{font-size:calc(16px*var(--tx,1))}#nav b{font-size:1.25em}#hud b{font-size:1.625em}#nav .dim,#hint,#nd,#ph,#at,#alt,#safe,#safe .btn{font-size:calc(14px*var(--tx,1))}
 .left #setB{order:-1}.left #side{right:auto;left:10px}.left #nav,.left #safe{left:calc(var(--sb) + 20px);right:10px}.left #hud{left:auto;right:10px}
 #ux{padding-left:14px;border-left:3px solid var(--line)}#ux:empty{display:none}
 /* wildfires and air */
@@ -163,17 +164,17 @@ header,#side,#tabs,#sheet,#nav,#hud,#hint,#bare,#nd,#ph,#at,#alt,#toast,#safe,#p
 .nm{display:flex;gap:8px}.nm .f{flex:1;min-width:0;width:auto}.nm .btn{width:auto;min-width:88px;min-height:48px}
 .fl{display:flex;align-items:center;gap:12px;margin-top:8px}.fl span{color:var(--dim)}.fl .f{flex:1;min-width:0;margin-top:0;width:auto}.fl select option{background:var(--bg)}
 #sheet.move{max-height:calc(48*var(--vh))}
-#undo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tab) + 12px);z-index:7;display:flex;align-items:center;gap:8px;max-width:calc(92*var(--vw));background:var(--fg);color:var(--bg);border-radius:var(--r);padding:2px 4px 2px 16px;box-shadow:0 2px 10px #0008;font-size:calc(16px*var(--tx,1))}#undo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#undo button{flex:none;min-height:48px;padding:0 14px;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px}/* What stands at the bottom of the map moves up while Undo is there. */html:not(.wide) body:has(#undo:not([hidden])) :is(#hint,#bare,#hud){margin-bottom:38px}
+#undo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tab) + 12px);z-index:7;display:flex;align-items:center;gap:8px;max-width:calc(92*var(--vw));background:var(--fg);color:var(--bg);border-radius:var(--r);padding:2px 4px 2px 16px;box-shadow:0 2px 10px #0008;font-size:calc(16px*var(--tx,1))}#undo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#undo button{flex:none;min-height:48px;padding:0 14px;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px}/* What stands at the bottom of the map moves up while Undo is there. */html:not(.wide) body:has(#undo:not([hidden])) :is(#hint,#hud){margin-bottom:38px}
 /* Recent searches: each row is two buttons, one to search again and one to remove it. */
 .ps{display:flex;align-items:center;margin-top:4px}.ps h3{flex:1;margin:10px 0}.ps button{min-height:48px;padding:0 4px;color:var(--acc);font-size:14px;font-weight:600}
 .pr{display:flex;border-bottom:1px solid var(--bg2)}.pr .li{flex:1;min-width:0;min-height:48px;border:0}.pr .li svg{flex:none;width:20px;height:20px;color:var(--dim)}.px{flex:none;width:48px;display:grid;place-items:center;color:var(--dim)}.px svg{width:20px;height:20px}
 
 /* ---- map layers: pictures of the styles, and folded groups ---- */
-.looks{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(96px,33% - 6px),1fr));gap:8px;background:none;padding:0}.looks button{display:flex;flex-direction:column;align-items:center;font-size:13px;min-width:0;min-height:0;padding:3px 3px 5px;border-radius:var(--r);background:var(--bg2);border:2px solid transparent;color:var(--fg);line-height:1.2}.looks button *{pointer-events:none}.looks button.on{background:var(--bg2);color:var(--fg);border-color:var(--acc)}
+.looks{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(74px,25% - 6px),1fr));gap:8px;background:none;padding:0}.looks button{display:flex;flex-direction:column;align-items:center;font-size:13px;min-width:0;min-height:0;padding:3px 3px 5px;border-radius:var(--r);background:var(--bg2);border:2px solid transparent;color:var(--fg);line-height:1.2}.looks button *{pointer-events:none}.looks button.on{background:var(--bg2);color:var(--fg);border-color:var(--acc)}
 .looks img{display:block;width:100%;aspect-ratio:9/5;object-fit:cover;border-radius:6px;background:var(--line);margin-bottom:4px}
 .sets button{flex:auto;font-weight:600}.sets button.on{background:var(--fg);color:var(--bg)}
 details.g{border-bottom:1px solid var(--bg2)}details.g summary{display:flex;align-items:center;gap:12px;min-height:54px;cursor:pointer;list-style:none}details.g summary::-webkit-details-marker{display:none}details.g summary span{flex:1}details.g small{display:block;color:var(--dim)}
-details.g summary:after{content:"";flex:none;width:9px;height:9px;margin:0 8px 4px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .18s}details.g[open]>summary:after{transform:rotate(225deg);margin-bottom:-4px}details.g>div{padding:0 0 10px 12px;border-left:3px solid var(--line);margin-bottom:10px}
+details.g summary:after{content:"";flex:none;width:9px;height:9px;margin:0 8px 4px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .18s}details.g[open]>summary:after{transform:rotate(225deg);margin-bottom:-4px}details.g>div{padding:0 0 10px 12px;border-left:3px solid var(--line);margin-bottom:10px}#rl details.g>div{padding:0;border:0;margin:0}#rl details.g[open]>summary{border-bottom:1px solid var(--bg2)}#rl details.g .li:last-child{border:0}#rl summary span{font-weight:600}#rl summary small{font-weight:400}
 .key .gs{width:22px;height:22px;margin-right:4px;vertical-align:middle}
 /* ---- within reach: the Key button, SOS in the title of a tall panel, the arrow back to the route, large text ---- */
 #keyB{font-weight:700;font-size:14px}#shh{outline:0}
