@@ -48,7 +48,7 @@ window.mapStyle=function({size=256,unit='m',text=1,theme,contours,slope,lidar,sk
   base('trk','line','transportation',{'line-color':sat?'#ffcf8f':c.track,'line-width':w(11,.8,16,2.4),'line-dasharray':[3,1.5]},{filter:cls('track'),minzoom:11});
   base('pth','line','transportation',{'line-color':sat?'#ffe0b8':c.track,'line-width':w(12,.6,16,1.6),'line-dasharray':[1.5,1.5]},{filter:cls('path'),minzoom:12});
   base('rail','line','transportation',{'line-color':'#777','line-width':1.2,'line-dasharray':[6,2]},{filter:cls('rail'),minzoom:10});
-  base('bnd','line','boundary',{'line-color':c.bound,'line-width':w(3,.8,12,2.4),'line-dasharray':[5,2,1,2]},{filter:['<=',['get','admin_level'],4]});
+  base('bnd','line','boundary',{'line-color':c.bound,'line-width':w(3,.8,12,2.4),/* On a world view, provinces and states step back behind countries. */'line-opacity':['interpolate',['linear'],['zoom'],2,['case',['<=',['get','admin_level'],2],1,.35],3,1],'line-dasharray':[5,2,1,2]},{filter:['<=',['get','admin_level'],4]});
   const dash={gravel:null,track:null,atv:[3,1.2],hike:[1.2,1.4],bike:[2,1.6],snow:[.4,1.6],gov:[6,1.5]};
   L.push({id:'tcase',type:'line',source:'trails',filter:['in',['get','k'],['literal',['gravel','track','atv']]],layout:lj,paint:{'line-color':c.cas||(theme==='topo'||flat?'#fff':'#0b0f0d'),'line-opacity':.85,'line-width':w(9,1.6,14,6,18,13)}});
   for(const k in dash)L.push({id:'t_'+k,type:'line',source:'trails',filter:['==',['get','k'],k],layout:{'line-join':'round','line-cap':k==='snow'?'round':'butt'},paint:{'line-color':k==='snow'?TRAIL.snow:k==='gov'?TRAIL.gov:D,'line-width':k==='gravel'||k==='track'?w(9,1,14,3.6,18,8):w(9,.8,14,2.6,18,6),...(dash[k]?{'line-dasharray':dash[k]}:{})}});
