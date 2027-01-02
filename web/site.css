@@ -19,7 +19,7 @@ label.t select{min-height:48px;max-width:58%;background:var(--bg2);border:1px so
 .touch :is(input,textarea,select){font-size:max(16px,1em)}
 /* The offer to install, on a phone. A panel takes its place. */
 #inst{position:fixed;z-index:4;left:10px;right:10px;bottom:calc(var(--tab) + var(--home) + 12px);max-width:420px;margin:0 auto;padding:12px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 14px #0008;animation:fade .25s}#inst small{display:block;color:var(--dim);font-size:14px}#inst .btn{min-height:48px}.panel #inst{display:none}
-.how{margin:10px 0;padding-left:24px}.how li{margin:8px 0;padding-left:4px}.how svg{width:20px;height:20px;vertical-align:-4px}
+.how{margin:10px 0;padding-left:24px}.how a{color:var(--acc)}.how li{margin:8px 0;padding-left:4px}.how svg{width:20px;height:20px;vertical-align:-4px}
 
 @media(hover:hover){.site .btn:hover:not(:disabled),.site .li:hover,.site #side button:hover,.site #q:hover{filter:brightness(1.18)}.site #tabs button:hover,#app:hover{color:var(--fg)}}
 
