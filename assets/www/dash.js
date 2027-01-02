@@ -15,7 +15,7 @@ const d={/* What the car's own buttons and cards cover at each edge. */pad:{left
   async start(){await until(()=>map&&map.loaded(),8000);d.on=true;map.setPadding(d.pad);if(!nav.on)d.look();d.tell();if(!keys('set/safe').length)d.need='Open Bushline on your phone first and read the safety note.';d.tell();d.fresh()},
   /* The phone was put down, perhaps with other settings. Only a change that shows is worth drawing the map again for. */
   async fresh(){if(!d.on)return;const u=await kv('set/ui'),t=o=>JSON.stringify(o,(k,v)=>k==='at'?undefined:v),now=t(u||{});if(d.need&&keys('set/safe').length||d.ui&&d.ui!==now)location.reload();d.ui=now},
-  look(){if(nav.on)return drive.look();me.follow(S.dir==='head'?'head':'on');if(me.p&&map.getZoom()<13)map.jumpTo({zoom:14});d.tell()},
+  look(){if(nav.on)return drive.look();me.follow(S.dir==='head'?'head':'on');if(me.p&&map.getZoom()<13)map.jumpTo({center:me.p.slice(0,2),zoom:14,padding:d.pad});d.tell()},
   night(on){if(d.dark===on)return;d.dark=on;const go=()=>{if(on&&S.theme!=='night'){d.day=S.theme;S.theme='night'}else if(!on&&d.day){S.theme=d.day;d.day=''}else return;restyle()};S.dusk=false;if(d.on)go();else until(()=>d.on,30000).then(()=>d.dark===on&&go())},
   pan(x,y){if(!d.on)return;if(me.mode)me.follow('');map.panBy([x,y],{duration:0});d.tell()},
   zoom(f,x,y){if(!d.on)return;const z=map.getZoom()+Math.log2(f);if(me.mode){d.near=Math.max(-3,Math.min(3,(d.near||0)+Math.log2(f)));if(!(nav.on&&nav.o.drive))map.jumpTo({zoom:z});return me.draw()}map.easeTo({zoom:z,duration:200,...(x>=0?{around:map.unproject([x,y])}:{})})},
@@ -28,7 +28,7 @@ const d={/* What the car's own buttons and cards cover at each edge. */pad:{left
     if(nav.off){s.off=1;s.msg=nav.msg||(nav.o.drive?'Finding a new way':'Head back to the '+look.line());const a=C.along(nav.c,nav.cum,me.p,null);s.msg=km(a.d)+' away. '+s.msg;return s}
     const i=nav.tn.findIndex(t=>t.d>at+(nav.o.drive?4:8)||t.end);if(i<0){s.turn={say:'Follow the '+look.line(),road:'',ic:'s',svg:drive.ARROW.s,ex:0,end:0};s.dist=s.left}else{const g=nav.tn[i].d-at;s.turn=d.turn(nav.tn[i]);s.dist=d.far(g);const n=nav.tn[i+1];if(n&&n.d-nav.tn[i].d<250&&g<900)s.then=d.turn(n)}
     s.warn=plain(acc.line(at))||plain(haz.line(at));return s},
-  tell(){if(!d.on)return;/* The first position can come long after the map. */if(!d.set&&me.p&&me.mode){d.set=1;if(map.getZoom()<13&&!(nav.on&&nav.o.drive))map.jumpTo({zoom:14})}const j=JSON.stringify(d.state());if(j!==d.was){d.was=j;has.dash(j)}},
+  tell(){if(!d.on)return;/* The first position can come long after the map. */if(!d.set&&me.p&&me.mode){d.set=1;if(map.getZoom()<13&&!(nav.on&&nav.o.drive))map.jumpTo({center:me.p.slice(0,2),zoom:14,padding:d.pad})}const j=JSON.stringify(d.state());if(j!==d.was){d.was=j;has.dash(j)}},
   /* ---- lists and routes the car asks for ---- */
   async ask(id,what,arg){let o;const n=++d.run;try{await until(()=>d.on,25000);o=await d[what==='near'?'trails':what==='find'?'find':what==='saved'?'saved':what==='plan'||what==='to'?what:'none'](arg,()=>n===d.run)}catch(e){o={why:'That didn\'t work. Try again.'}}has.answer(id,JSON.stringify(o||{why:'That didn\'t work. Try again.'}))},
   rows(l){d.list=l;return{rows:l.map(x=>({t:x.n,s:x.s||'',d:x.d==null?null:d.far(x.d),ll:x.p||null}))}},
