@@ -6,6 +6,6 @@ go&&go.click();await zz(1500);if(!offline.busy&&$('#sheet .btn.a'))$('#sheet .bt
 
 /* With no signal. */
 N.test('net','off');await zz(700);ok('it knows there is no signal',N.online()===false);const at=map.getCenter(),T=C.tilesFor([at.lng,at.lat,at.lng,at.lat],13,13)[0],X=C.tilesFor([-78,44,-78,44],13,13)[0];
-ok('the saved map is there',(await fetch('/tile/base/'+T)).ok,T);ok('a place not saved is not',!(await fetch('/tile/base/'+X)).ok);close();map.jumpTo({zoom:13.5});await zz(1500);ok('trails are there',map.queryRenderedFeatures().filter(f=>/trail|way|track|path|line/i.test(f.layer.id)).length>5);await shot('08-no-signal');
-search.show();$('#sq').value='arcadia';$('#sq').dispatchEvent(new Event('input'));ok('search works',await until(()=>/Arcadia trail/i.test(txt('#sheet'))),txt('#sheet'));close();N.test('net','on');await zz(700);ok('and the signal is back',N.online()===true);
+ok('the saved map is there',(await fetch('/tile/base/'+T)).ok,T);ok('a place not saved is not',!(await fetch('/tile/base/'+X)).ok);close();await shot('08-no-signal');map.jumpTo({center:[-71.68,41.58],zoom:12.5});ok('trails are there, also where no map was saved',await until(()=>map.querySourceFeatures('trails').length>20),map.querySourceFeatures('trails').length);await shot('08-no-map');
+search.show();$('#sq').value='arcadia';$('#sq').dispatchEvent(new Event('input'));const t0=Date.now();ok('search works',await until(()=>/Hiking trail/.test(txt('#sheet')))&&Date.now()-t0<3000,(Date.now()-t0)+' ms '+txt('#sheet'));close();N.test('net','on');await zz(700);ok('and the signal is back',N.online()===true);
 layers();await shot('09-layers');close();ok('nothing went wrong',!errs.length,errs);return R;
