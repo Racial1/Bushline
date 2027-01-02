@@ -80,7 +80,7 @@ public class Car extends CarAppService {
       try{ if(on&&!told){ m.navigationStarted(); told=true; } else if(!on&&told){ m.navigationEnded(); told=false; }
         if(told) m.updateTrip(trip(o)); }catch(Exception e){} // the car's cluster is an extra
       String k=on?"Following "+o.optString("name"):"Tap to open it on the phone"; if(!k.equals(kept)&&allowed()){ kept=k; s.keep(k); }
-      String v=o.optString("warn"); if(!v.equals(warn)){ warn=v; if(!v.isEmpty()) CarToast.makeText(c,v,CarToast.LENGTH_LONG).show(); }
+      String v=o.optString("warn"),kind=v.replaceAll("[\\d.,]+",""); /* said once, not again for every metre closer */ if(!kind.equals(warn)){ warn=kind; if(!v.isEmpty()) CarToast.makeText(c,v,CarToast.LENGTH_LONG).show(); }
       home.invalidate(); }
 
     /** What the page may ask for. The rest of Android's side (MainActivity) is answered with nothing by dash.js. It can't change what is saved, except for the route being followed. */
@@ -174,7 +174,7 @@ public class Car extends CarAppService {
   static class Plan extends Screen implements Ride.Got { final Ride r; final String name; JSONObject got; boolean went; Plan(final Ride r,String what,String arg,String name){ super(r.c); this.r=r; this.name=name; r.ask(what,arg,this);
       getLifecycle().addObserver(new DefaultLifecycleObserver(){ public void onDestroy(LifecycleOwner o){ if(!went) r.js("dash.drop()"); } }); }
     public void got(JSONObject o){ got=o; invalidate(); }
-    public Template onGetTemplate(){ if(got!=null&&got.has("why")) return new MessageTemplate.Builder(got.optString("why")).setTitle(name).setHeaderAction(Action.BACK).addAction(new Action.Builder(Action.BACK).build()).build();
+    public Template onGetTemplate(){ if(got!=null&&got.has("why")) return new MessageTemplate.Builder(got.optString("why")).setTitle(name).setHeaderAction(Action.BACK).build();
       RoutePreviewNavigationTemplate.Builder b=new RoutePreviewNavigationTemplate.Builder().setTitle(name).setHeaderAction(Action.BACK); if(got==null) return b.setLoading(true).build();
       long n=got.optLong("secs",-1); android.text.SpannableString t=new android.text.SpannableString(n>=0?"  ·   ":" "); if(n>=0){ t.setSpan(DurationSpan.create(n),0,1,0); t.setSpan(DistanceSpan.create(Ride.far(got.optJSONArray("len"))),5,6,0); } else t.setSpan(DistanceSpan.create(Ride.far(got.optJSONArray("len"))),0,1,0);
       Row.Builder w=new Row.Builder().setTitle(t); String note=got.optString("note"); w.addText(note.isEmpty()?"Check signs and conditions. Turn back if in doubt.":note);
