@@ -8,7 +8,7 @@
 
 **Does it show wildfires?** Yes, for the US and Canada: fires listed by the US National Interagency Fire Center, BC, Alberta and Ontario, with outlines where they exist, and heat seen by NASA satellites everywhere. In the rest of Canada only the satellite heat shows, because the national fire service was offline when this was built. Smoke is a layer of its own, and air quality is in **Weather**.
 
-The website shows the listed fires only, because NASA's and NOAA's servers don't answer web pages.
+The website shows the same.
 
 **Will it warn about a fire on a route?** Yes, when a route is planned, opened or started, and again out loud as the fire gets close. A big fire counts within 20 km, others within 10 km, and small ones or those under control within 2 km. It is not an emergency alert: new fires can take hours to appear, outlines can be days old, and evacuation orders are not included. Follow officials first. **Settings > Warn about wildfires** turns it off.
 
@@ -136,6 +136,12 @@ You can also ask for a dark or very dark sky. Being on the list doesn't make a s
 **What can be saved to My Places?** Trails, campsites, parks, search results and any other spot: open it, then tap **Save**. For a spot with nothing on it, hold a finger on the map (right-click on the website). A trail is saved whole, with its line, so it still shows if its region is deleted. Its closures are not saved with it, because they change. Routes, recorded tracks and trail reports are in the same list. My Places on the website and in the app are separate: **Export all** and **Import GPX** copy them across, without photos.
 
 **Can I open a GPX file from an email or a chat?** Yes. Tap it and pick Bushline, or use **Share** and pick Bushline. The file is shown on the map first, and only kept when you tap **Save to My Places**. Some mail and chat apps don't offer other apps for a GPX file. Save the file there and open it from the phone's file app, or use **Import GPX**.
+
+**How do I move my places between the app and the website?** On the website, open **Settings > Backup and phone** and press **Make one file now**. Send the file to your phone, then in the app open **Settings > Backup > Choose a backup file**. The other way round, use **Send a copy** in the app and open the file on the website. The file is locked with a password and holds places, photos, folders, routes, tracks and trail reports. Loading it only adds what is missing.
+
+**Does the website back up by itself?** Yes, once you turn it on under **Settings > Backup and phone**. Chrome and Edge on a computer save to a folder you pick and keep the last five files. Other browsers put the file in your downloads. Both happen only while Bushline is open.
+
+**How do I open a map link on the website?** Paste it into Search or anywhere on the map, drop it there, or use **Settings > Map links and files**. GPX files can be dropped on the map too.
 
 **How do I open a map link in Bushline?** Use **Share** on the link, or on the message it is in, and pick Bushline. It reads links from OpenStreetMap, Google Maps, Apple Maps, Waze, HERE WeGo, Bing Maps, Organic Maps and Bushline's website, and plain coordinates. Links that start with geo: open when you tap them. Since Android 12, web links open in the browser unless you allow an app to take them: **Settings > Map links from other apps** leads to that switch. Google's short links (maps.app.goo.gl) don't say where they lead, and Bushline doesn't ask Google. Open those in the browser and paste the coordinates into Search.
 
