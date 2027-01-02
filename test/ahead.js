@@ -18,5 +18,5 @@ ok('not while an area is being saved',!(await rest('offline.busy=true',-53.1)).l
 ok('not past the sharpest photos',!(await rest('',-49.1,16)).filter(k=>+k.split('/')[1]>14).length);
 L=await rest('',-79.5,14);ok('government photos are fetched where they are shown',L.length&&L.some(k=>!k.startsWith('sat/')),L.join());
 ok('moving the map stops it',await ev(async()=>{ahead.seen.clear();ahead.not=0;ahead.c=new AbortController;const s=ahead.c.signal;map.fire('movestart');return s.aborted&&!ahead.c}));
-for(const t of['osm','ustopo','topo']){await ev(t=>{S.theme=t;restyle()},t);await zz(800);const x=await rest('',-60+Math.random()*.1,12);ok(`nothing is fetched ahead in ${t}`,!x.length,x.join())}
+for(const t of['osm','night','topo']){await ev(t=>{S.theme=t;restyle()},t);await zz(800);const x=await rest('',-60+Math.random()*.1,12);ok(`nothing is fetched ahead in ${t}`,!x.length,x.join())}
 const e=await ev(()=>T.errs);ok('no errors',!e.length,e.join())}catch(e){console.log('ERR',e.stack)}await b.close();srv.close()})();
