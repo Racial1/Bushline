@@ -10,7 +10,9 @@ Android Auto only shows apps like this one when the phone has noted Google Play 
 3. Open it in KingInstaller and install it with the classic method. It goes over the Bushline you have, and everything you saved stays.
 4. In Android Auto's settings on the phone, tap **Customize launcher** and switch Bushline on. If it isn't listed, restart the phone and look again.
 
-If the classic method doesn't help, the tool's Shizuku method may. It doesn't work on every phone, and Google can change its check at any time.
+To see what the phone noted, use KingInstaller's checker. **Installed by** should be Google Play (`com.android.vending`) and **Requested by** Google's own installer (`com.google.android.packageinstaller`) or Google Play. Phones with a maker's own installer, such as those sold in China, may write another name there. Then Android Auto can hide the app even though it installed and opens. The name that the installer's screen shows after "From" is only the app that opened it, and doesn't tell.
+
+If the classic method doesn't help, try the tool's Shizuku method. No method works on every phone, and Google can change its check at any time.
 
 ## Updates
 Every install replaces the note. Bushline looks at it before it updates itself (`Mark.java`):
