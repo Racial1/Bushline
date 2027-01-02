@@ -133,5 +133,5 @@ const act={mine:new Set,missed:false,put:(k,v)=>keep(k,v),del:k=>keep(k,null),ke
   async share(t){if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{return await navigator.share({text:t})}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);toast('Copied. Paste it into a message.')}catch(e){prompt('Copy this:',t)}},
   save(n,t){give(new Blob([t],{type:'application/gpx+xml'}),n)}};
 /* Location, voice, recording and calls are in trip.js. Whatever else the app may ask of a phone does nothing here. */
-Object.assign(act,{shelf,web,piece,give,keepPack,onSite,BASE,measure:async()=>{await measureRoom()},self:act});window.Native=new Proxy(act,{get:(o,k)=>o[k]||(()=>{})});
+Object.assign(act,{shelf,web,piece,give,keepPack,onSite,BASE,measure:async()=>{await measureRoom()},self:act});window.Native=new Proxy(act,{get:(o,k)=>k in o?o[k]:()=>{}});
 })();

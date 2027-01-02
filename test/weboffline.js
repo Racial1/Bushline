@@ -18,7 +18,7 @@ const ok=(n,v,x='')=>console.log((v?'PASS ':'FAIL ')+n+(v?'':' '+x)),wait=ms=>ne
   const air=async on=>{net.down=on;await pp.setOfflineMode(on);await wait(900)};
   const spot=(z=12)=>E((x,y,z)=>{map.jumpTo({center:[x,y+.06],zoom:z})},R.ox,R.oy,z),drawn=()=>E(()=>map.getStyle().sources.trails.data.features.length),shot=n=>pp.screenshot({path:`${T}/o_${n}.png`});
 
-  await open();await E(()=>{const s=$('#sk');if(s){s.click();close();tips.done('hold','cross','layers')}});await spot();
+  await open();await E(()=>{const s=$('#sk');if(s){s.click();close();tips.done('hold','cross','layers')}S.mode='truck';saveS();sets.follow()});await wait(600);await spot();
   ok('the Offline button is there, Regions is not',await E(()=>!!$('#tabs [data-s=offline]').offsetParent&&!$('#tabs [data-s=regions]')));
   ok('the site keeps itself',await until(()=>Native.store.site(),30000));ok('files are asked for by version',net.log.filter(u=>/\.js(\?|$)|\.css/.test(u)&&!/sw\.js/.test(u)).every(u=>/\?v=[0-9a-f]{12}$/.test(u)),net.log.filter(u=>/\.js|\.css/.test(u)&&!/\?v=/.test(u)).join());
 
