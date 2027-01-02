@@ -53,3 +53,12 @@ body.driving{--dy:0px}html:not(.wide) .driving.more header{gap:18px;left:15px;ri
 .wide.site #attr{left:24px;right:auto;bottom:12px}.wide.site #hint{bottom:130px}.wide.site #hud{right:calc(var(--fr) + 24px);bottom:45px}.wide.site #toast{top:116px}.wide.site #safe{left:112px;bottom:130px}
 input[type=date],label.t input[type=date]{color-scheme:light}html.dim input[type=date]{color-scheme:dark}@media(hover:hover){.site .btn:hover:not(:disabled),.site .li:hover,.site #side button:hover{filter:brightness(.95)}}
 #compass path+path{fill:var(--dim)}
+
+/* Three buttons side by side still fit with the largest text. */
+html[data-look] #sheet.detail[class] #sb>.row:has([data-d=to])>.btn{padding-left:3px;padding-right:3px;font-size:calc(17px - 9px*(var(--tx,1) - 1))}
+
+/* A low window: the map buttons in two columns. */
+@media(max-height:719px){.wide.site #side{grid-auto-flow:column;grid-template-rows:repeat(4,auto)}html.wide.site #at,html.wide.site.left #at{left:184px;top:116px;height:44px;max-width:calc(100vw - 680px)}}
+
+/* Low phones and large buttons: what has no room above the home part goes in a second column, with SOS still first and the settings below it. */
+html:not(.wide) body:not(.driving) #side{grid-auto-flow:column;grid-template-rows:117px repeat(auto-fill,48px);align-items:end;direction:rtl;max-height:calc(100*var(--vh) - 10px - var(--tab) - var(--home) - 74px)}html.left:not(.wide) body:not(.driving) #side{direction:ltr}
