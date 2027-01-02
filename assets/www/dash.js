@@ -6,12 +6,13 @@ if(location.search==='?car')window.dash=(()=>{
 const has=window.CarNative||window.Native,root=document.documentElement;root.classList.add('dash');
 /* What only makes sense on the phone is asked of nobody and answered with nothing. */
 window.Native=new Proxy({},{get:(_,k)=>typeof has[k]==='function'?(...a)=>has[k](...a):()=>''});
+const size=has.size?has.size().split(',').map(Number):[];if(size[0]>0){const m=document.querySelector('meta[name=viewport]');if(m)m.content=`width=${Math.round(size[0])},minimum-scale=.1,user-scalable=no`;Object.defineProperty(window,'devicePixelRatio',{value:size[1],configurable:true})}
 const plain=h=>{const t=document.createElement('template');t.innerHTML=String(h||'').replace(/<(br|\/div|\/p|\/span)\b/g,' <$1');return t.content.textContent.replace(/\s+/g,' ').trim()};
 const rest=ms=>new Promise(r=>setTimeout(r,ms)),until=async(f,ms)=>{const e=Date.now()+ms;while(Date.now()<e){const v=f();if(v)return v;await rest(80)}return null};
 const d={/* What the car's own buttons and cards cover at each edge. */pad:{left:0,top:0,right:0,bottom:0},was:'',list:[],way:null,run:0,
   area(l,t,r,b){d.pad={left:l,top:t,right:r,bottom:b};for(const k in d.pad)root.style.setProperty('--d'+k[0],d.pad[k]+'px');if(d.on)me.mode?me.draw():map.setPadding(d.pad)},
   /* Called at the end of app.js's start. */
-  async start(){await until(()=>map&&map.loaded(),20000);d.on=true;map.setPadding(d.pad);if(!nav.on)d.look();d.tell();if(!keys('set/safe').length)d.need='Open Bushline on your phone first and read the safety note.';d.tell();d.fresh()},
+  async start(){await until(()=>map&&map.loaded(),8000);d.on=true;map.setPadding(d.pad);if(!nav.on)d.look();d.tell();if(!keys('set/safe').length)d.need='Open Bushline on your phone first and read the safety note.';d.tell();d.fresh()},
   /* The phone was put down, perhaps with other settings. Only a change that shows is worth drawing the map again for. */
   async fresh(){if(!d.on)return;const u=await kv('set/ui'),t=o=>JSON.stringify(o,(k,v)=>k==='at'?undefined:v),now=t(u||{});if(d.need&&keys('set/safe').length||d.ui&&d.ui!==now)location.reload();d.ui=now},
   look(){if(nav.on)return drive.look();me.follow(S.dir==='head'?'head':'on');if(me.p&&map.getZoom()<13)map.jumpTo({zoom:14});d.tell()},
@@ -38,7 +39,7 @@ const d={/* What the car's own buttons and cards cover at each edge. */pad:{left
     let B=finder.best();if(B.some(g=>g.len>=800))B=B.filter(g=>g.len>=800);const l=B.slice(0,20).map(g=>({n:g.n||KN[g.k],s:`${KN[g.k]}, ${km(g.len)}, ${GR[g.d]||''}`.replace(/, $/,''),p:g.p,d:g.near,trail:1}));return l.length?d.rows(l):{why:'No trails for your vehicle near here on this phone.'}},
   /* The phone's own search screen does the looking up, out of sight. */
   async find(q,on){let got=null;const box=()=>[...document.querySelectorAll('#sr .li,#sw .li')];await search.show(x=>{got=x});const i=$('#sq');if(!i)return null;i.value=q;const p=i.onkeydown({key:'Enter',isComposing:false,preventDefault(){}});
-    await Promise.race([p,rest(12000)]);await until(()=>box().length||!N.online(),4000);if(!on())return{why:'Stopped'};
+    /* Slow servers don't hold up what is already found. */await Promise.race([p,until(()=>box().length,9000).then(()=>rest(2500)),rest(12000)]);await until(()=>box().length||!N.online(),4000);if(!on())return{why:'Stopped'};
     const l=box().slice(0,20).map(e=>{got=null;for(const r of['#sr','#sw'])$(r).calm=0;e.click();const x=got,s=plain(e.querySelector('small')&&e.querySelector('small').innerHTML);return x&&x.p?{n:x.n,s:s.replace(/ · [\d.,]+ (m|km|mi|ft)$/,''),p:x.p,d:me.p?C.hav(me.p,x.p):x.d,trail:/^(track|gravel|atv|hike|bike|snow|gov)$/.test(x.k),spot:!!x.spot,street:x.full||x.n}:null}).filter(Boolean);
     close();return l.length?d.rows(l):{why:`Nothing found for "${q}".`+(N.online()?'':' There is no signal, so only places on your phone were searched.')}},
   /* "Navigate to" from the car's assistant: lon,lat,name. */

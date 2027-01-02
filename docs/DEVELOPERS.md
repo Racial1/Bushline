@@ -16,10 +16,11 @@
 - `packer/outlines.py`: makes the outlines that aerial photos are cropped to.
 - `assets/www/themes.js`, `home.js` and `themes/`: the themes people can pick. [THEMES.md](THEMES.md) says how to add one.
 - `web/`: the website. `build.py` puts it together from `assets/www/` and these files: `native.js` stands in for `src/` (storage, map servers, region files), `trip.js` answers for GPS, voice, recording and calls (test: `webtrip.js`), `store.js` keeps maps and regions for use with no signal, `offline.js` fits the Offline screens to a browser and `sw.js` opens the site with no signal (test: `weboffline.js`), `site.js` and `site.css` change what only fits a phone, `print.js` prints maps, `vault.js` and `keep.js` make and read backups, `open.js` takes map links and files, `satellite.js` reads heat and smoke, `under.js` shows photos that web pages may not read, `regions.txt` says which regions go on which of the two sites, and `second/` holds the files of the second one.
+- `src/app/bushline/Car.java` and `assets/www/dash.js`: the car's screen. [ANDROID-AUTO.md](ANDROID-AUTO.md) explains both, and how to get it to show up.
 - `test/`: automated tests, using made-up data
 
 ## Building the app
-Needs `javac`, `keytool`, `aapt`, `dalvik-exchange`, `zipalign`, `apksigner` and the android-34 `android.jar`.
+Needs `javac`, `keytool`, `curl`, `unzip`, `aapt`, `zipalign`, `apksigner` and the android-34 `android.jar`. The first run also fetches what `libs.txt` lists (the library for the car's screen and two build tools, about 30 MB) into `.libs` and checks each file against its checksum.
 
 ```sh
 JAR=/path/to/android-34/android.jar BUSHLINE_PASS=signing-password BUSHLINE_REPO=owner/repo sh build.sh

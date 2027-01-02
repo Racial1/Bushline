@@ -51,6 +51,8 @@
     <activity android:name="androidx.car.app.CarAppPermissionActivity" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
     <receiver android:name="androidx.car.app.notification.CarAppNotificationBroadcastReceiver" android:exported="false"/>
     <service android:name="androidx.car.app.CarAppMetadataHolderService" android:enabled="false" android:exported="false"><meta-data android:name="androidx.car.app.CarAppMetadataHolderService.CAR_HARDWARE_MANAGER" android:value="androidx.car.app.hardware.ProjectedCarHardwareManager"/></service>
+    <!-- Hands a downloaded update to Android's installer (Mark.java). -->
+    <provider android:name=".Mark" android:authorities="app.bushline.update" android:exported="false" android:grantUriPermissions="true"/>
     <service android:name=".BackupJob" android:exported="true" android:permission="android.permission.BIND_JOB_SERVICE"/>
   </application>
 </manifest>

@@ -46,7 +46,7 @@ public class Car extends CarAppService {
     public void onSurfaceAvailable(SurfaceContainer k){ if(k.getSurface()==null) return; if(d!=null&&k.getWidth()==sw&&k.getHeight()==sh&&k.getDpi()==dpi){ d.setSurface(k.getSurface()); return; }
       blank(); sw=k.getWidth(); sh=k.getHeight(); dpi=k.getDpi();
       d=((DisplayManager)c.getSystemService(Context.DISPLAY_SERVICE)).createVirtualDisplay("bushline",sw,sh,dpi,k.getSurface(),DisplayManager.VIRTUAL_DISPLAY_FLAG_PRESENTATION|DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY); page(); }
-    private void page(){ p=new Presentation(c,d.getDisplay()); loaded=false; w=new WebView(p.getContext()); w.setBackgroundColor(0xFF16231C); WebSettings o=w.getSettings(); o.setJavaScriptEnabled(true); o.setDomStorageEnabled(true); o.setAllowFileAccess(false); o.setAllowContentAccess(false); o.setTextZoom(100);
+    private void page(){ p=new Presentation(c,d.getDisplay()); loaded=false; w=new WebView(p.getContext()); w.setBackgroundColor(0xFF16231C); WebSettings o=w.getSettings(); o.setJavaScriptEnabled(true); o.setDomStorageEnabled(true); o.setAllowFileAccess(false); o.setAllowContentAccess(false); o.setTextZoom(100); o.setUseWideViewPort(true); o.setLoadWithOverviewMode(true);
       w.addJavascriptInterface(new Bridge(),"CarNative");
       w.setWebViewClient(new WebViewClient(){
         public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){ return true; }
@@ -87,6 +87,8 @@ public class Car extends CarAppService {
     class Bridge {
       @JavascriptInterface public void put(String k,String v) throws java.io.IOException { if(k.equals("set/nav")){ db.put(k,v); MainActivity.car(); } }
       @JavascriptInterface public void del(String k){ if(k.equals("set/nav")){ db.del(k); MainActivity.car(); } }
+      /** How wide the car's screen is in the units of a page, and how many of its dots go in one. Android's web view goes by the phone's own screen, which is often three times as fine. */
+      @JavascriptInterface public String size(){ float k=dpi/160f; return sw/k+","+k; }
       @JavascriptInterface public String keys(String p){ return db.keys(p); }
       @JavascriptInterface public boolean online(){ return Net.online(c); }
       @JavascriptInterface public String net(){ return Net.speed(c); }
@@ -111,7 +113,10 @@ public class Car extends CarAppService {
     private final Map<String,CarIcon> icons=new HashMap<>();
     /** Draws one of the page's 24 by 24 line pictures. */
     CarIcon icon(String path){ CarIcon i=icons.get(path); if(i!=null) return i; Bitmap b=Bitmap.createBitmap(144,144,Bitmap.Config.ARGB_8888); Canvas v=new Canvas(b); v.scale(6,6); Paint a=new Paint(Paint.ANTI_ALIAS_FLAG); a.setColor(0xFFFFFFFF); a.setStyle(Paint.Style.STROKE); a.setStrokeWidth(2.4f); a.setStrokeCap(Paint.Cap.ROUND); a.setStrokeJoin(Paint.Join.ROUND);
-      android.graphics.Path q=androidx.core.graphics.PathParser.createPathFromPathData(path); if(q!=null) v.drawPath(q,a); i=new CarIcon.Builder(IconCompat.createWithBitmap(b)).build(); icons.put(path,i); return i; }
+      android.graphics.Path q=androidx.core.graphics.PathParser.createPathFromPathData(spaced(path)); if(q!=null) v.drawPath(q,a); i=new CarIcon.Builder(IconCompat.createWithBitmap(b)).build(); icons.put(path,i); return i; }
+    private static final java.util.regex.Pattern ARC=java.util.regex.Pattern.compile("(-?[\\d.]+)[ ,]+(-?[\\d.]+)[ ,]+(-?[\\d.]+)[ ,]+([01])[ ,]*([01])[ ,]*(-?\\d*\\.?\\d+)[ ,]*(-?\\d*\\.?\\d+)");
+    /** The page writes the two flags of an arc together ("0 100 10"), as browsers allow. The library here wants a space after each. */
+    static String spaced(String p){ java.util.regex.Matcher m=java.util.regex.Pattern.compile("[aA][^a-zA-Z]*").matcher(p); StringBuffer b=new StringBuffer(); while(m.find()) m.appendReplacement(b,m.group().charAt(0)+ARC.matcher(m.group().substring(1)).replaceAll("$1 $2 $3 $4 $5 $6 $7 ")); return m.appendTail(b).toString(); }
     private static int kind(String k,boolean cw,int ex){ switch(k){ case "l": return Maneuver.TYPE_TURN_NORMAL_LEFT; case "r": return Maneuver.TYPE_TURN_NORMAL_RIGHT; case "sll": return Maneuver.TYPE_TURN_SLIGHT_LEFT; case "slr": return Maneuver.TYPE_TURN_SLIGHT_RIGHT; case "shl": return Maneuver.TYPE_TURN_SHARP_LEFT; case "shr": return Maneuver.TYPE_TURN_SHARP_RIGHT;
       case "s": return Maneuver.TYPE_STRAIGHT; case "u": return cw?Maneuver.TYPE_U_TURN_RIGHT:Maneuver.TYPE_U_TURN_LEFT; case "kl": return Maneuver.TYPE_KEEP_LEFT; case "kr": return Maneuver.TYPE_KEEP_RIGHT; case "exl": return Maneuver.TYPE_OFF_RAMP_SLIGHT_LEFT; case "exr": return Maneuver.TYPE_OFF_RAMP_SLIGHT_RIGHT; case "ml": return Maneuver.TYPE_MERGE_LEFT; case "mr": return Maneuver.TYPE_MERGE_RIGHT;
       case "ra": return ex>0?(cw?Maneuver.TYPE_ROUNDABOUT_ENTER_AND_EXIT_CW:Maneuver.TYPE_ROUNDABOUT_ENTER_AND_EXIT_CCW):cw?Maneuver.TYPE_ROUNDABOUT_ENTER_CW:Maneuver.TYPE_ROUNDABOUT_ENTER_CCW; case "el": return Maneuver.TYPE_DESTINATION_LEFT; case "er": return Maneuver.TYPE_DESTINATION_RIGHT; case "end": return Maneuver.TYPE_DESTINATION; default: return Maneuver.TYPE_UNKNOWN; } }

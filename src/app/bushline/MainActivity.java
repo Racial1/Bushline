@@ -59,7 +59,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
   void js(final String s){ runOnUiThread(new Runnable(){ public void run(){ if(w!=null) w.evaluateJavascript(s,null); }}); }
 
   class Bridge {
-    @JavascriptInterface public void put(String k,String v) throws IOException { db.put(k,v); if(k.equals("set/nav")) Car.told(); }
+    @JavascriptInterface public void put(String k,String v) throws IOException { db.put(k,v); if(k.equals("set/nav")) Car.told(); if(k.equals("set/safe")) Car.settings(); }
     @JavascriptInterface public void del(String k){ db.del(k); if(k.equals("set/nav")) Car.told(); }
     @JavascriptInterface public String keys(String p){ return db.keys(p); }
     @JavascriptInterface public boolean online(){ return Net.online(MainActivity.this); }
@@ -137,6 +137,8 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     @JavascriptInterface public String appReady(){ try{ File f=new File(getCacheDir(),"update.apk"); if(!f.exists()) return ""; PackageManager m=getPackageManager(); android.content.pm.PackageInfo p=m.getPackageArchiveInfo(f.getPath(),0);
       if(p!=null&&getPackageName().equals(p.packageName)&&p.versionCode>m.getPackageInfo(getPackageName(),0).versionCode) return p.versionName; f.delete(); }catch(Exception e){} return ""; }
     @JavascriptInterface public void appInstall(){ runOnUiThread(new Runnable(){ public void run(){ install(); }}); }
+    /** What an update does to Bushline on the car's screen: "keep" when it stays there, "lose" when Android Auto would stop showing it, or nothing when it isn't there now. */
+    @JavascriptInterface public String carMark(){ return Mark.now(MainActivity.this); }
     @JavascriptInterface public void packDel(String id){ try{ Pack.get(MainActivity.this).remove(id); }catch(IOException e){} }
     @JavascriptInterface public void packOpen(){ runOnUiThread(new Runnable(){ public void run(){ try{ startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true),5); }catch(Exception e){ js("toast('No file app found')"); } }}); }
     /** Which country's phone network this is, or the SIM's when there's no signal. Needs no permission. */
@@ -173,6 +175,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
   BroadcastReceiver installed;
   void install(){
     if(!getPackageManager().canRequestPackageInstalls()){ wantInstall=true; js("nat.ap(0,'allow')"); try{ startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+getPackageName()))); }catch(Exception e){} return; }
+    if(Mark.now(this).equals("keep")) try{ startActivityForResult(Mark.update(this),8); return; }catch(Exception e){} // a phone without that screen gets the usual way
     final String done="app.bushline.INSTALL";
     if(installed==null){ installed=new BroadcastReceiver(){ public void onReceive(Context c,Intent i){ int s=i.getIntExtra(android.content.pm.PackageInstaller.EXTRA_STATUS,-99);
         if(s==android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION){ Intent ask=i.getParcelableExtra(Intent.EXTRA_INTENT); if(ask!=null) try{ startActivity(ask); }catch(Exception e){ js("nat.ap(0,'fail','Android could not open the installer')"); } }
@@ -196,6 +199,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     if(q==2&&picker!=null){ picker.onReceiveValue(u==null?null:new Uri[]{u}); picker=null; }
     if(q==3&&u!=null&&exportText!=null) try{ OutputStream o=getContentResolver().openOutputStream(u,"wt"); o.write(exportText.getBytes("UTF-8")); o.close(); js("toast('Saved')"); }catch(Exception e){ js("toast('Could not save the file')"); }
     if(q==3) exportText=null;
+    if(q==8&&r!=RESULT_OK) js("nat.ap(0,'fail','"+(r==RESULT_CANCELED?"Update cancelled":"Android couldn't install it")+"')");
     if(q==6&&u!=null){ final Uri t=u; bk.execute(new Runnable(){ public void run(){ try{ Backup.folder(getApplicationContext(),t); }catch(Exception e){ js("toast("+org.json.JSONObject.quote(e instanceof IOException?e.getMessage():"That folder can't be used")+")"); return; } js("nat.bk('folder')"); if(Backup.prefs(getApplicationContext()).getBoolean("on",false)) backUp(); }}); }
     if(q==7&&u!=null){ final Uri t=u; js("nat.bk('open')"); bk.execute(new Runnable(){ public void run(){ try{ Backup.fetch(getApplicationContext(),t); js("window.nat&&nat.bk('file')"); }catch(Throwable e){ bkErr(e); } }}); }
     if(q==5&&r==RESULT_OK&&d!=null){ final List<Uri> l=new ArrayList<>(); if(d.getClipData()!=null) for(int i=0;i<d.getClipData().getItemCount();i++) l.add(d.getClipData().getItemAt(i).getUri()); else if(d.getData()!=null) l.add(d.getData());
