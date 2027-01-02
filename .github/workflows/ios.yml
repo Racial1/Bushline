@@ -30,7 +30,7 @@ jobs:
     timeout-minutes: 45
     concurrency:
       group: iphone-test-${{ github.ref }}
-      cancel-in-progress: true
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
       - name: Build for a phone
