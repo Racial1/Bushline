@@ -1,0 +1,6 @@
+/* A real region and its map picture, downloaded, and search in it. */
+if(sheet.id)close();regions.show();ok('the list of regions loads',await until(()=>regions.cat&&regions.cat.regions.length>50&&maps.cat));await shot('03-regions');
+const r=regions.cat.regions.find(r=>r.id==='rhode-island');regions.pic.add(r.id);regions.add(r.id);ok('a region downloads',await until(()=>cells.regs.some(x=>x.id===r.id),90000),txt('#toast'));ok('and its map picture',await until(()=>maps.have.some(x=>x.id===r.id),120000),txt('#toast'));
+close();map.jumpTo({center:[-71.62,41.55],zoom:12});ok('its trails are on the map',await until(()=>map.loaded()&&map.queryRenderedFeatures().filter(f=>/trail|way|track|path|line/i.test(f.layer.id)).length>20,30000),[...new Set(map.queryRenderedFeatures().map(f=>f.layer.id))]);await zz(2500);await shot('04-map');
+const j=await fetch('/maps').then(r=>r.json());ok('the map picture is listed',j.maps.length===1);search.show();await shot('05-search');const q=$('#sq');q.value='arcadia';q.dispatchEvent(new Event('input'));ok('search answers from the phone',await until(()=>/Arcadia/.test(txt('#sheet'))),txt('#sheet'));await shot('06-found');
+ok('nothing went wrong',!errs.length,errs);return R;

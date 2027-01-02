@@ -6,6 +6,7 @@
 # Built or downloaded
 out/
 Bushline.apk
+Bushline.ipa
 *.idsig
 pack.bin
 names.bin

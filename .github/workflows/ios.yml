@@ -1,0 +1,61 @@
+name: iPhone app
+# Builds and tests the iPhone app on a Mac when something it is made of changes. After each new version is published, attaches Bushline.ipa to it and updates the list that AltStore reads.
+# Kept apart from "Publish app" on purpose: trouble here never holds up the Android app. Needs no secrets: the app carries no Apple signature, and the person's own tool signs it when they install it.
+on:
+  pull_request:
+    paths: ['ios/**', '.github/workflows/ios.yml']
+  workflow_run:
+    workflows: ['Publish app']
+    types: [completed]
+    branches: [main]
+  # By hand from main: the same as after a release, for the version that is on main. Also the way to try again when it failed.
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    if: github.event_name == 'pull_request'
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for a phone
+        run: BUSHLINE_REPO="$GITHUB_REPOSITORY" sh ios/build.sh phone && python3 ios/build.py out/altstore.json --source Bushline.ipa --repo "$GITHUB_REPOSITORY"
+      - name: Compare with the Android readers
+        run: sh ios/check/data.sh && NET=1 sh ios/check/check.sh
+      - name: Try it on a simulated iPhone
+        run: BUSHLINE_REPO="$GITHUB_REPOSITORY" sh ios/build.sh sim && python3 ios/test.py out/ios-sim/Bushline.app out/ios-test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone
+          path: |
+            Bushline.ipa
+            out/altstore.json
+            out/ios-test
+  publish:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+    runs-on: macos-26
+    timeout-minutes: 30
+    concurrency: iphone
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      # The very state that the Android app was made from, so that one version number means one thing.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - name: Build
+        run: BUSHLINE_REPO="$GITHUB_REPOSITORY" sh ios/build.sh phone
+      - name: Check that it starts
+        run: BUSHLINE_REPO="$GITHUB_REPOSITORY" sh ios/build.sh sim && python3 ios/test.py out/ios-sim/Bushline.app out/ios-test --short
+      - name: Attach to the release
+        run: |
+          V=$(python3 ios/build.py --version)
+          gh release upload "v$V" Bushline.ipa -R "$GITHUB_REPOSITORY" --clobber
+          mkdir -p out; python3 ios/build.py out/altstore.json --source Bushline.ipa --repo "$GITHUB_REPOSITORY"
+          # The list has an address of its own that never changes, because AltStore keeps it.
+          gh release view iphone -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create iphone -R "$GITHUB_REPOSITORY" --prerelease --latest=false --title "iPhone app list for AltStore" --notes "The file here tells AltStore which version of Bushline for iPhone is the newest. To install Bushline, see docs/IPHONE.md. The app itself is on each version's page."
+          gh release upload iphone out/altstore.json -R "$GITHUB_REPOSITORY" --clobber
