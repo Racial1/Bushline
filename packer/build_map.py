@@ -85,10 +85,12 @@ def build(rid):
         if bad: raise RuntimeError(f'{len(bad)} lakes or rivers are cut off in the download, so they would be missing from the map: '+', '.join(bad[:12]))
         say(rid,'drawing tiles')
         subprocess.run(['java',os.environ.get('BL_MEM','-Xmx6g'),'-jar',os.path.abspath(os.environ['PLANETILER']),'--download','--osm-path='+osm,'--polygon='+poly,'--output='+raw,'--only-layers='+LAYERS,'--maxzoom=14','--force',*simpler],cwd=W,check=True)
-    rows=inside(rings(poly))
-    if not rows: raise RuntimeError('the outline of the region is empty')
+    edge=rings(poly); rows=inside(edge)   # none in a place as small as Washington, D.C.: the app then uses its tiles only where it can't get online ones
+    if not edge: raise RuntimeError('the outline of the region is empty')
+    box=(min(x for r in edge for x,_ in r),max(y for r in edge for _,y in r),max(x for r in edge for x,_ in r),min(y for r in edge for _,y in r))
+    if rows: box=(min(r[0] for r in rows.values()),max(rows)+1,max(r[-1] for r in rows.values())+1,min(rows))
     lon=lambda x:x/2**Z*360-180; lat=lambda y:math.degrees(math.atan(math.sinh(math.pi*(1-2*y/2**Z))))
-    info={'id':rid,'name':name,'country':country,'date':time.strftime('%Y-%m-%d'),'bbox':[round(v,3) for v in(lon(min(r[0] for r in rows.values())),lat(max(rows)+1),lon(max(r[-1] for r in rows.values())+1),lat(min(rows)))]}
+    info={'id':rid,'name':name,'country':country,'date':time.strftime('%Y-%m-%d'),'bbox':[round(v,3) for v in(lon(box[0]),lat(box[1]),lon(box[2]),lat(box[3]))]}
     os.makedirs(OUT,exist_ok=True); part=f'{OUT}/{rid}.part'; shutil.copyfile(raw,part) if '--keep' in sys.argv else shutil.move(raw,part)
     if stamp(part,{**info,'rows':rows})!=14: raise RuntimeError('the app needs zoom 14')
     size=os.path.getsize(part)
