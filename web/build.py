@@ -62,7 +62,7 @@ def page(hosts,under):
     sub(r'<html lang="en">','<html lang="en" class="site">'); sub(r"connect-src 'self'",r"connect-src "+s); sub(r'(href|src)="/(?!/)',r'\1="',5)
     sub(r"img-src 'self'",r"img-src 'self' "+' '.join('https://'+u.split('/')[2] for u in under.values()))
     sub(r'<title>Bushline</title>','<title>Bushline: free 4x4, ATV and hiking trail maps</title><meta name="description" content="Plan and print off-road routes on free trail maps of Canada, the US and beyond. No account, no ads."><link rel="icon" href="icon.svg">')
-    sub(r'</head>','<link rel="stylesheet" href="site.css"></head>'); sub(r'(<script src="maplibre-gl\.js">)',r'<script src="config.js"></script><script src="native.js"></script>\1')
+    sub(r'</head>','<link rel="stylesheet" href="site.css"></head>'); sub(r'(<script src="maplibre-gl\.js">)',r'<script src="config.js"></script><script src="native.js"></script><script src="trip.js"></script>\1')
     sub(r'(<script src="app\.js"></script>)',r'\1<script src="print.js"></script><script src="satellite.js"></script><script src="vault.js"></script><script src="keep.js"></script><script src="open.js"></script><script src="under.js"></script><script src="site.js"></script>'); return h
 
 def main():
@@ -74,7 +74,7 @@ def main():
         shutil.copy(f'{W}/second/index.html',a.out)
         return json.dump(packs,open(f'{a.out}/packs.json','w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))
     shutil.copytree(A,a.out,dirs_exist_ok=True); tiles,under,hosts=sources()
-    for f in ('native.js','print.js','site.js','site.css','icon.svg','census.html','vault.js','satellite.js','keep.js','open.js','under.js'): shutil.copy(f'{W}/{f}',a.out)
+    for f in ('native.js','trip.js','print.js','site.js','site.css','icon.svg','census.html','vault.js','satellite.js','keep.js','open.js','under.js'): shutil.copy(f'{W}/{f}',a.out)
     open(f'{a.out}/index.html','w',encoding='utf8').write(page(hosts,under))
     v=re.search(r'versionName="([^"]+)"',read(f'{R}/AndroidManifest.xml'))[1]
     open(f'{a.out}/config.js','w',encoding='utf8').write('window.SITE='+json.dumps({'version':v,'tiles':tiles,'under':under,**({'more':a.more} if a.more else {})})+';\n')
