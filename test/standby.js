@@ -35,6 +35,7 @@ await calm('sat');await ev(()=>{stand.on=false;const now=Date.now();stand.seen=[
 await calm('sat');ill({sat:503,weld:3000});await go();await until(()=>stand.trying);await theme('osm');await zz(4000);ok('one style\'s trouble isn\'t held against the next',await ev(()=>!stand.on&&!stand.key&&map.isSourceLoaded('osm')));
 /* No signal. */
 await calm('sat');ill({sat:503});await go();await until(()=>stand.on);R.ctl.online=false;await ev(()=>{T.online=false});ok('losing the signal ends it',await until(()=>!stand.on,8000)&&!await alt());await go();await zz(2500);ok('no stand-in without a signal',await ev(()=>!stand.on));R.ctl.online=true;await ev(()=>{T.online=true});
-/* Past the US there is nothing to load, which is no failure. */
-await calm('ustopo');R.ctl.ill=null;await ev(()=>map.jumpTo({center:[-77.9,45.1],zoom:14}));await zz(3000);ok('US topo past the US is not a failure',await ev(()=>!stand.on));
+/* Topo in the US has the government's own server. */
+await calm('topo');await ev(()=>map.jumpTo({center:[-109.55,38.57],zoom:12}));await until(()=>map.getLayer('ustopo'));ill({ustopo:503});await ev(()=>map.jumpTo({center:[-108.9,38.57],zoom:12}));ok('the US map down: Bushline\'s own takes over, and it says so',await until(()=>stand.on&&map.getLayer('water'))&&/^The US government's map isn't loading right now\. Showing Bushline's own/.test(await alt()),await alt());
+ill(null);await ev(()=>{stand.wait=100;stand.later()});ok('and comes back',await until(()=>!stand.on&&map.getLayer('ustopo'),12000)&&!await alt());
 const e=await ev(()=>T.errs);ok('no errors',!e.length,e.join())}catch(e){console.log('ERR',e.stack);await shot('err')}await b.close();srv.close()})();
