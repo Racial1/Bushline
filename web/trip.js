@@ -112,6 +112,6 @@ addEventListener('DOMContentLoaded',()=>{document.body.append(dark.box);
   const draw=aid.draw;aid.draw=()=>{draw();const b=$('#s2');if(!b)return;if(!touch&&b.textContent!=='Copy my position')b.textContent='Copy my position';let r=$('#srh');if(!r){r=el('<div class="warn" id="srh" hidden></div>');$('#sw').after(r)}
     const t=me.p&&me.acc>500?`This is only a rough position, and you could be ${km(me.acc)} away from it. Describe where you are as well.`:'';if(r.textContent!==t)r.textContent=t;r.hidden=!t};
   const show=rec.show;rec.show=()=>{show();if(!track.id||!touch)return;const b=el('<button class="btn" id="dk1">Dark screen</button>');$('#re').before(b);b.onclick=dark.show};
-  const go=()=>window.map&&map.style&&map.style._loaded?track.boot():setTimeout(go,200);go()});
+  const go=()=>map&&map.style&&map.style._loaded?track.boot():setTimeout(go,200);go()}); // not window.map: that is the page's own element until the map is made
 Object.assign(Native,act);
 })();
