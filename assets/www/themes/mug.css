@@ -74,3 +74,4 @@ body{background:var(--enam) var(--spk)}.wide #map,.wide #wipe{inset:var(--bt) va
 @media(min-width:900px) and (max-width:1319px){.wide.topbar.site #tabs{left:200px;gap:0}.wide.topbar.site #tabs button{padding:0 11px;font-size:16px}}@media(min-width:900px) and (max-width:1119px){.wide.topbar.site #tabs{left:88px}}
 input[type=date],label.t input[type=date]{color-scheme:light}html.dim input[type=date]{color-scheme:dark}@media(hover:hover){.site .btn:hover:not(:disabled),.site .li:hover,.site #side button:hover,.site #q:hover,.got .ht:hover{filter:brightness(.95)}}
 #sheet.fd .row>.btn.a{flex:1.7}
+html.wide.site[data-look=mug]:not([data-look=classic]) .driving.more{--bt:76px}
