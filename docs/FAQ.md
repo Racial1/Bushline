@@ -30,6 +30,10 @@ The website shows the same.
 
 **What if there is no GPS when I tap Route here?** Bushline asks where you start. Tap that spot on the map. If GPS finds you first, the route starts from there by itself.
 
+**What is called out on a route besides the turns?** Listed closures, mapped water crossings and steep parts ahead, in time for your speed. Several close together share one sentence, such as "5 water crossings in the next 1.4 kilometres". The next one also shows under the turn. On ordinary paved drives only the steepest hills count. Turn off **Settings > Warn about water and steep parts** to hear only turns, closures and wildfires.
+
+**Does silence mean the trail is clear?** No. Many water crossings and closures are missing from the map. Steepness comes from terrain averaged over about 100 m, so short ledges and drops are left out. When a trail route starts, Bushline says so, and it tells you when the trails or hills for a stretch aren't on your phone. To hear steep parts with no signal, save **Hills and contours** for the area first.
+
 **Can I turn off vibration?** Yes, with **Settings > Vibration on routes**. The phone vibrates when you leave a route, and when a listed closure or a wildfire is ahead on it. Spoken and written warnings stay on. Android's own settings decide whether notifications vibrate.
 
 **How do driving directions work?** Open an address, a business or any place an ordinary road reaches, tap **Route here**, then **Start**. The next turn is at the top, the arrival time at the bottom, and a missed turn gets a new route by itself. Trails, and places closer to a trail than to a road, open the route builder instead. The phone works out the way from your downloaded regions, so it needs no signal and no server is told where you start or where you are going.
