@@ -32,9 +32,12 @@ ok("a neighbour's land needs a square of ours",not any(e['i']=='pad3' for v in C
 ok('a crossed outline is repaired',any(e['i']=='pad4' for v in C.values() for e in v))
 with open(f,'a') as o: o.write('\n'+json.dumps([{**E,'i':'pad5','r':'NV'},{'type':'Polygon','coordinates':[sq(-109.9,38.1,-109.8,38.2)]}])+'\n'+json.dumps([{**E,'i':'pad6'},{'type':'Polygon','coordinates':[sq(-109.0,39.0,-108.99,39.01)]}]))
 C=land.cut(f,'utah',set(),box,4); ok('no square without trails on a state line, or with only a sliver of land',code(-440,152) not in C and not any(e['i']=='pad6' for v in C.values() for e in v) and code(-438,152) in C)
+H={'type':'MultiPolygon','coordinates':[[sq(0,0,4,4)],[sq(1,1,2,2)[::-1]],[sq(5,0,6,1)]]}
+ok('a hole sent as an area of its own stays open',abs(land.mend(land.shape(H)).area-16)<1e-9); ok('areas that overlap are joined',abs(land.mend(land.shape({'type':'MultiPolygon','coordinates':[[sq(0,0,2,2)],[sq(1,0,3,2)]]})).area-6)<1e-9)
 real=land.shapely.make_valid
 def fails(g,**k):
-    if k: raise land.shapely.errors.GEOSException('made up')
+    if k or len(land.shapely.get_parts(g))>1: raise land.shapely.errors.GEOSException('made up')
     return real(g)
-land.shapely.make_valid=fails; ok('a shape the better repair fails on is still mended',abs(land.mend(land.shape({'type':'Polygon','coordinates':[[[0,0],[1,1],[1,0],[0,1],[0,0]]]})).area-.5)<1e-9); land.shapely.make_valid=real
+I={'type':'MultiPolygon','coordinates':H['coordinates']+[[sq(1.2,1.2,1.4,1.4)]]}
+land.shapely.make_valid=fails; ok('a shape that both ways fail on is still mended, with its hole and the land inside it',abs(land.mend(land.shape(I)).area-16.04)<1e-6 and abs(land.mend(land.shape({'type':'Polygon','coordinates':[[[0,0],[1,1],[1,0],[0,1],[0,0]]]})).area-.5)<1e-6); land.shapely.make_valid=real
 os.remove(f); sys.exit(bad>0)

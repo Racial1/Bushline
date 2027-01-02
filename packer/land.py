@@ -46,13 +46,20 @@ def named(p,d):
     return n[:120]
 def colour(d,x): return '#868e96' if x=='XA' or d=='DOD' else {'BLM':'#f2b51d','USFS':'#74b816','NPS':'#2f9e44','FWS':'#1098ad','ST':'#5c7cfa','LG':'#b197fc'}.get(d,'#868e96')
 def mend(g):
-    """A shape without crossed lines. The better way fails on a few shapes, and the older way then does those."""
-    try: return shapely.make_valid(g,method='structure',keep_collapsed=False)
-    except shapely.errors.GEOSException: return shapely.make_valid(g)
+    """A shape without crossed lines. ArcGIS servers send some holes as areas of their own, drawn the other way round. Only the older way of mending leaves those open, and the newer one would fill private land in. The newer way suits the rest, as it joins areas that overlap. Each fails on a few shapes, which are then put together ring by ring."""
+    ps=[p for p in shapely.get_parts(g) if p.geom_type=='Polygon' and not p.is_empty]; flat=lambda g: [q for p in shapely.get_parts(g) for q in shapely.get_parts(p) if q.geom_type=='Polygon' and q.area>0]
+    if not ps: return shapely.MultiPolygon()
+    way=max(ps,key=lambda p:p.area).exterior.is_ccw; mixed=any(p.exterior.is_ccw!=way for p in ps)
+    try: return shapely.MultiPolygon(flat(shapely.make_valid(g) if mixed else shapely.make_valid(g,method='structure',keep_collapsed=False)))
+    except shapely.errors.GEOSException: pass
+    out=shapely.MultiPolygon()
+    for p in sorted(ps,key=lambda p:-p.area):   # the biggest first, so that land inside a hole comes back
+        q=shapely.MultiPolygon(flat(shapely.make_valid(p))); out=shapely.MultiPolygon(flat((shapely.union if p.exterior.is_ccw==way else shapely.difference)(out,q,grid_size=1e-7)))
+    return out
 def clip(g,*box):
     """The parts of a shape inside a box. The quick way fails on a few shapes, and the slow way then does those."""
     try: return shapely.get_parts(shapely.clip_by_rect(g,*box))
-    except shapely.errors.GEOSException: return [q for p in shapely.get_parts(shapely.intersection(shapely.make_valid(g),shapely.box(*box))) for q in shapely.get_parts(p)]
+    except shapely.errors.GEOSException: return [r for p in shapely.get_parts(shapely.make_valid(g)) for q in shapely.get_parts(p) if q.geom_type=='Polygon' for r in shapely.get_parts(shapely.intersection(q,shapely.box(*box)))]
 def pieces(g,cell,out):
     """Cuts a shape into map squares, halving big ones first so that a whole forest isn't searched again for every square."""
     x0,y0,x1,y1=(v*cell for v in g.bounds); a,b=math.floor(x0),math.floor(y0); c,d=max(a+1,math.ceil(x1)),max(b+1,math.ceil(y1))

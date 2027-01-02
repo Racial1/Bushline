@@ -50,12 +50,12 @@ def join(v): return flat(shapely.union_all([q for s in v for q in areas(s)],grid
 def less(a,b): return flat(shapely.difference(a,b,grid_size=GRID))
 def both(a,b): return flat(shapely.intersection(a,b,grid_size=GRID))
 def geo(f):
-    """The polygons of a feature. Servers that simplify shapes can leave rings with too few points."""
+    """The polygons of a feature, mended together so that holes stay open (see mend in land.py). Servers that simplify shapes can leave rings with too few points."""
     g=f.get('geometry') or {}; o=[]
     for p in {'Polygon':lambda c:[c],'MultiPolygon':lambda c:c}.get(g.get('type'),lambda c:[])(g.get('coordinates') or []):
         r=[x for x in p if len(x)>3]
-        if r and len(p[0])>3: o+=areas(shapely.Polygon(r[0],r[1:]))
-    return o
+        if r and len(p[0])>3: o.append(shapely.Polygon(r[0],r[1:]))
+    return [q for g in(o if len({p.exterior.is_ccw for p in o})<2 else [land.mend(shapely.MultiPolygon(o))]) for q in areas(g)]
 def degrees(g,crs):
     from rasterio.warp import transform
     c=shapely.get_coordinates(g); x,y=transform(crs,'EPSG:4326',c[:,0],c[:,1]); return shapely.set_coordinates(g,np.stack([x,y],1))

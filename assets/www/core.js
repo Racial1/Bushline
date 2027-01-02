@@ -95,7 +95,11 @@ function clipRing(r,b){let o=r;for(let s=0;s<4;s++){const ax=s&1,lim=b[[0,1,2,3]
     for(let i=0;i<o.length;i++){const p=o[i],q=o[(i+1)%o.length],a=ins(p),c=ins(q);if(a)n.push(p);if(a!==c){const f=(lim-p[ax])/(q[ax]-p[ax]);n.push(ax?[p[0]+f*(q[0]-p[0]),lim]:[lim,p[1]+f*(q[1]-p[1])])}}
     o=n;if(!o.length)return[]}
   return o.concat([o[0]])}
-function clipPolys(geom,b){const ps=geom.type==='Polygon'?[geom.coordinates]:geom.type==='MultiPolygon'?geom.coordinates:[],o=[];
+/* ArcGIS servers send some holes as areas of their own, drawn the other way round. They go back into the area around them, or private land inside a forest would be filled in. */
+function holes(ps){const A=ps.map(p=>p[0].reduce((s,q,i,r)=>i?s+(q[0]-r[i-1][0])*(q[1]+r[i-1][1]-2*r[0][1]):0,0)),big=A.reduce((m,a)=>Math.abs(a)>Math.abs(m)?a:m,0);if(!A.some(a=>a*big<0))return ps;
+  const out=ps.map((p,i)=>({p:[...p],a:A[i]})).filter(o=>o.a*big>=0),inn=(r,q)=>{let v=false;for(let i=0,j=r.length-1;i<r.length;j=i++)if(r[i][1]>q[1]!==r[j][1]>q[1]&&q[0]<(r[j][0]-r[i][0])*(q[1]-r[i][1])/(r[j][1]-r[i][1])+r[i][0])v=!v;return v},own=out.map(o=>o.p[0]);
+  ps.forEach((p,i)=>{if(A[i]*big>=0)return;let best=null;out.forEach((o,k)=>{if(Math.abs(o.a)>Math.abs(A[i])&&(!best||Math.abs(o.a)<Math.abs(best.a))&&2*p[0].filter(q=>inn(own[k],q)).length>p[0].length)best=o});best?best.p.push(p[0]):out.push({p,a:0})});return out.map(o=>o.p)}
+function clipPolys(geom,b){const ps=geom.type==='Polygon'?[geom.coordinates]:geom.type==='MultiPolygon'?holes(geom.coordinates):[],o=[];
   for(const p of ps){const rs=p.map(r=>clipRing(r.slice(0,-1),b)).map(r=>r.map(c=>[+c[0].toFixed(5),+c[1].toFixed(5)]));if(rs[0].length>3)o.push(rs.filter(r=>r.length>3))}return o}
 
 /* ---- routing ---- */
