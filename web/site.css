@@ -47,6 +47,16 @@ label.t select{min-height:42px;max-width:58%;background:var(--bg2);border:1px so
   .topbar.site header{z-index:6;left:auto;right:20px;top:calc((var(--bt) - 48px)/2);width:min(360px,24vw)}.topbar #setB{box-shadow:none}
   @media(max-width:1519px){.topbar.site #app{display:none}}@media(max-width:1119px){.topbar #brand b{display:none}html.topbar.wide.site #tabs{left:90px;gap:0}.topbar.site #tabs button{padding:0 10px}}@media(max-width:1019px){html.topbar.wide.site #tabs button{padding:0 7px;font-size:15px}html.topbar.wide.site header{width:200px}}
 }
+@media(min-width:900px){
+/* Following a route in a theme, in a wide window: the map has the whole screen and the turn stands in its corner. More brings the theme's own bars back, and the drive is placed between them by the lengths from look.place(). Here for all themes, because each puts its bars elsewhere. */
+html.wide.site[data-look]:not([data-look=classic]) .driving:not(.more) :is(#tabs,#brand,header,#home,#edge){display:none}html.wide.site[data-look]:not([data-look=classic]) .driving :is(#at,#alt,#ph,#nd){display:none}
+html.wide.site[data-look]:not([data-look=classic]) .driving :is(#map,#wipe)[id]{inset:var(--bt) var(--br) calc(var(--bb) + 76px) var(--bl)}html.wide.site[data-look]:not([data-look=classic]) .driving:not(.more) :is(#map,#wipe)[id]{bottom:76px;border:0;border-radius:0}html.wide.site[data-look]:not([data-look=classic]) .driving:not(.more) #map:after{display:none}
+html.wide.site[data-look]:not([data-look=classic]) .driving #nav.drive[id]{z-index:6;left:calc(var(--fl) + 12px);right:auto;top:calc(var(--ot) + 12px);bottom:auto;width:min(480px,50vw);box-sizing:border-box}html.wide.site[data-look]:not([data-look=classic]) .driving.more #nav.drive[id]{left:calc(var(--fl) + 12px + var(--dl,0px));width:min(400px,100vw - var(--fl) - var(--fr) - 110px)}
+html.wide.site[data-look]:not([data-look=classic]) .driving #dbar[id]{display:flex;z-index:4;left:var(--fl);right:var(--fr);top:auto;bottom:var(--ob);width:auto}
+html.wide.site[data-look]:not([data-look=classic]) .driving #hud[id]{left:calc(var(--fl) + 12px + var(--dl,0px));right:auto;top:auto;bottom:calc(var(--ob) + 90px);width:auto}html.wide.site[data-look]:not([data-look=classic]) .driving:not(.more) #hud[id]{left:12px}html.wide.site[data-look]:not([data-look=classic]) .driving #dre[id]{left:auto;right:calc(var(--fr) + 90px);bottom:calc(var(--ob) + 90px)}
+html.wide.site[data-look]:not([data-look=classic]) .driving:not(.more) #side[id]{display:grid;left:auto;right:12px;top:auto;bottom:100px}html.wide.site[data-look]:not([data-look=classic]) .driving #attr[id]{left:auto;right:calc(var(--fr) + 12px);bottom:calc(var(--ob) + 80px);max-width:45vw;text-align:right}
+html.wide.site[data-look]:not([data-look=classic]) .driving:not(.more) #sheet[class]{left:calc(min(480px,50vw) + 24px);right:auto;top:12px;bottom:88px;width:min(420px,50vw - 124px);max-height:none;padding-top:0}
+}
 /* A low window: shorter buttons, so the ones at the foot of the side bar stay clear of those at the top. */
 @media(min-width:900px) and (max-height:619px){.site #tabs{grid-auto-rows:46px;padding-top:0}#app,:is(.site:not([data-look]),.site[data-look=classic]) #tabs #setB{height:52px;bottom:20px}:is(.site:not([data-look]),.site[data-look=classic]) #tabs #setB{bottom:72px}#ver{bottom:4px}}
 

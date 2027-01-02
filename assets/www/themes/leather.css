@@ -49,3 +49,5 @@ html:not(.wide) .driving #hud{font-size:min(16px*var(--tx,1),4.7*var(--vw));max-
 #compass path+path{fill:#857667}
 
 .wide.site #tabs #setB:not(.on){background:none}.wide.site #tabs #setB{border:0;box-shadow:none}
+
+.wide.site .more{--dl:76px}
