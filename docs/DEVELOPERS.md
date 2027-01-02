@@ -13,7 +13,7 @@
 - `assets/www/rivers.js`: river and creek names come from the base map. This adds a smoother line for each river to the map tiles, and `style.js` writes the name along it.
 - `packer/parks.py`: makes the built-in parks list, `assets/www/parks.json`.
 - `packer/outlines.py`: makes the outlines that aerial photos are cropped to.
-- `web/`: the website. `build.py` puts it together from `assets/www/` and these files: `native.js` stands in for `src/` (storage, map servers, region files), `trip.js` answers for GPS, voice, recording and calls (test: `webtrip.js`), `site.js` and `site.css` change what only fits a phone, `print.js` prints maps, `regions.txt` says which regions go on which of the two sites, and `second/` holds the files of the second one.
+- `web/`: the website. `build.py` puts it together from `assets/www/` and these files: `native.js` stands in for `src/` (storage, map servers, region files), `trip.js` answers for GPS, voice, recording and calls (test: `webtrip.js`), `store.js` keeps maps and regions for use with no signal, `offline.js` fits the Offline screens to a browser and `sw.js` opens the site with no signal (test: `weboffline.js`), `site.js` and `site.css` change what only fits a phone, `print.js` prints maps, `regions.txt` says which regions go on which of the two sites, and `second/` holds the files of the second one.
 - `test/`: automated tests, using made-up data
 
 ## Building the app
@@ -31,7 +31,7 @@ JAR=/path/to/android-34/android.jar BUSHLINE_PASS=signing-password BUSHLINE_REPO
 Needs Node, Chrome (with `CHROME` set to its path) and Python.
 
 ```sh
-pip install osmium numpy shapely cryptography
+pip install osmium numpy shapely rasterio pyogrio cryptography
 sh test/run.sh
 ```
 
@@ -46,7 +46,7 @@ sh test/run.sh
 **On other systems:**
 
 ```sh
-pip install osmium numpy shapely
+pip install osmium numpy shapely rasterio pyogrio
 python packer/build_pack.py work ontario utah
 ```
 
@@ -83,6 +83,8 @@ python3 web/build.py out/site --repo owner/repo --regions https://github.com/own
 ```
 
 **Publishing:** turn on **Settings > Pages > Source: GitHub Actions** once, then run the **Publish website** workflow in the Actions tab. After that it also runs by itself after each new app version and each rebuild of the trail regions. Until that first run by hand has worked, those runs do nothing.
+
+**With no signal:** `build.py` writes the list of the site's own files, each with a fingerprint of its content, into `sw.js`. The browser keeps one matching set of them and swaps the whole set when a new version is published, so the page and its scripts always fit together. Files added to `web/` must be in that list to work with no signal. Saved areas and map pictures are in the browser database `bushline-maps`, and regions are in the same place as opened region files. Add `--maps https://github.com/owner/repo/releases/download/maps/catalog.json` to list the map pictures. Web pages can't read release downloads, so the browser saves a map picture as a file and the person opens it with **Load from file**.
 
 **Limits:** GitHub allows a site 1 GB in size and about 100 GB of traffic a month. The build stops adding regions at 900 MB, and all regions together are larger than that, so a second site holds the rest.
 
