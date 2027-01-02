@@ -66,7 +66,7 @@ const avy={z:{},st:{},bad:{},
   /* Called when the switch goes on, when the map stops moving, on coming back to the app, and every minute while it is on, so that ratings go when they run out. */
   sync(moved){if(!S.avy||!map)return;if(!avy.tm)avy.tm=setInterval(()=>{if(S.avy)return avy.sync();clearInterval(avy.tm);avy.tm=0},6e4); // moving the map must not put this off, or old colours would stay on a long drive
    
-    for(const k of avy.near()){const o=avy.z[k];if(!(Date.now()-avy.bad[k]<6e4)&&(!o||N.online()&&!(Math.abs(Date.now()-o.t)<avy.FRESH)))avy.load(k)}if(moved){avy.say();credit()}else avy.draw()},
+    for(const k of avy.near()){const o=avy.z[k];if(!(Date.now()-avy.bad[k]<6e4)&&(!o||N.online()&&!(Math.abs(Date.now()-o.t)<avy.FRESH)))avy.load(k)}if(moved){avy.say()}else avy.draw()},
   all:()=>Object.values(avy.z).flatMap(o=>o.z),
   draw(){if(!map)return;const t=Date.now();src('avy',S.avy?avy.all().map(z=>{const n=Avy.now(z,t);return{type:'Feature',properties:{s:n.st,v:n.v,c:Avy.LV[n.v][1]},geometry:{type:'MultiPolygon',coordinates:z.g}}}):[]);avy.say();avy.still()},
   /* A forecast that is open, or the row in an open place, changes when its rating does. */
@@ -81,7 +81,7 @@ const avy={z:{},st:{},bad:{},
   say(){const e=$('#avs');if(!e)return;if(!S.avy){e.textContent='';return}const k=avy.near(),has=k.filter(x=>avy.z[x]);
     e.textContent=!k.length?'No forecasts for this part of the world.':k.some(x=>avy.st[x])&&!has.length?'Loading':!has.length?(N.online()?'The forecast service isn\'t answering. Bushline will try again.':'No signal, and no forecast saved for here yet.'):`Loaded ${avy.age(Math.min(...has.map(x=>avy.z[x].t)))}${has.some(x=>avy.z[x].bad)?'. The service isn\'t answering now':N.online()?'':'. No signal for a newer one'}. Tap a zone to read it.`},
   html:()=>`<div id="avk" ${S.avy?'':'hidden'}><div class="key" style="padding:10px 0">${[1,2,3,4,5].map(v=>`<span><i style="background:${Avy.LV[v][1]}${v===5?';box-shadow:0 0 0 2px #e32321':''}"></i>${v} ${Avy.LV[v][0]}</span>`).join('')}<span><i style="background:#888;box-shadow:0 0 0 2px #4d7fe0"></i>No rating given</span><span><i style="background:none;border:2px dashed #aaa"></i>Out of date</span><b id="avs" style="width:100%"></b></div></div>`,
-  toggle(){const k=$('#avk');if(k)k.hidden=!S.avy;avy.draw();avy.sync();credit()},
+  toggle(){const k=$('#avk');if(k)k.hidden=!S.avy;avy.draw();avy.sync()},
   now(z){const n=Avy.now(z,Date.now()),early=z.from&&z.from>Date.now();return{...n,t:n.st==='lv'?`${n.v} ${Avy.name(n.v,z.eu)}`:n.st==='old'?'Out of date':n.st==='info'?n.l.map(r=>r.w).find(Boolean)||'No rating given':'No forecast here now',d:n.d?avy.dayName(n.d):early?'From '+avy.time(z.from):''}},
   sw:n=>`<i class="sw" style="background:${n.st==='lv'||n.st==='info'?Avy.LV[n.v][1]:'none'};${n.v===5?'box-shadow:0 0 0 2px #e32321':n.st==='lv'?'':'border:2px dashed #aaa'}"></i>`,
   /* A row in the sheet of a tapped place. */
@@ -94,5 +94,4 @@ const avy={z:{},st:{},bad:{},
       (z.url?`<a class="btn a" href="${E(z.url)}">Open the full forecast</a>`:'')+(old?'<h3>What it said</h3>':'')+table+(x.hi?`<h3>In short</h3><p>${br(x.hi)}</p>`:'')+((x.adv||[]).length?`<h3>Advice</h3>${x.adv.map(a=>`<p>${br(a)}</p>`).join('')}`:'')+
       ((x.prob||[]).length?'<h3>Avalanche problems</h3>'+x.prob.map(q=>`<p><b>${E(q.n)}</b>${[q.t,avy.part(q.at),q.as&&'Facing '+q.as,q.ch,q.sz&&'Size '+q.sz].filter(Boolean).map(v=>`<br><span class="dim">${E(v)}</span>`).join('')}${q.tx?'<br>'+br(q.tx):''}</p>`).join(''):'')+(x.conf?`<p class="dim">Forecaster's confidence: ${E(x.conf)}</p>`:'')+
       '<div class="warn">A rating covers a whole region. It can\'t tell you if one slope is safe. Part of the forecast is left out here, so read the full one, and carry the gear and training to go into avalanche terrain.</div>'+(back?'<button class="btn" data-d="back">Back</button>':''));
-    b.onclick=e=>{if(e.target.dataset.d==='back')back()}},
-  credit:()=>S.avy?' · Avalanche forecasts: '+[...new Set(avy.near().map(k=>({ca:'Avalanche Canada',us:'avalanche.org',no:'Varsom/NVE',ch:'SLF',eu:'avalanche.report',kt:'avalanche.report'})[k]))].join(', '):''};
+    b.onclick=e=>{if(e.target.dataset.d==='back')back()}}};

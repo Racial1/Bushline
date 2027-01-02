@@ -6,7 +6,7 @@ await ev(()=>close());await theme('sat');await zz(2500);ok('all is well: no stan
 ok('coarse photos lie under the sharp ones',await ev(()=>{const l=map.getStyle().layers.map(x=>x.id);return l[1]==='sat0'&&l[2]==='sat'&&map.isSourceLoaded('sat0')}));
 /* Refused, as a server that limits its visitors does. */
 ill({sat:429});await go();ok('refused satellite photos: NASA\'s take over',await until(()=>stand.on&&map.getSource('spare')&&map.isSourceLoaded('spare')));ok('and it says so',/satellite photos aren't loading.*NASA/.test(await alt()),await alt());await zz(600);
-ok('under everything else, with its credit',await ev(()=>map.getStyle().layers[1].id==='spare'&&map.getStyle().sources.spare.tiles[0].includes('weld')&&/NASA GIBS/.test(document.querySelector('#attr').textContent)));await shot('sat');
+ok('under everything else, with its credit',await ev(()=>map.getStyle().layers[1].id==='spare'&&map.getStyle().sources.spare.tiles[0].includes('weld')&&/NASA GIBS/.test(credits())));await shot('sat');
 ok('a refusal is not asked again at once',R.ctl.asked.sat<100,R.ctl.asked.sat);
 await ev(()=>{stand.wait=100;stand.later()});await zz(6500);ok('stays while the server still refuses',await ev(()=>stand.on));
 ill(null);await ev(()=>{stand.wait=100;stand.later()});ok('gives way once the server answers',await until(()=>!stand.on&&!map.getSource('spare')&&document.querySelector('#alt').hidden,12000));await zz(1500);ok('and the photos are back',await ev(()=>{const b=map.getBounds();return map.isSourceLoaded('sat')&&!C.tilesFor([b.getWest(),b.getSouth(),b.getEast(),b.getNorth()],14,14).some(t=>gaps.has('sat/'+t))}));
@@ -15,7 +15,7 @@ await calm('topo');await ev(()=>{window.F=fetch;let n=new Set;window.fetch=(u,o)
 ok('a passing hiccup is retried',await ev(()=>!stand.on&&![...gaps].some(g=>g.startsWith('base/'))));await ev(()=>{fetch=F});
 /* Down. */
 ill({base:503});await go();ok('Topo down: OpenStreetMap\'s map takes over',await until(()=>stand.on&&map.getStyle().sources.spare.tiles[0].includes('osm')&&map.isSourceLoaded('spare'))&&/^The map isn't loading right now\. Showing OpenStreetMap/.test(await alt()),await alt());await zz(500);
-ok('with the linked credit OpenStreetMap asks for',await ev(()=>{const a=document.querySelector('#attr a');return a&&/openstreetmap.org\/copyright/.test(a.href)&&getComputedStyle(a).pointerEvents==='auto'}));ok('no second warning about the same thing',await ev(()=>!/Map not saved/.test(document.querySelector('#hint').hidden?'':document.querySelector('#hint').textContent)));await shot('topo');
+ok('with its credit for print',await ev(()=>/^© OpenStreetMap contributors · OpenFreeMap/.test(credits())));ok('no second warning about the same thing',await ev(()=>!/Map not saved/.test(document.querySelector('#hint').hidden?'':document.querySelector('#hint').textContent)));await shot('topo');
 await theme('night');await zz(1500);ok('Night shares the server, so it keeps the stand-in, dimmed',await ev(()=>stand.on&&map.getPaintProperty('spare','raster-brightness-max')<.6));await shot('night');
 await theme('sat');await zz(1200);ok('another style starts afresh',await ev(()=>!stand.on&&!map.getSource('spare'))&&!await alt());
 /* The picture styles are replaced as a whole. */
