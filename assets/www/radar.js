@@ -53,7 +53,7 @@ const radar={/* A picture comes every 6 minutes. Over two hours old it says noth
   /* ---- the last hour ---- */
   start(){if(!radar.fresh()||!map.getSource('radar'))return;if(!N.online())return toast('No signal. Only the last radar picture is here.');radar.stop();const L=Radar.loop(radar.now),run=++radar.run;radar.lost.clear();const ids=L.map(t=>'radar'+t);
     /* Every picture is a layer of its own and only one is shown, so there is no flash between them. */
-    L.forEach((t,i)=>{map.addSource(ids[i],{type:'raster',tiles:[radar.url(t)],tileSize:512,minzoom:2,maxzoom:Radar.Z});map.addLayer({id:ids[i],type:'raster',source:ids[i],paint:{'raster-opacity':0,'raster-fade-duration':0,'raster-opacity-transition':{duration:0}}},'radar')});
+    L.forEach((t,i)=>{map.addSource(ids[i],{type:'raster',tiles:[radar.url(t)],tileSize:512,maxzoom:Radar.Z});map.addLayer({id:ids[i],type:'raster',source:ids[i],paint:{'raster-opacity':0,'raster-fade-duration':0,'raster-opacity-transition':{duration:0}}},'radar')});
     const p=radar.play={ids,L,n:0,i:-1,t0:Date.now(),t:0};map.setPaintProperty('radar','raster-opacity',0);
     const step=()=>{if(run!==radar.run)return;if(document.hidden)return radar.stop();/* Starts once all are in. After 45 seconds it makes do with the whole ones, because a missing part would look like dry weather. */
       if(p.i<0){const ok=ids.map((id,i)=>map.isSourceLoaded(id)&&!radar.lost.has(L[i])),n=ok.filter(Boolean).length,all=ids.every(id=>map.isSourceLoaded(id));if(n!==p.n){p.n=n;cred.show()}if(!all&&Date.now()-p.t0<45e3){p.timer=setTimeout(step,250);return}
