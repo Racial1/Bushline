@@ -58,7 +58,7 @@ python packer/build_pack.py work ontario utah
 ## Map pictures
 The **Build background maps** workflow makes one `.pmtiles` file per region (roads, lakes, names, forest, buildings) and puts it on the `maps` release. The app then offers **Map picture** with that region. It only runs by hand, for the regions named when it is started. Regions without a file are simply not offered one.
 
-`packer/build_map.py` does the work with [Planetiler](https://github.com/onthegomap/planetiler) from the same Geofabrik extracts as the trails. Nothing is copied from OpenFreeMap, whose terms allow 3,000 tiles and 50 MB per download. One file has to stay under GitHub's 2 GiB limit. The build stops if the extract cuts lakes at its border, because they would be missing from the map. Geofabrik keeps them complete, other sources may not.
+`packer/build_map.py` does the work with [Planetiler](https://github.com/onthegomap/planetiler) from the same Geofabrik extracts as the trails. Nothing is copied from OpenFreeMap, whose terms allow 3,000 tiles and 50 MB per download. One file has to stay under GitHub's 2 GiB limit. Nunavut would be 3 GB, so its map stops at 75° north and has slightly simpler outlines (`TRIM` in `build_map.py`). The app loads the rest online. The build stops if the extract cuts lakes at its border, because they would be missing from the map. Geofabrik keeps them complete, other sources may not.
 
 ```sh
 pip install osmium numpy
