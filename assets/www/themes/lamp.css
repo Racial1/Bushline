@@ -46,3 +46,6 @@ html:not(.wide) .driving #hud{font-size:min(16px*var(--tx,1),4.7*var(--vw));max-
 
 /* The bar is at the bottom, under the map, not along the top. */
 html[data-look].wide.site #tabs{left:calc(50% + var(--bl)/2)}html[data-look].wide.site header{width:calc(var(--bl) - 56px)}.wide.site #tabs #setB{border:0;box-shadow:none}.wide.site #tabs #setB:not(.on){background:none}
+
+/* Driving in a wide window, with More open. */
+@media(min-width:900px){html.wide.pl.site[data-look=lamp]:not([data-look=classic]) .driving.more #tabs[id]{bottom:92px}html.wide.pl.site[data-look=lamp]:not([data-look=classic]) .driving.more #hud[id]{left:12px;right:auto}}
