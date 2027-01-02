@@ -37,7 +37,7 @@ const where={w:null,files:new Map,
     for(const[s,f]of fs){const d=f.d.find(d=>where.has(d,p));if(d){const t=where.near(f.p,p)||d.n;return say(s,t!==s.n&&t)}}
     const f=fs.find(e=>e[0]===l[0]),t=l[0].f?f&&where.near(f[1].p,p):where.near(where.drawn(),p);return say(l[0],t!==l[0].n&&t)},
   /* With a panel open, the middle is where the cross is. */
-  look(){clearTimeout(where.t);where.t=0;where.last=Date.now();if(!where.w)return where.load();const e=$('#at'),[x,y]=$('#cross').offsetWidth?aim():look.mid(),l=where.name([((x+180)%360+360)%360-180,y],map.getZoom()),t=l.join(', ');if(e.textContent!==t){e.textContent=t;home.soon()}e.hidden=!t},
+  look(){clearTimeout(where.t);where.t=0;where.last=Date.now();if(!where.w)return where.load();const e=$('#at'),[x,y]=$('#cross').offsetWidth?aim():look.mid(),l=where.name([((x+180)%360+360)%360-180,y],map.getZoom()),t=l.join(', ');if(e.textContent!==t){e.textContent=t;home.soon()}e.hidden=!t||simple.on()&&!look.wide()},
   /* While the map moves, a few times a second is enough. */
   soon(){if(!where.t)where.t=setTimeout(where.look,Math.max(0,120-(Date.now()-where.last||0)))},
   start(){/* A long name takes two lines, and what sits under it makes room. */for(const[q,v]of[['#at','--ah'],['#ph','--ph'],['#attr','--cred']])new ResizeObserver(()=>document.documentElement.style.setProperty(v,$(q).offsetHeight+'px')).observe($(q));map.on('move',where.soon);map.on('idle',where.soon);map.on('sourcedata',e=>{if(e.sourceId==='base'&&e.tile)where.soon()});where.look()}};

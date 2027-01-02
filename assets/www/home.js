@@ -2,7 +2,7 @@
    Which theme shows what is in themes.js. Every figure comes from the same sums as Trail facts. Loaded before app.js. */
 'use strict';
 const home={key:'',rows:[],turn:0,t:0,got:new Map,sort:'near',up:1,d:'',len:'',MAX:{list:12,cards:12,table:40},
-  kind(){const h=look.now.home;return h?look.wide()?h.wide:h.phone:''},
+  kind(){const h=look.now.home;return h?look.wide()?h.wide:simple.on()?'':h.phone:''},
   /* How much of the bottom it covers on a phone, with the buttons under it. */
   tall:()=>grow(look.now.phone.tab+home.h),on:false,h:0,
   hide(){home.turn++;if(!look.wide()){home.on=false;$('#home').hidden=true;home.size()}look.place();if(look.wide()&&home.on)home.mark()},
