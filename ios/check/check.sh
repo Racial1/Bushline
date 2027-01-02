@@ -13,4 +13,4 @@ Z=$(node pairs.js lzw); [ "$(java -cp $O/java app.bushline.DemCheck self $Z)" = 
 if [ -n "$MAC" ]; then $O/check vault $O/v1 make; java -cp $O/java app.bushline.Cross read $O/v1; java -cp $O/java app.bushline.Cross make $O/v2; $O/check vault $O/v2 read; $O/check backup
   if [ -n "$NET" ]; then for q in "hca 15 9158 11959" "hus 14 3112 6166"; do java -cp $O/java app.bushline.DemCheck tile $q $O/d1 >/dev/null; $O/check dem tile $q $O/d2; python3 heights.py $O/d1 $O/d2 "$q"; done; fi; fi
 } | tee $O/log.txt
-! grep -E '^FAIL' $O/log.txt; grep -q '^PASS' $O/log.txt
+if grep -E '^FAIL' $O/log.txt; then exit 1; fi; grep -q '^PASS' $O/log.txt

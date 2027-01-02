@@ -42,7 +42,7 @@ case "dem":
   #endif
 case "vault":
   #if os(macOS)
-  let R = 100000, big = Data((0..<(3 * Vault.PIECE + 5)).map { UInt8(truncatingIfNeeded: $0 &* 31 >> 3) }), u = URL(fileURLWithPath: a[1])
+  let R = 100000, big = Data((0..<(3 * Vault.PIECE + 5)).map { UInt8(truncatingIfNeeded: ($0 &* 31) >> 3) }), u = URL(fileURLWithPath: a[1])
   if a[2] == "read" { let r = try! Vault.Reader(u); try! r.open(try! Vault.key("cafe\u{301} noir", r.salt, r.rounds)); var m: [String: Data] = [:]; while let k = try! r.key() { m[k] = r.value }; ok("opens a backup made on Android", m.count == 3 && m["wp/é"] == Data("x".utf8) && m["ph/none"] == Data() && m["ph/big"] == big)
     let w = try! Vault.Reader(u); ok("a wrong password is refused", (try? w.open(try! Vault.key("cafe", w.salt, w.rounds))) == nil)
     for n in [41, 60, 300_000, file(a[1]).count - 1] { let t = Place.root.appendingPathComponent("cut"); try! file(a[1]).prefix(n).write(to: t); ok("cut short at \(n) is refused", { do { let q = try Vault.Reader(t); try q.open(try Vault.key("café noir", q.salt, q.rounds)); while try q.key() != nil {}; return false } catch { return true } }()) } }
