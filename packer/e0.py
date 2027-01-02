@@ -30,6 +30,6 @@ def main():
         by.setdefault(c,[]).append(s)
     S=sorted((s for l in by.values() for s in l),key=lambda s:(s[5],s[6]))
     if len(S)<10000: raise SystemExit(f'Only {len(S)} stations came back, so the old list stays')
-    with open(OUT,'w',encoding='utf8') as f: f.write('{"date":"'+time.strftime('%Y-%m-%d')+'","s":[\n'+',\n'.join(json.dumps([s[1],s[2],s[3],s[4],round(s[5]*1e5),round(s[6]*1e5)],ensure_ascii=False,separators=(',',':'))[1:-1] for s in S)+'\n]}\n')
+    with open(OUT,'w',encoding='utf8') as f: f.write('{"from":"Pure-Gas.org, changed","licence":"CC BY-NC 4.0, non-commercial use only: see e0-LICENSE.txt","date":"'+time.strftime('%Y-%m-%d')+'","s":[\n'+',\n'.join(json.dumps([s[1],s[2],s[3],s[4],round(s[5]*1e5),round(s[6]*1e5)],ensure_ascii=False,separators=(',',':'))[1:-1] for s in S)+'\n]}\n')
     print(f'{len(S):,} stations, {n} listed twice, {os.path.getsize(OUT)//1000} KB, {sum(not s[4] for s in S)} with no octane rating')
 if __name__=='__main__': main()

@@ -64,3 +64,5 @@ The code was written with AI help. The trail data was not.
 
 ## More
 [Common questions](docs/FAQ.md) · [Report a problem](https://github.com/Racial1/Bushline/issues) · [Build from source](docs/DEVELOPERS.md) · [GPL-3.0 licence](LICENSE)
+
+The code licence does not cover the map data. The list of ethanol-free gas stations is for non-commercial use only ([details](assets/www/e0-LICENSE.txt)).
