@@ -21,6 +21,7 @@ final class Pack {
     synchronized byte[] names(boolean keep) throws IOException { byte[] t=held(); if(t==null){ t=all(new GZIPInputStream(new ByteArrayInputStream(read(no,nl).array()),65536)); if(keep) kept=new java.lang.ref.SoftReference<>(t); } return t; } }
 
   static byte[] all(InputStream i) throws IOException { ByteArrayOutputStream o=new ByteArrayOutputStream(); byte[] b=new byte[16384]; int n; while((n=i.read(b))>0) o.write(b,0,n); return o.toByteArray(); }
+  Set<String> ids(){ return new HashSet<>(regs.keySet()); }
   byte[] headers() throws IOException { StringBuilder s=new StringBuilder("["); for(R r:regs.values()){ if(s.length()>1) s.append(','); s.append("{\"bytes\":").append(r.f.length()).append(',').append(r.head.substring(1)); } return s.append(']').toString().getBytes("UTF-8"); }
   /** Everything known about one square: the person's own saved copy first, then each region that touches it. */
   byte[] cell(String id,InputStream saved) throws Exception { ByteArrayOutputStream o=new ByteArrayOutputStream(); o.write('['); boolean any=false;

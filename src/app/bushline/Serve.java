@@ -11,7 +11,7 @@ class Serve {
   static WebResourceResponse resp(int code,String mime,byte[] b){ return resp(code,mime,new ByteArrayInputStream(b)); }
 
   /** The background map, and what stands in for a map that isn't loading, have threads of their own, so that one server that hangs can't hold up the others. */
-  static final ExecutorService tiles=Executors.newFixedThreadPool(8), vector=Executors.newFixedThreadPool(4), pics=Executors.newFixedThreadPool(4), slow=Executors.newFixedThreadPool(2), sharp=Executors.newFixedThreadPool(4), drawn=Executors.newFixedThreadPool(4);
+  static final ExecutorService tiles=Executors.newFixedThreadPool(8), vector=Executors.newFixedThreadPool(4), pics=Executors.newFixedThreadPool(4), slow=Executors.newFixedThreadPool(2), sharp=Executors.newFixedThreadPool(4), far=Executors.newFixedThreadPool(4), drawn=Executors.newFixedThreadPool(4);
   /** A tile still on its way from the internet. The page's requests share a few threads, so waiting inside serve() would also hold up trails and maps that are already on the phone. */
   static class Coming extends InputStream { final Future<byte[]> f; final byte[] spare; InputStream i;
     /** The spare is what a downloaded map has of a tile on its edge. It is shown if the internet can't deliver within a few seconds. */
@@ -40,6 +40,7 @@ class Serve {
     if(a.equals("kv")){ InputStream i=db.kv(u.getQueryParameter("k")); return i==null?resp(404,"text/plain",new byte[0]):resp(200,"application/json",Pack.all(i)); }
     if(a.equals("cell")){ byte[] b=Pack.get(c).cell(p.get(1),db.kv("cell/"+p.get(1))); return b==null?resp(404,"text/plain",new byte[0]):resp(200,"application/json",b); }
     if(a.equals("packs")) return resp(200,"application/json",Pack.get(c).headers());
+    if(a.equals("far")){ final String id=p.size()>1?p.get(1):null; return resp(200,"application/json",new Coming(far.submit(new Callable<byte[]>(){ public byte[] call() throws Exception { return id==null?Far.get(c).regions():Far.get(c).cell(id); }}),null)); } // only the car's page asks (dash.js)
     if(a.equals("maps")) return resp(200,"application/json",Maps.get(c).list().getBytes("UTF-8"));
     if(a.equals("result")){ byte[] b=results.remove(Integer.parseInt(p.get(1))); return b==null?resp(404,"text/plain",new byte[0]):resp(200,"text/plain",b); }
     if(a.equals("pts")) return resp(200,"application/json",db.pts(Long.parseLong(p.get(1)),Long.parseLong(p.get(2))).getBytes("UTF-8"));

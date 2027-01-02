@@ -85,7 +85,7 @@ public class Car extends CarAppService {
 
     /** What the page may ask for. The rest of Android's side (MainActivity) is answered with nothing by dash.js. It can't change what is saved, except for the route being followed. */
     class Bridge {
-      @JavascriptInterface public void put(String k,String v) throws java.io.IOException { if(k.equals("set/nav")){ db.put(k,v); MainActivity.car(); } }
+      @JavascriptInterface public void put(String k,String v) throws java.io.IOException { if(k.equals("set/nav")){ db.put(k,v); MainActivity.car(); } else if(k.startsWith("cell/")) Far.get(c).keep(k.substring(5),v); /* goes into the cache, not among the saved things */ }
       @JavascriptInterface public void del(String k){ if(k.equals("set/nav")){ db.del(k); MainActivity.car(); } }
       /** How wide the car's screen is in the units of a page, and how many of its dots go in one. Android's web view goes by the phone's own screen, which is often three times as fine. */
       @JavascriptInterface public String size(){ float k=dpi/160f; return sw/k+","+k; }
