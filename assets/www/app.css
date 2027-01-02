@@ -201,3 +201,10 @@ body.driving:not(.more):has(#dre:not([hidden])) #hud small{display:none}
 [data-look]:not([data-look=classic]) .go.ok{color:var(--good)}[data-look]:not([data-look=classic]) #sheet.detail #sb>.row>.btn{white-space:nowrap;padding-left:6px;padding-right:6px}
 
 .lic{white-space:pre-wrap;overflow-wrap:anywhere;font-size:calc(13px*var(--tx,1))}.lk{display:inline;min-height:44px;color:var(--link);text-decoration:underline;padding:0}
+/* Low phones and large buttons: map buttons with no room above the home part go in a second column, with SOS still first. --row is a theme's button with its gap. */
+html:not(.wide):is([data-look=park],[data-look=seventies],[data-look=board],[data-look=rally]) body:not(.driving) #side{grid-auto-flow:column;grid-template-rows:repeat(auto-fill,var(--row,52px));align-items:center;justify-items:center;direction:rtl;max-height:max(calc(2*var(--row,52px) + 8px),calc((100*var(--vh) - var(--tab) - var(--home) - 46px) - 74px - var(--dy)))}
+html.left:not(.wide):is([data-look=park],[data-look=seventies],[data-look=board],[data-look=rally]) body:not(.driving) #side{direction:ltr}
+html[data-look=park]{--row:50px}html[data-look=rally]{--row:50px}html[data-look=seventies]{--row:56px}
+@media(max-height:720px){html:not(.wide):is([data-look=park],[data-look=seventies],[data-look=board],[data-look=rally]) #at[id]{max-width:calc(100*var(--vw) - 156px)}}
+/* A phone on its side has no room for the home part. */
+@media(max-height:519px){html:not(.wide) #home{display:none}html:not(.wide)[data-look=signs] header{bottom:var(--tab)}}
