@@ -3,7 +3,7 @@
 # phone makes Bushline.ipa. It carries no Apple signature: AltStore or Sideloadly signs it for the person who installs it. sim makes out/ios-sim/Bushline.app for the simulator, with the test hooks in.
 set -e; cd "$(dirname "$0")/.."; K=${1:-phone}; O=out/ios-$K; B=$O/Bushline.app; rm -rf $O; mkdir -p $O
 python3 ios/build.py $B --repo "${BUSHLINE_REPO:-}"
-if [ $K = sim ]; then SDK=iphonesimulator; T=$(uname -m)-apple-ios16.4-simulator; X="-D TEST -Onone"; P=iPhoneSimulator; else SDK=iphoneos; T=arm64-apple-ios16.4; X=-O; P=iPhoneOS; fi
+if [ $K = sim ]; then SDK=iphonesimulator; T=$(uname -m)-apple-ios16.4-simulator; X="-O -D TEST"; P=iPhoneSimulator; else SDK=iphoneos; T=arm64-apple-ios16.4; X=-O; P=iPhoneOS; fi
 xcrun -sdk $SDK swiftc $X -whole-module-optimization -swift-version 5 -parse-as-library -target $T -module-name Bushline -import-objc-header ios/app/C.h ios/app/*.swift -lz -lsqlite3 -o $B/Bushline
 # What Xcode would have added.
 V=$(xcrun -sdk $SDK --show-sdk-version)
