@@ -66,6 +66,8 @@ canvas.prof{width:100%;height:96px;display:block;margin-top:8px}
 .mdot{width:36px;height:36px;display:grid;place-items:center}.mdot i{width:16px;height:16px;border-radius:50%;background:var(--rim2);border:4px solid var(--meas);box-shadow:0 1px 4px #0008}
 /* SOS looks like nothing else in the app, in every theme: round and red. */
 :is(#side #sos,#sos2){background:var(--sos);color:var(--sosT);font-weight:800;font-size:15px}#side #sos{border-radius:50%}
+/* Photos along a track: a pin on the map, a row of small ones on a screen, and the whole picture. */
+.snapp{width:44px;height:44px;border-radius:10px;border:3px solid var(--rim2);box-shadow:0 1px 5px #0009;background:var(--bg2);padding:0;overflow:hidden;cursor:pointer}.snapp img,.snaps img{display:block;width:100%;height:100%;object-fit:cover}.snaps{display:flex;gap:8px;overflow-x:auto;padding:4px 0;margin-top:6px}.snaps button{flex:none;width:72px;height:72px;border-radius:var(--r);overflow:hidden;padding:0;background:var(--bg2)}.snapb{display:block;width:100%;max-height:calc(48*var(--vh));object-fit:contain;border-radius:var(--r);background:var(--bg2);margin-top:4px}
 .ph{width:100%;max-height:260px;object-fit:cover;border-radius:var(--r);margin-top:8px;display:block}
 .pos{font-size:23px;font-weight:600;font-variant-numeric:tabular-nums;user-select:text;-webkit-user-select:text;margin:4px 0}
 input[type=range]{width:100%;height:48px;accent-color:var(--acc)}

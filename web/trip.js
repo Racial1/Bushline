@@ -63,7 +63,7 @@ const track={id:0,paused:false,rows:[],at:null,/* when the page went out of sigh
   row(t,p,ele,spd,acc){const r=[track.rows.length+1,Math.round(t),p[0],p[1],ele||0,spd||0,acc];track.rows.push(r);if(!db)return track.lost();try{const x=db.transaction('pts','readwrite');x.objectStore('pts').put(r,[track.id,r[0]]);x.onabort=track.lost}catch(e){track.lost()}},
   fix(p,ele,spd,acc,t){if(!track.live()||!(acc<=35)||t<track.id-5e3)return;const l=track.at;if(l&&t<=l.t)return;
     if(track.away){const a=Math.max(track.away,l?l.t:track.id);track.away=0;if(l&&t-a>1e4&&Core.hav(l.p,p)>50){track.row(a,[0,0],0,0,-1);track.row(t,[0,0],0,0,-2);const m=Math.round((t-a)/6e4);say(`Nothing was recorded ${m?`for ${m} min `:''}while Bushline was out of sight. The track has a gap there.`)}}
-    else if(l&&Core.hav(l.p,p)<4)return;
+    else if(l&&Core.hav(l.p,p)<4&&t-l.t<6e4)return; // once a minute while standing still, so that the log tells a stop from lost GPS
     track.row(t,p,ele,spd,acc);track.at={p,t}},
   /* One tab records at a time. The lock goes by itself when its tab closes or crashes. */
   hold:wait=>new Promise(ok=>{if(!navigator.locks)return ok(true);navigator.locks.request(KEY,wait?{}:{ifAvailable:true},l=>l?new Promise(done=>{track.free=done;ok(true)}):ok(false)).catch(()=>ok(true))}),
@@ -92,7 +92,7 @@ const dark={box:document.createElement('div'),tm:0,
   show(){const b=dark.box;b.hidden=false;dark.draw();clearInterval(dark.tm);dark.tm=setInterval(dark.draw,5e3);light();const r=document.documentElement;if(r.requestFullscreen)r.requestFullscreen({navigationUI:'hide'}).catch(()=>{});b.firstChild.focus()},
   hide(){dark.box.hidden=true;clearInterval(dark.tm);clearTimeout(dark.h);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});light()},
   /* It moves a little every minute, so that it can't burn into the screen. */
-  draw(){const d=$('#drkt'),m=Math.floor(Date.now()/6e4);d.textContent=track.id?(track.paused?'Recording paused':'Recording')+', '+km(rec.q.d):nav.on?'Following '+nav.n:'';dark.box.firstChild.style.transform=`translate(${m%5*8-16}px,${m%7*10-30}px)`}};
+  draw(){const d=$('#drkt'),m=Math.floor(Date.now()/6e4);d.textContent=track.id?(track.paused?'Recording paused':rec.t.auto?'Paused while parked':'Recording')+', '+km(rec.q.d):nav.on?'Following '+nav.n:'';dark.box.firstChild.style.transform=`translate(${m%5*8-16}px,${m%7*10-30}px)`}};
 dark.box.id='drk';dark.box.hidden=true;dark.box.innerHTML='<button type="button"><b id="drkt"></b><span>Hold for a second to light the screen</span></button>';
 {const b=dark.box.firstChild,off=()=>{clearTimeout(dark.h);b.classList.remove('held')};b.addEventListener('pointerdown',()=>{off();b.classList.add('held');dark.h=setTimeout(()=>{off();dark.hide()},1e3)});for(const n of['pointerup','pointercancel','pointerleave'])b.addEventListener(n,off);
   b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '||e.key==='Escape'){e.preventDefault();e.stopPropagation();dark.hide()}});
