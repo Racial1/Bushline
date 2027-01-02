@@ -34,7 +34,7 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 - Downloads that go on while you use other apps or turn the screen off
 - **My Places**: save any trail, campsite, park, address or spot, with one of 167 icons, a colour, notes and a photo, next to your routes and tracks, in folders by trip. GPX import and export
 - Automatic backup to a folder on the phone, locked with a password, that loads on another phone
-- Metric, imperial or mixed units, three coordinate formats, larger text and left-handed buttons
+- Metric, imperial or mixed units, five coordinate formats (UTM and MGRS included), larger text and left-handed buttons
 
 **Coverage:** Canada, the US, Mexico, Australia and New Zealand, downloaded by region.
 

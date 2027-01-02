@@ -17,13 +17,13 @@ const share={box:document.getElementById('shr'),
     none:['No link','Only the coordinates are sent.',()=>'']},
   pick:()=>share.TO[S.link]&&(S.link!=='bushline'||share.site())?S.link:'osm',
   url:(k,p)=>share.TO[k][2](p[1].toFixed(5),p[0].toFixed(5)),
-  text:(k,p,n)=>[`${n?n+': ':''}${pos(p)}`,share.url(k,p)].filter(Boolean).join('\n'),
+  text:(k,p,n)=>[`${n?n+': ':''}${told(p)}`,share.url(k,p)].filter(Boolean).join('\n'),
   /* An emergency text always has a link that shows the exact spot in any browser, so Waze and "No link" don't count here. Nothing is asked first. */
   sos:p=>share.url(/^(google|apple)$/.test(S.link)?S.link:'osm',p),
   /* A map panned past the date line counts on beyond 180 degrees, which no map service understands. */
   /* m: a measurement to share with its figures, see Geo.tidy. Other map services can't show one, so its link is always Bushline's own, or none. */
   MS:{bushline:['Bushline link','Shows it on Bushline\'s website, or in the app if that opens Bushline links. Anyone with the link can see it.',m=>share.site()+'#'+Geo.link(m)],none:['No link','Only the figures are sent.',()=>'']},
-  show(p,n,m){p=[((p[0]+180)%360+360)%360-180,p[1]];const TO=m?share.MS:share.TO,can=k=>k!=='bushline'||share.site();let k=m?can('bushline')?'bushline':'none':share.pick();const b=share.box,back=document.activeElement,text=()=>m?[(n?n+': ':'')+measure.say(m),(m.a?'At ':'Starts at ')+pos(p),TO[k][2](m)].filter(Boolean).join('\n'):share.text(k,p,n);
+  show(p,n,m){p=[((p[0]+180)%360+360)%360-180,p[1]];const TO=m?share.MS:share.TO,can=k=>k!=='bushline'||share.site();let k=m?can('bushline')?'bushline':'none':share.pick();const b=share.box,back=document.activeElement,text=()=>m?[(n?n+': ':'')+measure.say(m),(m.a?'At ':'Starts at ')+told(p),TO[k][2](m)].filter(Boolean).join('\n'):share.text(k,p,n);
     b.innerHTML=`<div><h2 id="sht" tabindex="-1">${m?'Share this measurement':n==='My location'?'Share my location':'Share this place'}</h2><p id="sht2"></p><h3>${m?'Link':'Map link'}</h3><div class="chips">${Object.entries(TO).filter(([k])=>can(k)).map(([k,[t]])=>`<button data-m="${k}">${t}</button>`).join('')}</div><p class="dim" id="shn" aria-live="polite"></p><div class="row"><button class="btn" id="shx">Cancel</button><button class="btn a" id="shg">Share</button></div></div>`;
     const draw=()=>{$('#sht2').textContent=text();$('#shn').textContent=TO[k][1];b.querySelectorAll('[data-m]').forEach(x=>{const on=x.dataset.m===k;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})};
     b.onclick=e=>{const d=e.target.dataset.m;if(d){k=d;draw()}else if(e.target===b||e.target.id==='shx')share.hide();else if(e.target.id==='shg'){if(!m){S.link=k;saveS()}share.hide();N.share(text())}};
