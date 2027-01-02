@@ -1,9 +1,9 @@
 /* The website's own look: what a phone needs and a browser doesn't is hidden, wide screens get a side panel, and paper gets its pages. */
 .site #au,.site .o:has([data-k=upd]){display:none}
 .site #tabs>[hidden]{display:none!important}
-html.site:not(.touch) #ad{display:none}#app,#ver,#setB span{display:none}#hint[data-load]{cursor:pointer;background:var(--acc);color:#16231c;font-weight:600}
+html.site:not(.touch) #ad{display:none}#app,#ver,#setB span{display:none}#hint[data-load]{cursor:pointer;background:var(--acc);color:var(--ink);font-weight:600}
 .site #sb,.site #pb{user-select:text;-webkit-user-select:text}.site button{cursor:pointer}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-label.t select{min-height:42px;max-width:58%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:4px 10px}label.t select option{background:var(--bg)}
+label.t select{min-height:48px;max-width:58%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:4px 10px}label.t select option{background:var(--bg)}
 @media(max-width:899px){.touch #zin,.touch #zout{display:none}.site #tabs{grid-template-columns:repeat(6,1fr)}.site #tabs:before{width:16.667%}}
 #paper,#brand{display:none}.site:not(.topbar) #tabs #tmap{display:none}
 /* The dark screen while recording: black, above everything. */
