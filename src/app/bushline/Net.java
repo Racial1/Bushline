@@ -15,6 +15,11 @@ final class Net {
     Network n=m.getActiveNetwork(); NetworkCapabilities k=n==null?null:m.getNetworkCapabilities(n);
     return k!=null&&k.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET); }
 
+  /** The speed Android expects, whether the connection is paid by use, and whether Android's own Data Saver is on. */
+  static String speed(Context c){ android.net.ConnectivityManager m=(android.net.ConnectivityManager)c.getSystemService(Context.CONNECTIVITY_SERVICE); android.net.Network n=m.getActiveNetwork(); android.net.NetworkCapabilities k=n==null?null:m.getNetworkCapabilities(n);
+      return "{\"kbps\":"+(k==null?0:k.getLinkDownstreamBandwidthKbps())+",\"metered\":"+m.isActiveNetworkMetered()+",\"saver\":"+(m.getRestrictBackgroundStatus()==android.net.ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED)+"}"; }
+  /** Which country's phone network this is, or the SIM's when there's no signal. Needs no permission. */
+  static String country(Context c){ try{ android.telephony.TelephonyManager t=(android.telephony.TelephonyManager)c.getSystemService(Context.TELEPHONY_SERVICE); String k=t.getNetworkCountryIso(); return k==null||k.isEmpty()?"sim:"+t.getSimCountryIso():k; }catch(Exception e){ return ""; } }
   /** Mobile data, or Wi-Fi that the phone was told to go easy on. */
   static boolean metered(Context c){ return ((ConnectivityManager)c.getSystemService(Context.CONNECTIVITY_SERVICE)).isActiveNetworkMetered(); }
 

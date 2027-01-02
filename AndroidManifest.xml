@@ -13,6 +13,8 @@
   <uses-permission android:name="android.permission.VIBRATE"/>
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
   <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+  <uses-permission android:name="androidx.car.app.NAVIGATION_TEMPLATES"/>
+  <uses-permission android:name="androidx.car.app.ACCESS_SURFACE"/>
   <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
   <queries><intent><action android:name="android.intent.action.DIAL"/></intent><intent><action android:name="android.intent.action.SENDTO"/><data android:scheme="smsto"/></intent><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
   <application android:label="Bushline" android:icon="@mipmap/ic" android:theme="@style/T" android:allowBackup="true" android:fullBackupContent="@xml/backup" android:dataExtractionRules="@xml/extract" android:hardwareAccelerated="true" android:largeHeap="true">
@@ -38,6 +40,17 @@
     <activity android:name=".Quick" android:exported="false" android:theme="@android:style/Theme.NoDisplay" android:taskAffinity="" android:excludeFromRecents="true"/>
     <service android:name=".DlService" android:exported="false" android:foregroundServiceType="dataSync"/>
     <service android:name=".RecService" android:exported="false" android:foregroundServiceType="location"/>
+    <!-- Android Auto (Car.java). Open to other apps because Android Auto is one; Car.java only answers Google's own. -->
+    <meta-data android:name="com.google.android.gms.car.application" android:resource="@xml/automotive_app_desc"/>
+    <meta-data android:name="androidx.car.app.minCarApiLevel" android:value="1"/>
+    <service android:name=".Car" android:exported="true" android:foregroundServiceType="location">
+      <intent-filter><action android:name="androidx.car.app.CarAppService"/><category android:name="androidx.car.app.category.NAVIGATION"/></intent-filter>
+      <intent-filter><action android:name="androidx.car.app.action.NAVIGATE"/><category android:name="android.intent.category.DEFAULT"/><data android:scheme="geo"/></intent-filter>
+    </service>
+    <!-- The library's own parts. Its manifest isn't merged in, because the app is built without Gradle. The first one asks for permissions on the phone. -->
+    <activity android:name="androidx.car.app.CarAppPermissionActivity" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+    <receiver android:name="androidx.car.app.notification.CarAppNotificationBroadcastReceiver" android:exported="false"/>
+    <service android:name="androidx.car.app.CarAppMetadataHolderService" android:enabled="false" android:exported="false"><meta-data android:name="androidx.car.app.CarAppMetadataHolderService.CAR_HARDWARE_MANAGER" android:value="androidx.car.app.hardware.ProjectedCarHardwareManager"/></service>
     <service android:name=".BackupJob" android:exported="true" android:permission="android.permission.BIND_JOB_SERVICE"/>
   </application>
 </manifest>

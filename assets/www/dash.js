@@ -11,14 +11,16 @@ const rest=ms=>new Promise(r=>setTimeout(r,ms)),until=async(f,ms)=>{const e=Date
 const d={/* What the car's own buttons and cards cover at each edge. */pad:{left:0,top:0,right:0,bottom:0},was:'',list:[],way:null,run:0,
   area(l,t,r,b){d.pad={left:l,top:t,right:r,bottom:b};for(const k in d.pad)root.style.setProperty('--d'+k[0],d.pad[k]+'px');if(d.on)me.mode?me.draw():map.setPadding(d.pad)},
   /* Called at the end of app.js's start. */
-  async start(){await until(()=>map&&map.loaded(),20000);d.on=true;map.setPadding(d.pad);if(!nav.on)d.look();d.tell();if(!keys('set/safe').length)d.need='Open Bushline on your phone first and read the safety note.';d.tell()},
+  async start(){await until(()=>map&&map.loaded(),20000);d.on=true;map.setPadding(d.pad);if(!nav.on)d.look();d.tell();if(!keys('set/safe').length)d.need='Open Bushline on your phone first and read the safety note.';d.tell();d.fresh()},
+  /* The phone was put down, perhaps with other settings. Only a change that shows is worth drawing the map again for. */
+  async fresh(){if(!d.on)return;const u=await kv('set/ui'),t=o=>JSON.stringify(o,(k,v)=>k==='at'?undefined:v),now=t(u||{});if(d.need&&keys('set/safe').length||d.ui&&d.ui!==now)location.reload();d.ui=now},
   look(){if(nav.on)return drive.look();me.follow(S.dir==='head'?'head':'on');if(me.p&&map.getZoom()<13)map.jumpTo({zoom:14});d.tell()},
   night(on){if(d.dark===on)return;d.dark=on;const go=()=>{if(on&&S.theme!=='night'){d.day=S.theme;S.theme='night'}else if(!on&&d.day){S.theme=d.day;d.day=''}else return;restyle()};S.dusk=false;if(d.on)go();else until(()=>d.on,30000).then(()=>d.dark===on&&go())},
   pan(x,y){if(!d.on)return;if(me.mode)me.follow('');map.panBy([x,y],{duration:0});d.tell()},
   zoom(f,x,y){if(!d.on)return;const z=map.getZoom()+Math.log2(f);if(me.mode){d.near=Math.max(-3,Math.min(3,(d.near||0)+Math.log2(f)));if(!(nav.on&&nav.o.drive))map.jumpTo({zoom:z});return me.draw()}map.easeTo({zoom:z,duration:200,...(x>=0?{around:map.unproject([x,y])}:{})})},
   /* A distance as Android Auto wants it: the number and its unit. */
   far(m){if(imp()){if(m<1000*FT)return[Math.max(0,Math.round(m/FT/50)*50),'ft'];const v=m/MI;return v<10?[+v.toFixed(1),'mi1']:[Math.round(v),'mi']}return m<1000?[Math.max(0,Math.round(m/10)*10),'m']:m<1e4?[+(m/1e3).toFixed(1),'km1']:[Math.round(m/1e3),'km']},
-  turn(t){const ic=drive.icon(t);return{say:t.end?nav.n||t.say:t.say,road:t.road||'',ic,svg:drive.ARROW[ic]||drive.ARROW.s,ex:t.ex||0,end:t.end?1:0}},
+  turn(t){const ic=drive.icon(t);return{say:t.end?nav.n||t.say:t.say,road:t.road||'',ic,svg:drive.ARROW[ic]||drive.ARROW.s,ex:t.ex||0,cw:!!me.p&&drive.lefty(me.p),end:t.end?1:0}},
   state(){const s={need:d.need||'',follow:!!me.mode,gps:!!me.p&&!me.old,on:nav.on};if(!nav.on)return s;
     const at=nav.last||0,tot=nav.cum[nav.cum.length-1],{m,t}=drive.rest(at);s.name=nav.n||'Route';s.left=d.far(m);s.secs=t?Math.round(t):-1;if(!me.p||me.old){s.wait=1;return s}
     if(nav.said.end){s.end=1;return s}
@@ -27,7 +29,7 @@ const d={/* What the car's own buttons and cards cover at each edge. */pad:{left
     s.warn=plain(acc.line(at))||plain(haz.line(at));return s},
   tell(){if(!d.on)return;/* The first position can come long after the map. */if(!d.set&&me.p&&me.mode){d.set=1;if(map.getZoom()<13&&!(nav.on&&nav.o.drive))map.jumpTo({zoom:14})}const j=JSON.stringify(d.state());if(j!==d.was){d.was=j;has.dash(j)}},
   /* ---- lists and routes the car asks for ---- */
-  async ask(id,what,arg){let o;const n=++d.run;try{await until(()=>d.on,25000);o=await d[what==='near'?'trails':what==='find'?'find':what==='saved'?'saved':what==='plan'?'plan':'none'](arg,()=>n===d.run)}catch(e){o={why:'That didn\'t work. Try again.'}}has.answer(id,JSON.stringify(o||{why:'That didn\'t work. Try again.'}))},
+  async ask(id,what,arg){let o;const n=++d.run;try{await until(()=>d.on,25000);o=await d[what==='near'?'trails':what==='find'?'find':what==='saved'?'saved':what==='plan'||what==='to'?what:'none'](arg,()=>n===d.run)}catch(e){o={why:'That didn\'t work. Try again.'}}has.answer(id,JSON.stringify(o||{why:'That didn\'t work. Try again.'}))},
   rows(l){d.list=l;return{rows:l.map(x=>({t:x.n,s:x.s||'',d:x.d==null?null:d.far(x.d),ll:x.p||null}))}},
   async saved(){const o=await places.load(),from=here.at(),D=p=>from&&p?C.hav(from,p):null,l=[...o.w.map(w=>({n:w.name,s:places.label(w),p:[w.x,w.y],d:D([w.x,w.y]),w})),...o.r.map(r=>({n:r.name,s:'Route, '+km(r.d),p:r.c[0],d:D(r.c[0]),r})),...o.t.map(t=>({n:t.name,s:'Track, '+km(t.d),t}))];
     /* Nearest first; recorded tracks, whose points are only read when one is picked, come last. */
@@ -39,6 +41,8 @@ const d={/* What the car's own buttons and cards cover at each edge. */pad:{left
     await Promise.race([p,rest(12000)]);await until(()=>box().length||!N.online(),4000);if(!on())return{why:'Stopped'};
     const l=box().slice(0,20).map(e=>{got=null;for(const r of['#sr','#sw'])$(r).calm=0;e.click();const x=got,s=plain(e.querySelector('small')&&e.querySelector('small').innerHTML);return x&&x.p?{n:x.n,s:s.replace(/ · [\d.,]+ (m|km|mi|ft)$/,''),p:x.p,d:me.p?C.hav(me.p,x.p):x.d,trail:/^(track|gravel|atv|hike|bike|snow|gov)$/.test(x.k),spot:!!x.spot,street:x.full||x.n}:null}).filter(Boolean);
     close();return l.length?d.rows(l):{why:`Nothing found for "${q}".`+(N.online()?'':' There is no signal, so only places on your phone were searched.')}},
+  /* "Navigate to" from the car's assistant: lon,lat,name. */
+  to(a){const[x,y,...n]=a.split(',');d.list=[{n:n.join(','),p:[+x,+y],spot:true}];return d.plan(0)},
   async plan(i){const x=d.list[+i],from=here.at();d.way=null;if(!x)return null;route.clear();if(x.r)return d.ready({c:x.r.c,tn:x.r.tn,n:x.n,len:x.r.d,o:{mode:x.r.mode||S.mode,pref:x.r.pref,via:x.r.via&&!x.r.gap?x.r.via:null}});
     if(x.t){const p=await kv('trkd/'+x.t.id);return p&&p.length>1?d.ready({c:p.map(q=>q.slice(0,2)),tn:[],n:x.n,len:x.t.d,o:{}}):{why:'That track\'s data is missing.'}}
     if(!from||!me.p||me.old)return{why:'Waiting for GPS. It needs open sky.'};const p=x.p,trail=x.trail||!!(x.w&&x.w.tr),road=await drive.road(p,{trail,spot:x.spot,found:!!x.street});

@@ -120,7 +120,7 @@ const aloud=m=>{const f=(n,w)=>n+' '+w+(n==1?'':'s');if(imp()){const mi=m/MI;ret
 /* Countries this app has regions for where people drive on the left. */
 const lefty=p=>p[0]>110&&p[1]<-9;
 const way=()=>({tolls:S.dtoll===true,big:S.dhwy!==false,dirt:S.ddirt!==false});
-const d={ARROW,held:0,sure:0,more:false,car:false,r:null,dest:null,x:null,m:null,run:0,busy:false,
+const d={ARROW,lefty,held:0,sure:0,more:false,car:false,r:null,dest:null,x:null,m:null,run:0,busy:false,
   /* Whether "Route here" means driving there: an address or business always, other places when an ordinary road is at least as close as the nearest trail for vehicles. Trails keep the route builder. */
   async road(p,x={}){if(x.trail)return false;if(x.spot)return true;const y=900/111195,k=y/Math.cos(p[1]*Math.PI/180),ids=C.cellsFor([p[0]-k,p[1]-y,p[0]+k,p[1]+y]).filter(i=>cells.have.has(i));if(!ids.length)return!!x.found;let r=1/0,t=1/0;
     for(const id of ids){const c=await cells.load(id);if(c)for(const w of c.w){const h=w.t.highway,tr=h==='track'||C.kind(w.t)==='atv'||C.kind(w.t)==='track';if(!tr&&!Drive.can(w.t))continue;const g=w.g;if(Math.abs(g[0]/Q-p[0])>.3||Math.abs(g[1]/Q-p[1])>.3)continue;const n=C.nearest(g,p).d;if(tr){if(n<t)t=n}else if(n<r)r=n}}

@@ -1,0 +1,9 @@
+
+# R8 only leaves out what isn't used of the libraries in libs.txt. Nothing is renamed, so that faults can be read.
+-dontobfuscate
+-keep class app.bushline.** { *; }
+# These travel between the app and Android Auto by name.
+-keep class androidx.car.app.model.** { *; }
+-keep class androidx.car.app.navigation.model.** { *; }
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+-dontwarn **

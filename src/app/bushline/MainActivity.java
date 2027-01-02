@@ -64,8 +64,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     @JavascriptInterface public String keys(String p){ return db.keys(p); }
     @JavascriptInterface public boolean online(){ return Net.online(MainActivity.this); }
     /** For the data saver: the speed Android expects, whether the connection is paid by use, and whether Android's own Data Saver is on. */
-    @JavascriptInterface public String net(){ android.net.ConnectivityManager m=(android.net.ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE); android.net.Network n=m.getActiveNetwork(); android.net.NetworkCapabilities k=n==null?null:m.getNetworkCapabilities(n);
-      return "{\"kbps\":"+(k==null?0:k.getLinkDownstreamBandwidthKbps())+",\"metered\":"+m.isActiveNetworkMetered()+",\"saver\":"+(m.getRestrictBackgroundStatus()==android.net.ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED)+"}"; }
+    @JavascriptInterface public String net(){ return Net.speed(MainActivity.this); }
     @JavascriptInterface public boolean metered(){ return Net.metered(MainActivity.this); }
     @JavascriptInterface public String space(){ return db.mapBytes(MainActivity.this)+","+getFilesDir().getUsableSpace(); }
     @JavascriptInterface public void fetch(final int id,final String url){ net.execute(new Runnable(){ public void run(){
@@ -141,7 +140,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     @JavascriptInterface public void packDel(String id){ try{ Pack.get(MainActivity.this).remove(id); }catch(IOException e){} }
     @JavascriptInterface public void packOpen(){ runOnUiThread(new Runnable(){ public void run(){ try{ startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true),5); }catch(Exception e){ js("toast('No file app found')"); } }}); }
     /** Which country's phone network this is, or the SIM's when there's no signal. Needs no permission. */
-    @JavascriptInterface public String country(){ try{ android.telephony.TelephonyManager t=(android.telephony.TelephonyManager)getSystemService(TELEPHONY_SERVICE); String c=t.getNetworkCountryIso(); return c==null||c.isEmpty()?"sim:"+t.getSimCountryIso():c; }catch(Exception e){ return ""; } }
+    @JavascriptInterface public String country(){ return Net.country(MainActivity.this); }
     @JavascriptInterface public void dial(String n){ open(new Intent(Intent.ACTION_DIAL,Uri.fromParts("tel",n,null))); }
     @JavascriptInterface public void sms(String t){ open(new Intent(Intent.ACTION_SENDTO,Uri.parse("smsto:")).putExtra("sms_body",t)); }
     private void open(Intent i){ try{ startActivity(i); }catch(Exception e){ js("toast('No app on this phone can do that')"); } }
@@ -212,9 +211,10 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     if(RecService.prefs(this).getLong("rec",0)!=0) try{ startForegroundService(new Intent(this,RecService.class)); }catch(Exception e){}
     catchUp(); js("window.nat&&nat.resume()");
     if(wantInstall){ wantInstall=false; if(getPackageManager().canRequestPackageInstalls()){ js("nat.ap(0,'go')"); install(); } } } // back from the "Allow from this source" switch
-  protected void onPause(){ super.onPause(); seen=false; sm.unregisterListener(this); lm.removeUpdates(this); }
+  protected void onPause(){ super.onPause(); seen=false; sm.unregisterListener(this); lm.removeUpdates(this); Car.settings(); }
   protected void onDestroy(){ gone=true; if(live==this) live=null; DlService.cut(this); if(installed!=null) unregisterReceiver(installed); if(tts!=null) tts.shutdown(); net.shutdownNow(); dl.shutdownNow(); find.shutdownNow(); pk.shutdownNow(); WebView v=w; w=null; v.destroy(); super.onDestroy(); }
-  void loc(Location l,boolean old){ decl=new GeomagneticField((float)l.getLatitude(),(float)l.getLongitude(),(float)l.getAltitude(),System.currentTimeMillis()).getDeclination(); js("window.nat&&nat.loc("+l.getLongitude()+","+l.getLatitude()+","+(l.hasAltitude()?l.getAltitude():"null")+","+l.getSpeed()+","+(l.hasBearing()?l.getBearing():"null")+","+l.getAccuracy()+","+l.getTime()+","+old+")"); }
+  void loc(Location l,boolean old){ decl=new GeomagneticField((float)l.getLatitude(),(float)l.getLongitude(),(float)l.getAltitude(),System.currentTimeMillis()).getDeclination(); js(fix(l,old)); }
+  static String fix(Location l,boolean old){ return "window.nat&&nat.loc("+l.getLongitude()+","+l.getLatitude()+","+(l.hasAltitude()?l.getAltitude():"null")+","+l.getSpeed()+","+(l.hasBearing()?l.getBearing():"null")+","+l.getAccuracy()+","+l.getTime()+","+old+")"; }
   public void onLocationChanged(Location l){ loc(l,false); }
   public void onProviderEnabled(String p){} public void onProviderDisabled(String p){} public void onStatusChanged(String p,int s,Bundle b){}
   public void onAccuracyChanged(Sensor s,int a){}
