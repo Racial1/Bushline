@@ -45,4 +45,4 @@ const stand={on:false,mute:0,why:'',from:'',weak:false,trying:false,not:0,wait:3
 
   /* ---- words ---- */
   say(){const e=$('#alt'),bad=stand.why==='slow'?' slow to load right now':'n\'t loading right now',t=stand.on?{sat:`The satellite photos are${bad}. Showing older, softer ones from NASA until they're back.`,base:`The map is${bad}. Showing OpenStreetMap's own map until it's back.`,osm:`OpenStreetMap is${bad}. Showing Topo until it's back.`,ustopo:`The US topo map is${bad}. Showing Topo until it's back.`}[stand.from]:
-      stand.weak&&!flat()?'The map isn\'t loading. Your connection may be weak.':'';if(e.textContent!==t)e.textContent=t;e.hidden=!t;vis.note()}};
+      stand.weak&&!flat()?'The map isn\'t loading. Your connection may be weak.':'';if(e.textContent!==t)e.textContent=t;e.hidden=!t}};
