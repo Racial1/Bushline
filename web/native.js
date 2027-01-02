@@ -117,7 +117,8 @@ const act={mine:new Set,missed:false,put:(k,v)=>keep(k,v),del:k=>keep(k,null),ke
   async seek(id,...a){let v=[];try{v=await find(...a)}catch(e){}got(id,200,JSON.stringify(v))},
   /* A region that isn't on the site: the browser saves its file, and "Load from file" opens it. */
   packGet(j,u){give(u,'');setTimeout(()=>nat.pk(j,'err','your browser is saving the file. When it\'s done, use Load from file.'),0)},
-  packOpen(){const i=document.createElement('input');i.type='file';i.multiple=true;i.accept='.blp';i.onchange=async()=>{const l=[...i.files];let n=0;if(l.length)toast('Loading');for(const f of l)try{const p=await head(f);local.set(p.id,p);lists.delete(p.id);n++;try{await ask(store('packs','readwrite').put(f,p.id))}catch(e){lost()}}catch(e){}if(l.length)nat.pkLoaded(n,l.length);measureRoom()};i.click()},
+  packOpen(){const i=document.createElement('input');i.type='file';i.multiple=true;i.accept='.blp';i.onchange=()=>act.packLoad([...i.files]);i.click()},
+  async packLoad(l){let n=0;if(l.length)toast('Loading');for(const f of l)try{const p=await head(f);local.set(p.id,p);lists.delete(p.id);n++;try{await ask(store('packs','readwrite').put(f,p.id))}catch(e){lost()}}catch(e){}if(l.length)nat.pkLoaded(n,l.length);measureRoom()},
   packDel(id){local.delete(id);lists.delete(id);if(db)store('packs','readwrite').delete(id)},
   own:id=>local.has(id),
   async share(t){if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{return await navigator.share({text:t})}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);toast('Copied. Paste it into a message.')}catch(e){prompt('Copy this:',t)}},
