@@ -8,7 +8,10 @@ on:
     workflows: ['Publish app']
     types: [completed]
     branches: [main]
-  # By hand from main: the same as after a release, for the version that is on main. Also the way to try again when it failed.
+  # GitHub doesn't always have a Mac free. A few times a day this looks whether the newest release still lacks its iPhone app, and makes it then.
+  schedule:
+    - cron: '23 */6 * * *'
+  # By hand from main: makes the iPhone app of the newest release again.
   workflow_dispatch:
 permissions:
   contents: read
@@ -45,8 +48,28 @@ jobs:
             Bushline.ipa
             out/altstore.json
             out/ios-test
+  ready:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    outputs:
+      on: ${{ steps.p.outputs.on }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # After a release, the very state that the Android app was made from, so that one version number means one thing.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - id: p
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=v$(python3 ios/build.py --version); gh release view -R "$GITHUB_REPOSITORY" --json tagName,assets > r.json; T=$(jq -r .tagName r.json); HAS=$(jq '[.assets[].name]|index("Bushline.ipa")!=null' r.json); ON=true
+          # Main can be ahead of the newest release. Then there is nothing to add to yet: the next "Publish app" starts this again.
+          [ "$V" = "$T" ] || { echo "::notice::The code is $V and the newest release is $T"; ON=false; }
+          [ "$GITHUB_EVENT_NAME" != schedule ] || [ "$HAS" = false ] || ON=false
+          echo "on=$ON" >> "$GITHUB_OUTPUT"
   publish:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+    needs: ready
+    if: needs.ready.outputs.on == 'true'
     runs-on: macos-26
     timeout-minutes: 30
     concurrency: iphone
@@ -55,7 +78,6 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      # The very state that the Android app was made from, so that one version number means one thing.
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
