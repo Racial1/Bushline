@@ -33,7 +33,7 @@ final class Screen: UIViewController, WKNavigationDelegate, WKUIDelegate, UIScro
   static func give(_ k: String, _ v: String) { DispatchQueue.main.async { given = json(["k": k, "v": v]); me?.js("window.nat&&nat.given&&nat.given()") } }
   private var web: WKWebView!, bridge: Bridge!, light = true
 
-  override func loadView() { Screen.me = self; bridge = Bridge(self); let c = WKWebViewConfiguration(); c.setURLSchemeHandler(Serve(), forURLScheme: Serve.SCHEME); c.websiteDataStore = .nonPersistent(); c.dataDetectorTypes = []; c.suppressesIncrementalRendering = true
+  override func loadView() { Screen.me = self; bridge = Bridge(self); let c = WKWebViewConfiguration(); c.setURLSchemeHandler(Serve(), forURLScheme: Serve.SCHEME); c.dataDetectorTypes = []; c.suppressesIncrementalRendering = true
     web = WKWebView(frame: .zero, configuration: c); web.navigationDelegate = self; web.uiDelegate = self; web.isOpaque = false; web.backgroundColor = .clear; web.allowsLinkPreview = false; web.translatesAutoresizingMaskIntoConstraints = false
     #if TEST
     if #available(iOS 16.4, *) { web.isInspectable = true }
