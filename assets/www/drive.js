@@ -180,7 +180,7 @@ const d={held:0,sure:0,more:false,car:false,r:null,dest:null,x:null,m:null,run:0
   at(){if(!me.p||me.old)return;const a=C.along(nav.c,nav.cum,me.p,nav.off?null:nav.last),tot=nav.cum[nav.cum.length-1],lim=35+Math.min(me.acc||0,40);
     /* Having arrived, or parked beside the place just off the road, is not being off the route. */const there=nav.said.end||a.d>lim&&(me.spd||0)<5&&nav.o.to&&C.hav(me.p,nav.o.to)<40;
     if(there)nav.bad=0;else if(a.d>lim){nav.bad++;if(nav.bad>=3&&!nav.off){nav.off=true;nav.msg='';nav.buzz()}}else{nav.bad=0;nav.off=false;nav.last=a.at}
-    d.snap=a.d<25?d.spot(a.at):null;const at=nav.off?nav.last||0:a.at,i=nav.tn.findIndex(t=>t.d>at+4||t.end),nx=nav.tn[i],end=there||!nav.off&&tot-at<30;let h;
+    d.snap=a.d<25?{...d.spot(a.at),at:a.at}:null;const at=nav.off?nav.last||0:a.at,i=nav.tn.findIndex(t=>t.d>at+4||t.end),nx=nav.tn[i],end=there||!nav.off&&tot-at<30;let h;
     if(nav.said.end||end){h=d.top('end','You\'ve arrived',nav.n);if(!nav.said.end){const w=there?'':nx.say;nav.said.end=1;nav.say('You have arrived'+(/on the/.test(w)?'. '+w:''))}nav.off=false}
     else if(nav.off)h=nav.msg?d.lost(a,'Off the route',nav.msg):d.top('u','Finding a new way',km(a.d)+' off the route');
     else{const g=nx.d-at,th=nav.tn[i+1];h=d.top(nx.ic,km(g),nx.end&&!nx.road?nav.n:nx.road&&!nx.ex?nx.road:nx.say)+d.then(nx,th,g);d.tell(nx,i,g,th)}
@@ -195,7 +195,7 @@ const d={held:0,sure:0,more:false,car:false,r:null,dest:null,x:null,m:null,run:0
     try{r=await d.find(me.p.slice(0,2),nav.o.to,{name:nav.o.street,head:moving?me.brg:null})}catch(e){r={why:'bad'}}finally{d.busy=false}
     if(!nav.on||nav.c!==c||!nav.off||r.why==='stop')return;if(r.why){nav.msg='No new way found. Head back to the route';if(!nav.said.lost){nav.said.lost=1;nav.say('No new way found. Head back to the route.')}return}
     Object.assign(nav,{c:r.c,cum:C.cumul(r.c),tn:r.steps,last:0,bad:0,off:false,said:{},msg:'',shuts:[],haz:null,newAt:Date.now(),o:{...nav.o,tm:r.tm}});nav.keep();route.draw();nav.say('New route');d.at();acc.check();haz.check()},
-  /* The map looks ahead over the car, closer in town and from further up on a highway. */
-  cam(h){const p=d.snap?d.snap.p:me.p,hd=d.snap&&!nav.off?d.snap.h:h,v=me.spd||0,z=v>25?14.8:v>17?15.4:v>9?16.2:16.9,H=innerHeight,o={center:p,duration:950,easing:t=>t,pitch:calm?0:52,zoom:z,padding:{top:Math.round(H*.42),bottom:sheet.id?tall():0,left:0,right:0}};if(hd!=null&&(v>1||!d.turned)){o.bearing=hd;d.turned=1}map.easeTo(o,{auto:1})}};
+  /* The map looks ahead over the car, closer in town and from further up on a highway. h: where the car points, road: where the route goes there. glide.js moves the map to this. */
+  view(h,road){const v=me.spd||0,Z=[[6,16.9],[13,16.2],[21,15.4],[28,14.8]],i=Z.findIndex(z=>v<z[0]),H=innerHeight,o={pitch:calm?0:52,zoom:i<0?14.8:!i?16.9:Z[i-1][1]+(Z[i][1]-Z[i-1][1])*(v-Z[i-1][0])/(Z[i][0]-Z[i-1][0]),padding:{top:Math.round(H*.42),bottom:sheet.id?tall():0}},hd=road!=null&&!nav.off?road:h;if(hd!=null&&(v>1||!d.turned)){o.bearing=hd;d.turned=1}return o}};
 const low=s=>s[0].toLowerCase()+s.slice(1);
 document.getElementById('nav').addEventListener('click',e=>{if(e.target.closest('#nb'))d.both()});document.getElementById('nav').addEventListener('pointerdown',e=>{if(e.target.closest('button'))d.held=Date.now()});for(const n of['pointerup','pointercancel'])addEventListener(n,()=>{if(d.held)setTimeout(()=>{d.held=0},60)});return d})();
