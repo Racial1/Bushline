@@ -15,7 +15,7 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 - Your location from GPS, or set by hand from a place name, coordinates or a spot on the map
 - A facts page for every trail: length, climb, steepest part, surface, water crossings, season, and the closest camping and fuel
 - Free camping: campsites with their price where it is known, public land you can drive to, and how dark the sky is
-- US public land offline, with the agency, acreage and its camping rules page
+- Crown land and parks across Canada, and public land across the US, offline, with the camping rules where they are published
 - Campsites, fuel, water, viewpoints and other stops
 - Search for street addresses and businesses when online, with nothing sent to Google
 - Offline topo, satellite, 3D terrain, steepness, slope direction and light pollution shading
@@ -50,7 +50,7 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 |---|---|---|
 | Ontario | OpenStreetMap, Province of Ontario | Natural Resources Canada |
 | British Columbia | OpenStreetMap, Province of BC | Natural Resources Canada |
-| Rest of Canada | OpenStreetMap | Natural Resources Canada |
+| Rest of Canada | OpenStreetMap, federal and provincial public land data | Natural Resources Canada |
 | United States | OpenStreetMap, US Forest Service, Bureau of Land Management, US Geological Survey (public land) | US Geological Survey |
 | Mexico | OpenStreetMap | INEGI |
 | Australia | OpenStreetMap | Geoscience Australia |
