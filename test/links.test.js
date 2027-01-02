@@ -12,6 +12,7 @@ t('https://waze.com/ul?ll=45.12346,-78.34568&z=14',A,O);t('https://www.waze.com/
 t('https://share.here.com/l/45.12346,-78.34568?z=16&t=normal',A,O);t('https://share.here.com/l/45.12346,-78.34568,Ridge%20Camp?z=16',A,O,'Ridge Camp');t('https://wego.here.com/?map=45.12346,-78.34568,15,normal',A,O);
 t('https://www.bing.com/maps?cp=45~-78&lvl=16&sp=point.45.12346_-78.34568_Shared%20place',A,O,undefined);t('https://www.bing.com/maps?cp=45.12346~-78.34568&lvl=16',A,O);
 t('https://racial1.github.io/Bushline/#at=45.12346,-78.34568',A,O);
+globalThis.Geo=require('../assets/www/measure.js');is('Ridge: 1.20 km\nhttps://racial1.github.io/Bushline/#'+Geo.link({c:[[-78.3,45.1],[-78.2,45.2]]}),{m:{c:[[-78.3,45.1],[-78.2,45.2]]}});is('https://racial1.github.io/Bushline/#line=zzzz',null);
 /* A link made by openstreetmap.org itself: the example of its wiki, about 51.5110, 0.0549. */
 t('https://osm.org/go/0EEQjE--',51.5107,.0549,undefined,.003);
 t('Ridge Camp: 45.12346, -78.34568\nhttps://www.openstreetmap.org/?mlat=45.12346&mlon=-78.34568&zoom=16',A,O);t('We are at 45.12346, -78.34568.',A,O);t('45.12346 -78.34568',A,O);t('N45 07.4076 W78 20.7408',A,O);t('Meet here (https://maps.google.com/?q=45.12346,-78.34568).',A,O);

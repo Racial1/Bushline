@@ -94,7 +94,8 @@ const ALL=LIST.flatMap(([g,l])=>l.map(([k,n])=>({k,n,g}))),BY=new Map(ALL.map(t=
 /* The kinds people reach for most, always in the form. */
 const QUICK=['star','danger','washout','gate','camp','water','view','truck'];
 const o={LIST,ART,ALL,COLS,
-  name:k=>BY.has(k)?BY.get(k).n:'',tint:k=>BY.has(k)?TINT[BY.get(k).g]:'',
+  /* A saved measurement has a kind of its own, which nobody picks. */
+  name:k=>BY.has(k)?BY.get(k).n:k==='measure'?'Measurement':'',tint:k=>BY.has(k)?TINT[BY.get(k).g]:'',
   /* What to draw for a spot: a star for a kind this version doesn't know. */
   type:k=>BY.has(k)||ICONS.includes(k)?k:'star',
   /* A colour out of a record or a file, or ''. Takes #rgb, #rrggbb, #aarrggbb (OsmAnd) and rgb(a), and gives #rrggbb. */

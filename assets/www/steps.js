@@ -30,7 +30,7 @@ const write=(how,e,n)=>{if(APP)return;const s={bl:1,s:sid,i:n,id:e.id,by:e.by},p
 
 /* ---- going somewhere new ---- */
 /* Buttons that finish a form or delete something. Going back to that screen would save it twice or show what is gone. */
-const DONE='#ws,#gk,#ok,#rk,#rx,#tk,#td,#dr,#re,#d,#gg,#bk2,#pk,#fk,#fz,#sheet.wp [data-d=x]',BACK='#sb [data-d=back],#dk,#f3,#bk,#gb';
+const DONE='#ws,#mk,#gk,#ok,#rk,#rx,#tk,#td,#dr,#re,#d,#gg,#bk2,#pk,#fk,#fz,#sheet.wp [data-d=x]',BACK='#sb [data-d=back],#dk,#f3,#bk,#gb';
 const step=e=>{if(same(cur,e)){cur.raw=e.raw;return}hold();const t=target&&target.closest?target:null,prev=all[i-1];e.made=act;e.jumped=jumpAct===act;
   /* A Back button in a screen does what the browser's does. */
   if(prev&&same(prev,e)&&(cur.made===act||t&&t.closest(DONE+','+BACK))){cur=prev;cur.raw=e.raw;i--;if(!APP)return history.back();all.length=i+1;return}

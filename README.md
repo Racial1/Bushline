@@ -25,14 +25,14 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 - Contour lines down to every 5 m or 20 ft up close, with no signal
 - Driving directions to an address or any place a road reaches, with spoken turns, arrival time and a new route after a missed turn. Worked out on the phone, with no signal and no server told where you are going
 - Snap-to-trail routes, spoken directions and Backtrack
-- Measure distance, area, climb and the steepest part of a line, with no signal
+- Measure distance, area, climb and the steepest part of a line, with no signal, then save it or send it to someone
 - Wildfires, smoke and air quality for the US and Canada, saved for use with no signal, and a warning when a route passes near a fire
 - One tap saves the map, hills and trails along a planned route, up to 25 km to each side
 - Track recording with pause, moving time, top speed and height. The notification shows the distance and time as you go
 - Hold the app icon to record, save a spot or see trails near you
 - Opens GPX files and map links from email, messages and other apps
 - Downloads that go on while you use other apps or turn the screen off
-- **My Places**: save any trail, campsite, park, address or spot, with notes and a photo, next to your routes and tracks, in folders by trip. GPX import and export
+- **My Places**: save any trail, campsite, park, address or spot, with one of 167 icons, a colour, notes and a photo, next to your routes and tracks, in folders by trip. GPX import and export
 - Automatic backup to a folder on the phone, locked with a password, that loads on another phone
 - Metric, imperial or mixed units, three coordinate formats, larger text and left-handed buttons
 

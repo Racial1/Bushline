@@ -71,10 +71,10 @@ finder.o.from='map';
 /* Where no region reaches, one click asks OpenStreetMap for the trails in the middle of the map. */
 $('#hint').addEventListener('click',()=>{if($('#hint').dataset.load){if(live.busy)return toast('Still loading the last place');const p=map.getCenter().toArray();if(!live.cells(p).length)return toast('No trails are mapped right here. Move the map and try again.');toast('Loading trails from OpenStreetMap. This can take a minute.');live.go({n:'the middle of the map',p})}});
 
-/* A shared link ends in #at=latitude,longitude. That part of an address stays in the browser, so the web host never sees the spot. */
-{const go=()=>{const m=/^#at=(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)$/.exec(location.hash),p=m&&[+m[2],+m[1]];if(!p||Math.abs(p[0])>180||Math.abs(p[1])>85)return;
+/* A shared link ends in #at=latitude,longitude, or in #line= or #area= for a measurement. That part of an address stays in the browser, so the web host never sees the spot. */
+{const go=()=>{const m=/^#at=(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)$/.exec(location.hash),p=m&&[+m[2],+m[1]],ms=Geo.read(location.hash);if(!ms&&(!p||Math.abs(p[0])>180||Math.abs(p[1])>85))return;
   if(!map||!map.style||!map.style._loaded)return void setTimeout(go,100); // not isStyleLoaded(), which also waits for every slow picture
-  me.start=0;if(me.mode)me.follow('');history.replaceState(history.state,'',location.pathname+location.search);map.jumpTo({center:p,zoom:14});detail(p,[],{t:'Shared place',h:'',icon:'flag'});if(sharedPin)sharedPin.remove();sharedPin=new maplibregl.Marker({color:'#e8622c'}).setLngLat(p).addTo(map)};let sharedPin=null;go();addEventListener('hashchange',go)}
+  me.start=0;if(me.mode)me.follow('');history.replaceState(history.state,'',location.pathname+location.search);if(ms){if(!share.box.hidden)share.hide();return measure.shared(ms)}map.jumpTo({center:p,zoom:14});detail(p,[],{t:'Shared place',h:'',icon:'flag'});if(sharedPin)sharedPin.remove();sharedPin=new maplibregl.Marker({color:'#e8622c'}).setLngLat(p).addTo(map)};let sharedPin=null;go();addEventListener('hashchange',go)}
 share.site=()=>location.origin+location.pathname.replace(/[^/]*$/,'');
 
 /* ---- words ---- */
