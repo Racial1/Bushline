@@ -32,7 +32,7 @@ const finder={o:{from:'me',w:'trail',any:false,k:'',d:'',r:50,rd:0,u:'',s:'near'
 
   /* ---- reading ---- */
   /* Keeps what was already read when the place and the saved trails are still the same. Returns true if so. */
-  begin(c,all=!!finder.o.u,w=finder.o.w){const key=[reps.n,cells.gen,cells.have.size,...cells.regs.map(r=>r.id+r.date)].join(),X=finder.X;if(X&&X.key===key&&(X.all||!all)&&(X.i===0||X.read<=finder.BASE||w==='dark'||X.tr===(w==='trail'))&&(w!=='camp'||X.land)&&C.hav(X.c,c)<=100&&Date.now()-X.t<9e5){finder.c=X.c;return true}
+  begin(c,all=!!finder.o.u,w=finder.o.w){const key=[reps.n,roadcamp.gen,cells.gen,cells.have.size,...cells.regs.map(r=>r.id+r.date)].join(),X=finder.X;if(X&&X.key===key&&(X.all||!all)&&(X.i===0||X.read<=finder.BASE||w==='dark'||X.tr===(w==='trail'))&&(w!=='camp'||X.land)&&C.hav(X.c,c)<=100&&Date.now()-X.t<9e5){finder.c=X.c;return true}
     const q=[];for(const id of cells.have)q.push({id,d:C.boxDist(c,C.cellBox(id))});q.sort((a,b)=>a.d-b.d);
     finder.c=c;finder.X={key,c,all,read:0,tr:w==='trail',t:Date.now(),q,i:0,R:q.length?0:1/0,L:[],P:[],seen:new Set,seenP:new Set,pre:new Map,ready:0,land:w==='camp',bare:[],sk:0};return false},
   /* X.R is how far out everything has been read. */
@@ -42,6 +42,7 @@ const finder={o:{from:'me',w:'trail',any:false,k:'',d:'',r:50,rd:0,u:'',s:'near'
   async run(out){if(finder.o.w==='trail'&&finder.o.u&&!finder.X.all&&finder.X.R>finder.BASE)finder.begin(finder.c,true);
     const t=finder.t=(finder.t||0)+1,X=finder.X;if(X.read<=finder.BASE&&finder.o.w!=='dark')X.tr=finder.o.w==='trail';const on=()=>t===finder.t&&X===finder.X&&(out?out.on():sheet.id==='find');if(finder.o.w==='dark'&&!search.dark){await search.loadDark();if(!on())return}
     const fetchAt=j=>{const e=X.q[j];if(!e)return null;if(!X.pre.has(j))X.pre.set(j,(e.d<=finder.BASE?cells.load(e.id):cells.read(e.id)).catch(()=>null));return X.pre.get(j)};
+    if(X.land&&!roadcamp.D){await roadcamp.load();if(!on())return}
     if(finder.o.w==='camp'){await camp.skies(X);if(!on())return}if(finder.o.w==='sup'&&!stops.S){await stops.load();if(!on())return}
     let last=out?0:X.i?finder.draw():(finder.chips(),0),at=Date.now(),rest=at;
     while(!finder.enough(X)&&!(out&&(X.R>finder.lim()||finder.best().length>=out.n))){const j=X.i,p=fetchAt(j);fetchAt(j+1);const x=await p,half=x&&on()?await usLand.half(X.q[j].id):0;/* From here to take() nothing waits, so a list that is stopped never loses a square. */if(!on())return;X.pre.delete(j);X.i++;X.R=X.i<X.q.length?X.q[X.i].d:1/0;X.read=X.q[j].d;if(x){X.q[j].half=half;finder.take(X,x,X.q[j])}if(finder.o.w==='camp'){await camp.skies(X);if(!on())return}

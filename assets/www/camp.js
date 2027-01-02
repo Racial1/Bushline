@@ -41,7 +41,10 @@ const camp={
   take(X,x,e,P){const A=camp.areas(x.l||[]);const miss=(x.miss||[]).some(m=>camp.LAND.test(m));if(miss||e.half&&camp.source(e.id)==='on'||x.noland&&!camp.got(e.id,x.l||[]))X.bare.push({...e,miss}); // half: the region brought US land, but Ontario's side isn't here yet
     for(const s of P){if(!camp.SITE.test(s.p.k))continue;s.cost=camp.cost(s.p);if(s.cost!=='unk')continue;if(A.park.some(a=>camp.hit(a,...s.q)))s.cost='park';else if(s.p.k==='camp_wild'&&A.ok.some(a=>camp.hit(a,...s.q))&&!A.no.some(a=>camp.hit(a,...s.q)))s.cost='likely'}
     if(!A.ok.length)return;const V=['truck','atv','moto'],W=x.w.filter(w=>{const k=C.kind(w.t);return k!=='road'&&!reps.shut(w)&&V.some(m=>C.can(w.t,m))}).concat(x.g.filter(w=>!w.x&&!reps.shut(w)&&V.some(m=>Rules.usable(w,m))));
-    for(const r of camp.reach(A,W,X.c)){const n=r.w.t&&(r.w.t.name||r.w.t.ref)||r.w.n||'';X.P.push({p:{k:'land',i:r.key,t:{name:r.l.n||camp.type(r.l)}},q:r.q,d:C.hav(X.c,r.q),cost:'likely',land:r.key,r:e.id+'|l|'+r.i,ty:camp.type(r.l),s:r.l.s,r0:r.l.r,q0:r.l.q,by:n||'an unnamed '+(r.w.t&&C.kind(r.w.t)==='gravel'?'road':'track')})}},
+    for(const r of camp.reach(A,W,X.c)){const n=r.w.t&&(r.w.t.name||r.w.t.ref)||r.w.n||'';X.P.push({p:{k:'land',i:r.key,t:{name:r.l.n||camp.type(r.l)}},q:r.q,d:C.hav(X.c,r.q),cost:'likely',land:r.key,r:e.id+'|l|'+r.i,ty:camp.type(r.l),s:r.l.s,r0:r.l.r,q0:r.l.q,by:n||'an unnamed '+(r.w.t&&C.kind(r.w.t)==='gravel'?'road':'track')})}
+    /* The closest stretch of a forest road where the official map allows camping beside it. */
+    const F={...A,ok:A.ok.filter(a=>roadcamp.FS.test(a.l.d))},M=F.ok.length?roadcamp.ways(x.g):[];
+    if(M.length)for(const r of camp.reach(F,M,X.c)){const g=r.w.rc,key='road|'+r.key;X.P.push({p:{k:'land',i:key,t:{name:r.w.n||'Forest road '+roadcamp.id(g)}},q:r.q,d:C.hav(X.c,r.q),cost:'likely',land:key,r:e.id+'|l|'+r.i,ty:'Beside a forest road',s:r.l.s,rc:g,by:r.w.n||'a forest road'})}},
   /* How dark the sky is at each entry not looked at yet. */
   skies:X=>X.sp=(X.sp||Promise.resolve()).then(async()=>{for(;X.sk<X.P.length;X.sk++){const e=X.P[X.sk];if(e.cost)e.sky=sky.covers(e.q)?await sky.at(e.q).catch(()=>-1):-1}}), // one at a time: a new search can start while the last one still looks
   /* A closure the source reports. Forest Service sites are often closed only for the winter, so those stay in the Free list with a note. */
@@ -54,11 +57,12 @@ const camp={
   more:(X,o,sure)=>o.ct==='f'?camp.list(X,{...o,ct:'m'},sure).filter(e=>e.cost==='unk').length:0,
   dark:e=>e.sky>=0&&e.sky<3?sky.key[e.sky][1]+' sky':'',
   row(e){const t=e.p.t,shut=camp.shut(e);
-    return[e.land?e.ty===t.name?'':e.ty:KN[e.p.k],e.cost?camp.SAY[e.cost]:'',shut,e.land?'reached by '+E(e.by):'',camp.dark(e),km(e.d)+' away'].filter(Boolean).join(' · ')},
+    return[e.land?e.ty===t.name?'':e.ty:KN[e.p.k],e.cost?camp.SAY[e.cost]:'',shut,e.land&&!e.rc?'reached by '+E(e.by):'',camp.dark(e),km(e.d)+' away'].filter(Boolean).join(' · ')},
   /* Opens a line of the list, with what is known about camping there first. */
   async open(e){if(e.land&&!await cells.item(e.r).catch(()=>0)){toast('That land is no longer on this phone');finder.X=null;return finder.show()}
     const c=e.cost,t=e.p.t.name||KN[e.p.k],sk=e.sky>=0?`<p class="dim">Night sky: ${sky.key[e.sky][1].toLowerCase()}</p>`:'',W={free:'Marked as free to camp. Check the sign on site.',likely:e.land?'':'On public land where camping is usually free. Some wilderness areas need a paid permit, so check before you go.',unk:'No price is listed. It may be free or not.',permit:'You need a permit to camp here.',park:'Inside a park, so its permits and fees apply.',paid:'There is a fee to camp here.',shut:'Marked as private or closed to the public.'}[c]||'';
     if(!e.land)return place(e.p,c?{t,h:`${camp.shut(e)?`<div class="warn">${camp.shut(e)}. ${E(e.p.t.Closure||'It may only be closed for the season.')}</div>`:''}<p><b>${camp.SAY[c]}.</b> ${W}</p>${sk}`}:null);
+    if(e.rc)return detail(e.q,[{layer:{id:'land'},properties:{r:e.r}}],{t,h:`<p><b>Usually free to camp beside.</b> This is a spot along the road, not a marked campsite.</p>${roadcamp.html(e.rc,e.q)}<p>Look for private land signs before you set up.</p>${sk}`});
     const us=e.s==='us',blm=e.ty==='BLM land';
     detail(e.q,[{layer:{id:'land'},properties:{r:e.r}}],{t,h:`<p><b>${e.ty}, usually free to camp on.</b> This is where ${E(e.by)} runs through it, not a marked campsite.</p>`+
       (e.s==='ca'?caLand.rule({r:e.r0})+(e.q0?caLand.ROUGH:''):us?blm?'<p>Usually up to 14 days in any 28, unless posted. <a href="https://www.blm.gov/programs/recreation/camping">BLM camping rules</a></p>':'<p>Often up to 14 days, but each forest sets its own limit and how far you may drive off the road. Some wilderness areas need a paid permit. Its motor vehicle use map says where.</p>':
