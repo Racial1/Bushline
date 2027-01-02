@@ -46,6 +46,12 @@ def named(p,d):
     return n[:120]
 def colour(d,x): return '#868e96' if x=='XA' or d=='DOD' else {'BLM':'#f2b51d','USFS':'#74b816','NPS':'#2f9e44','FWS':'#1098ad','ST':'#5c7cfa','LG':'#b197fc'}.get(d,'#868e96')
 def flat(g): return shapely.MultiPolygon([q for p in shapely.get_parts(g) for q in shapely.get_parts(p) if q.geom_type=='Polygon' and q.area>0])
+def one(p):
+    """One area, mended. Each way fails on a few."""
+    for f in(lambda: shapely.make_valid(p),lambda: shapely.make_valid(p,method='structure',keep_collapsed=False)):
+        try: return flat(f())
+        except shapely.errors.GEOSException: pass
+    return flat(shapely.buffer(p,0))
 def mend(g):
     """A shape without crossed lines. ArcGIS servers send some holes as areas of their own, drawn the other way round, and the usual way of mending would fill them with land. Those shapes are put together area by area, and so are the few that the usual way fails on."""
     ps=[p for p in shapely.get_parts(g) if p.geom_type=='Polygon' and not p.is_empty]
@@ -54,7 +60,7 @@ def mend(g):
     if all(same):
         try: return flat(shapely.make_valid(g,method='structure',keep_collapsed=False))
         except shapely.errors.GEOSException: pass
-    V=[flat(shapely.make_valid(p)) for p in ps]; own=[i for i,k in enumerate(same) if k]; outer=own[:]; T=shapely.STRtree([V[i] for i in outer]); H={}; fine=1e-7
+    V=[one(p) for p in ps]; own=[i for i,k in enumerate(same) if k]; outer=own[:]; T=shapely.STRtree([V[i] for i in outer]); H={}; fine=1e-7
     for i,k in enumerate(same):
         if k or not V[i].area: continue
         # A hole belongs to the smallest larger area around it. With none around it, it is land drawn the wrong way round
