@@ -24,22 +24,28 @@ const haz={GAP:108e5,OLD:864e5,/* NASA's and NOAA's servers don't answer web pag
       haz.v++})();try{await haz.busy}finally{haz.busy=false;haz.doing=''}haz.draw();haz.key();haz.again();haz.check()},
   /* By itself only where these sources reach, and not during a map download. */
   auto(gap=haz.GAP){if(!S.haz||!haz.on||!map||document.hidden||offline.busy||!(Fires.here(me.p)||Fires.here(map.getCenter().toArray())))return;return haz.refresh(gap)},
-  start(){haz.on=true;haz.auto();setInterval(()=>{haz.auto();credit()},6e5);addEventListener('online',()=>haz.auto())},
+  start(){haz.on=true;haz.auto();setInterval(()=>{haz.auto();cred.show()},6e5);addEventListener('online',()=>haz.auto())},
 
   /* ---- map ---- */
   draw(){if(!map||!map.getSource('fire'))return;const on=S.fire,F=on?haz.fires():[];
     src('fire',F.filter(f=>f.g).map(f=>({type:'Feature',properties:{i:f.i,q:haz.calm(f)?1:0},geometry:{type:'MultiPolygon',coordinates:f.g}})));
     src('firep',F.map(f=>({type:'Feature',properties:{i:f.i,n:f.n,q:haz.calm(f)?1:0,s:-Math.round(f.ha||0)},geometry:{type:'Point',coordinates:[f.x,f.y]}})));
     src('heat',on?haz.hot().map(h=>({type:'Feature',properties:{t:h[2]},geometry:{type:'Point',coordinates:[h[0],h[1]]}})):[]);
-    const s=map.getSource('smoke');if(s&&haz.drawn!==haz.v)s.setTiles([haz.url()]);haz.drawn=haz.v;credit()},
+    const s=map.getSource('smoke');if(s&&haz.drawn!==haz.v)s.setTiles([haz.url()]);haz.drawn=haz.v;cred.show()},
   calm:f=>f.st==='ctrl'||f.pc>=100,url:()=>`smoke://${haz.v}/{z}/{x}/{y}`,
   COL:['#c4b5a5','#947a68','#574036'],
   /* Heavier smoke is painted over lighter, so outlines that overlap don't add up to a darker shade than they should. */
   async tile(z,x,y){await haz.load();const c=new OffscreenCanvas(256,256),g=c.getContext('2d'),n=2**z*256,X=l=>(l+180)/360*n-x*256,Y=l=>(1-Math.asinh(Math.tan(l*Math.PI/180))/Math.PI)/2*n-y*256,U=360/n,V=U*.3;
     for(const s of haz.smk()){if(X(s.b[0])>256||X(s.b[2])<0||Y(s.b[3])>256||Y(s.b[1])<0)continue;g.beginPath();for(const r of s.p){/* Points less than about a pixel apart are skipped. */let o=null;for(const q of r){if(o&&Math.abs(q[0]-o[0])<U&&Math.abs(q[1]-o[1])<V)continue;g[o?'lineTo':'moveTo'](X(q[0]),Y(q[1]));o=q}g.closePath()}g.fillStyle=haz.COL[s.d-1];g.fill('evenodd')}
     return(await c.convertToBlob()).arrayBuffer()},
-  stamp(){const L=[];if(S.fire){const F=['us','bc','ab','on'],t=[...F,'heat'].map(haz.t).filter(Boolean),no=F.filter(id=>!haz.t(id)).length;L.push(!t.length||no===4?'Fires not loaded':(no?'Some fire lists not loaded, others ':'Fires ')+haz.old(haz.eldest(t))+(haz.WEB||haz.t('heat')?'':', satellite heat not loaded'))}
-    if(S.smoke){const l=haz.d.smoke&&haz.d.smoke.L;L.push(!l?'Smoke not loaded':!l.length?'No smoke drawn':haz.smk().length?'Smoke pictures '+haz.old(Math.max(...l.map(s=>s.t))):'Smoke pictures too old to show')}return L.length?' · '+L.join(', '):''},
+  /* What the map says about the age of its fires and smoke. Only while they are switched on, and for fires only when one is in view, or when a list for this place is missing or over a day old: an empty map must not pass for a checked one. */
+  note(){const L=[];if(!map)return'';if(S.fire){const{ids,part}=haz.seen(),F=ids.filter(id=>id!=='heat'),t=ids.map(haz.t).filter(Boolean),no=F.filter(id=>!haz.t(id)).length,cold=ids.includes('heat')&&!haz.t('heat');
+      if(ids.length&&(part||no||cold||t.some(haz.stale)))L.push(!t.length||F.length&&no===F.length?'Fires not loaded':(no?'Some fire lists not loaded, others ':'Fires ')+haz.old(haz.eldest(t))+(cold?', satellite heat not loaded':''))}
+    if(S.smoke){const l=haz.d.smoke&&haz.d.smoke.L;L.push(!l?'Smoke not loaded':!l.length?'No smoke drawn':haz.smk().length?'Smoke pictures '+haz.old(Math.max(...l.map(s=>s.t))):'Smoke pictures too old to show')}return L.join(', ')},
+  /* The lists that cover what is on screen, and whether any of their fires or heat is in view. */
+  seen(){const b=map.getBounds(),[w,s,e,n]=[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()],ids=new Set;for(let i=0;i<=6;i++)for(let j=0;j<=6;j++){const p=[w+(e-w)*i/6,s+(n-s)*j/6],q=Fires.place(p);if(q)ids.add(q);if(!haz.WEB&&Fires.here(p))ids.add('heat')}
+    const hit=(a,c,d,f)=>a<=e&&d>=w&&c<=n&&f>=s;
+    return{ids:[...ids],part:haz.fires().some(f=>hit(f.x,f.y,f.x,f.y)||!!f.b&&hit(...f.b))||haz.hot().some(h=>hit(h[0],h[1],h[0],h[1]))}},
   eldest:t=>t.find(haz.ahead)||Math.min(...t),
   flip(){if(S.smoke!==!!map.getSource('smoke'))restyle();haz.draw();vis.note();haz.key();if(S.fire||S.smoke)haz.refresh(36e5)},
   html:()=>(haz.WEB?'':tog('smoke','Smoke',S.smoke,'Drawn by NOAA from satellite pictures. It can be high above the ground, so also check Weather for the air where you are.'))+`<p class="dim">${haz.WEB?'Wildfires are listed fires and their mapped outlines.':'Wildfires are listed fires, their mapped outlines and heat seen by satellite.'}</p><div id="hzk"></div>`,

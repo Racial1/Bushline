@@ -22,7 +22,7 @@ A theme changes how the whole app and website look. Settings > Themes and sizes 
 - Parts over the map are enlarged by `--ui` and text by `--tx`. Write heights of panels as `calc(50*var(--vh))` and titles as `calc(24px*var(--tx,1))`.
 
 - `style` in an entry names the map style that belongs to the theme. `look.swap()` turns it on with the theme and puts the old one back after, unless the user picked a style themselves, and it asks for no photos with no signal or while saving data. `mark` gives the picked trail and the route their colours on every map style.
-- `--cred` is the height of the map credits, for themes that place things above them.
+- `--cred` is the height of the line at the bottom of the map, for themes that place things above it. It holds the credits for the first five seconds, and after that is mostly empty, so 0.
 
 ## What no theme may change
 

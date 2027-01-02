@@ -55,8 +55,6 @@ stand.hold=()=>print.busy;
 update.quiet=async()=>{};
 /* Squares that failed to load are asked for again on the next move, but only after this round has drawn the rest. */
 {const f=cells.view;cells.view=async()=>{await f();if(Native.missed){Native.missed=false;cells.key=''}}}
-/* A website links its map credit to the licence. */
-{const f=credit;window.credit=(...x)=>{f(...x);const a=$('#attr');if(!a.querySelector('a'))a.innerHTML=E(a.textContent).replace('© OpenStreetMap contributors','<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">$&</a>')}}
 /* The website's own privacy words: a browser and a web host are involved here. */
 window.privacy=()=>'<p>Bushline has no accounts, ads, cookies or tracking. Its makers get no information about you or where you go.</p><p>Your saved spots, routes and recorded tracks stay in this browser unless you share or export them.</p>'+SEES+'<p>GitHub hosts this website and sees your internet address when you open it. If you use My location, driving, recording or SOS, your browser works out where you are, and many browsers ask a Google service to do that. You can type a place instead. A position you share can include a link to a map service you pick. If someone opens it, that service sees the position and their internet address. Google Maps and Waze both belong to Google.</p>';
 /* Runs after each screen is put together. */
