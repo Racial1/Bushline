@@ -79,6 +79,9 @@ jobs:
           ref: ${{ needs.ready.outputs.tag }}
       - name: Build
         run: BUSHLINE_REPO="$GITHUB_REPOSITORY" sh ios/build.sh phone
+      # The app stays as it was released, the checks are main's: a mistake in a check can be put right without a new version.
+      - name: Take the checks from main
+        run: git fetch --depth 1 origin main && git checkout FETCH_HEAD -- ios/scenes ios/test.py
       - name: Check that it starts
         run: BUSHLINE_REPO="$GITHUB_REPOSITORY" sh ios/build.sh sim && python3 ios/test.py out/ios-sim/Bushline.app out/ios-test --short
       - name: Attach to the release
