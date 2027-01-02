@@ -74,7 +74,7 @@ const facts={w:null,L:[],red:null,odd:[],turn:0,
 
   /* Which vehicle the type and time are for: the chosen one, or the first that can use the trail if that one can't.
      Someone in an ordinary car still gets the open or closed answer for that car, and is never switched to another vehicle. */
-  mode(L){const can=m=>L.some(w=>w.who?Rules.usable(w,m):C.can(w.t,m));return[S.mode,...MODES.map(m=>m[0])].find(can)||S.mode},
+  mode(L){const can=m=>L.some(w=>w.who?Rules.usable(w,m):C.can(w.t,m));return[S.mode,...TRY].find(can)||S.mode},
   /* Today's answer for the whole trail, added up by length, and the season dates behind it. An OpenStreetMap trail goes by the government lines along it. */
   async season(L,gs,mode,on){const d=new Date(),o={open:0,closed:0,no:0,unk:0},st={},src=new Set,when=new Map;let tot=0,dated=false,hard=false,own=false;const add=(s,l,g)=>{const k=s.s==='no'&&s.soft?'unk':s.s,b=st[k];o[k]+=l;if(!s.soft&&k==='unk')hard=true;
         if(!b)st[k]={...s,len:l};else{for(const x of['until','opens'])if(+(b[x]||0)!==+(s[x]||0))b.mix=x;if(s.until&&(!b.until||s.until<b.until))b.until=s.until;if(k==='closed')b.opens=b.opens&&s.opens?new Date(Math.max(b.opens,s.opens)):null;if(l>b.len){b.len=l;b.why=s.why;b.s=s.s;b.soft=s.soft}}

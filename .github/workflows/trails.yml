@@ -41,7 +41,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install osmium numpy shapely
+      - run: pip install osmium numpy shapely rasterio pyogrio
       - env:
           REGION: ${{ matrix.region }}
           BL_OUT: out
