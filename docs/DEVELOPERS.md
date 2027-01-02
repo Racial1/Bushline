@@ -31,7 +31,7 @@ JAR=/path/to/android-34/android.jar BUSHLINE_PASS=signing-password BUSHLINE_REPO
 Needs Node, Chrome (with `CHROME` set to its path) and Python.
 
 ```sh
-pip install osmium numpy shapely cryptography
+pip install osmium numpy shapely rasterio pyogrio cryptography
 sh test/run.sh
 ```
 
@@ -46,7 +46,7 @@ sh test/run.sh
 **On other systems:**
 
 ```sh
-pip install osmium numpy shapely
+pip install osmium numpy shapely rasterio pyogrio
 python packer/build_pack.py work ontario utah
 ```
 
