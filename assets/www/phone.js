@@ -25,7 +25,7 @@ const gpxIn={
   /* null when it isn't a GPX file. Everything that can't be placed on a map is left out. */
   read(text,file){const d=new DOMParser().parseFromString(text,'text/xml'),G=(n,t)=>[...n.getElementsByTagNameNS('*',t)],tx=(n,t)=>{const x=G(n,t)[0];return x?x.textContent.trim():''},P=n=>[+n.getAttribute('lon'),+n.getAttribute('lat')],ok=p=>p.every(Number.isFinite)&&Math.abs(p[1])<=85&&Math.abs(p[0])<=180,inside=n=>{const f=places.clean(tx(n,'folder'));return f?{f}:{}};
     if(d.querySelector('parsererror')||!G(d,'gpx').length)return null;const g={w:[],r:[],t:[]};
-    for(const w of G(d,'wpt')){const p=P(w);if(!ok(p))continue;const s=tx(w,'sym');let tr=null;try{tr=places.tidy(JSON.parse(tx(w,'trail')))}catch(e){}g.w.push({name:tx(w,'name')||'Place',note:tx(w,'desc'),type:ICONS.includes(s)?s:/camp/i.test(s)?'camp':'star',x:p[0],y:p[1],...(tr?{tr}:{}),...inside(w)})}
+    for(const w of G(d,'wpt')){const p=P(w);if(!ok(p))continue;const col=spots.hex(tx(w,'color'));let tr=null;try{tr=places.tidy(JSON.parse(tx(w,'trail')))}catch(e){}g.w.push({name:tx(w,'name')||'Place',note:tx(w,'desc'),type:spots.from(tx(w,'sym')||tx(w,'icon')),x:p[0],y:p[1],...(col?{col}:{}),...(tr?{tr}:{}),...inside(w)})}
     for(const r of G(d,'rte')){const c=G(r,'rtept').map(P).filter(ok);if(c.length>1)g.r.push({name:tx(r,'name')||file,c,tn:[],d:C.length(c),...inside(r)})}
     for(const t of G(d,'trk')){const c=G(t,'trkseg').flatMap((g,k)=>G(g,'trkpt').map(x=>[...P(x),+tx(x,'ele')||0,Date.parse(tx(x,'time'))||0]).filter(p=>ok(p.slice(0,2))).map((p,i)=>k&&!i?[...p,1]:p));if(c.length<2)continue;const s=C.sum(c);g.t.push({name:tx(t,'name')||file,c,d:s.d,s:s.s,...inside(t)})}
     return g},

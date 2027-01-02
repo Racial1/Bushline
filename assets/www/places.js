@@ -55,11 +55,11 @@ const places={sel:'',cur:null,at:'',mv:null,
   /* A trail out of a file could hold anything. What can't be drawn is left out, and the place stays. */
   tidy(t){if(!t||typeof t!=='object'||!Array.isArray(t.g))return null;const g=t.g.filter(l=>Array.isArray(l)&&l.length>3&&l.length%2===0&&l.every((v,i)=>Number.isFinite(v)&&Math.abs(v)<=(i%2?85:180)*Q));if(!g.length)return null;
     return{n:String(t.n||''),k:Object.hasOwn(KN,t.k)?t.k:'track',...(t.who?{who:String(t.who)}:{}),d:+t.d||g.reduce((a,l)=>a+C.length(C.lineCoords(l)),0),at:+t.at||0,...(t.cut?{cut:1}:{}),g}},
-  label:w=>w.tr?KN[w.tr.k]:(WT.find(t=>t[0]===w.type)||[,'Place'])[1],icon:w=>iconURL(ICONS.includes(w.type)?w.type:'star',1),
+  label:w=>w.tr?KN[w.tr.k]:spots.name(w.type)||'Place',icon:spots.badge,
   /* The saved copy of what is on screen, if there is one. A trail counts from any piece of it, and also after being renamed. */
   same(p,n,way,tr){const q=way?[way.g[0]/Q,way.g[1]/Q]:p,t=way?Facts.name(way):tr?tr.n:'',f=Facts.flat;return wps.L.find(w=>way||tr?w.tr&&f(w.tr.n)===f(t)&&w.tr.g.some(g=>C.nearest(g,q).d<(way?20:100)):!w.tr&&!!n&&w.name===n&&C.hav([w.x,w.y],p)<60)},
   /* Fitting icons for places from the map. The rest get a star. */
-  ICON:{camp:'camp',camp_wild:'camp',shelter:'home',picnic:'camp',trailhead:'trailhead',view:'view',fish:'fish',launch:'launch',paddle:'launch',falls:'water',water:'water',lake:'water',swim:'water',fuel:'fuel',ford:'ford',gate:'gate',peak:'peak'},
+  ICON:{camp:'camp',camp_wild:'camp_wild',shelter:'shelter',picnic:'picnic',trailhead:'trailhead',view:'view',fish:'fish',launch:'launch',paddle:'paddle',falls:'falls',water:'water',lake:'water',swim:'swim',wc:'wc',dump:'dump',info:'info',climb:'climb',hot:'hot',cave:'cave',ohv:'ohv',fuel:'fuel',ford:'ford',gate:'gate',peak:'peak'},
   /* Opens the form for something on the map. way: a piece of the trail, or tr: a search result for one, which only knows its name and place. */
   async keep(p,n,{way,tr,k,icon}={}){const from=sheet.id,had=places.same(p,n,way,tr);if(had)return wps.show(had);if(!way&&tr){way=await facts.seek(tr);if(sheet.id!==from)return}
     if(way)p=C.nearest(way.g,p).q;mark(p,n,null,{type:icon||(way?'trailhead':places.ICON[k])||'star',trail:way&&places.trail(way).catch(()=>null)})},
