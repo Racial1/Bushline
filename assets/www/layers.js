@@ -14,24 +14,35 @@ const fold={open:new Set,keep:false,
 
 /* One tap sets what the map shows for an outing. Roads, water, names, saved places, fires and hazards are always on in them, and the map style is left alone. S.had is what was shown before, so it can be put back. */
 const sets={KEYS:['show','pg','vis','mode','only','land','contours','slope','slopeBy','lidar','sky','avy','fire','smoke'],
-  L:{drive:{n:'Trail driving',d:'4x4, ATV and government trails, unpaved roads, public land, fuel and hazards.',show:['track','gravel','atv','gov']},
+  L:{day:{n:'Daily driving',d:'Roads, and the unpaved roads and tracks an ordinary car can use, with fuel and hazards. Other trails are hidden.',show:['track','gravel','gov'],on:['only'],off:['land','contours'],mode:'car'},
+    drive:{n:'Trail driving',d:'4x4, ATV and government trails, unpaved roads, public land, fuel and hazards.',show:['track','gravel','atv','gov']},
     camp:{n:'Camping',d:'Campsites, activities and public land, with the tracks, roads and hiking trails to reach them.',show:['track','gravel','hike','gov'],pg:['camp','act']},
     winter:{n:'Winter',d:'Snowmobile trails, steepness and avalanche forecasts, which need a connection and don\'t cover everywhere.',show:['snow','track','gravel','hike','gov'],on:['slope','avy']},
     hike:{n:'Hiking',d:'Hiking trails and the tracks that join them, activities and campsites.',show:['hike','track','gov'],pg:['camp','act'],mode:'hike'}},
   /* Everything one of these decides, by name. The kind of vehicle only changes where it has to: someone on an ATV keeps it for trail driving. */
-  want(k){const p=sets.L[k],o={only:false,land:true,contours:true,lidar:false,sky:false,smoke:false,fire:true,slope:false,avy:false};for(const x of p.on||[])o[x]=true;if(o.slope)o.slopeBy='deg';
+  want(k){const p=sets.L[k],o={only:false,land:true,contours:true,lidar:false,sky:false,smoke:false,fire:true,slope:false,avy:false};for(const x of p.on||[])o[x]=true;for(const x of p.off||[])o[x]=false;if(o.slope)o.slopeBy='deg';
     for(const x in S.show)o['show.'+x]=+p.show.includes(x);for(const x in S.pg)o['pg.'+x]=+(x==='sup'||(p.pg||[]).includes(x));for(const x of['roads','rname','paths','tname','place','water','pins'])o['vis.'+x]=1;
     if(p.mode)o.mode=p.mode;else if(k==='drive'&&S.mode==='hike')o.mode='truck';return o},
   at:k=>k.includes('.')?S[k.split('.')[0]][k.split('.')[1]]:S[k],
   now:()=>Object.keys(sets.L).find(k=>Object.entries(sets.want(k)).every(([x,v])=>typeof v==='string'?sets.at(x)===v:!!sets.at(x)===!!v))||'',
-  html:()=>`<h3>Set up the map for</h3><div class="chips sets">${Object.entries(sets.L).map(([k,p])=>`<button type="button" data-set="${k}">${p.n}</button>`).join('')}</div><div class="cov"><span id="sets"></span><button id="had" type="button" aria-label="Clear, put back what was shown before" hidden>Clear</button></div>`,
+  html:()=>`<h3>Set up the map for</h3><div class="chips sets">${Object.entries(sets.L).map(([k,p])=>`<button type="button" data-set="${k}">${p.n}</button>`).join('')}</div><div class="cov"><span id="sets"></span><button id="had" type="button" aria-label="Clear, put back what was shown before" hidden>Clear</button></div>${daily.note('sets')}`,
   say(){const on=sets.now(),p=$('#sets');if(!p)return;for(const b of document.querySelectorAll('#sb [data-set]')){b.classList.toggle('on',b.dataset.set===on);b.setAttribute('aria-pressed',b.dataset.set===on)}
-    p.textContent=on?'Shows '+sets.L[on].d.replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase())+(sets.L[on].mode?' Also sets "I\'m using" to Hike.':''):'One tap picks what to show. The map style stays.';$('#had').hidden=!on||!S.had},
-  done(){const a=S.avy;saveS();restyle();if(a){avy.draw();avy.sync()}steep.sync();if(S.fire||S.smoke)haz.refresh(36e5);fold.again()},
-  pick(k){if(sets.now()===k)return;if(!sets.now())S.had=JSON.parse(JSON.stringify(Object.fromEntries(sets.KEYS.map(x=>[x,S[x]]))));
+    p.textContent=on?'Shows '+sets.L[on].d.replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase())+(sets.L[on].mode?` Also sets "I\'m using" to ${MODES.find(m=>m[0]===sets.L[on].mode)[1]}.`:''):'One tap picks what to show. The map style stays.';$('#had').hidden=!on||!S.had},
+  /* Until someone sets up the layers, they follow the vehicle: Daily driving for an ordinary car, everything for the rest. S.auto is what was put there last, 'day' or 'all'. Once the layers differ from that, they were changed by hand and are left alone.
+     base is what Bushline starts with, noted before the saved settings are read. */
+  base:null,flat:o=>Object.fromEntries(Object.entries(o).flatMap(([k,v])=>v&&typeof v==='object'?Object.entries(v).map(([j,x])=>[k+'.'+j,x]):[[k,v]])),
+  note(){sets.base=sets.flat(Object.fromEntries(sets.KEYS.filter(k=>k!=='mode'&&k!=='slopeBy').map(k=>[k,S[k]])))},
+  auto:k=>k==='all'?sets.base:{...sets.base,...sets.want('day')},
+  kept:k=>Object.entries(sets.auto(k)).every(([x,v])=>x==='mode'||x==='slopeBy'||!!sets.at(x)===!!v),
+  put(o){for(const[x,v]of Object.entries(o)){const[a,b]=x.split('.');if(b)S[a][b]=v;else S[x]=v}},
+  /* start: the map isn't there yet. Returns true if the layers changed. */
+  follow(start){if(S.auto===undefined)S.auto=sets.kept('all')?'all':'';if(!S.auto)return false;if(!sets.kept(S.auto)){S.auto='';if(!start)saveS();return false}
+    const k=S.mode==='car'?'day':'all';if(k===S.auto)return false;const{mode,...o}=sets.auto(k);sets.put(o);S.auto=k;if(!start)sets.done();return true},
+  done(){const a=S.avy;saveS();restyle();if(a){avy.draw();avy.sync()}steep.sync();if(S.fire||S.smoke)haz.refresh(36e5);if(sheet.id==='layers')fold.again()},
+  pick(k){if(sets.now()===k)return;daily.at=k==='day'?'sets':'';if(!sets.now())S.had=JSON.parse(JSON.stringify(Object.fromEntries(sets.KEYS.map(x=>[x,S[x]]))));
     /* After Hide all, the rest of the base map comes back too, or the trails would lie on a blank sheet. */
     if(!Object.values(S.show).some(Boolean))for(const x in S.vis)S.vis[x]=+(x!=='houses');
-    for(const[x,v]of Object.entries(sets.want(k))){const[a,b]=x.split('.');if(b)S[a][b]=v;else S[x]=v}sets.done()},
+    sets.put(sets.want(k));S.auto=k==='day'&&sets.kept('day')?'day':'';sets.done()},
   back(){const h=S.had;if(!h)return;S.had=null;for(const k of sets.KEYS)if(k in h)S[k]=typeof h[k]==='object'?{...S[k],...h[k]}:h[k];sets.done()}};
 
 /* The Night map from sunset to sunrise. It only acts when day turns to night or back, so a style picked by hand in between stays. S.day is the style to go back to, S.duskK the day or night it last acted on. */
