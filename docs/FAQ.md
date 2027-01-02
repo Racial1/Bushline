@@ -112,7 +112,9 @@ The website shows the same.
 
 ## Recording a track
 
-**What happens when I park?** Moving time stops and starts again by itself. GPS keeps logging the whole time, so nothing needs to be tapped. A stop is over a minute at under 0.1 metres a second (0.36 km/h), which is slower than a hard crawl, so slow sections still count.
+**What happens when I park?** Moving time stops and starts again by itself. After 5 minutes within 25 m the recording also pauses by itself, from the moment you stopped, so the stop isn't in the total time either. It goes on when you drive off. GPS keeps logging the whole time, so nothing needs to be tapped and nothing of the way on is missed. To count stops in the total time, turn off **Pause while parked** on the Record screen. A stop is over a minute at under 0.1 metres a second (0.36 km/h), which is slower than a hard crawl, so slow sections still count.
+
+**How do I add photos to a track?** While recording, **Take photo** opens the camera and **Add photos** picks ones you already have. You can also use your phone's own camera all day, then open the saved track in My Places and tap **Add photos**: each one goes where you were when it was taken, going by the time in the photo. Photos from another time are left out. Tap a photo on the map to see it. Bushline keeps its own smaller copy, 1280 pixels on the longer side. A photo made with **Take photo** isn't added to your gallery, so for full-size pictures use the phone's own camera. Photos are in backups, but not in GPX files, which only say where each was taken.
 
 **Why does stopping take two taps?** So that a bump or a sleeve can't end a recording. **Stop and save** asks for a second tap within four seconds.
 

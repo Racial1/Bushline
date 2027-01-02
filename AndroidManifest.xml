@@ -36,6 +36,8 @@
     </activity>
     <!-- For the icon's shortcuts and the app's own notifications. Closed to other apps, so that none of them can start a recording. -->
     <activity android:name=".Quick" android:exported="false" android:theme="@android:style/Theme.NoDisplay" android:taskAffinity="" android:excludeFromRecents="true"/>
+    <!-- Where the camera app puts a photo for a recording. Only the app that Bushline hands the address to can use it. -->
+    <provider android:name=".Cam" android:authorities="app.bushline.cam" android:exported="false" android:grantUriPermissions="true"/>
     <service android:name=".DlService" android:exported="false" android:foregroundServiceType="dataSync"/>
     <service android:name=".RecService" android:exported="false" android:foregroundServiceType="location"/>
     <service android:name=".BackupJob" android:exported="true" android:permission="android.permission.BIND_JOB_SERVICE"/>

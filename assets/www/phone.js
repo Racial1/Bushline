@@ -57,6 +57,8 @@ const opened={on:false,pins:[],
   async GPX(n){const t=await fetch('/result/-1').then(r=>r.ok?r.text():'').catch(()=>''),g=t&&gpxIn.read(t,n.replace(/\.gpx$/i,'')||'GPX file');g?gpxIn.show(g,n):toast('That isn\'t a GPX file')},
   BAD:v=>toast(v==='big'?'That file is too big to open':'That file couldn\'t be opened'),
   RECORD(){if(rec.id)return rec.show();rec.show();if(N.gps()==='off')return toast('Turn on Location in your phone settings');$('#rg').click()},
+  /* A photo taken for a recording, after Android closed Bushline to make room for the camera. */
+  async CAM(){const r=await fetch('/cam');if(!r.ok)return;const b=await r.blob();if(!rec.id)return toast('The recording is over, so the photo wasn\'t added');snaps.add(''+rec.id,[new File([b],'cam.jpg',{type:'image/jpeg',lastModified:Date.now()})])},
   SPOT:()=>mark(),
   NEAR(){Object.assign(finder.o,{from:'me',w:'trail'});finder.f='';return finder.show()},
   DOWNLOADS:()=>dl.show(),
