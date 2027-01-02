@@ -14,7 +14,7 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on
 const kv=async k=>{const r=await fetch('/kv?k='+encodeURIComponent(k));return r.ok?r.json():null},put=(k,v)=>N.put(k,JSON.stringify(v)),keys=p=>JSON.parse(N.keys(p));
 const S={theme:'topo',contours:true,d3:false,land:true,poi:true,mode:'car',only:false,slopeBy:'deg',avy:false,show:{track:1,gravel:1,atv:1,hike:1,bike:1,snow:1,gov:1},pref:'trail',slope:false,pg:{camp:1,act:1,sup:1},vis:{roads:1,rname:1,paths:1,tname:1,rail:1,place:1,wname:1,pins:1,sym:1,water:1,cover:1,hills:1,park:1,houses:0,bnd:1},lidar:false,crisp:true,recent:false,dusk:false,day:'',was:'',duskK:'',had:null,nasa:'',fire:true,smoke:false,pinfo:true,pq:'high',snap:true,at:[-79.2,45.1,7]};
 /* What the Settings screen starts with, and goes back to on Reset. */
-const SET={units:'met',uD:'met',uH:'met',uT:'met',coord:'dec',text:'1',size:'1',left:false,start:'last',dir:'north',voice:true,rr:true,buzz:true,awake:false,upd:'day',look:'classic',web:true,haz:true,saver:'auto',link:''};Object.assign(S,SET);
+const SET={units:'met',uD:'met',uH:'met',uT:'met',coord:'dec',text:'1',size:'1',left:false,start:'last',dir:'north',voice:true,rr:true,buzz:true,awake:false,upd:'day',look:'classic',shade:{},web:true,haz:true,saver:'auto',link:''};Object.assign(S,SET);
 /* The interface size from Settings. Sizes read from the page leave it out, so lengths of the parts over the map go through grow(). The website leaves it to the browser's own zoom. */
 const grow=n=>haz.WEB?n:n*S.size,tall=()=>grow($('#sheet').offsetHeight);
 const saveS=()=>put('set/ui',S),awake=()=>{N.keepOn(!!(S.awake||nav.on));dl.tell(true)}; // downloads go on with the screen off
