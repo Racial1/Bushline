@@ -201,14 +201,13 @@ def build(rid):
     if country=='United States' and '--nogov' not in sys.argv:
         import land   # only here, so that building map pictures doesn't need shapely
         f=f'{W}/gov/land_{rid}.jsonl'
-        try:
-            if not os.path.exists(f): say(land.WHO,'downloading'); land.fetch(f,rid,box,say)
-            L=land.cut(f,rid,mine,box,CELL); who.add(land.WHO)
-        except Exception as e: bad=sorted({*bad,land.WHO}); say('SKIPPED',land.WHO,'-',e)
+        # A failure stops the region here, so that the last good file, which has its land, stays up
+        if not os.path.exists(f): say(land.WHO,'downloading'); land.fetch(f,rid,box,say)
+        L=land.cut(f,rid,mine,box,CELL); who.add(land.WHO)
     flag=NOLAND if L is None else ''
     if country=='Canada' and '--nogov' not in sys.argv:
         import crown   # the flag stays: a square on a border still has another side to fetch
-        L=crown.build(rid,f'{W}/gov',mine,box,CELL,fetch,say); who.add(crown.WHO)   # a failure stops the region here, so that the last good file stays up. Without this land there would be none to load live
+        L=crown.build(rid,f'{W}/gov',mine,box,CELL,fetch,say); who.add(crown.WHO)   # a failure stops here too
     cells=sorted(set(np.unique(pr[:,0]).tolist())|set(P)|set(G)|set(L or {})); st=np.searchsorted(pr[:,0],cells); en=np.searchsorted(pr[:,0],cells,'right')
     say(f'writing {len(cells):,} map squares'); body=f'{W}/body.tmp'; index={}; pos=0; now=int(time.time()*1000)
     with open(body,'wb') as fo:
