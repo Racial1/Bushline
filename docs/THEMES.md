@@ -27,8 +27,8 @@ A theme changes how the whole app and website look. Settings > Themes and sizes 
 ## What no theme may change
 
 - SOS: a round red button, inside `#side`, first in the row (`order:-1`) so an open panel never covers it. Nothing else looks like it.
-- Difficulty and trail colours and shapes, the open and closed signs, and every word.
-- Buttons are at least 44 pixels, the main ones 48. Text has a contrast of 4.5 to 1, and 3 to 1 from 24 pixels.
+- Difficulty and trail colours (`TRAIL` in `style.js`) and shapes, the open and closed signs, and every word.
+- Buttons are at least 48 pixels, the main ones 56. Text has a contrast of 4.5 to 1, and 3 to 1 from 24 pixels.
 - Everything reachable in the original look stays reachable, also left-handed (`html.left`) and with text and buttons at their largest.
 
 ## Traps

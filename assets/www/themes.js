@@ -4,7 +4,7 @@
    Loaded before app.js, whose names are only used once something is called. */
 'use strict';
 /* An entry:
-   say: one line for the picker. tone: 'light' or 'dark' panels, for the picker's filter. dark: dark by itself. night: for a theme that is light by itself, the colours of its dark map. Such a theme has both versions, and its stylesheet has the dark colours under html.dim.
+   say: one line for the picker. tone: 'light' or 'dark' panels, for the picker's filter. dark: dark by itself. night: for a theme that is light by itself, the colours of its dark map. Such a theme has both versions, and its stylesheet has the dark colours under html.dim. day: the original, which is dark by itself and has light panels under html.day, on the same map.
    map: colours for the Topo style, by the names in style.js. hl and cas: the picked trail or route and its edge. hi: the light side of hills. edge and cw: another colour and width for the edge of a route.
    solid: height profiles are a filled shape instead of a line. hero: what the card of a trail shows under its first line: 'hills', 'stars' (its shape), 'line' (its hills as a line), 'blocks' (its hills in squares), 'lines' (its hills drawn with thin upright lines), 'scene' (a landscape with its hills in front), 'edge' (its hills become the top of the panel) or 'notes' (written out mile by mile). ahead: how many turns after the next one are listed while driving.
    style: the map style that belongs to the theme, 'sat' for instance. Choosing the theme turns it on, and leaving it brings the old one back. mark: hl, cas, edge and cw for every map style, where a theme has no `map` of its own.
@@ -12,7 +12,7 @@
    phone: tab: height kept free at the bottom for the buttons. foot: where panels stand. dy: how much taller the top is than in the original. bar: height of the search box where it stands on top of the buttons. side: width of a bar down the side, on the side of the hand that holds the phone, for a theme with its buttons there instead of at the bottom.
    wide, for the website from 900 px: bar: what is taken off the map for good on the left, top, right and bottom. shut and open: what lies over the map besides, without and with a panel. top: the buttons run along a bar at the top. */
 const THEMES=[
-  {id:'classic',name:'Original',say:'Dark green and orange',tone:'dark',phone:{tab:64,foot:64,dy:0},wide:()=>({bar:[0,0,0,0],shut:[84,0,0,0],open:[476,0,0,0]})},
+  {id:'classic',name:'Original',say:'Dark green and orange',tone:'dark',day:true,phone:{tab:64,foot:64,dy:0},wide:()=>({bar:[0,0,0,0],shut:[84,0,0,0],open:[476,0,0,0]})},
   {id:'park',name:'Park map',say:'Black, white and big numbers, like a park brochure',tone:'light',solid:true,hero:'hills',home:{phone:'list',wide:'key'},phone:{tab:64,foot:64,dy:52},
     wide:()=>({top:1,bar:[0,104,0,48],shut:[0,0,0,0],open:[0,0,420,0]}),
     map:{bg:'#e9eed9',wood:'#c4d8a8',grass:'#d8e4bf',wet:'#bcd8cc',rock:'#e6e3cb',park:'#5c8f4c',water:'#9fcfe6',wline:'#5fa8cc',wtext:'#1d638c',road:'#ffffff',major:'#c8473a',case:'#9a9478',track:'#6e5a44',text:'#1c1c1a',halo:'#f8faf0',cont:'#a89a6c',bld:'#c9c4ae',bound:'#6d7a5f',area:'#4f5f45',town:'#dcd8c2',hs:'#47542f',hl:'#111111',cas:'#ffffff'},
@@ -108,26 +108,27 @@ const look={css:null,on:'classic',
   mid(){const c=map.getCenter();if(look.now.id==='classic')return[c.lng,c.lat];const r=map.getContainer().getBoundingClientRect();let x=r.width/2,y=r.height/2;
     if(look.wide()){const{over:o}=look.box();x+=(o[0]-o[2])/2;y+=(o[1]-o[3])/2}else if(!sheet.id){const top=grow(62+look.dy());y=(top+Math.max(top+80,r.bottom-home.tall()))/2-r.top}const p=map.unproject([x,y]);return[p.lng,p.lat]},
   /* Puts the theme on. The new stylesheet is in before the old one goes, so the screen never shows without either. */
-  apply(){const t=look.now;if(t.id===look.on&&document.documentElement.dataset.look===t.id)return;look.on=t.id;try{localStorage.look=t.id}catch(e){}look.sheet(t.id);look.place()},
+  apply(){const t=look.now;if(t.id===look.on&&document.documentElement.dataset.look===t.id)return;look.on=t.id;try{localStorage.look=t.id}catch(e){}look.sheet(t.id);look.place();look.tone()},
   sheet(id){const h=document.documentElement,old=look.css,done=()=>{/* All others, also one that was passed over before it had loaded. */for(const l of document.querySelectorAll('link[href^="themes/"]'))if(l!==look.css)l.remove();h.dataset.look=id;h.classList.remove('menu');if(look.css===n&&look.up()){map.resize();home.soon();sheet.cross()}};let n=null;
     if(id!=='classic'){n=document.createElement('link');n.rel='stylesheet';n.href='themes/'+id+'.css';n.onload=()=>look.css===n&&done();n.onerror=()=>{n.remove();if(look.css===n)look.css=old};document.head.append(n)}look.css=n;if(!n)done()},
   /* A theme with a map style of its own turns it on, and the next theme gets the old one back. S.was is that old one, emptied as soon as the user picks a style themselves. No photos are asked for with no signal or while saving data: then the map stays, and the user is told. Night at sunset goes on working, with the daytime style swapped under it. */
   swap(from,to){if(from.style&&S.was){if(S.day===from.style)S.day=S.was;else if(S.theme===from.style){S.theme=S.was;S.duskK='';if(S.dusk)dusk.tick(true)}}S.was='';const s=to.style,old=S.day||S.theme;if(!s||S.theme===s)return;
     if(s==='sat'&&(!N.online()||saver.soft()))return toast(N.online()?'Data saver is on, so your map stays. For photos, choose Satellite in Map layers.':'No signal, so your map stays. For photos, choose Satellite in Map layers.');S.was=old;S.day='';S.theme=s},
   pick(id){const was=look.mark(S.theme).hl,old=S.theme;look.swap(look.now,THEMES.find(t=>t.id===id)||THEMES[0]);S.look=id;saveS();look.apply();home.key='';if(was||look.mark(S.theme).hl||S.theme!==old)nav.on?restyle():wipe(restyle);else look.tone();setTimeout(()=>{if(look.up())map.resize()},400)},
-  /* Light and dark. Themes with `night` have both versions, and the user picks for each theme: 'day' (light while the sun is up), 'light' or 'dark'. Without a choice a theme stays as it was drawn. */
+  /* Light and dark. Themes with `night`, and the original, have both versions, and the user picks for each theme: 'day' (light while the sun is up), 'light' or 'dark'. Without a choice a theme stays as it was drawn. */
   SHADE:[['day','Light by day'],['light','Always light'],['dark','Always dark']],
-  two:t=>!!t.night,own:t=>t.night?'light':t.tone,
+  two:t=>!!(t.night||t.day),own:t=>t.night?'light':t.tone,
   sun(){try{const n=Date.now();return dusk.key(n,dusk.at(n))[0]==='d'}catch(e){return true}},
   shade(t=look.now){const v=look.two(t)&&typeof S!=='undefined'&&S.shade&&S.shade[t.id];return v==='day'?look.sun()?'light':'dark':v||look.own(t)},
-  /* html.dim is a light theme shown dark. The Night map asks for it too. */
-  tone(){const d=document.body.classList.contains('night')||look.two(look.now)&&look.shade()==='dark';look.lit=look.shade();const h=document.documentElement;h.classList.toggle('dim',d);h.classList.toggle('mapdark',look.up()?look.dark(stand.look()):d);try{localStorage.dim=d?'1':''}catch(e){}},
+  /* html.dim is a light theme shown dark. The Night map asks for it too, in every theme. html.day is the original shown light, and html.lite is on whenever panels are light. */
+  tone(){const h=document.documentElement,t=look.now,n=document.body.classList.contains('night'),v=look.shade(),d=n||!!t.night&&v==='dark',y=!!t.day&&v==='light'&&!n;look.lit=v;h.classList.toggle('dim',d);h.classList.toggle('lite',y||t.tone==='light'&&!d);h.classList.toggle('mapdark',look.up()?look.dark(stand.look()):d);
+    const was=h.classList.contains('day')+look.was;h.classList.toggle('day',y);look.was=''+d;/* Height profiles are drawn in the colours of the panel. */if(was!==y+look.was)for(const c of document.querySelectorAll('canvas.prof'))if(c.again)c.again();try{localStorage.dim=d?'1':'';localStorage.day=y?'1':''}catch(e){}},was:'false',
   set(v,t=look.now){S.shade={...S.shade,[t.id]:v};saveS()},
   /* Whether the map on screen is a dark one. */
-  dark:s=>s==='night'||s==='topo'&&!look.paper&&(!!look.now.dark||look.two(look.now)&&look.shade()==='dark'),
+  dark:s=>s==='night'||s==='topo'&&!look.paper&&(!!look.now.dark||!!look.now.night&&look.shade()==='dark'),
   redo(){if(look.up()&&look.lit!==look.shade()&&!stand.hold())look.paint()},
   /* Photos and the other ready-made maps stay as they are; only the panels change. */
-  paint(){stand.look()!=='topo'?look.tone():nav.on?restyle():wipe(restyle)},
+  paint(){!look.now.night||stand.look()!=='topo'?look.tone():nav.on?restyle():wipe(restyle)},
   pic:(t,v=look.shade(t))=>`themes/${t.id}${v===look.own(t)?'':'-'+v}.jpg`,
   row:()=>`<button class="li" id="lo" type="button"><div>Themes and sizes<small>${look.now.name}${look.shade()===look.own(look.now)?'':', '+look.shade()}${haz.WEB?'':', interface '+look.SIZE.find(s=>s[0]===S.size)[1].toLowerCase()}, text ${look.TEXT.find(s=>s[0]===S.text)[1].toLowerCase()}</small></div>›</button>`,
   SIZE:[['.85','Small'],['1','Normal'],['1.15','Large'],['1.3','Largest']],TEXT:[['1','Normal'],['1.15','Large'],['1.3','Larger'],['1.6','Largest']],
@@ -148,5 +149,5 @@ const look={css:null,on:'classic',
     const h=document.documentElement,m=document.getElementById('menu'),set=v=>{h.classList.toggle('menu',v);m.setAttribute('aria-expanded',v)};m.onclick=()=>set(!h.classList.contains('menu'));
     addEventListener('click',e=>{if(h.classList.contains('menu')&&!e.target.closest('#menu'))set(false)},true);document.getElementById('rq').onclick=()=>document.querySelector(window.SITE?'#tabs [data-s=route]':'#recB').click()}};
 /* The last theme, straight away: the settings take a moment to read. */
-try{const k=localStorage.look;if(THEMES.some(t=>t.id===k)&&k!=='classic'){look.on=k;document.documentElement.dataset.look=k;if(localStorage.dim)document.documentElement.classList.add('dim');look.sheet(k)}}catch(e){}
+try{const k=localStorage.look;if((!k||k==='classic')&&localStorage.day)document.documentElement.classList.add('day');if(THEMES.some(t=>t.id===k)&&k!=='classic'){look.on=k;document.documentElement.dataset.look=k;if(localStorage.dim)document.documentElement.classList.add('dim');look.sheet(k)}}catch(e){}
 look.start();

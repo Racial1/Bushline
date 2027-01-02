@@ -26,7 +26,7 @@ const home={key:'',rows:[],turn:0,t:0,got:new Map,sort:'near',up:1,d:'',len:'',M
   WORDS:{d:()=>['Difficulty',finder.o.d,finder.opts('d').map(([v,n])=>[v,{'':'any trail','0':'trails not rated'}[v]||n.toLowerCase()+' trails'])],
     m:()=>['Vehicle',S.mode,MODES.map(([v,n])=>[v,v==='hike'?'hiking':'my '+(v==='moto'||v==='car'?n.toLowerCase():n)])],
     r:()=>['Distance',String(finder.o.r),[...new Set([5,10,15,25,50,100,finder.o.r])].filter(v=>v).sort((a,b)=>a-b).concat(0).map(v=>[String(v),v?range.u(v):'any distance'])],
-    p:()=>['Place',home.from(),[['map',home.where()||'the middle of the map'],...(here.at()?[['me',here.v?here.name():'my position']]:[]),...(finder.o.at&&finder.o.at!==home.spot?[['at',finder.o.at.n]]:[]),['new','Another place']]]},
+    p:()=>['Place',home.from(),[['map',home.where()||'the middle of the map'],...(here.at()?[['me',here.v?here.name():'my location']]:[]),...(finder.o.at&&finder.o.at!==home.spot?[['at',finder.o.at.n]]:[]),['new','Another place']]]},
   ask(e){const o=finder.o,W=look.wide();if(!home.began){home.began=true;if(o.r===50)o.r=imp()?15:25;if(o.from==='me'&&!here.v)o.from='map'}
     const word=k=>{const[n,v,l]=home.WORDS[k]();return`<span class="w ${k}"><span aria-hidden="true">${E(l.find(x=>x[0]===v)[1])}</span><select data-w="${k}" aria-label="${n}">${l.map(([a,b])=>`<option value="${E(a)}"${a===v?' selected':''}>${E(b)}</option>`).join('')}</select></span>`};
     const h=`<div class="say">Show me ${word('d')} for ${word('m')} within ${word('r')} of ${word('p')}</div>`,key=W+h;

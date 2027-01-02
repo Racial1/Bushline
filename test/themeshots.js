@@ -8,8 +8,8 @@ await p.goto(site);await p.waitForFunction(()=>typeof map!=='undefined'&&map&&ma
 await p.evaluate(()=>{const s=document.querySelector('#sk');s&&s.click();close();tips.done('hold','cross','layers');map.jumpTo({center:[-109.5,38.585],zoom:12.4})});
 /* A tip or the Key button would cover the small map in the picture. */
 await p.addStyleTag({content:'#tip,#keyB{display:none!important}'});
-const ids=(await p.evaluate(()=>THEMES.flatMap(t=>t.night?[t.id,t.id+'-dark']:[t.id]))).filter(i=>!only||only.includes(i));
-for(const id of ids){await p.evaluate(i=>{const[k,d]=i.split('-');look.pick(k);look.set(d||'light');look.redo()},id);let n=0;for(let i=0;i<12&&n<150;i++){await p.evaluate(i=>map.panBy([i%2?2:-2,0],{duration:0}),i);await p.waitForTimeout(3000);n=await p.evaluate(()=>map.getStyle().sources.trails.data.features.length)}
+const ids=(await p.evaluate(()=>THEMES.flatMap(t=>t.night?[t.id,t.id+'-dark']:t.day?[t.id,t.id+'-light']:[t.id]))).filter(i=>!only||only.includes(i));
+for(const id of ids){await p.evaluate(i=>{const[k,d]=i.split('-');look.pick(k);if(look.two(look.now))look.set(d||look.own(look.now));look.redo()},id);let n=0;for(let i=0;i<12&&n<150;i++){await p.evaluate(i=>map.panBy([i%2?2:-2,0],{duration:0}),i);await p.waitForTimeout(3000);n=await p.evaluate(()=>map.getStyle().sources.trails.data.features.length)}
   await p.waitForTimeout(3000);await p.evaluate(()=>{const k=document.querySelector('#sk');if(k)k.click();if(sheet.id)close();document.querySelectorAll('#tip button,#safe button').forEach(e=>e.click());document.querySelector('#toast').hidden=true});await p.waitForTimeout(4000);
   const t=`/tmp/theme-${id}.png`;await p.screenshot({path:t});execFileSync('python3',['-c',"import sys;from PIL import Image;Image.open(sys.argv[1]).convert('RGB').resize((312,480),Image.LANCZOS).save(sys.argv[2],quality=82,optimize=True)",t,www+id+'.jpg']);console.log(id,n,'trails')}
 await b.close()})().catch(e=>{console.log('ERR',e.message);process.exit(1)});
