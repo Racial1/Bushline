@@ -17,7 +17,7 @@ const share={box:document.getElementById('shr'),
     none:['No link','Only the coordinates are sent.',()=>'']},
   pick:()=>share.TO[S.link]&&(S.link!=='bushline'||share.site())?S.link:'osm',
   url:(k,p)=>share.TO[k][2](p[1].toFixed(5),p[0].toFixed(5)),
-  text:(k,p,n)=>[`${n?n+': ':''}${pos(p)}`,share.url(k,p)].filter(Boolean).join('\n'),
+  text:(k,p,n)=>[`${n?n+': ':''}${told(p)}`,share.url(k,p)].filter(Boolean).join('\n'),
   /* An emergency text always has a link that shows the exact spot in any browser, so Waze and "No link" don't count here. Nothing is asked first. */
   sos:p=>share.url(/^(google|apple)$/.test(S.link)?S.link:'osm',p),
   /* A map panned past the date line counts on beyond 180 degrees, which no map service understands. */
