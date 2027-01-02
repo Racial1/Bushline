@@ -45,6 +45,10 @@ def named(p,d):
     if re.fullmatch(r'(bureau of land management|national public lands|forest service)',n,re.I) or (m and len(m)>4 and re.fullmatch(re.escape(m)+r'[ #-]*\d*',n,re.I)): return ''
     return n[:120]
 def colour(d,x): return '#868e96' if x=='XA' or d=='DOD' else {'BLM':'#f2b51d','USFS':'#74b816','NPS':'#2f9e44','FWS':'#1098ad','ST':'#5c7cfa','LG':'#b197fc'}.get(d,'#868e96')
+def clip(g,*box):
+    """The parts of a shape inside a box. The quick way fails on a few shapes, and the slow way then does those."""
+    try: return shapely.get_parts(shapely.clip_by_rect(g,*box))
+    except shapely.errors.GEOSException: return [q for p in shapely.get_parts(shapely.intersection(shapely.make_valid(g),shapely.box(*box))) for q in shapely.get_parts(p)]
 def pieces(g,cell,out):
     """Cuts a shape into map squares, halving big ones first so that a whole forest isn't searched again for every square."""
     x0,y0,x1,y1=(v*cell for v in g.bounds); a,b=math.floor(x0),math.floor(y0); c,d=max(a+1,math.ceil(x1)),max(b+1,math.ceil(y1))
@@ -52,7 +56,7 @@ def pieces(g,cell,out):
     if c-a>=d-b: m=(a+c)//2; halves=((a,b,m,d),(m,b,c,d))
     else: m=(b+d)//2; halves=((a,b,c,m),(a,m,c,d))
     for q in halves:
-        for s in shapely.get_parts(shapely.clip_by_rect(g,*(v/cell for v in q))):
+        for s in clip(g,*(v/cell for v in q)):
             if s.geom_type=='Polygon' and s.area>0: pieces(s,cell,out)
 TINY=1e-7   # about 1,000 square metres
 def rings(s): return [[[round(x,5),round(y,5)] for x,y in r.coords] for r in [s.exterior,*(h for h in s.interiors if shapely.Polygon(h).area>TINY)]]
