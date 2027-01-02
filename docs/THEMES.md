@@ -13,7 +13,7 @@ A theme changes how the whole app and website look. Settings > Themes and sizes 
 ## The stylesheet
 
 - Begin with `:root{...}`, which sets the variables from the top of `app.css`. Most screens need nothing more: colours are never written out in `app.js` or in the HTML.
-- A light theme also needs `html.dim{...}` with dark values for the same variables, for the Night map, and `input[type=date]{color-scheme:light}`. A theme with `dark:true` keeps its own map colours on Night. `night` in an entry is a map palette for Night in a light theme. There is no choice between light and dark for a theme yet: `look.tone()` is where it would go, and `html.dim` already does the rest.
+- A light theme also needs `html.dim{...}` with dark values for the same variables, for the Night map, and `input[type=date]{color-scheme:light}`. A theme with `dark:true` keeps its own map colours on Night. `night` in an entry is the palette of its dark map, with the same names as `map`. With it the theme has both versions, and people get the choice "Light or dark" for it in Themes and sizes (`S.shade`, by theme: `day`, `light`, `dark`). Then `html.dim` is on whenever the panels are dark, and `html.mapdark` whenever the map on screen is, for words that lie on the map. It also needs a second picture, `<id>-dark.jpg`, from `node test/themeshots.js OUT <id>-dark`.
 - `html.wide` is on for the website from 900 pixels. Use `html:not(.wide)` for phone layout, never a width query, because the app is also a phone layout on a tablet.
 - On a wide screen the lengths in `wide()` arrive as `--bl --bt --br --bb` (taken off the map) and `--fl --ft --fr --fb` (taken or covered, with the panel open or not). Place things by those.
 - On a phone `--tab` is the height of the buttons at the bottom, `--home` the height of the list on top of them, `--dy` how much taller the top is, and `--foot` where panels stand.
@@ -27,8 +27,8 @@ A theme changes how the whole app and website look. Settings > Themes and sizes 
 ## What no theme may change
 
 - SOS: a round red button, inside `#side`, first in the row (`order:-1`) so an open panel never covers it. Nothing else looks like it.
-- Difficulty and trail colours and shapes, the open and closed signs, and every word.
-- Buttons are at least 44 pixels, the main ones 48. Text has a contrast of 4.5 to 1, and 3 to 1 from 24 pixels.
+- Difficulty and trail colours (`TRAIL` in `style.js`) and shapes, the open and closed signs, and every word.
+- Buttons are at least 48 pixels, the main ones 56. Text has a contrast of 4.5 to 1, and 3 to 1 from 24 pixels.
 - Everything reachable in the original look stays reachable, also left-handed (`html.left`) and with text and buttons at their largest.
 
 ## Traps
