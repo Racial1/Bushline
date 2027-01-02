@@ -76,6 +76,10 @@ The website shows the same.
 
 **Why does a lake, river or creek have no name on the map?** The names come from OpenStreetMap, where many small creeks and ponds have none. Others appear as you zoom in: rivers first, creeks from about zoom 13 and small lakes last. They show on Topo, Night and Satellite, and offline wherever the background map is saved. **Lake, river and creek names** under the layers button hides them.
 
+**Where do the ethanol-free gas stations come from?** From Pure-Gas.org, where drivers report them. Bushline carries a copy, so it works with no signal, but it can be out of date and nobody has checked it. Call before you rely on one. The card has the phone number when there is one. It covers the US and, thinly, Canada.
+
+**Why is a trailer lot I know missing?** Few maps say whether a parking lot takes trailers. Bushline lists a lot only when its source says so, or when it is called a staging area or snow park. You can add `trailer=yes` to a lot on OpenStreetMap.
+
 **Which towns can I find without downloading a region?** About 90,000: every named settlement GeoNames has in Canada, Australia and New Zealand, those with a known population in the US, and those with 500 people or more in Mexico. The app says when a town's region isn't on your phone.
 
 **What loads when I pick a place outside my regions?** When you are online, the background map loads by itself, and Bushline fetches the trails, camps and other places around it from OpenStreetMap's public servers, and government trails where there is a live source. That sends the area's position, not what you typed. It covers the square the place is in, about 20 by 28 km, and any next to it that is very close, not the whole region, and it leaves out British Columbia's government trails and Crown or public land. The last 24 squares stay on the phone. Big cities wait for a tap because they use more data. With Search online too off, every place waits for a tap.
