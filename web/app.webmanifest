@@ -27,9 +27,9 @@
   ],
   "share_target": {
     "action": "./share", "method": "POST", "enctype": "multipart/form-data",
-    "params": {"title": "title", "text": "text", "url": "url", "files": [{"name": "files", "accept": ["application/gpx+xml", "application/gpx", "application/x-gpx+xml", "application/xml", "text/xml", "application/octet-stream", ".gpx", ".bushline"]}]}
+    "params": {"title": "title", "text": "text", "url": "url", "files": [{"name": "files", "accept": ["application/gpx+xml", "application/gpx", "application/x-gpx+xml", "application/xml", "text/xml", "application/octet-stream", "application/vnd.google-earth.kml+xml", "application/vnd.google-earth.kmz", ".gpx", ".kml", ".kmz", ".bushline"]}]}
   },
   "file_handlers": [
-    {"action": "./", "accept": {"application/gpx+xml": [".gpx"], "application/x-bushline": [".bushline"]}}
+    {"action": "./", "accept": {"application/gpx+xml": [".gpx"], "application/vnd.google-earth.kml+xml": [".kml"], "application/vnd.google-earth.kmz": [".kmz"], "application/x-bushline": [".bushline"]}}
   ]
 }
