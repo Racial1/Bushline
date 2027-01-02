@@ -3,7 +3,7 @@ import UIKit
 /// What the page can ask of the phone: the iPhone's answer to the Bridge in MainActivity.java. Called on the main thread, while the page waits for the answer.
 final class Bridge {
   private unowned let s: Screen; init(_ s: Screen) { self.s = s }
-  private let net = pool(4), save = pool(4, .utility), find = pool(2), pk = pool(1, .utility), mk = pool(1, .utility), bk = pool(1, .utility), lock = Lock(); private var stopped: Set<Int> = []
+  private let net = pool(6), save = pool(4, .utility), find = pool(2), pk = pool(1, .utility), mk = pool(1, .utility), bk = pool(1, .utility), lock = Lock(); private var stopped: Set<Int> = []
   private func off(_ j: Int) -> Bool { lock { stopped.contains(j) } }
   private func js(_ t: String) { s.js(t) }
   private static let hex = try! NSRegularExpression(pattern: "^[0-9a-f]{64}$")
