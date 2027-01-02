@@ -96,6 +96,8 @@ The website shows the same.
 
 **How exact is the measuring tool?** It is under **Route > Measure distance or area**, or **Measure from here** after holding a finger on the map. Lines are straight and measured flat. Climb comes from terrain data with one height about every 20 to 35 m on the ground, and steepness is averaged over 100 m or more, so ledges and washouts don't show. Without saved hills for the whole line, it gives the distance and says the climb isn't available.
 
+**Can I keep or send a measurement?** Yes. Tap **Save** and it goes into My Places, where you can rename it, put it in a folder or change the line later. **Share** sends the figures with a link that opens the same line or outline in Bushline. The line is written in the link itself, in the part that browsers keep to themselves, so Bushline's website never receives it.
+
 **How good is the steepness shading?** Zoomed in, it uses lidar where Canada has it and USGS heights in the US, so it shows slopes about 10 m long in Canada and 10 to 30 m in the US. Elsewhere it uses coarser hills, about 60 m, and misses anything short. Zoomed out, slopes read gentler than they are, so zoom in to judge one. It can also colour slopes by the way they face. To have the sharp heights without a signal, add **Sharp steepness** when you save an offline area.
 
 **Can I go by the avalanche forecasts?** Read them in full on the service's own page, which every zone links to. Bushline shows the official rating as published and takes its colour away when it runs out. A rating covers a whole region and can't say whether one slope is safe. New Zealand, Scotland, Sweden, France and other countries are missing for now, because it isn't clear that their services allow it. [DATA.md](../DATA.md) lists the terms of each source.
@@ -146,6 +148,8 @@ You can also ask for a dark or very dark sky. Being on the list doesn't make a s
 **How do I open a map link in Bushline?** Use **Share** on the link, or on the message it is in, and pick Bushline. It reads links from OpenStreetMap, Google Maps, Apple Maps, Waze, HERE WeGo, Bing Maps, Organic Maps and Bushline's website, and plain coordinates. Links that start with geo: open when you tap them. Since Android 12, web links open in the browser unless you allow an app to take them: **Settings > Map links from other apps** leads to that switch. Google's short links (maps.app.goo.gl) don't say where they lead, and Bushline doesn't ask Google. Open those in the browser and paste the coordinates into Search.
 
 **How do folders work?** **My Places > New folder** groups places, trails, routes and tracks, for example by trip. Each thing is in one folder at most, and a folder is there as long as something is in it. Removing a folder keeps what was in it. **Edit folder** changes its name and contents, and **Export folder** makes one GPX file of it.
+
+**How do I pick an icon and a colour for a spot?** In **Save spot** or **Edit**, eight common icons are at the top. **All 167 icons** has the rest in groups, with a box to find one by typing, such as "restroom" or "boat ramp". Icons you used lately come first there. **Colour** gives the pin one of 11 colours, and **Usual** goes back to the colour of the theme. Both are kept in backups and GPX files. In files from other apps, Bushline turns the symbols it knows into its own icons. An older version of Bushline shows icons it doesn't know as a star.
 
 **How do I move a saved spot?** Open it, tap **Move pin**, then drag the pin or tap the map. The pin of a saved trail stays on its trail.
 

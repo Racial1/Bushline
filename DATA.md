@@ -95,6 +95,7 @@ No trail data is AI-generated, and none is taken from onX or other trail apps. B
 | Wildfires, Ontario | Ontario Ministry of Natural Resources, active fires map and in-year outlines | Outlines: contains information licensed under the [Open Government Licence – Ontario](https://www.ontario.ca/page/open-government-licence-ontario). The active fires map service states no licence of its own. |
 | Satellite heat | NASA [FIRMS](https://firms.modaps.eosdis.nasa.gov), VIIRS on NOAA-21, or NOAA-20 if that stops. The website reads the same points from NASA GIBS, whose tiles web pages may use | We acknowledge the use of data from NASA's Fire Information for Resource Management System (FIRMS), part of NASA's Earth Science Data and Information System (ESDIS). [Disclaimer](https://www.earthdata.nasa.gov/data/tools/firms/faq) |
 | Smoke | NOAA [Hazard Mapping System](https://www.ospo.noaa.gov/products/land/hms.html). The website uses [NOAA's map layer](https://www.arcgis.com/home/item.html?id=ab7a5fbd76e3499296350eabf599fc63) of it, which holds the current day | US government data, CC0 |
+| Tabler Icons, part of the icons for saved spots | © 2020-2026 Paweł Kuna | MIT, text in `assets/www/icons-LICENSE.txt` |
 | MapLibre GL JS, maplibre-contour | Their authors | BSD 3-Clause, texts in `assets/www/` |
 
 ## Credits on the map

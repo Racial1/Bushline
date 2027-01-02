@@ -25,7 +25,7 @@ const gpxIn={
   /* null when it isn't a GPX file. Everything that can't be placed on a map is left out. */
   read(text,file){const d=new DOMParser().parseFromString(text,'text/xml'),G=(n,t)=>[...n.getElementsByTagNameNS('*',t)],tx=(n,t)=>{const x=G(n,t)[0];return x?x.textContent.trim():''},P=n=>[+n.getAttribute('lon'),+n.getAttribute('lat')],ok=p=>p.every(Number.isFinite)&&Math.abs(p[1])<=85&&Math.abs(p[0])<=180,inside=n=>{const f=places.clean(tx(n,'folder'));return f?{f}:{}};
     if(d.querySelector('parsererror')||!G(d,'gpx').length)return null;const g={w:[],r:[],t:[]};
-    for(const w of G(d,'wpt')){const p=P(w);if(!ok(p))continue;const col=spots.hex(tx(w,'color'));let tr=null;try{tr=places.tidy(JSON.parse(tx(w,'trail')))}catch(e){}g.w.push({name:tx(w,'name')||'Place',note:tx(w,'desc'),type:spots.from(tx(w,'sym')||tx(w,'icon')),x:p[0],y:p[1],...(col?{col}:{}),...(tr?{tr}:{}),...inside(w)})}
+    for(const w of G(d,'wpt')){const p=P(w);if(!ok(p))continue;const col=spots.hex(tx(w,'color'));let tr=null;try{tr=places.tidy(JSON.parse(tx(w,'trail')))}catch(e){}let ms=null;try{ms=Geo.tidy(JSON.parse(tx(w,'measure')))}catch(e){}g.w.push({name:tx(w,'name')||'Place',note:tx(w,'desc'),type:spots.from(tx(w,'sym')||tx(w,'icon')),x:p[0],y:p[1],...(col?{col}:{}),...(tr?{tr}:{}),...(ms?{ms}:{}),...inside(w)})}
     for(const r of G(d,'rte')){const c=G(r,'rtept').map(P).filter(ok);if(c.length>1)g.r.push({name:tx(r,'name')||file,c,tn:[],d:C.length(c),...inside(r)})}
     for(const t of G(d,'trk')){const c=G(t,'trkseg').flatMap((g,k)=>G(g,'trkpt').map(x=>[...P(x),+tx(x,'ele')||0,Date.parse(tx(x,'time'))||0]).filter(p=>ok(p.slice(0,2))).map((p,i)=>k&&!i?[...p,1]:p));if(c.length<2)continue;const s=C.sum(c);g.t.push({name:tx(t,'name')||file,c,d:s.d,s:s.s,...inside(t)})}
     return g},
@@ -33,8 +33,8 @@ const gpxIn={
   /* Returns how many things were saved. */
   save(g){let n=0;const t=Date.now(),id=()=>uid()+n++;for(const w of g.w){const i=id();put('wp/'+i,{id:i,...w,t})}for(const r of g.r){const i=id();put('rte/'+i,{id:i,...r,t})}for(const{c,...m}of g.t){const i=id();put('trkd/'+i,c);put('trk/'+i,{id:i,...m,t})}if(n)wps.draw();return n},
   /* A file from another app is shown first. Nothing is kept until the person says so. */
-  show(g,file){const n=gpxIn.count(g),L=[...g.t,...g.r],K=[[g.w.filter(w=>!w.tr),'place'],[g.w.filter(w=>w.tr),'trail'],[g.r,'route'],[g.t,'track']].filter(k=>k[0].length);if(!n)return toast('Nothing to show in that file');
-    const lines=[...L.flatMap(x=>C.parts(x.c)),...g.w.flatMap(w=>w.tr?w.tr.g.map(C.lineCoords):[])],all=[...lines.flat(),...g.w.map(w=>[w.x,w.y])],b=open('gpx',file.replace(/\.gpx$/i,'')||'GPX file',`<p>${K.map(([l,s])=>l.length+' '+s+(l.length>1?'s':'')).join(', ')}</p><button class="btn a" id="gk" type="button">Save to My Places</button>${L.length===1&&!g.w.length?'<button class="btn" id="gf" type="button">Follow without saving</button>':''}<h3>In this file</h3>`+
+  show(g,file){const n=gpxIn.count(g),L=[...g.t,...g.r],K=[[g.w.filter(w=>!w.tr&&!w.ms),'place'],[g.w.filter(w=>w.tr),'trail'],[g.w.filter(w=>w.ms),'measurement'],[g.r,'route'],[g.t,'track']].filter(k=>k[0].length);if(!n)return toast('Nothing to show in that file');
+    const lines=[...L.flatMap(x=>C.parts(x.c)),...g.w.flatMap(w=>w.ms?[measure.ring(w.ms)]:w.tr?w.tr.g.map(C.lineCoords):[])],all=[...lines.flat(),...g.w.map(w=>[w.x,w.y])],b=open('gpx',file.replace(/\.gpx$/i,'')||'GPX file',`<p>${K.map(([l,s])=>l.length+' '+s+(l.length>1?'s':'')).join(', ')}</p><button class="btn a" id="gk" type="button">Save to My Places</button>${L.length===1&&!g.w.length?'<button class="btn" id="gf" type="button">Follow without saving</button>':''}<h3>In this file</h3>`+
       [...g.t.map(x=>[x.name,'Track · '+km(x.d)]),...g.r.map(x=>[x.name,'Route · '+km(x.d)]),...g.w.map(x=>[x.name,places.label(x)+(x.note?' · '+x.note.slice(0,80):'')])].slice(0,60).map(([a,s])=>`<div class="li"><div>${E(a)}<small>${E(s)}</small></div></div>`).join('')+(n>60?`<p class="dim">And ${n-60} more.</p>`:''));
     opened.mark(g.w.slice(0,200).map(w=>[w.x,w.y]));places.cur={g:lines.map(c=>places.slim(c.flatMap(p=>[Math.round(p[0]*Q),Math.round(p[1]*Q)])))};opened.ready(()=>{if(sheet.id==='gpx')places.draw()});me.start=0;if(me.mode)me.follow('');fit(all);
     b.querySelector('#gk').onclick=()=>{const k=gpxIn.save(g);toast(`Saved ${k} item${k>1?'s':''} to My Places`);saved()};
@@ -49,7 +49,7 @@ const opened={on:false,pins:[],
   ready(f){map&&map.style&&map.style._loaded?f():setTimeout(()=>opened.ready(f),100)},
   mark(l){for(const m of opened.pins)m.remove();opened.pins=l.map(p=>new maplibregl.Marker({color:'#e8622c'}).setLngLat(p).addTo(map))},
   async take(){if(!opened.on)return;let o;try{o=JSON.parse(N.given()||'null')}catch(e){}if(!o)return;if(!share.box.hidden)share.hide();const f=/^[A-Z]+$/.test(o.k)&&opened[o.k];if(!f)return;if(typeof steps!=='undefined')steps.fresh();await f(o.v)},
-  async LINK(t){const r=Links.read(t);
+  async LINK(t){const r=Links.read(t);if(r&&r.m)return measure.shared(r.m);
     if(r&&r.p){me.start=0;if(me.mode)me.follow('');map.jumpTo({center:r.p,zoom:14});await detail(r.p,[],{t:r.n||'Shared place',h:'',icon:'flag',pin:1});return}
     /* Searching can go online, so that waits for a tap. */
     if(r&&r.q){open('link','Map link',`<p>This link has a name or address in it, but no position:</p><p><b>${E(r.q)}</b></p><button class="btn a" id="lq" type="button">Search for it</button>`);$('#lq').onclick=()=>{search.show();$('#sq').value=r.q;$('#sq').dispatchEvent(new Event('input'))};return}
