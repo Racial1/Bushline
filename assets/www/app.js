@@ -191,6 +191,7 @@ const MODES=[['car','Daily driver'],['truck','4x4'],['atv','ATV'],['moto','Dirt 
 const TRY=[...MODES.slice(1),MODES[0]].map(m=>m[0]);
 /* The row of vehicles, and the reminder under it for someone in an ordinary road car. It always shows in the guided setup, and elsewhere on the screen where the car was picked. */
 const daily={at:'',TEXT:'<b>Glad to have you along!</b> A friendly reminder: when you take your daily driver off-road, you assume all the risk. Routes look for roads mapped as fit for an ordinary car, but maps can be wrong. If it looks rough, turn back.',
+  home(v){sets.follow();if(v==='car')toast('Glad to have you along! A friendly reminder: off-road, you assume all the risk.')},
   on:id=>S.mode==='car'&&(id==='setup'||daily.at===id),
   note:id=>`<div class="warn dd" role="status" ${daily.on(id)?'':'hidden'}>${daily.TEXT}</div>`,row:id=>seg('mode',MODES,S.mode)+daily.note(id),
   pick(v,id,row){daily.at=v==='car'?id:'';const n=row&&row.nextElementSibling;if(n&&n.classList.contains('dd'))n.hidden=v!=='car'}};
