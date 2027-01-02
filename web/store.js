@@ -15,7 +15,7 @@ const ready=(async()=>{try{const r=indexedDB.open('bushline-maps',1);r.onupgrade
 /* Another open tab may save or delete too. */
 const others=window.BroadcastChannel?new BroadcastChannel('bushline-maps'):null;if(others)others.onmessage=()=>{if(db)fill().catch(()=>{})};
 const tell=()=>{if(others)others.postMessage(1)};
-/* Browsers clear a site that asked to be kept last, if at all. */
+/* Browsers clear a site that asked to be kept last, if at all. Nothing waits for the answer: Firefox asks the person. */
 const hold=()=>navigator.storage&&navigator.storage.persist?navigator.storage.persist().catch(()=>false):Promise.resolve(false);
 
 /* ---- map pictures: single pieces read straight out of a PMTiles 3 file, as Pm.java does ---- */
@@ -46,6 +46,7 @@ act.store={
   /* The server didn't answer. On the edge of a map picture the file only has its own side, which is better than nothing. */
   last:(s,z,x,y)=>ready.then(()=>kept(s,z,x,y,true)),
   maps:async()=>{await ready;return{maps:[...pics.values()].map(p=>p.head),parts:{}}},
+  raw:(id,z,x,y)=>pics.get(id).tile(z,x,y),
   /* Opened from the computer. Returns false when it isn't a map picture. */
   async open(f){if(new TextDecoder().decode(await f.slice(0,7).arrayBuffer())!=='PMTiles')return false;const p=await picture(f);await ready;hold();pics.set(p.head.id,p);if(!db)throw Error('Not kept');
     try{await put('maps',p.head.id,f);pics.set(p.head.id,await picture(await ask(on('maps').get(p.head.id))))}catch(e){pics.delete(p.head.id);throw Error(/quota/i.test(e.name+e.message)?'space':'Not kept')}return true},
@@ -73,7 +74,7 @@ Object.assign(act,{
 
   /* A whole trail region, in parts, so that a dropped connection or a closed page loses little. Regions that aren't on the site come as a file the browser saves. */
   async packGet(j,url,size,sha){const sg=stop(j).signal,err=m=>{stops.delete(j);nat.pk(j,'err',m)};let p;try{await ready;const f=url.split('/').pop();p=await act.onSite(f);if(!p){act.give(url,'');return setTimeout(()=>err(act.SAVING),0)}
-      await hold();await act.measure();if(+act.space().split(',')[1]<p.bytes*1.1+2e7)return err('not enough free space in this browser');const PART=4e6,n=Math.ceil(p.bytes/PART),name=i=>`${p.file}/${i}`,have=new Set(db?await ask(on('parts').getAllKeys()):[]),got=[];let done=0;
+      hold();await act.measure();if(+act.space().split(',')[1]<p.bytes*1.1+2e7)return err('not enough free space in this browser');const PART=4e6,n=Math.ceil(p.bytes/PART),name=i=>`${p.file}/${i}`,have=new Set(db?await ask(on('parts').getAllKeys()):[]),got=[];let done=0;
       for(const k of have)if(k.startsWith(p.id+'-')&&!k.startsWith(p.file+'/'))on('parts','readwrite').delete(k); // an older copy, never finished
       for(let i=0;i<n;i++){const len=Math.min(PART,p.bytes-i*PART);let b=null;if(have.has(name(i)))b=await ask(on('parts').get(name(i)));
         for(let t=0;!b;t++)try{if(sg.aborted)return err('Stopped');const r=await act.web(p.url,{signal:AbortSignal.any?AbortSignal.any([sg,AbortSignal.timeout(6e4)]):sg,headers:{Range:`bytes=${i*PART}-${i*PART+len-1}`}});if(r.status!==206)throw Error('HTTP '+r.status);const a=await r.arrayBuffer();if(a.byteLength!==len)throw Error('Short answer');b=new Blob([a]);if(db)await put('parts',name(i),b)}
