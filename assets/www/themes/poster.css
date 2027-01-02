@@ -44,3 +44,6 @@ html:not(.wide) #sb>.row:has([data-d=to])>.btn{font-size:min(17px,4.5*var(--vw))
 
 /* Low phones and large buttons: what has no room above the home part goes in a second column, with SOS still first. */
 html:not(.wide) body:not(.driving) #side{grid-auto-flow:column;grid-template-rows:repeat(auto-fill,56px);align-items:center;direction:rtl;max-height:calc(100*var(--vh) - 70px - var(--dy) - var(--tab) - var(--home) - 10px)}html.left:not(.wide) body:not(.driving) #side{direction:ltr}@media(max-height:720px){html:not(.wide) #at[id]{max-width:calc(100*var(--vw) - 156px)}}
+
+/* Driving in a wide window, with More open. */
+@media(min-width:900px){html.wide.pl.site[data-look=poster]:not([data-look=classic]) .driving.more #nav.drive[id]{top:148px}html.wide.site[data-look=poster] .driving.more #side[id]{top:auto;bottom:96px}}

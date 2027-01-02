@@ -71,3 +71,6 @@ html[data-look] #sheet.detail[class] #sb>.row:has([data-d=to])>.btn{padding-left
 
 /* A low window: the map buttons in two columns. */
 @media(max-height:639px){.wide.site #side{grid-auto-flow:column;grid-template-rows:repeat(4,auto)}}
+
+/* Driving in a wide window, with More open. */
+@media(min-width:900px){html.wide.site[data-look=comic] .driving.more #side[id]{right:20px}}

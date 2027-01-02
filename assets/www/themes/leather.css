@@ -49,3 +49,6 @@ html:not(.wide) .driving #hud{font-size:min(16px*var(--tx,1),4.7*var(--vw));max-
 #compass path+path{fill:#857667}
 
 .wide.site #tabs #setB:not(.on){background:none}.wide.site #tabs #setB{border:0;box-shadow:none}
+
+/* Driving in a wide window, with More open. */
+@media(min-width:900px){html.wide.pl.site[data-look=leather]:not([data-look=classic]) .driving.more #nav.drive[id]{top:124px}html.wide.site[data-look=leather]:not([data-look=classic]) .driving.more #dbar[id]{left:120px}html.wide.site[data-look=leather] .driving:not(.more) #map:after{display:none}}

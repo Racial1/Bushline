@@ -62,3 +62,6 @@ html[data-look] #sheet.detail[class] #sb>.row:has([data-d=to])>.btn{padding-left
 
 /* Low phones and large buttons: what has no room above the home part goes in a second column, with SOS still first and the settings below it. */
 html:not(.wide) body:not(.driving) #side{grid-auto-flow:column;grid-template-rows:117px repeat(auto-fill,48px);align-items:end;direction:rtl;max-height:calc(100*var(--vh) - 10px - var(--tab) - var(--home) - 74px)}html.left:not(.wide) body:not(.driving) #side{direction:ltr}
+
+/* Driving in a wide window, with More open. */
+@media(min-width:900px){html.wide.site[data-look=game]:not([data-look=classic]) .driving.more #tabs[id]{bottom:92px}html.wide.site[data-look=game]:not([data-look=classic]) .driving.more #nav.drive[id]{left:96px}html.wide.site[data-look=game]:not([data-look=classic]) .driving.more #hud[id]{left:96px;bottom:172px}}
