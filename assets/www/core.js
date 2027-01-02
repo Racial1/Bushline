@@ -81,8 +81,8 @@ function mergeCells(ps){for(const{c}of ps)for(const k of['w','p','g'])for(const 
   if(ps.length<2)return ps[0].c;const o={...ps[0].c,...(ps.some(p=>p.c.r)?{r:ps.flatMap(p=>p.c.r||[])}:{}),l:mergeLand(ps),w:ps[0].c.w.slice(),p:ps[0].c.p.slice(),g:ps[0].c.g.slice()},own=ps[0].id===''?new Set(o.g.map(g=>g.who)):new Set,S={w:new Set(o.w.map(w=>w.i)),p:new Set(o.p.map(w=>w.i)),g:new Set(o.g.map(w=>w.i))};
   for(const{c}of ps.slice(1))for(const k of['w','p','g'])for(const x of c[k])if(!S[k].has(x.i)&&!(k==='g'&&own.has(x.who))){S[k].add(x.i);o[k].push(x)}
   if(o.noland)o.noland=ps.every(p=>p.c.noland);return o}
-/* Regions with US land carry it for the whole square, so an older copy saved from the live map isn't drawn on top of it. Two regions that share a square hold the same areas under the same ids. */
-function mergeLand(ps){const us=ps.some(({c})=>c.v===2&&!c.noland),S=new Set,o=[];for(const{c}of ps)for(const x of c.l||[]){if(us&&x.s==='us'&&!x.i||x.i&&S.has(x.i))continue;if(x.i)S.add(x.i);o.push(x.at?x:{...x,at:c.t})}return o}
+/* Regions with US land, and Ontario's region with Crown land, carry it for the whole square, so an older copy saved from the live map isn't drawn on top of it. Two regions that share a square hold the same areas under the same ids. */
+function mergeLand(ps){const us=ps.some(({c})=>c.v===2&&!c.noland),on=ps.some(({c})=>(c.l||[]).some(x=>x.s==='on'&&x.i)),S=new Set,o=[];for(const{c}of ps)for(const x of c.l||[]){if((us&&x.s==='us'||on&&x.s==='on')&&!x.i||x.i&&S.has(x.i))continue;if(x.i)S.add(x.i);o.push(x.at?x:{...x,at:c.t})}return o}
 /* The edge of an area as lines, without the sides that only come from cutting it into squares. */
 function landEdges(polys){const o=[],side=(a,b,k)=>a[k]===b[k]&&Number.isInteger(a[k]*4);for(const p of polys)for(const r of p){let l=[r[0]];for(let i=1;i<r.length;i++){const a=r[i-1],b=r[i];if(side(a,b,0)||side(a,b,1)){if(l.length>1)o.push(l);l=[b]}else l.push(b)}if(l.length>1)o.push(l)}return o}
 const lineCoords=g=>{const c=[];for(let i=0;i<g.length;i+=2)c.push([g[i]/Q,g[i+1]/Q]);return c};
@@ -196,7 +196,7 @@ const SOS={us:911,ca:911,mx:911,pr:911,vi:911,gu:911,mp:911,as:911,au:'000',nz:1
 function sosNumber(net,p){let c=/^[a-z]{2}$/i.test(net)?net.toLowerCase():'';const s=/^sim:([a-z]{2})$/i.exec(net);
   if(!c&&p){const[x,y]=p,b=(w,s,e,n)=>x>=w&&x<=e&&y>=s&&y<=n;c=b(-170,14.5,-50,84)?'us':b(112,-44,154,-10.5)?'au':b(166,-48,180,-34)||b(-180,-45,-175,-43)?'nz':'-'}
   if(!c&&s)c=s[1].toLowerCase();return String(SOS[c]||112)}
-/* Crown and public land shading comes from Ontario and US servers only. */
+/* Where Crown and public land can be fetched live: Ontario and the US. The rest of Canada has it in its regions. */
 const landHere=b=>(b[2]>-95.2&&b[0]<-74.3&&b[3]>41.6&&b[1]<56.9)||(b[2]>-125&&b[0]<-66.8&&b[3]>24&&b[1]<49.6);
 /* Where the government aerial photos are: a box, and the zooms worth using. Below z0 the Sentinel-2 images are just as sharp. Alaska is left out because its images are licensed. */
 const PHOTOS={...(G.MorePhotos||require('./photos.js')),on:{n:'Ontario',c:'Ontario Imagery Web Map Service, © King\'s Printer for Ontario',b:[-95.2,41.6,-74.3,56.9],z0:13,z1:19},us:{n:'US',c:'USDA and USGS, The National Map: Orthoimagery',when:'2017 to 2021',res:1,b:[-125,24,-66.8,49.6],z0:13,z1:16,key:1,black:1},

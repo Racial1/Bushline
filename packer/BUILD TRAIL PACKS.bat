@@ -13,7 +13,7 @@ set "PY="%LocalAppData%\Programs\Python\Python312\python.exe""
 %PY% -V >nul 2>&1 || (echo Python did not install. Get Python 3.12 from python.org, then run this again. & pause & exit /b 1)
 :have
 if not exist env\Scripts\python.exe %PY% -m venv env
-env\Scripts\python.exe -m pip install -q --disable-pip-version-check osmium numpy shapely || (echo Could not install the map tools. Check your internet and run this again. & pause & exit /b 1)
+env\Scripts\python.exe -m pip install -q --disable-pip-version-check osmium numpy shapely rasterio pyogrio || (echo Could not install the map tools. Check your internet and run this again. & pause & exit /b 1)
 echo.
 echo Which trail regions do you want? Separate them with spaces. Examples:
 echo    ontario quebec          utah new-york          canada          usa          mexico
