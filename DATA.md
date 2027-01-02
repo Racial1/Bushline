@@ -97,6 +97,11 @@ No trail data is AI-generated, and none is taken from onX or other trail apps. B
 | Smoke | NOAA [Hazard Mapping System](https://www.ospo.noaa.gov/products/land/hms.html). The website uses [NOAA's map layer](https://www.arcgis.com/home/item.html?id=ab7a5fbd76e3499296350eabf599fc63) of it, which holds the current day | US government data, CC0 |
 | MapLibre GL JS, maplibre-contour | Their authors | BSD 3-Clause, texts in `assets/www/` |
 
+## Credits on the map
+All credits of what is drawn show on the map for five seconds when Bushline opens, then fade. The full list is under **Settings > About Bushline**. Two short ones stay while their pictures are on screen. Modified versions should keep this.
+- **© OpenStreetMap**, linked to its copyright page, on the OpenStreetMap style and when its pictures stand in for Topo. The [attribution guidelines](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines) let a credit collapse after five seconds and accept this short text. The [tile policy](https://operations.osmfoundation.org/policies/tiles/) for the pictures doesn't let it be hidden.
+- **© EOX**, linked to the [licence page](https://cloudless.eox.at/license-non-commercial) that has the full wording, wherever its satellite photos show. EOX asks for a legible credit near the photos. Its licence, CC BY-NC-SA 4.0, section 3(a)(2), allows a link to a page with the required details.
+
 ## Terrain credits
 From the [terrain tiles' own source list](https://github.com/tilezen/joerd/blob/master/docs/attribution.md):
 - Australia: © Commonwealth of Australia (Geoscience Australia) 2017
