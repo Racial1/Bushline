@@ -5,6 +5,7 @@ import regions
 from build_pack import get_province, say, W
 OUT=os.environ.get('BL_OUT') or os.path.join(W,'maps'); Z=12; LIMIT=2**31-1   # GitHub takes files under 2 GiB
 TRIM={'nunavut':(75,['--simplify-tolerance-at-max-zoom=2','--simplify-tolerance=1','--min-feature-size-at-max-zoom=3','--min-feature-size=2'])}   # regions over that limit: map them up to this latitude only, with slightly simpler outlines. The app doesn't count on the rest, so it loads online
+SEA={'Upper New York Bay'}   # outlines a state border cuts, but the sea is drawn there anyway (checked in the worldwide sea outlines, January 2027)
 LAYERS='water,waterway,water_name,landcover,landuse,park,boundary,transportation,transportation_name,building,place'   # only what style.js draws
 
 def rings(path):
@@ -81,7 +82,7 @@ def build(rid):
     get_province(rid,poly,'.poly'); top,simpler=TRIM.get(rid,(None,[]))
     if top: trim(poly,top)
     if not os.path.exists(raw):
-        say(rid,'downloading'); get_province(rid,osm); bad=cut_lakes(osm)
+        say(rid,'downloading'); get_province(rid,osm); bad=[n for n in cut_lakes(osm) if n not in SEA]
         if bad: raise RuntimeError(f'{len(bad)} lakes or rivers are cut off in the download, so they would be missing from the map: '+', '.join(bad[:12]))
         say(rid,'drawing tiles')
         subprocess.run(['java',os.environ.get('BL_MEM','-Xmx6g'),'-jar',os.path.abspath(os.environ['PLANETILER']),'--download','--osm-path='+osm,'--polygon='+poly,'--output='+raw,'--only-layers='+LAYERS,'--maxzoom=14','--force',*simpler],cwd=W,check=True)
