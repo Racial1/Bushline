@@ -16,7 +16,7 @@ const here={v:null,m:null,
   row:()=>`My location<small>${here.v?'Set by hand: '+E(here.name()):`From ${haz.WEB?'your browser':'GPS'}. Tap to set it by hand.`}</small>`,
   top:()=>(here.v?`<p>Set by hand: <b>${E(here.name())}</b></p>${here.v.n?`<p class="dim">${pos(here.v.p)}</p>`:''}`:'<p>Type a place or coordinates.</p>'),
   btns:()=>`<div class="row"><button class="btn" id="hm">Use the middle of the map</button>${here.v?`<button class="btn" id="hg">${haz.WEB?'Use my browser\'s location':'Use GPS again'}</button>`:''}</div>`,
-  help:()=>`<p class="dim">Used for distances, Near me and the start of new routes.${haz.WEB?' Kept in this browser only.':' SOS, track recording, spoken directions and Share my position always use GPS.'}</p>`,
+  help:()=>`<p class="dim">Used for distances, Near me and the start of new routes.${haz.WEB?' Kept in this browser only.':' SOS, track recording, spoken directions and Share my location always use GPS.'}</p>`,
   /* The search screen does the looking up. Opened from Near me, it goes back there. */
   show(){const near=sheet.id==='find',done=()=>{if(near){finder.o.from='me';finder.n=60;return finder.show()}close();if(here.v)map.jumpTo({center:here.v.p,zoom:Math.max(12,map.getZoom())})};
     const set=(p,n)=>{here.put(p,n);done();if(!near)toast('Your location is set to '+here.name())};

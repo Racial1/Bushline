@@ -36,7 +36,7 @@ const room=()=>{const m=map.getContainer().getBoundingClientRect(),q={l:14,t:16,
   return q.r-q.l<120||q.b-q.t<120?{l:14,t:16,r:m.width-14,b:m.height-34}:q};
 {const f=offline.bounds;offline.bounds=()=>{if(!wide())return f();const q=room(),a=map.unproject([q.l,q.t]),b=map.unproject([q.r,q.b]);return[a.lng,b.lat,b.lng,a.lat].map(v=>+v.toFixed(5))};
  const g=prep.here;prep.here=()=>{const p=here.at();if(!p||!wide())return g();const q=room(),m=map.getContainer();map.easeTo({center:p,zoom:9.3,bearing:0,pitch:0,duration:0,offset:[(q.l+q.r-m.clientWidth)/2,(q.t+q.b-m.clientHeight)/2]})}}
-{const f=offline.show;offline.show=async()=>{await N.measure();return f()}}
+{const f=offline.show;offline.show=async()=>{const n=sheet.n;await N.measure();if(n===sheet.n)return f()}}
 
 /* ---- ready for no signal? ---- */
 prep.NAME.site='this website';

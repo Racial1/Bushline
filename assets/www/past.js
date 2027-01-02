@@ -17,7 +17,7 @@ const past={L:[],MAX:30,FEW:3,all:false,
       if(t.dataset.v)return again(t.dataset.v);
       if(t.dataset.x){const i=[...b.querySelectorAll('.px')].indexOf(t),had=t===document.activeElement;past.L=past.L.filter(y=>y!==t.dataset.x);past.save();past.draw();if(had){const l=b.querySelectorAll('.px');(l[i]||l[i-1]||$('#sq')).focus()}return}
       if('more'in t.dataset){past.all=true;return past.draw()}
-      if(!t.dataset.s){t.dataset.s=1;t.textContent='Tap again to clear';return}past.L=[];past.save();past.draw()};
+      if(!sure(t,'Tap again to clear'))return;past.L=[];past.save();past.draw()};
     await past.load();if($('#sp')===b)past.draw()},
   /* Only under an empty box: with words in it, the room is for results. Above the buttons and only a few at first, so that it shows over the keyboard. */
   draw(){const b=$('#sp'),q=$('#sq');if(!b||!q)return;b.hidden=!!q.value.trim()||!past.L.length;if(b.hidden)return void(b.innerHTML='');const l=past.all?past.L:past.L.slice(0,past.FEW),more=past.L.length-l.length;
