@@ -21,7 +21,7 @@ const pl=await ask('plan','1');ok('a place out on a trail gets a way over the tr
 const f=await ask('find','Fuel Stop');ok('search finds a place by name',f.rows&&f.rows[0]&&/Fuel Stop/.test(f.rows[0].t),f);const fp=await ask('plan','0');ok('and the road there',!fp.why&&fp.len&&fp.secs>0,fp);await shot('plan');
 await ev(()=>dash.go());const go=async(a,z,n=40)=>{for(let d=a;d<=z;d+=n){const q=await ev(d=>drive.spot(d),d);await gps(q.p,q.h)}};const tot=await ev(()=>nav.cum.at(-1));await go(0,300);await zz(900);t=await last();ok('with the time left',t.secs>0&&t.left[0]>0,t);await shot('drive');
 await ev(()=>{S.rr=false});for(let i=0;i<5;i++)await gps([start[0],start[1]-.01]);t=await last();ok('leaving the route is told',t.off===1&&/away/.test(t.msg),t);await ev(()=>{S.rr=true;nav.off=false;nav.bad=0});await go(Math.max(0,tot-200),tot);t=await last();ok('arriving is told',t.end===1,t);await ev(()=>dash.stop());
-ok('nothing is found in words',/Nothing found/.test((await ask('find','Qzxwvk')).why||''));
+const co=await ask('find','45.06,-77.9');ok('coordinates are found',co.rows&&co.rows.length===1&&Math.abs(co.rows[0].ll[1]-45.06)<1e-6,co);ok('nothing is found in words',/Nothing found/.test((await ask('find','Qzxwvk')).why||''));
 await ev(()=>dash.night(true));ok('the car at night gets the Night map',await until(()=>S.theme==='night'&&map.isStyleLoaded()));await zz(800);await shot('night');await ev(()=>dash.night(false));ok('and the day map after',await ev(()=>S.theme==='topo'));
 ok('no errors in the car page',!(await ev(()=>T.errs)).length,await ev(()=>T.errs));
 /* ---- the phone's page ---- */

@@ -14,11 +14,11 @@ done < libs.txt
 A="$L/tools/aapt2"; [ -x "$A" ] || unzip -q -o "$L"/aapt2-*.jar aapt2 -d "$L/tools"
 rm -rf out; mkdir -p out/gen out/cls out/res
 for r in "$L"/*/res; do n=${r%/res}; "$A" compile --dir "$r" -o "out/res/${n##*/}.zip"; done; "$A" compile --dir res -o out/own.zip
-"$A" link -I "$J" --manifest AndroidManifest.xml --java out/gen --auto-add-overlay -0 arsc -A assets --extra-packages androidx.activity:androidx.car.app:androidx.core:androidx.lifecycle.runtime:androidx.lifecycle.viewmodel:androidx.media:androidx.savedstate:androidx.versionedparcelable -o out/a.apk out/res/*.zip out/own.zip
+"$A" link -I "$J" --manifest AndroidManifest.xml --java out/gen --proguard out/manifest.txt --auto-add-overlay -0 arsc -A assets --extra-packages androidx.activity:androidx.car.app:androidx.core:androidx.lifecycle.runtime:androidx.lifecycle.viewmodel:androidx.media:androidx.savedstate:androidx.versionedparcelable -o out/a.apk out/res/*.zip out/own.zip
 set --; for f in "$L"/*/classes.jar "$L"/*.jar; do case $f in */r8-*|*/aapt2-*) ;; *) set -- "$@" "$f";; esac; done
 javac -nowarn -Xlint:-options --release 8 -cp "$J:$(IFS=:; echo "$*")" -d out/cls $(find out/gen src -name '*.java')
 (cd out/cls && jar cf ../app.jar .)
-cat "$L"/*/proguard.txt proguard.txt > out/rules.txt
+cat "$L"/*/proguard.txt proguard.txt out/manifest.txt > out/rules.txt   # manifest.txt keeps what AndroidManifest.xml names, some of it in the libraries
 java -cp "$L"/r8-*.jar com.android.tools.r8.R8 --release --min-api 26 --lib "$J" --pg-conf out/rules.txt --output out "$@" out/app.jar
 unzip -q -o "$L/app-1.7.0/classes.jar" car-app-api.level -d out   # the library looks for it in the app's top folder and stops without it
 (cd out && aapt add a.apk classes*.dex car-app-api.level >/dev/null)
