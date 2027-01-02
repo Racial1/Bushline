@@ -42,7 +42,7 @@ def esri(u,where,fields,tol=.0001,page=500):
         yield from f; at=max(x['properties']['OBJECTID'] for x in f)
 def areas(g):
     """The plain polygons of a shape, mended."""
-    g=shapely.make_valid(g,method='structure',keep_collapsed=False) if not g.is_valid else g
+    g=land.mend(g) if not g.is_valid else g
     return [q for p in shapely.get_parts(g) for q in shapely.get_parts(p) if q.geom_type=='Polygon' and q.area>0]
 GRID=1e-6   # a tenth of a metre. Working on a grid keeps shapes with touching edges from breaking the sums
 def flat(g): return shapely.MultiPolygon(areas(g))   # shapes that only touch leave lines and points behind, which the next sum refuses
@@ -50,12 +50,12 @@ def join(v): return flat(shapely.union_all([q for s in v for q in areas(s)],grid
 def less(a,b): return flat(shapely.difference(a,b,grid_size=GRID))
 def both(a,b): return flat(shapely.intersection(a,b,grid_size=GRID))
 def geo(f):
-    """The polygons of a feature. Servers that simplify shapes can leave rings with too few points."""
+    """The polygons of a feature, mended together so that holes stay open (see mend in land.py). Servers that simplify shapes can leave rings with too few points."""
     g=f.get('geometry') or {}; o=[]
     for p in {'Polygon':lambda c:[c],'MultiPolygon':lambda c:c}.get(g.get('type'),lambda c:[])(g.get('coordinates') or []):
         r=[x for x in p if len(x)>3]
-        if r and len(p[0])>3: o+=areas(shapely.Polygon(r[0],r[1:]))
-    return o
+        if r and len(p[0])>3: o.append(shapely.Polygon(r[0],r[1:]))
+    return [q for g in(o if len({p.exterior.is_ccw for p in o})<2 else [land.mend(shapely.MultiPolygon(o))]) for q in areas(g)]
 def degrees(g,crs):
     from rasterio.warp import transform
     c=shapely.get_coordinates(g); x,y=transform(crs,'EPSG:4326',c[:,0],c[:,1]); return shapely.set_coordinates(g,np.stack([x,y],1))
