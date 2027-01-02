@@ -11,6 +11,7 @@ lineup.max=64;ahead.MAX=24;
 /* ---- tabs ---- */
 (()=>{const t=$('#tabs'),add=(s,n,d)=>{const b=el(`<button data-s="${s}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg>${n}</button>`);t.append(b)};
   add('print','Print','M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z');
+  const mb=el('<button id="tmap" type="button">Map</button>');mb.onclick=e=>{e.stopPropagation();if(sheet.id)window.close()};t.prepend(mb);
   t.append(el('<a id="app" href="https://github.com/Racial1/Bushline/releases/latest" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 3h8a1 1 0 011 1v16a1 1 0 01-1 1H8a1 1 0 01-1-1V4a1 1 0 011-1zM11 18h2"/></svg>Get the app</a>'));
   t.append(el(`<small id="ver">ver ${E(N.version())}</small>`)); // from the app's manifest when the site is built, so it follows each release
   /* On a wide screen Settings sits at the foot of the side bar, above the app link. On a narrow one it stays by the search box, as in the app. */
@@ -24,18 +25,20 @@ lineup.max=64;ahead.MAX=24;
 /* On a wide screen a panel sits beside the map instead of rising from below, so views are fitted next to it. */
 /* There it covers no map worth showing, so dragging it down closes it instead of folding it. */
 sheet.folds=()=>!wide();
-sheet.top=()=>wide()?innerHeight-62:innerHeight-64-$('#sheet').offsetHeight;
+{const f=sheet.top,g=sheet.cross;sheet.top=()=>wide()?innerHeight-62:f();sheet.cross=()=>{if(!wide())return g();const{bar:b,over:o}=look.box();$('#cross').style.top=(innerHeight+b[1]+o[1]-b[3]-o[3])/2+'px'}}
 for(const[n,at]of[['fitBounds',1],['easeTo',0]]){const f=maplibregl.Map.prototype[n];maplibregl.Map.prototype[n]=function(...a){const o=a[at];
   /* While driving, the view looks ahead over the car, as on a phone. Taking all the room back at the end is left alone too. */const own=n==='easeTo'&&o&&o.padding&&(q=>nav.on&&!sheet.id?!!q.top:!o.center&&!q.top&&!q.bottom&&!q.left&&!q.right)(o.padding);
-  if(wide()&&!own&&o&&o.padding&&o.padding.bottom!=null&&this===window.map){const{padding,...q}=o;a[at]=n==='easeTo'?q.center?{...q,offset:[sheet.id?238:42,0]}:q:{...q,padding:{top:40,right:80,bottom:40,left:sheet.id?500:120}}}return f.apply(this,a)}}
+  if(wide()&&!own&&o&&o.padding&&o.padding.bottom!=null&&this===window.map){const{padding,...q}=o,c=look.box().over;a[at]=n==='easeTo'?q.center?{...q,offset:[(c[0]-c[2])/2,(c[1]-c[3])/2]}:q:{...q,padding:{top:40+c[1],right:(c[1]||c[2]||look.now.id!=='classic'?100:80)+c[2],bottom:40+c[3],left:c[0]+(sheet.id?24:36)}}}return f.apply(this,a)}}
 {const add=(id,n,t,d)=>{const b=el(`<button id="${id}" aria-label="${n}" title="${n}"><svg viewBox="0 0 24 24"><path d="M5 12h14${d}"/></svg></button>`);b.onclick=()=>map[t]();return b};$('#side').prepend(add('zin','Zoom in','zoomIn','M12 5v14'),add('zout','Zoom out','zoomOut',''))}
 for(const[id,n]of[['compass','Point north'],['layersB','Map layers'],['b3d','3D view'],['loc','My location'],['setB','Settings']])$('#'+id).title=n;
 document.body.append(el('<div id="paper"></div>'));
+/* The name along the top, and a button back to the map, for themes that have a bar there. */
+document.body.append(el('<div id="brand"><svg viewBox="20 34 68 42" aria-hidden="true"><path d="M24 72L46 36L58 55L65 46L84 72Z"/><path d="M40 78C58 74 42 64 56 61C68 58 58 50 62 44"/></svg><b>Bushline</b></div>'));
 
 /* ---- mouse and keyboard ---- */
 /* Right-click is the mouse's long press. It counts when the button comes up in the same spot, because a right drag turns the map. */
 {let at=null;const m=$('#map');m.addEventListener('contextmenu',e=>e.preventDefault());m.addEventListener('mousedown',e=>at=e.button===2?[e.clientX,e.clientY]:null,true);
-  addEventListener('mouseup',e=>{if(e.button!==2||!at)return;const far=Math.hypot(e.clientX-at[0],e.clientY-at[1])>4;at=null;if(far||!window.map||['route','mark','measure','print','move','folder'].includes(sheet.id))return;const p=map.unproject([e.clientX,e.clientY]);detail([p.lng,p.lat],[])},true)}
+  addEventListener('mouseup',e=>{if(e.button!==2||!at)return;const far=Math.hypot(e.clientX-at[0],e.clientY-at[1])>4;at=null;if(far||!window.map||['route','mark','measure','print','move','folder'].includes(sheet.id))return;const m0=map.getContainer().getBoundingClientRect(),p=map.unproject([e.clientX-m0.left,e.clientY-m0.top]);detail([p.lng,p.lat],[])},true)}
 addEventListener('keydown',e=>{if(!share.box.hidden){if(e.key==='Escape')share.hide()}else if(e.key==='Escape'){if(!$('#pop').hidden)update.hide();else if(sheet.id)close()}else if(e.key==='/'&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();search.show()}});
 
 /* While saving a waypoint, a click brings that spot under the cross. */
@@ -56,7 +59,7 @@ const extra={saved:b=>b.append(el('<p class="dim">These are kept in this browser
   region:b=>{const h=[...cells.regs].find(r=>r.name===$('#sh h2').textContent);if(h&&!Native.own(h.id))$('#dr').hidden=true},
   mark:b=>{if(!touch)setTimeout(()=>{if(b.isConnected&&sheet.id==='mark'&&!$('#cross').hidden&&!b.querySelector('.tip'))b.prepend(el('<p class="dim tip">Click the map to put a spot under the cross.</p>'))})},
   route:b=>{if(!touch&&wide())$('#cross').hidden=true;if(!route.legs.length&&b.querySelector('.dim'))b.querySelector('.dim').textContent=route.ask?'Click the map where you start.':route.via.length?'Now click the next point.':'Click the map to set your start, then each place you want to go through.'}};
-{const f=open;window.open=(id,t,h)=>{const b=f(id,t,h);document.documentElement.classList.add('panel');if(extra[id])extra[id](b);return b};const g=close;window.close=()=>{g();document.documentElement.classList.remove('panel')};$('#x').onclick=()=>window.close()}
+{const f=open;window.open=(id,t,h)=>{const b=f(id,t,h);document.documentElement.classList.add('panel');look.place();sheet.cross();if(extra[id])extra[id](b);return b};const g=close;window.close=()=>{g();document.documentElement.classList.remove('panel');look.place()};$('#x').onclick=()=>window.close()}
 /* Under a route: paper and phone first, then the map to save for it. */
 {const f=strip.show;strip.show=(c,name)=>{const al=$('#al');if(!al||c.length<2)return;let x=$('#pal');if(!x)al.before(x=el('<div id="pal"></div>'));f(c,name);const n=name||'Route';x.innerHTML=`<div class="row"><button class="btn" id="pr">Print</button>${name?'':'<button class="btn" id="px">Save as GPX</button>'}</div><p class="dim">Start guides you while this page is open and the screen is on. To go on with the screen off, open the GPX file in the Bushline app: My Places, then Import GPX.</p>`;
   $('#pr').onclick=()=>{if(!name)print.seen=null;print.show(null,true)};if($('#px'))$('#px').onclick=()=>N.save(fn(n),C.gpx({routes:[{name:n,c}]}))}}
