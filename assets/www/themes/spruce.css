@@ -83,3 +83,6 @@ html:not(.wide) .more #dre{right:auto;left:calc(var(--ol) + 84px);bottom:var(--l
 html.wide.site[data-look=spruce]:not([data-look=classic]) .driving.more #dbar{left:104px}html.wide.site[data-look=spruce]:not([data-look=classic]) .driving.more #nav.drive{top:12px}
 html.wide #setB:before{content:none}.wide.site #setB span{display:inline}
 html.wide.site[data-look=spruce]:not([data-look=classic]) .driving.more #side{top:auto;bottom:96px}
+/* The website has Record and Print, so its bar takes one button more. */
+html.site:not(.wide){--sl:calc((100*var(--vh) - 8px)/11.35)}html.site:not(.wide) #tabs #recB{--i:7}html.site:not(.wide) #tabs [data-s=route]{--i:8}html.site:not(.wide) #loc{--i:9}html.site:not(.wide) #q{--i:10}
+html.site.twin:not(.wide){--sl:calc((100*var(--vh) - 6px)/7)}html.site.twin:not(.wide) #tabs #recB{--i:2}html.site.twin:not(.wide) #tabs [data-s=route]{--i:3}html.site.twin:not(.wide) #loc{--i:4}html.site.twin:not(.wide) #q{--i:5}html.site.twin:not(.wide) header #q{height:calc(2*var(--sl))}html.site.twin:not(.wide) #tabs#tabs#tabs [data-s=print]{--i:5;--k:0}html.site.twin.left:not(.wide) #tabs#tabs#tabs [data-s=print]{--k:1}html.site.twin:not(.wide) #side #compass{--i:6}
