@@ -104,7 +104,7 @@ python3 web/build.py out/site --repo owner/repo --regions https://github.com/own
 - A new function on `Native` needs a name in `ios/page/native.js` and a case in `ios/app/Bridge.swift`. Until then it is missing on an iPhone, so the screens should check that it exists.
 - A change to how `Match`, `Pack`, `Pm`, `Dem`, `Vault` or `Backup.java` read or write things has to be made in the Swift file too. `ios/check/check.sh` compares the two.
 - `ios/test.py` tries the app on a simulated iPhone with a real region.
-- After each "Publish app", the workflow "iPhone app" (`ios.yml`) attaches `Bushline.ipa` to the same release and updates `altstore.json` on the release called `iphone`. When GitHub has no Mac free, the run fails, and the workflow tries again within six hours. It can also be started by hand from main. It needs no secrets, because the person's own tool signs the app.
+- After each "Publish app", the workflow "iPhone app" (`ios.yml`) attaches `Bushline.ipa` to the same release, and puts a copy of it and `altstore.json` on the release called `iphone`, whose addresses never change. It always builds from the release's own tag. When GitHub has no Mac free, the run fails, and the workflow tries again within six hours. It can also be started by hand from main. It needs no secrets, because the person's own tool signs the app.
 
 ## Data terms
 Map data has its own licences, separate from the code. Shared builds must keep the credits in [DATA.md](../DATA.md).

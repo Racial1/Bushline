@@ -52,24 +52,19 @@ jobs:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     outputs:
-      on: ${{ steps.p.outputs.on }}
+      tag: ${{ steps.p.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          # After a release, the very state that the Android app was made from, so that one version number means one thing.
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      # The newest release, unless it has its iPhone app already. By hand, always.
       - id: p
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          V=v$(python3 ios/build.py --version); gh release view -R "$GITHUB_REPOSITORY" --json tagName,assets > r.json; T=$(jq -r .tagName r.json); HAS=$(jq '[.assets[].name]|index("Bushline.ipa")!=null' r.json); ON=true
-          # Main can be ahead of the newest release. Then there is nothing to add to yet: the next "Publish app" starts this again.
-          [ "$V" = "$T" ] || { echo "::notice::The code is $V and the newest release is $T"; ON=false; }
-          [ "$GITHUB_EVENT_NAME" != schedule ] || [ "$HAS" = false ] || ON=false
-          echo "on=$ON" >> "$GITHUB_OUTPUT"
+          gh release view -R "$GITHUB_REPOSITORY" --json tagName,assets > r.json; T=$(jq -r .tagName r.json)
+          [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ "$(jq '[.assets[].name]|index("Bushline.ipa")' r.json)" = null ] || { echo "::notice::$T has its iPhone app"; T=; }
+          echo "tag=$T" >> "$GITHUB_OUTPUT"
   publish:
     needs: ready
-    if: needs.ready.outputs.on == 'true'
+    if: needs.ready.outputs.tag != ''
     runs-on: macos-26
     timeout-minutes: 30
     concurrency: iphone
@@ -78,9 +73,10 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
+      # The very state that the Android app was made from, so that one version number means one thing, also when main has moved on.
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ needs.ready.outputs.tag }}
       - name: Build
         run: BUSHLINE_REPO="$GITHUB_REPOSITORY" sh ios/build.sh phone
       - name: Check that it starts
@@ -90,6 +86,6 @@ jobs:
           V=$(python3 ios/build.py --version)
           gh release upload "v$V" Bushline.ipa -R "$GITHUB_REPOSITORY" --clobber
           mkdir -p out; python3 ios/build.py out/altstore.json --source Bushline.ipa --repo "$GITHUB_REPOSITORY"
-          # The list has an address of its own that never changes, because AltStore keeps it.
+          # The list and a copy of the app have an address of their own that never changes. AltStore keeps the first, docs/IPHONE.md links to the second: "latest/download" finds nothing between a new Android release and its iPhone app.
           gh release view iphone -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create iphone -R "$GITHUB_REPOSITORY" --prerelease --latest=false --title "iPhone app list for AltStore" --notes "The file here tells AltStore which version of Bushline for iPhone is the newest. To install Bushline, see docs/IPHONE.md. The app itself is on each version's page."
-          gh release upload iphone out/altstore.json -R "$GITHUB_REPOSITORY" --clobber
+          gh release upload iphone Bushline.ipa out/altstore.json -R "$GITHUB_REPOSITORY" --clobber
