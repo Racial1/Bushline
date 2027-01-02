@@ -37,7 +37,7 @@ const prep={tm:0,run:0,Z:{base:[14,12],dem:[12,10]},NAME:{trails:'trails',base:'
   /* false when all are here, true when some squares are missing, else the names of the sources that didn't answer when they were saved. */
   async trails(b){const part=new Set;for(const c of C.cellsFor(b)){if(cells.covers(c))continue;if(!cells.have.has(c))return true;const o=await cells.load(c);if(!o)return true;for(const m of o.miss||[])part.add(m)}return part.size?[...part]:false},
   /* null when the box is too big to look through. */
-  async check(b){if(C.countTiles(b,14,14)>3000)return null;const o=[],t=prep.part=await prep.trails(b);if(t)o.push('trails');for(const s in prep.Z)if(prep.lacks(s,b))o.push(s);return o},
+  async check(b){/* A box without any room holds nothing, so nothing would be missing. */if(b[2]<=b[0]||b[3]<=b[1]||C.countTiles(b,14,14)>3000)return null;const o=[],t=prep.part=await prep.trails(b);if(t)o.push('trails');for(const s in prep.Z)if(prep.lacks(s,b))o.push(s);return o},
   soon(){clearTimeout(prep.tm);prep.tm=setTimeout(prep.draw,250)},
   async draw(){const n=++prep.run,b=offline.b;if(!$('#rdy')||!b)return;const l=await prep.check(b),x=$('#rdy');if(!x||n!==prep.run)return;const say=(l,out)=>{l=l.map(k=>out&&k==='trails'&&Array.isArray(prep.part)?`some trails (${E(prep.part.join(', '))})`:prep.NAME[k]);return l.length>1?l.slice(0,-1).join(', ')+' and '+l[l.length-1]:l[0]},all=Object.keys(prep.NAME);
     x.className=l&&!l.length?'rdy ok':'rdy';

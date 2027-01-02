@@ -42,7 +42,7 @@ jobs:
       url: ${{ steps.d.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: python3 web/build.py out/site --repo "$GITHUB_REPOSITORY" --regions "https://github.com/$GITHUB_REPOSITORY/releases/download/trails" --more ../bushline-regions/
+      - run: python3 web/build.py out/site --repo "$GITHUB_REPOSITORY" --regions "https://github.com/$GITHUB_REPOSITORY/releases/download/trails" --more ../bushline-regions/ --maps "https://github.com/$GITHUB_REPOSITORY/releases/download/maps/catalog.json"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out/site
