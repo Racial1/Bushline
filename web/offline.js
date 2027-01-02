@@ -17,7 +17,9 @@ regions.ask=r=>regions.add(r.id);
 
 /* ---- areas ---- */
 /* Trails are saved by the region: one file that search works with too. */
-{const f=offline.plan;offline.plan=b=>{const p=f(b),cs=p.trails&&C.cellsFor(b);p.hca=p.hus={by:0,none:1};if(!cs)return p;const l=p.regs=wanted(cs);if(l.length)p.trails={by:p.trails.by+size(l),need:p.trails.need+l.length};if(p.land&&p.land.have&&l.length)p.land={by:0,have:1,comes:1};return p};
+/* Sharp steepness comes from files that only the phone can read. */
+const off=['hca','hus'];
+{const f=offline.plan;offline.plan=b=>{const p=f(b),cs=p.trails&&C.cellsFor(b);for(const k of off)p[k]={by:0,none:1};if(!cs)return p;const l=p.regs=wanted(cs);if(l.length)p.trails={by:p.trails.by+size(l),need:p.trails.need+l.length};if(p.land&&p.land.have&&l.length)p.land={by:0,have:1,comes:1};return p};
  const g=offline.est;offline.est=()=>{g();const p=offline.p,d=$('#d_trails');if(!d||!p||!p.regs||!p.regs.length)return;d.textContent=`All of ${names(p.regs)}, with search`;if(p.land&&p.land.comes&&$('#d_land')){$('#d_land').textContent='Comes with the trails';$('#sz_land').textContent=''}};
  const h=strip.plan;strip.plan=c=>{const p=h(c),l=p.trails?wanted(C.cellsAlong(p.bs)):[];return l.length?{...p,by:p.by+size(l)}:p}}
 /* Runs at the start of saving an area. Returns what didn't work. fresh: also get newer copies of regions that are here. */
@@ -51,8 +53,7 @@ const advice=async()=>{const b=$('#sb');if(!$('#go'))return;const safe=await N.s
   const t=app()?'':apple?'To keep saved areas on an iPhone or iPad, tap Share in the browser, then Add to Home Screen. Open Bushline from there and save your areas in that copy. Safari can delete what a page keeps after a week without a visit.':safari?'Safari can delete what a page keeps after a week without a visit. To stop that, choose File, then Add to Dock, and save your areas in that copy.':safe?'':'This browser may clear saved areas when the device runs low on space.'+(offer?' Installing Bushline makes that less likely.':'');
   x.innerHTML=(t||offer?'<h3>Keep it ready</h3>':'')+(t?`<p class="dim">${t}</p>`:'')+(offer?'<button class="btn" id="in" type="button">Install Bushline</button><p class="dim">It opens from its own icon, also with no signal.</p>':'');
   if($('#in'))$('#in').onclick=async()=>{const o=offer;offer=null;o.prompt();await o.userChoice.catch(()=>{});advice()}};
-/* Sharp steepness comes from files that only the phone can read. */
 const extra={offline:b=>{if(!b.querySelector('#go'))return; // the same screen also shows a download that is going on
-  for(const k of['hca','hus'])b.querySelector(`[data-k=${k}]`).closest('label').hidden=true;advice()},area:b=>{const a=$('#u');if(a&&whole().length)b.append(el('<p class="dim">Trails are saved by the region. To free their space too, delete the region under Offline, Download trails.</p>'))}};
+  for(const k of off)b.querySelector(`[data-k=${k}]`).closest('label').hidden=true;advice()},area:b=>{const a=$('#u');if(a&&whole().length)b.append(el('<p class="dim">Trails are saved by the region. To free their space too, delete the region under Offline, Download trails.</p>'))}};
 {const f=window.open;window.open=(id,t,h)=>{const b=f(id,t,h);if(extra[id])extra[id](b);return b}}
 })();

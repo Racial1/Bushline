@@ -14,7 +14,7 @@
 - `packer/parks.py`: makes the built-in parks list, `assets/www/parks.json`.
 - `packer/outlines.py`: makes the outlines that aerial photos are cropped to.
 - `assets/www/themes.js`, `home.js` and `themes/`: the themes people can pick. [THEMES.md](THEMES.md) says how to add one.
-- `web/`: the website. `build.py` puts it together from `assets/www/` and these files: `native.js` stands in for `src/` (storage, map servers, region files), `trip.js` answers for GPS, voice, recording and calls (test: `webtrip.js`), `store.js` keeps maps and regions for use with no signal, `offline.js` fits the Offline screens to a browser and `sw.js` opens the site with no signal (test: `weboffline.js`), `site.js` and `site.css` change what only fits a phone, `print.js` prints maps, `regions.txt` says which regions go on which of the two sites, and `second/` holds the files of the second one.
+- `web/`: the website. `build.py` puts it together from `assets/www/` and these files: `native.js` stands in for `src/` (storage, map servers, region files), `trip.js` answers for GPS, voice, recording and calls (test: `webtrip.js`), `store.js` keeps maps and regions for use with no signal, `offline.js` fits the Offline screens to a browser and `sw.js` opens the site with no signal (test: `weboffline.js`), `site.js` and `site.css` change what only fits a phone, `print.js` prints maps, `vault.js` and `keep.js` make and read backups, `open.js` takes map links and files, `satellite.js` reads heat and smoke, `under.js` shows photos that web pages may not read, `regions.txt` says which regions go on which of the two sites, and `second/` holds the files of the second one.
 - `test/`: automated tests, using made-up data
 
 ## Building the app
