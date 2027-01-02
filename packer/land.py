@@ -45,6 +45,10 @@ def named(p,d):
     if re.fullmatch(r'(bureau of land management|national public lands|forest service)',n,re.I) or (m and len(m)>4 and re.fullmatch(re.escape(m)+r'[ #-]*\d*',n,re.I)): return ''
     return n[:120]
 def colour(d,x): return '#868e96' if x=='XA' or d=='DOD' else {'BLM':'#f2b51d','USFS':'#74b816','NPS':'#2f9e44','FWS':'#1098ad','ST':'#5c7cfa','LG':'#b197fc'}.get(d,'#868e96')
+def mend(g):
+    """A shape without crossed lines. The better way fails on a few shapes, and the older way then does those."""
+    try: return shapely.make_valid(g,method='structure',keep_collapsed=False)
+    except shapely.errors.GEOSException: return shapely.make_valid(g)
 def clip(g,*box):
     """The parts of a shape inside a box. The quick way fails on a few shapes, and the slow way then does those."""
     try: return shapely.get_parts(shapely.clip_by_rect(g,*box))
@@ -112,7 +116,7 @@ def cut(path,rid,mine,box,cell):
     """Square -> the land in it. Squares with land but no trails count only when they are clearly this state's, because the app takes a square it has as complete."""
     C={}; own=STATE[rid]; mix=set(); part={}
     for l in open(path,encoding='utf8'):
-        e,g=json.loads(l); g=shapely.make_valid(shape(g),method='structure',keep_collapsed=False); P={}
+        e,g=json.loads(l); g=mend(shape(g)); P={}
         for s in shapely.get_parts(g):
             for q in shapely.get_parts(s) if s.geom_type.startswith('Multi') or s.geom_type=='GeometryCollection' else [s]:
                 if q.geom_type=='Polygon': pieces(q,cell,P)

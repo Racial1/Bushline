@@ -42,7 +42,7 @@ def esri(u,where,fields,tol=.0001,page=500):
         yield from f; at=max(x['properties']['OBJECTID'] for x in f)
 def areas(g):
     """The plain polygons of a shape, mended."""
-    g=shapely.make_valid(g,method='structure',keep_collapsed=False) if not g.is_valid else g
+    g=land.mend(g) if not g.is_valid else g
     return [q for p in shapely.get_parts(g) for q in shapely.get_parts(p) if q.geom_type=='Polygon' and q.area>0]
 GRID=1e-6   # a tenth of a metre. Working on a grid keeps shapes with touching edges from breaking the sums
 def flat(g): return shapely.MultiPolygon(areas(g))   # shapes that only touch leave lines and points behind, which the next sum refuses

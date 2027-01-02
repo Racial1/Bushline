@@ -32,4 +32,9 @@ ok("a neighbour's land needs a square of ours",not any(e['i']=='pad3' for v in C
 ok('a crossed outline is repaired',any(e['i']=='pad4' for v in C.values() for e in v))
 with open(f,'a') as o: o.write('\n'+json.dumps([{**E,'i':'pad5','r':'NV'},{'type':'Polygon','coordinates':[sq(-109.9,38.1,-109.8,38.2)]}])+'\n'+json.dumps([{**E,'i':'pad6'},{'type':'Polygon','coordinates':[sq(-109.0,39.0,-108.99,39.01)]}]))
 C=land.cut(f,'utah',set(),box,4); ok('no square without trails on a state line, or with only a sliver of land',code(-440,152) not in C and not any(e['i']=='pad6' for v in C.values() for e in v) and code(-438,152) in C)
+real=land.shapely.make_valid
+def fails(g,**k):
+    if k: raise land.shapely.errors.GEOSException('made up')
+    return real(g)
+land.shapely.make_valid=fails; ok('a shape the better repair fails on is still mended',abs(land.mend(land.shape({'type':'Polygon','coordinates':[[[0,0],[1,1],[1,0],[0,1],[0,0]]]})).area-.5)<1e-9); land.shapely.make_valid=real
 os.remove(f); sys.exit(bad>0)
