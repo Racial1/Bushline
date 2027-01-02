@@ -72,7 +72,7 @@ final class Phone: NSObject, CLLocationManagerDelegate, UNUserNotificationCenter
   private(set) var busy = false { didSet { lit() } }
   private func lit() { UIApplication.shared.isIdleTimerDisabled = awake || busy }
   private var asked = false
-  func downloading(_ on: Bool) { if busy != on { busy = on }; if !on { rest() } else if !asked && seen { asked = true; UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in } } }
+  func downloading(_ on: Bool) { if busy != on { busy = on }; if !on { rest() } else if !asked && seen && ProcessInfo.processInfo.environment["BL_TEST"] == nil { asked = true; UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in } } }
   func notify(_ title: String, _ t: String, _ what: String) { let c = UNMutableNotificationContent(); c.title = title; c.body = t; c.userInfo = ["k": what]; UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: what, content: c, trigger: nil)) }
   func userNotificationCenter(_ c: UNUserNotificationCenter, didReceive r: UNNotificationResponse, withCompletionHandler done: @escaping () -> Void) { if let k = r.notification.request.content.userInfo["k"] as? String, !k.isEmpty { Screen.give(k, "") }; done() }
 

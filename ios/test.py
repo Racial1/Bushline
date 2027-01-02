@@ -8,7 +8,7 @@ def sh(*a,ok=False,t=300):
     return r.stdout
 sim=lambda *a,**k:sh('xcrun','simctl',*a,**k)
 def say(ok,n,x=''):
-    global bad; bad+=not ok; print('PASS' if ok else 'FAIL',n,'' if ok else x,flush=True)
+    global bad; bad+=not ok; l=f"{'PASS' if ok else 'FAIL'} {n} {'' if ok else x}"; print(l,flush=True); open(f'{OUT}/result.txt','a').write(l+'\n')
 have=json.loads(sim('list','-j')); run=[r for r in have['runtimes'] if r['platform']=='iOS' and r['isAvailable']][-1]; kinds=[t['identifier'] for t in run['supportedDeviceTypes'] if t['productFamily']=='iPhone']
 kind=next((k for k in kinds if k.endswith('iPhone-17')),kinds[0]); D=sim('create','Bushline test',kind,run['identifier']).strip(); print(run['name'],kind.split('.')[-1],flush=True)
 def scene(f,pre):
