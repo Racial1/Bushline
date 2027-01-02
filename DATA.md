@@ -9,6 +9,14 @@ No trail data is AI-generated, and none is taken from onX or other trail apps. B
 | Trails, roads, places | © OpenStreetMap contributors, via Geofabrik | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The region files (`.blp`) are derived databases, offered under ODbL. `packer/` is the full method that makes them. |
 | Trails and places outside a downloaded region | © OpenStreetMap contributors, live from the public Overpass servers | ODbL 1.0 |
 | Ontario trails, forest roads, Crown land (shading includes private lots that are not marked) | Province of Ontario | Contains information licensed under the [Open Government Licence – Ontario](https://www.ontario.ca/page/open-government-licence-ontario) |
+| Crown land in BC, Alberta, Saskatchewan, Manitoba, Newfoundland and Labrador, Prince Edward Island and the territories | Canadian Council of Forest Ministers and Natural Resources Canada, [Map of Forest Management in Canada](https://ca.nfis.org/maps_eng.html), 2020 version. Changed by `packer/crown.py`: turned from 250 m squares into outlines, simplified, private and First Nations land cut out. | Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada) |
+| Parks and protected land in Canada, except Ontario | Environment and Climate Change Canada, [Canadian Protected and Conserved Areas Database](https://www.canada.ca/en/environment-climate-change/services/national-wildlife-areas/protected-conserved-areas-database.html). Private reserves and animal habitat zones left out. | Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada) |
+| First Nations and Inuit land, used only to cut it out of the shading | Natural Resources Canada, Canada Lands Survey System | Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada) |
+| Crown land, New Brunswick | Province of New Brunswick, Crown Lands | Contains information licensed under the [Open Government Licence – New Brunswick](https://gnb.socrata.com/stories/s/Open-Government-Licence/fd4s-qhx7) |
+| Crown land, Nova Scotia | Province of Nova Scotia, [Crown Land](https://data.novascotia.ca/d/3nka-59nz) | Contains information licensed under the [Open Government Licence – Nova Scotia](https://novascotia.ca/opendata/licence.asp) |
+| Crown land, wildlife reserves, zecs and outfitters, Quebec | © Gouvernement du Québec, Subdivisions territoriales forestières and Territoires récréatifs du Québec. Combined, cut and simplified. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Private lots in BC, used only to cut them out of the shading | Province of BC and the Land Title and Survey Authority, ParcelMap BC | Contains information licensed under the [Open Government Licence – British Columbia](https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc) |
+| Provincial outlines for cutting Crown land | Adapted from Statistics Canada, 2021 Census boundary files. This does not constitute an endorsement by Statistics Canada of this product. | [Statistics Canada Open Licence](https://www.statcan.gc.ca/en/terms-conditions/open-licence) |
 | BC trails, forest roads and recreation sites | Province of British Columbia | Contains information licensed under the [Open Government Licence – British Columbia](https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc) |
 | US motor routes and trails | US Forest Service, Bureau of Land Management | US government data |
 | US recreation sites | US Forest Service | US government data |
@@ -112,6 +120,16 @@ The app shows the day each piece was copied from its source. That is not the day
 - OpenStreetMap: private and no-access tags. No season dates.
 
 Government lines and OpenStreetMap trails that run within 25 m of each other in the same direction are treated as the same trail, so a closure in one applies to both.
+
+## Crown land in Canada
+- Ontario, Quebec, New Brunswick and Nova Scotia publish their own outlines. Everywhere else the shading comes from a 2020 national map with squares 250 m wide, so edges can be off by a few hundred metres, and small private lots don't show. The app says so.
+- Haida Gwaii has no Crown land shading, because BC recognised Haida title to it in 2024. Nor has a wide box around the title land of the Tsilhqot'in west of Williams Lake, because no open outline of it was found.
+- Ontario's atlas doesn't cover most of the far north, so that part has no shading.
+- BC's shading has private, federal and First Nations lots over 2 hectares cut out.
+- Where kinds of land overlap, the app shows only the stricter one: protected land, then parks, then land someone else runs, then Crown land.
+- Leases, mines, cottages and posted land inside Crown land are mostly not shown.
+- The app quotes camping rules only where an official page was found: BC, Alberta, Quebec, New Brunswick, Yukon and Ontario. Nowhere else does it call the land free to camp on.
+- Some provinces have better maps whose terms don't allow reuse, or don't say. Those are not used.
 
 ## US public land
 - Acres are the source's own figure for the whole named area inside one state. For city and county land they are for that one piece.
