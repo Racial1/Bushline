@@ -13,7 +13,7 @@ regions.mine=saved;
 /* A map picture is a file the browser saves by itself, so it can't come along with the trails as on a phone. */
 regions.ask=r=>regions.add(r.id);
 /* With no signal only what is here counts. With signal the site's own regions do too. */
-{let t;const f=()=>{clearTimeout(t);t=setTimeout(async()=>{if(!window.map)return;await cells.sync();cells.view();if(sheet.id==='offline'&&!offline.busy)offline.est();else if(sheet.id==='regions')regions.list()},300)};addEventListener('online',f);addEventListener('offline',f)}
+{let t;const f=()=>{clearTimeout(t);t=setTimeout(async()=>{if(!map||!map.style)return;await cells.sync();cells.view();if(sheet.id==='offline'&&!offline.busy)offline.est();else if(sheet.id==='regions')regions.list()},300)};addEventListener('online',f);addEventListener('offline',f)}
 
 /* ---- areas ---- */
 /* Trails are saved by the region: one file that search works with too. */
