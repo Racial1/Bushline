@@ -31,18 +31,18 @@ const g={s:null,key:[],p:null,t:0,at:null,h:null,last:0,raf:0,on:false,held:0,lo
     if(calm)return;if(busy||turning||!still)g.raf=requestAnimationFrame(g.step);else{g.on=false;if(g.owed){g.owed=false;map.fire('moveend',{auto:1})}}},
   /* The map goes with the vehicle. Where the two were apart, after the map was moved or at the start, that distance shrinks to nothing. Leaves the map alone while a finger or another move has it. */
   cam(was,w,h,dt){const now=Date.now();if(g.held>now||now<(me.l||0)||map.isMoving())return true;
-    const v=nav.on&&nav.o.drive?drive.view(h,w.h):{padding:{top:me.mode==='head'?200:0,bottom:sheet.id?tall():0},...(me.mode==='head'&&h!=null?{bearing:h}:{})},o={},side=haz.WEB&&wide()?sheet.id?238:42:0;
+    const v=nav.on&&nav.o.drive?drive.view(h,w.h):{padding:{top:me.mode==='head'?200:0,bottom:sheet.id?tall():0},...(me.mode==='head'&&h!=null?{bearing:h}:{})},o={},side=haz.WEB&&wide()&&!(nav.on&&!sheet.id&&v.padding.top)?sheet.id?238:42:0;
     let c=map.getCenter();if(g.ofs)c=map.unproject(map.project(c).add(new maplibregl.Point(g.ofs,0)));
     const z=map.getZoom(),z1=v.zoom==null?z:near(z,v.zoom,dt,700),k=Math.exp(-dt/250)*Math.min(1,2**(z-z1)),x=(c.lng-was[0])*k,y=(c.lat-was[1])*k;let busy=Math.hypot(x,y)*2**z>.1;
     o.center=[w.p[0]+x,w.p[1]+y];if(v.zoom!=null){o.zoom=z1;busy=busy||Math.abs(z1-v.zoom)>.003}
     if(v.pitch!=null){o.pitch=near(map.getPitch(),v.pitch,dt,350);busy=busy||Math.abs(o.pitch-v.pitch)>.05}
     if(v.bearing!=null){o.bearing=round(map.getBearing(),v.bearing,dt,400);busy=busy||gap(o.bearing,v.bearing)>.1}
-    /* On a wide screen the panel is beside the map, so the vehicle sits next to it. */
+    /* On a wide screen the panel is beside the map, so the vehicle sits next to it. While driving with no panel open it looks ahead as on a phone. */
     g.ofs=near(g.ofs,side,dt,250);if(Math.abs(g.ofs-side)<.5)g.ofs=side;else busy=true;
-    if(!side&&!g.ofs){const p=map.getPadding();o.padding={left:0,right:0};for(const e of['top','bottom']){const q=p[e]||0,to=v.padding[e]||0;o.padding[e]=near(q,to,dt,250);if(Math.abs(o.padding[e]-to)<.5)o.padding[e]=to;else busy=true}}
+    const p=map.getPadding(),pad={left:0,right:0};for(const e of['top','bottom']){const q=p[e]||0,to=side?0:v.padding[e]||0;pad[e]=near(q,to,dt,250);if(Math.abs(pad[e]-to)<.5)pad[e]=to;else busy=true}
     /* Every picture is a whole move to MapLibre, but what follows a move (loading trails, the notes on the map) is only needed once a second. */
     const t=performance.now(),look=calm||t-g.looked>1000;if(look)g.looked=t;g.owed=!look;const e={auto:1,glide:!look};
-    if(g.ofs)map.easeTo({...o,offset:[g.ofs,0],duration:0},e);else map.jumpTo(o,e);return busy},
+    if(g.ofs){map.jumpTo({padding:pad},{auto:1,glide:true});map.easeTo({...o,offset:[g.ofs,0],duration:0},e)}else map.jumpTo({...o,padding:pad},e);return busy},
   /* A finger on the map must find it still, or dragging and pinching never get going. A little longer after it, for a double tap. */
   hold(){const m=map.getCanvasContainer(),on=()=>{g.held=1/0},off=()=>{if(g.held===1/0)g.held=Date.now()+350};m.addEventListener('pointerdown',on);for(const n of['pointerup','pointercancel'])addEventListener(n,off,true);m.addEventListener('wheel',()=>{if(g.held!==1/0)g.held=Date.now()+350},{passive:true})}};
 return g})();
