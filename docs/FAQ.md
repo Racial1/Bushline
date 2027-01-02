@@ -8,6 +8,10 @@
 
 **Does it show wildfires?** Yes, for the US and Canada: fires listed by the US National Interagency Fire Center, BC, Alberta and Ontario, with outlines where they exist, and heat seen by NASA satellites everywhere. In the rest of Canada only the satellite heat shows, because the national fire service was offline when this was built. Smoke is a layer of its own, and air quality is in **Weather**.
 
+**Is there a rain radar?** Yes, for Canada and the US, under **Map layers > All layers > Rain and snow**, or from **Weather**. It tells rain, snow, hail and freezing rain apart. The map always says how old the picture is: usually 5 to 15 minutes. Tap that note to play the last hour. Grey is where no radar reaches, which is common in the mountain West and the North. It needs a connection. A picture over two hours old is taken off the map.
+
+**Where do the moon phases come from?** Bushline works them out itself, so they need no signal. They are in **Weather**, with today's moonrise and moonset. In tests against the US Naval Observatory, phases were right to 15 minutes and rise and set to 3 minutes. Close to the poles, where the moon skims the horizon, rise and set can be further off. Hills are not counted.
+
 The website shows the same.
 
 **Will it warn about a fire on a route?** Yes, when a route is planned, opened or started, and again out loud as the fire gets close. A big fire counts within 20 km, others within 10 km, and small ones or those under control within 2 km. It is not an emergency alert: new fires can take hours to appear, outlines can be days old, and evacuation orders are not included. Follow officials first. **Settings > Warn about wildfires** turns it off.
