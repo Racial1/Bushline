@@ -92,5 +92,14 @@ python3 web/build.py out/site --repo owner/repo --regions https://github.com/own
 
 **The second site:** the repository `bushline-regions`, under the same owner, publishes region files only. It has the same web address in front (`owner.github.io`), so browsers treat both as one site. The website is filled from the top of `web/regions.txt`, the second site from the bottom, and the regions in the middle are on both, so neither has to know what the other holds and regions can grow. The website reads both lists and uses the newer copy. The second site looks for rebuilt regions once a day by itself. To set it up: make a public repository with that name, turn on Pages as above, copy `web/second/publish.yml` to `.github/workflows/publish.yml` and `web/second/README.md` to the top folder, and run **Publish regions**. Without it the website simply has fewer regions: for the rest, it offers the region file, which people can open from their computer, and loads trails around a spot from OpenStreetMap when asked.
 
+## The iPhone app
+`ios/` holds a small Swift app that shows `assets/www` unchanged in a web view and answers `window.Native` the way the Android code does. There is no Xcode project: `sh ios/build.sh phone` on a Mac with Xcode makes `Bushline.ipa`, and `sh ios/build.sh sim` makes one for the simulator.
+
+- `ios/build.py` copies the screens, adds `ios/page`, changes the few sentences that only fit Android (`WORDS`), and reads the map servers from `Net.java`. When a sentence can't be found any more it prints a warning and goes on, so a change for Android never breaks it. Look at the warnings in the "iPhone app" run and correct `WORDS`.
+- A new function on `Native` needs a name in `ios/page/native.js` and a case in `ios/app/Bridge.swift`. Until then it is missing on an iPhone, so the screens should check that it exists.
+- A change to how `Match`, `Pack`, `Pm`, `Dem`, `Vault` or `Backup.java` read or write things has to be made in the Swift file too. `ios/check/check.sh` compares the two.
+- `ios/test.py` tries the app on a simulated iPhone with a real region.
+- After each "Publish app", the workflow "iPhone app" (`ios.yml`) attaches `Bushline.ipa` to the same release and updates `altstore.json` on the release called `iphone`. When GitHub has no Mac free, the run fails, and the workflow tries again within six hours. It can also be started by hand from main. It needs no secrets, because the person's own tool signs the app.
+
 ## Data terms
 Map data has its own licences, separate from the code. Shared builds must keep the credits in [DATA.md](../DATA.md).
