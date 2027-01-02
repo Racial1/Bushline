@@ -9,8 +9,12 @@ update.draw=wait=>{const r=update.r;if(wait||update.err||!update.has())return dr
   $('#ul').onclick=update.hide;$('#ug').addEventListener('click',()=>setTimeout(update.hide,300));update.tell()};
 
 /* ---- the strips around the camera and the home line take the colour of the bar at the bottom ---- */
-let was='';const tint=()=>{const c=getComputedStyle($('#tabs')).backgroundColor;if(c!==was&&/^rgb/.test(c)&&!/, 0\)$/.test(c)){was=c;N.tint(c)}},look=new MutationObserver(()=>requestAnimationFrame(tint));
-for(const e of[document.documentElement,document.body])look.observe(e,{attributes:true,attributeFilter:['class','style','data-theme','data-look']});tint();
+let was='';const see=c=>/^rgb\(/.test(c),probe=el('<i hidden style="background:var(--bg)"></i>');document.body.append(probe);
+/* A theme whose bar lets the map show through has no colour of its own there, so its background is used. */
+const tint=()=>{const t=getComputedStyle($('#tabs')).backgroundColor,c=see(t)?t:getComputedStyle(probe).backgroundColor;if(c!==was&&see(c)){was=c;N.tint(c)}};
+/* Again after the colours have faded over. */
+let tm;const eye=new MutationObserver(()=>{requestAnimationFrame(tint);clearTimeout(tm);tm=setTimeout(tint,700)});
+for(const e of[document.documentElement,document.body])eye.observe(e,{attributes:true,attributeFilter:['class','style','data-theme','data-look']});tint();
 
 /* iOS greys out files it has no name for, so the GPX picker takes any file. phone.js says when one isn't GPX. */
 $('#file').removeAttribute('accept');
