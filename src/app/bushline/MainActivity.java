@@ -6,7 +6,7 @@ import java.io.*; import java.util.*; import java.util.concurrent.*; import java
 public class MainActivity extends Activity implements LocationListener, SensorEventListener {
   static final String ORIGIN="https://bushline.local";
   WebView w; Store db; LocationManager lm; SensorManager sm; TextToSpeech tts;
-  final ExecutorService net=Executors.newFixedThreadPool(2), dl=Executors.newFixedThreadPool(4), find=Executors.newFixedThreadPool(2), pk=Executors.newSingleThreadExecutor();
+  final ExecutorService net=Executors.newFixedThreadPool(6), dl=Executors.newFixedThreadPool(4), find=Executors.newFixedThreadPool(2), pk=Executors.newSingleThreadExecutor();
   static final ExecutorService mk=Executors.newSingleThreadExecutor(); // one for the whole app, so two screens never write the same map file
   volatile boolean gone, seen; static volatile MainActivity live; private boolean asked;
   final ConcurrentHashMap<Integer,byte[]> results=new ConcurrentHashMap<>(); final Set<Integer> cancelled=Collections.newSetFromMap(new ConcurrentHashMap<Integer,Boolean>());
