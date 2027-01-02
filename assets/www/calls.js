@@ -42,7 +42,7 @@ const Calls=((C,Geo,Facts)=>{const Q=C.Q,STEP=5,FORD=/^(yes|intermittent|seasona
   function pick(L,at,{v,foot,turn=1/0,quiet,say,who}){const F=lead(v,foot),hold=x=>turn-at<Math.max(40,v*7)&&x.at-turn>v*10;
     for(const x of L){const d=x.at-at;
       if(x.k==='shut'){if(x.end-at<20||d>F.far||x.near||x.said&&d>F.near)continue;if(hold(x))continue;const G=x.said?[x]:group(L,x);if(!x.said)for(const y of G){y.said=1;y.with=G}if(d<=F.near*1.5)for(const y of x.with||G)y.near=1;return{x,text:words(G,Math.max(0,d),say,who)}}
-      if(d>F.one)break;if(x.said||d<-10||quiet||hold(x))continue;
+      if(d>F.one||x.said||d<-10||quiet||hold(x))continue;
       const G=group(L,x),t=L.find(y=>y.k!==x.k&&y.k!=='shut'&&!y.said&&y.at>=x.at&&y.at-x.at<200);for(const y of G)y.said=1;if(t)t.said=1;return{x,text:words(G,Math.max(0,d),say,who,t)}}
     return null}
   return{sample,passes,water,steep,lead,group,words,pick,name,cap,LIMIT}})(...(typeof module!=='undefined'?[require('./core.js'),require('./measure.js'),require('./facts.js')]:[Core,Geo,Facts]));
