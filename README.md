@@ -25,7 +25,7 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 - Contour lines down to every 5 m or 20 ft up close, with no signal
 - Driving directions to an address or any place a road reaches, with spoken turns, arrival time and a new route after a missed turn. Worked out on the phone, with no signal and no server told where you are going
 - Snap-to-trail routes, spoken directions and Backtrack
-- Measure distance, area, climb and the steepest part of a line, with no signal
+- Measure distance, area, climb and the steepest part of a line, with no signal, then save it or send it to someone
 - Wildfires, smoke and air quality for the US and Canada, saved for use with no signal, and a warning when a route passes near a fire
 - One tap saves the map, hills and trails along a planned route, up to 25 km to each side
 - Track recording with pause, moving time, top speed and height. The notification shows the distance and time as you go
