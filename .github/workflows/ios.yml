@@ -13,16 +13,28 @@ on:
 permissions:
   contents: read
 jobs:
+  compare:
+    if: github.event_name == 'pull_request'
+    runs-on: macos-15
+    timeout-minutes: 20
+    concurrency:
+      group: iphone-compare-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare with the Android readers
+        run: sh ios/check/data.sh && NET=1 sh ios/check/check.sh
   test:
     if: github.event_name == 'pull_request'
     runs-on: macos-26
     timeout-minutes: 45
+    concurrency:
+      group: iphone-test-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
       - name: Build for a phone
         run: BUSHLINE_REPO="$GITHUB_REPOSITORY" sh ios/build.sh phone && python3 ios/build.py out/altstore.json --source Bushline.ipa --repo "$GITHUB_REPOSITORY"
-      - name: Compare with the Android readers
-        run: sh ios/check/data.sh && NET=1 sh ios/check/check.sh
       - name: Try it on a simulated iPhone
         run: BUSHLINE_REPO="$GITHUB_REPOSITORY" sh ios/build.sh sim && python3 ios/test.py out/ios-sim/Bushline.app out/ios-test
       - uses: actions/upload-artifact@v4
