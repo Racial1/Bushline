@@ -39,7 +39,7 @@ label.t input[type=checkbox]{width:50px;height:28px;border:3px solid var(--k);bo
 .driving:not(.more) #nav.drive{top:14px;left:14px;right:14px}.more #nav.drive{border-radius:18px;border-width:4px;padding:8px 14px}.more #nav.drive:before,.more #nav.drive:after{display:none}.more #nav .dt b{font-size:1.8em}.more .dt svg{width:40px;height:40px}.more #nav.drive .then{margin:6px 0 0}
 .driving:not(.more) #side{bottom:calc(110px + 82px*var(--tx,1))}#hud{text-align:center;padding:8px 16px 4px}#dre{color:var(--fg);font-weight:700;height:58px;padding:0 16px 0 12px}
 #dbar{border-top:var(--b)}#dbar button{border:var(--b);min-height:58px}#dbar #de{border:0}#dbar #dx{background:var(--y);color:#0a0a0a;font-size:26px}#dbar #dx.sure{background:#c8102e;color:#fff;font-size:18px}#dbar #dm,#dbar #dmore{background:var(--bg);color:var(--fg)}#dbar #dm.off{color:var(--bad)}#dbar #de b{color:var(--fg);font-size:26px;line-height:1}#dbar #de span{color:var(--dim)}
-body:not(.osm):not(.ustopo):not(.night):not(.sat) #attr{color:#0a0a0a}#attr{font-family:system-ui,sans-serif;font-weight:600}
+html:not(.mapdark) body.topo #attr{color:#0a0a0a}#attr{font-family:system-ui,sans-serif;font-weight:600}
 
 #sheet.detail #sb>.row:has([data-d=to]){flex-wrap:nowrap}#sheet.detail #sb>.row:has([data-d=to])>.btn{padding-left:4px;padding-right:4px;font-size:calc(20px - 9px*(var(--tx,1) - 1))}#sheet.detail #sb>.row>.btn.a{font-size:calc(24px - 16px*(var(--tx,1) - 1))}#sheet.detail #sb>.row{column-gap:6px}.btn+label.t{margin-top:10px}#pb,#shr>div{border-radius:1px}
 
