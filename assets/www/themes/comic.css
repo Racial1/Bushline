@@ -27,7 +27,7 @@ label.t input[type=checkbox]{width:50px;height:28px;border:3px solid var(--k);bo
 #at{background:var(--y);color:#0a0a0a;border:var(--b);padding:7px 14px 4px;font-size:calc(22px*var(--tx,1));line-height:1.05}
 #nd,#ph,#alt,#hint,#hud,#safe,#nav,#toast,#undo,#dre{border:var(--b)}#toast,#undo{background:var(--bg);color:var(--fg)}#toast{box-shadow:4px 4px 0 var(--k)}#undo button{color:var(--acc)}#tip{background:var(--bg);color:var(--fg);border:var(--b);box-shadow:4px 4px 0 var(--k)}#tip button{color:var(--acc)}#tip.layers:after{border-left-color:var(--k);margin-left:4px}.left #tip.layers:after{border-right-color:var(--k);margin-right:4px}#tip.cross:after{border-bottom-color:var(--k);margin-bottom:4px}
 #q,#setB{border:var(--b);height:52px;background:var(--bg)}#setB{width:52px}#q{font-weight:700}
-#side{gap:0;justify-items:center}#side button{width:52px;height:52px;border:var(--b);margin-bottom:-4px}#side #b3d{font-weight:700;font-size:18px}#side #loc.head,#side #b3d.on{background:var(--y);color:#0a0a0a}#loc.on{color:var(--acc)}
+#side{gap:0;justify-items:center}#side button{width:52px;height:52px;border:var(--b);margin-bottom:-3px}#side #b3d{font-weight:700;font-size:18px}#side #loc.head,#side #b3d.on{background:var(--y);color:#0a0a0a}#loc.on{color:var(--acc)}
 #sos{order:-1;width:56px;height:56px;border-radius:50%;background:#c8102e;color:#fff;border:3px solid #fff;font-weight:800;font-size:15px;box-shadow:0 2px 8px #0006}#side #sos{width:56px;height:56px;border:3px solid #fff;border-radius:50%;background:#c8102e;margin:0 0 10px;font-weight:700}
 #tabs{border-top:var(--b)}#tabs button{color:var(--fg);font-weight:700}#tabs button.on{color:var(--acc)}#tabs:before{height:5px;top:0;border-radius:0}
 #home h2{font-size:24px;line-height:1}#home.cards .ht{--p:#3fcaf7;--d:#22b3e4;color:#0a0a0a;border:var(--b);padding:9px 7px 7px;gap:6px}#home.cards .ht:nth-child(3n+2){--p:#ffd21f;--d:#ffbf00}#home.cards .ht:nth-child(3n){--p:#ff8fc2;--d:#ff74b3}#home.cards .n{font-size:21px;line-height:1.05;height:2.1em;padding:0 4px}#home.cards .s{background:#fff;padding:2px 7px;font-size:15px;gap:6px}#home .gs,#home .g0{width:21px;height:21px}#home .g0:after{background:#3a3a3a;left:3px;right:3px;top:9px}
@@ -63,3 +63,11 @@ html:not(.wide) body.driving{--dy:0px}
 .wide.site #attr{left:36px;right:calc(var(--br) + 14px);bottom:28px;text-align:right}.wide.site #hint{bottom:60px}.wide.site #hud{right:calc(var(--br) + 16px);bottom:56px}
 input[type=date],label.t input[type=date]{color-scheme:light}html.dim input[type=date]{color-scheme:dark}@media(hover:hover){.site .btn:hover:not(:disabled),.site .li:hover,.site #side button:hover{filter:brightness(.95)}}
 #compass path+path{fill:var(--dim)}
+
+/* Three buttons side by side still fit with the largest text. */
+html[data-look] #sheet.detail[class] #sb>.row:has([data-d=to])>.btn{padding-left:3px;padding-right:3px}html[data-look] #sheet.detail[class] #sb>.row:has([data-d=to])>.btn:not(.a){font-size:calc(20px - 14px*(var(--tx,1) - 1))}
+
+.wide.site #tabs #setB{border:0;box-shadow:none}.wide.site #tabs #setB:not(.on){background:none}
+
+/* A low window: the map buttons in two columns. */
+@media(max-height:639px){.wide.site #side{grid-auto-flow:column;grid-template-rows:repeat(4,auto)}}

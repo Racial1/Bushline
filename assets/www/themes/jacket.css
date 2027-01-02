@@ -46,3 +46,9 @@ html:not(.wide) #sh,html:not(.wide) header,.driving:not(.more) #nav.drive{border
 @media(min-width:900px) and (max-width:1119px){.wide.site #tabs{left:92px}.wide.site #tabs button{padding:0 9px;font-size:16px}.wide.site #brand b{display:none}}
 @media(max-width:1439px){.wide.site header{gap:110px}.wide header #q{width:clamp(170px,calc(100vw - 1040px),290px)}}
 input[type=date],label.t input[type=date]{color-scheme:light}html.dim input[type=date]{color-scheme:dark}@media(hover:hover){.site .btn:hover:not(:disabled),.site .li:hover,.site #side button:hover,.site #q:hover{filter:brightness(.94)}}
+
+/* A low window: the map buttons in two columns. */
+@media(max-height:639px){.wide.site #side{grid-auto-flow:column;grid-template-rows:repeat(4,auto)}}
+
+/* Low phones and large buttons: what has no room above the home part goes in a second column, with SOS still first. */
+html:not(.wide) body:not(.driving) #side{grid-auto-flow:column;grid-template-rows:repeat(auto-fill,56px);align-items:center;direction:rtl;max-height:calc(100*var(--vh) - 70px - var(--dy) - var(--tab) - var(--home) - 20px)}html.left:not(.wide) body:not(.driving) #side{direction:ltr}@media(max-height:720px){html:not(.wide) #at[id]{max-width:calc(100*var(--vw) - 156px)}}

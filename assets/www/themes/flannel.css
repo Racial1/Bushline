@@ -47,3 +47,10 @@ html:not(.wide) #sh,html:not(.wide) header,.driving:not(.more) #nav.drive{border
 .wide.site #side{top:calc(var(--bt) + 20px);right:20px}.wide.site #at,.wide.site.left #at{background:none;box-shadow:none;outline:0;padding:0;left:calc(var(--fl) + 20px);top:calc(var(--bt) + 16px);font-size:calc(25px*var(--tx,1));line-height:1.2;color:#26221d;text-shadow:0 0 3px #f5f5ef,0 0 3px #f5f5ef,0 0 3px #f5f5ef,0 0 6px #f5f5ef}.wide.site .night #at,.wide.site .sat #at{color:#f6edd9;text-shadow:0 0 3px #14110d,0 0 3px #14110d,0 0 3px #14110d,0 0 6px #14110d}.wide.site #nd,.wide.site #ph{left:calc(var(--fl) + 20px)}.wide.site #attr{left:calc(var(--fl) + 20px);text-align:right}
 @media(max-width:1199px){.wide.site #tabs{right:348px}.wide.site header{width:300px}}@media(min-width:900px) and (max-width:1119px){.wide.site #brand b{display:block;font-size:0;margin-left:-72px;padding-left:84px;padding-right:0}.wide.site #tabs{left:auto;right:300px;padding:0 10px}.wide.site #tabs button{padding:0 9px;font-size:16px}.wide.site header{width:260px}}
 input[type=date],label.t input[type=date]{color-scheme:light}html.dim input[type=date]{color-scheme:dark}@media(hover:hover){.site .btn:hover:not(:disabled),.site .li:hover,.site #side button:hover,.site #q:hover{filter:brightness(.94)}}
+
+/* A low window: the map buttons in two columns. */
+@media(max-height:639px){.wide.site #side{grid-auto-flow:column;grid-template-rows:repeat(4,auto)}}
+@media(min-width:900px) and (max-width:1119px){html.wide.site #tabs[id]{left:auto}}@media(min-width:900px) and (max-width:1019px){html.wide.site #tabs[id]{right:228px}}
+
+/* Low phones and large buttons: what has no room above the home part goes in a second column, with SOS still first. */
+html:not(.wide) body:not(.driving) #side{grid-auto-flow:column;grid-template-rows:repeat(auto-fill,56px);align-items:center;direction:rtl;max-height:calc(100*var(--vh) - 70px - var(--dy) - var(--tab) - var(--home) - 88px)}html.left:not(.wide) body:not(.driving) #side{direction:ltr}@media(max-height:720px){html:not(.wide) #at[id]{max-width:calc(100*var(--vw) - 156px)}}
