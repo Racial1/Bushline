@@ -27,7 +27,7 @@ const d={/* What the car's own buttons and cards cover at each edge. */pad:{left
     if(nav.said.end){s.end=1;return s}
     if(nav.off){s.off=1;s.msg=nav.msg||(nav.o.drive?'Finding a new way':'Head back to the '+look.line());const a=C.along(nav.c,nav.cum,me.p,null);s.msg=km(a.d)+' away. '+s.msg;return s}
     const i=nav.tn.findIndex(t=>t.d>at+(nav.o.drive?4:8)||t.end);if(i<0){s.turn={say:'Follow the '+look.line(),road:'',ic:'s',svg:drive.ARROW.s,ex:0,end:0};s.dist=s.left}else{const g=nav.tn[i].d-at;s.turn=d.turn(nav.tn[i]);s.dist=d.far(g);const n=nav.tn[i+1];if(n&&n.d-nav.tn[i].d<250&&g<900)s.then=d.turn(n)}
-    s.warn=plain(acc.line(at))||plain(haz.line(at));return s},
+    s.warn=plain(acc.line(at))||(calls.nx?calls.nx.text:'')||plain(haz.line(at));return s},
   tell(){if(!d.on)return;/* The first position can come long after the map. */if(!d.set&&me.p&&me.mode){d.set=1;if(map.getZoom()<13&&!(nav.on&&nav.o.drive))map.jumpTo({center:me.p.slice(0,2),zoom:14,padding:d.pad})}const j=JSON.stringify(d.state());if(j!==d.was){d.was=j;has.dash(j)}},
   /* ---- lists and routes the car asks for ---- */
   async ask(id,what,arg){let o;const n=++d.run;try{await until(()=>d.on,25000);o=await d[what==='near'?'trails':what==='find'?'find':what==='saved'?'saved':what==='plan'||what==='to'?what:'none'](arg,()=>n===d.run)}catch(e){o={why:'That didn\'t work. Try again.'}}has.answer(id,JSON.stringify(o||{why:'That didn\'t work. Try again.'}))},

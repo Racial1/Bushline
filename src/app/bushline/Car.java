@@ -23,7 +23,7 @@ public class Car extends CarAppService {
 
   /** What happens from connecting to the car until leaving it. */
   static class Ride extends Session implements LocationListener, SurfaceCallback {
-    final Car s; final Handler h=new Handler(Looper.getMainLooper()); final ExecutorService net=Executors.newFixedThreadPool(2); final ConcurrentHashMap<Integer,byte[]> results=new ConcurrentHashMap<>();
+    final Car s; final Handler h=new Handler(Looper.getMainLooper()); final ExecutorService net=Executors.newFixedThreadPool(6); final ConcurrentHashMap<Integer,byte[]> results=new ConcurrentHashMap<>();
     CarContext c; Store db; Serve serve; LocationManager lm; Say say; Home home; WebView w; Presentation p; VirtualDisplay d; int sw,sh,dpi; Rect seen=new Rect(), sure=new Rect(); boolean loaded; volatile boolean gone;
     JSONObject st=new JSONObject(); private boolean told; private String warn="",kept=""; private int asks; private final Map<Integer,Got> waits=new HashMap<>();
     interface Got { void got(JSONObject o); }
@@ -80,7 +80,7 @@ public class Car extends CarAppService {
       try{ if(on&&!told){ m.navigationStarted(); told=true; } else if(!on&&told){ m.navigationEnded(); told=false; }
         if(told) m.updateTrip(trip(o)); }catch(Exception e){} // the car's cluster is an extra
       String k=on?"Following "+o.optString("name"):"Tap to open it on the phone"; if(!k.equals(kept)&&allowed()){ kept=k; s.keep(k); }
-      String v=o.optString("warn"),kind=v.replaceAll("[\\d.,]+",""); /* said once, not again for every metre closer */ if(!kind.equals(warn)){ warn=kind; if(!v.isEmpty()) CarToast.makeText(c,v,CarToast.LENGTH_LONG).show(); }
+      String v=o.optString("warn"),kind=v.replaceAll("[\\d.,]+ ?(km|mi|m|ft)?\\b",""); /* said once, not again for every metre closer */ if(!kind.equals(warn)){ warn=kind; if(!v.isEmpty()) CarToast.makeText(c,v,CarToast.LENGTH_LONG).show(); }
       home.invalidate(); }
 
     /** What the page may ask for. The rest of Android's side (MainActivity) is answered with nothing by dash.js. It can't change what is saved, except for the route being followed. */

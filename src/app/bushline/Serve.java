@@ -36,6 +36,7 @@ class Serve {
       if(!fresh) net.execute(new Runnable(){ public void run(){ try{ db.touch(s,z,x,y); }catch(Exception e){} }});
       if(b.length==0&&!base) return resp(404,"text/plain",b);
       return resp(200,type,b); }
+    if(a.equals("cam")){ File f=Cam.file(c); return f.length()==0?resp(404,"text/plain",new byte[0]):resp(200,"image/jpeg",new FileInputStream(f)); }
     if(a.equals("kv")){ InputStream i=db.kv(u.getQueryParameter("k")); return i==null?resp(404,"text/plain",new byte[0]):resp(200,"application/json",Pack.all(i)); }
     if(a.equals("cell")){ byte[] b=Pack.get(c).cell(p.get(1),db.kv("cell/"+p.get(1))); return b==null?resp(404,"text/plain",new byte[0]):resp(200,"application/json",b); }
     if(a.equals("packs")) return resp(200,"application/json",Pack.get(c).headers());

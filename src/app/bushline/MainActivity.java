@@ -6,7 +6,7 @@ import java.io.*; import java.util.*; import java.util.concurrent.*; import java
 public class MainActivity extends Activity implements LocationListener, SensorEventListener {
   static final String ORIGIN="https://bushline.local";
   WebView w; Store db; Serve serve; LocationManager lm; SensorManager sm; TextToSpeech tts;
-  final ExecutorService net=Executors.newFixedThreadPool(2), dl=Executors.newFixedThreadPool(4), find=Executors.newFixedThreadPool(2), pk=Executors.newSingleThreadExecutor();
+  final ExecutorService net=Executors.newFixedThreadPool(6), dl=Executors.newFixedThreadPool(4), find=Executors.newFixedThreadPool(2), pk=Executors.newSingleThreadExecutor();
   static final ExecutorService mk=Executors.newSingleThreadExecutor(); // one for the whole app, so two screens never write the same map file
   volatile boolean gone, seen; static volatile MainActivity live; private boolean asked;
   final ConcurrentHashMap<Integer,byte[]> results=new ConcurrentHashMap<>(); final Set<Integer> cancelled=Collections.newSetFromMap(new ConcurrentHashMap<Integer,Boolean>());
@@ -20,7 +20,9 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     w.setWebChromeClient(new WebChromeClient(){
       public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> cb,FileChooserParams p){
         if(picker!=null) picker.onReceiveValue(null); picker=cb;
-        Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(p.getAcceptTypes().length>0&&p.getAcceptTypes()[0].startsWith("image/")?"image/*":"*/*");
+        if(p.isCaptureEnabled()) try{ Cam.file(MainActivity.this).delete(); Uri u=Cam.uri(MainActivity.this); Intent c=new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE).putExtra(android.provider.MediaStore.EXTRA_OUTPUT,u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+          c.setClipData(ClipData.newRawUri("",u)); startActivityForResult(c,8); return true; }catch(Exception e){} // no camera app: pick a photo instead
+        Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(p.getAcceptTypes().length>0&&p.getAcceptTypes()[0].startsWith("image/")?"image/*":"*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE,p.getMode()==FileChooserParams.MODE_OPEN_MULTIPLE);
         try{ startActivityForResult(i,2); }catch(Exception e){ picker=null; return false; } return true; }});
     w.setWebViewClient(new WebViewClient(){
       public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){
@@ -32,7 +34,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     if(!quick()&&b==null) take(getIntent()); // otherwise it was answered already, and this is the same screen coming back
     w.loadUrl(ORIGIN+"/index.html");
     net.execute(new Runnable(){ public void run(){ try{ db.trim(getFilesDir().getUsableSpace()<2L<<30); }catch(Exception e){} }});
-    Backup.copy(this).delete(); Backup.plan(this,false);
+    if(b==null) Cam.file(this).delete(); Backup.copy(this).delete(); Backup.plan(this,false);
     if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)!=PackageManager.PERMISSION_GRANTED)
       requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION},1);
   }
@@ -175,7 +177,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
   BroadcastReceiver installed;
   void install(){
     if(!getPackageManager().canRequestPackageInstalls()){ wantInstall=true; js("nat.ap(0,'allow')"); try{ startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+getPackageName()))); }catch(Exception e){} return; }
-    if(Mark.now(this).equals("keep")) try{ startActivityForResult(Mark.update(this),8); return; }catch(Exception e){} // a phone without that screen gets the usual way
+    if(Mark.now(this).equals("keep")) try{ startActivityForResult(Mark.update(this),9); return; }catch(Exception e){} // a phone without that screen gets the usual way
     final String done="app.bushline.INSTALL";
     if(installed==null){ installed=new BroadcastReceiver(){ public void onReceive(Context c,Intent i){ int s=i.getIntExtra(android.content.pm.PackageInstaller.EXTRA_STATUS,-99);
         if(s==android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION){ Intent ask=i.getParcelableExtra(Intent.EXTRA_INTENT); if(ask!=null) try{ startActivity(ask); }catch(Exception e){ js("nat.ap(0,'fail','Android could not open the installer')"); } }
@@ -196,10 +198,11 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     if(wantRec){ wantRec=false; if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED) startRec(); else js("toast('Recording needs precise location')"); } }
   protected void onActivityResult(int q,int r,Intent d){
     Uri u=r==RESULT_OK&&d!=null?d.getData():null;
-    if(q==2&&picker!=null){ picker.onReceiveValue(u==null?null:new Uri[]{u}); picker=null; }
+    if(q==2&&picker!=null){ Uri[] l=u==null?null:new Uri[]{u}; ClipData c=r==RESULT_OK&&d!=null?d.getClipData():null; if(c!=null&&c.getItemCount()>0){ l=new Uri[c.getItemCount()]; for(int i=0;i<l.length;i++) l[i]=c.getItemAt(i).getUri(); } picker.onReceiveValue(l); picker=null; }
+    if(q==8){ boolean ok=r==RESULT_OK&&Cam.file(this).length()>0; if(picker!=null){ picker.onReceiveValue(ok?new Uri[]{Cam.uri(this)}:null); picker=null; } else if(ok) give("CAM",""); } // without a picker, Android closed this screen while the camera was open
     if(q==3&&u!=null&&exportText!=null) try{ OutputStream o=getContentResolver().openOutputStream(u,"wt"); o.write(exportText.getBytes("UTF-8")); o.close(); js("toast('Saved')"); }catch(Exception e){ js("toast('Could not save the file')"); }
     if(q==3) exportText=null;
-    if(q==8&&r!=RESULT_OK) js("nat.ap(0,'fail','"+(r==RESULT_CANCELED?"Update cancelled":"Android couldn't install it")+"')");
+    if(q==9&&r!=RESULT_OK) js("nat.ap(0,'fail','"+(r==RESULT_CANCELED?"Update cancelled":"Android couldn't install it")+"')");
     if(q==6&&u!=null){ final Uri t=u; bk.execute(new Runnable(){ public void run(){ try{ Backup.folder(getApplicationContext(),t); }catch(Exception e){ js("toast("+org.json.JSONObject.quote(e instanceof IOException?e.getMessage():"That folder can't be used")+")"); return; } js("nat.bk('folder')"); if(Backup.prefs(getApplicationContext()).getBoolean("on",false)) backUp(); }}); }
     if(q==7&&u!=null){ final Uri t=u; js("nat.bk('open')"); bk.execute(new Runnable(){ public void run(){ try{ Backup.fetch(getApplicationContext(),t); js("window.nat&&nat.bk('file')"); }catch(Throwable e){ bkErr(e); } }}); }
     if(q==5&&r==RESULT_OK&&d!=null){ final List<Uri> l=new ArrayList<>(); if(d.getClipData()!=null) for(int i=0;i<d.getClipData().getItemCount();i++) l.add(d.getClipData().getItemAt(i).getUri()); else if(d.getData()!=null) l.add(d.getData());

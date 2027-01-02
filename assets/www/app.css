@@ -41,7 +41,7 @@ h3{font-size:18px;line-height:1.3;color:var(--fg);font-weight:600;margin:20px 0 
 .key[hidden]{display:none!important}.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}.key i{display:inline-block;width:22px;height:5px;border-radius:3px;margin-right:6px;vertical-align:middle}
 .sw{flex:none;display:inline-block;width:18px;height:18px;border-radius:5px;margin-right:8px;vertical-align:-3px;box-sizing:border-box}.avh{display:flex;align-items:center;gap:8px;margin:4px 0}.avh .sw{width:40px;height:40px;border-radius:9px}.avh b{display:block;font-size:23px;line-height:1.2}.avh small{color:var(--dim);font-size:14px}
 table{width:100%;border-collapse:collapse;font-size:15px}td{padding:6px 0;border-bottom:1px solid var(--bg2);vertical-align:top;overflow-wrap:anywhere}td:first-child{color:var(--dim);width:42%;padding-right:8px}
-.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(64px,25% - 6px),1fr));gap:8px}.types button{background:var(--bg2);border-radius:var(--r);min-height:66px;font-size:13px;display:grid;place-items:center;align-content:center;gap:4px}.types button.on{outline:2px solid var(--acc)}.types img{width:26px;height:26px}
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(64px,25% - 6px),1fr));gap:8px}.types button{background:var(--bg2);border-radius:var(--r);min-height:66px;font-size:13px;display:grid;place-items:center;align-content:center;gap:4px}.types button.on{outline:2px solid var(--acc)}.types img{width:26px;height:26px}.types.cols{grid-template-columns:repeat(auto-fit,minmax(50px,1fr));gap:8px 6px}#ick{margin:10px 0}#ics,#icl{margin:8px 0}html:not(.wide) #icg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#icg button{flex:none}.cols i{width:28px;height:28px;border-radius:50%;border:2px solid var(--rim2);box-shadow:0 0 0 1px var(--dim)}#ica,#icc{scroll-margin-top:8px}#icc{display:flex;align-items:center;justify-content:center;gap:10px}#ica.on,#icc.on{outline:2px solid var(--acc)}.pv .pin{width:28px;height:28px;flex:none}.pv .pin img{width:18px;height:18px;margin:3px}.nopins .pv .pin{display:block}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .bar{height:10px;background:var(--bg2);border-radius:5px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--acc);width:0}
 canvas.prof{width:100%;height:96px;display:block;margin-top:8px}
 .big{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 8px;margin:6px 0}.big b{display:block;font-size:23px;font-variant-numeric:tabular-nums;line-height:1.150}.big span{font-size:13px;color:var(--dim)}
@@ -66,6 +66,8 @@ canvas.prof{width:100%;height:96px;display:block;margin-top:8px}
 .mdot{width:36px;height:36px;display:grid;place-items:center}.mdot i{width:16px;height:16px;border-radius:50%;background:var(--rim2);border:4px solid var(--meas);box-shadow:0 1px 4px #0008}
 /* SOS looks like nothing else in the app, in every theme: round and red. */
 :is(#side #sos,#sos2){background:var(--sos);color:var(--sosT);font-weight:800;font-size:15px}#side #sos{border-radius:50%}
+/* Photos along a track: a pin on the map, a row of small ones on a screen, and the whole picture. */
+.snapp{width:44px;height:44px;border-radius:10px;border:3px solid var(--rim2);box-shadow:0 1px 5px #0009;background:var(--bg2);padding:0;overflow:hidden;cursor:pointer}.snapp img,.snaps img{display:block;width:100%;height:100%;object-fit:cover}.snaps{display:flex;gap:8px;overflow-x:auto;padding:4px 0;margin-top:6px}.snaps button{flex:none;width:72px;height:72px;border-radius:var(--r);overflow:hidden;padding:0;background:var(--bg2)}.snapb{display:block;width:100%;max-height:calc(48*var(--vh));object-fit:contain;border-radius:var(--r);background:var(--bg2);margin-top:4px}
 .ph{width:100%;max-height:260px;object-fit:cover;border-radius:var(--r);margin-top:8px;display:block}
 .pos{font-size:23px;font-weight:600;font-variant-numeric:tabular-nums;user-select:text;-webkit-user-select:text;margin:4px 0}
 input[type=range]{width:100%;height:48px;accent-color:var(--acc)}
@@ -179,7 +181,7 @@ details.g summary:after{content:"";flex:none;width:9px;height:9px;margin:0 8px 4
 /* ---- within reach: the Key button, SOS in the title of a tall panel, the arrow back to the route, large text ---- */
 #keyB{font-weight:700;font-size:14px}#shh{outline:0}
 #sos2{flex:none;width:60px;height:48px;margin:-4px 0;border-radius:24px}#sos2[hidden]{display:none}
-#re.sure{background:var(--sure);color:var(--sureT)}#nav .aim{transition:transform .2s}#nav.off .nv button{color:#fff;background:#fff2;border-radius:10px;width:100%;margin-top:4px;text-decoration:none}.nm+.types{margin:10px 0}
+#re.sure{background:var(--sure);color:var(--sureT)}#nav .aim{transition:transform .2s}#nav.off .nv button{color:#fff;background:#fff2;border-radius:10px;width:100%;margin-top:4px;text-decoration:none}
 .o .seg button{flex:1 1 auto;padding:0 6px}
 #sb a{overflow-wrap:anywhere}#sb .big{grid-template-columns:repeat(auto-fit,minmax(max(76px,33.3% - 8px),1fr))}
 /* Directions and speed stay small enough to leave the map and SOS free when size and text are both at their largest. */
@@ -202,6 +204,8 @@ body.driving:not(.more):has(#dre:not([hidden])) #hud small{display:none}
 [data-look]:not([data-look=classic]) #sheet.detail #sb>.row:has([data-d=to]){position:sticky;bottom:calc(-16px/var(--tx,1));z-index:1;background:var(--bg);border-radius:1px;margin:0 calc(-16px/var(--tx,1));padding:2px calc(16px/var(--tx,1)) 12px}
 #edge{position:absolute;z-index:-1;left:0;bottom:calc(100% - 27px);width:100%;height:84px;overflow:visible;pointer-events:none;stroke-width:9.5;stroke-linecap:butt}#edge .f{fill:var(--bg);stroke:none}
 [data-look]:not([data-look=classic]) #sheet.detail{max-height:calc(53*var(--vh))}
+/* The dark panels of the themes come with a light accent colour, on which a white drawing can't be seen. */
+[data-look]:not([data-look=classic]):not(.lite) .pin:not([style]) img,[data-look=game] .pin:not([style]) img{filter:brightness(0)}
 /* SOS comes first in every other theme. The second one stands in the title of a tall panel. */
 [data-look]:not([data-look=classic]) #side #sos{order:-1}[data-look]:not([data-look=classic]) #sos2{border-radius:24px}
 /* Made by look.acts() and only shown by themes with a bar down the side. */
@@ -223,5 +227,8 @@ html[data-look=park]{--row:50px}html[data-look=rally]{--row:50px}html[data-look=
 @media(max-height:720px){html:not(.wide):is([data-look=park],[data-look=seventies],[data-look=board],[data-look=rally]) #at[id]{max-width:calc(100*var(--vw) - 156px)}}
 /* A phone on its side has no room for the home part. */
 @media(max-height:519px){html:not(.wide) #home{display:none}html:not(.wide)[data-look=signs] header{bottom:var(--tab)}}
+/* The rain radar's age over the map, which also plays the last hour. */
+#attr .rd{display:table;margin:0 0 4px;font-size:13px;line-height:1.3;text-shadow:none;background:var(--bg);color:var(--fg);border:0;border-radius:18px;padding:6px 12px;box-shadow:var(--sh)}#attr button.rd{display:flex;align-items:center;gap:6px;min-height:40px;font:inherit;font-size:13px;font-weight:600;pointer-events:auto}.driving #attr .rd{min-height:0;padding:3px 10px;pointer-events:none}.driving #attr .rd svg{display:none}.key i.sq{height:14px;width:14px;margin-right:3px}
+.moon,.rd svg{stroke:none}.moon{flex:none;vertical-align:middle}.mn .moon{width:54px!important;height:54px!important}.mn{display:flex;align-items:center;gap:14px;line-height:1.45}.wx .mo{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* The car's screen (dash.js): only the map, its credits and the speed. --dl, --dt, --dr and --db are what the car's own parts cover at each edge. */
 .dash body>*:not(#map):not(#attr):not(#hud):not(#wipe):not(#splash){display:none!important}html.dash #map,html.dash body.driving #map{bottom:0!important;top:0!important;left:0!important;right:0!important}html.dash #attr{left:calc(var(--dl,0px) + 8px)!important;right:calc(var(--dr,0px) + 8px)!important;bottom:calc(var(--db,0px) + 4px)!important}html.dash #hud{left:calc(var(--dl,0px) + 8px)!important;right:auto!important;top:auto!important;bottom:calc(var(--db,0px) + 32px)!important}

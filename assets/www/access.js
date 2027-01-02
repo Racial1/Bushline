@@ -47,7 +47,7 @@ const acc={MO:{car:'ordinary cars',truck:'4x4s',atv:'ATVs',moto:'dirt bikes',hik
   /* Nearest point of a line to p, no earlier than a distance along it. */
   ahead(c,cum,p,from=0){let b={d:1/0,at:from,i:1,q:c[0]};for(let i=1;i<c.length;i++){if(cum[i]<from)continue;const n=C.nearest([c[i-1][0]*Q,c[i-1][1]*Q,c[i][0]*Q,c[i][1]*Q],p),at=cum[i-1]+C.hav(c[i-1],n.q);if(n.d<b.d-1&&at>=from-1)b={d:n.d,at,i,q:n.q}}return b},
   async check(){const c=nav.c;nav.shuts=[];if(nav.o.quiet)return;const v=await acc.vet(c,nav.o.mode||S.mode).catch(()=>[]);if(!nav.on||nav.c!==c)return;nav.shuts=v;if(v.length){nav.say('Careful. Part of this route is listed as closed, or not open to '+acc.MO[nav.o.mode||S.mode]+'.');}nav.at()},
-  line(at){const x=(nav.shuts||[]).find(x=>x.at+x.len>at+20);if(!x)return nav.warn&&Date.now()-nav.newAt<9e4?`<div class="nv">${E(nav.warn)}</div>`:'';const d=x.at-at;if(d<400&&!nav.said['c'+x.at]){nav.said['c'+x.at]=1;if(S.buzz!==false)N.buzz();nav.say((x.s==='closed'?'Listed as closed ':'Not open to your vehicle ')+(d>50?'ahead':'here'))}
+  line(at){const x=(nav.shuts||[]).find(x=>x.at+x.len>at+20);if(!x)return nav.warn&&Date.now()-nav.newAt<9e4?`<div class="nv">${E(nav.warn)}</div>`:'';const d=x.at-at; /* calls.js says it */
     return`<div class="nv bad">${x.s==='closed'?'Listed closed':'Not open to '+acc.MO[nav.o.mode||S.mode]} ${d>50?'in '+km(d):'here'}: ${E(x.n||'unnamed trail')}${nav.o.via?' <button id="na">Go around</button>':''}</div>`},
   /* A new way from here, worked out from the saved trails. First through the points still to come, else back onto the line further on. */
   async find(p,around){const o=nav.o,c=nav.c,cum=nav.cum,tot=cum[cum.length-1],last=nav.last||0,lim=60+Math.min(me.acc||0,40);let blocked=[];
