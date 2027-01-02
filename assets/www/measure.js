@@ -45,7 +45,7 @@ const measure={mode:'line',pts:[],m:[],turn:0,seg:null,
   draw(){if(sheet.id!=='measure')return;const c=measure.pts,A=measure.mode==='area';
     if(!map.getSource('measure')){try{map.addSource('measure',{type:'geojson',data:FCol([])})}catch(e){return} // look still loading: ready() draws again
       const lj={'line-cap':'round','line-join':'round'},is=k=>['==',['get','k'],k],L=(id,f,w,col)=>map.addLayer({id,type:'line',source:'measure',filter:f,layout:lj,paint:{'line-color':col,'line-width':w}},'box');
-      map.addLayer({id:'ms_a',type:'fill',source:'measure',filter:is('a'),paint:{'fill-color':'#0fb5a8','fill-opacity':.25}},'box');L('ms_0',is('l'),7,'#fff');L('ms_l',is('l'),3.6,'#0a8f86');L('ms_s',is('s'),6,'#e23d3d')}
+      map.addLayer({id:'ms_a',type:'fill',source:'measure',filter:is('a'),paint:{'fill-color':'#16231c','fill-opacity':.18}},'box');L('ms_0',is('l'),7,'#fff');L('ms_l',is('l'),3.6,'#16231c');L('ms_s',is('s'),6,'#e23d3d')}
     const f=[],put=(k,type,coordinates)=>f.push({type:'Feature',properties:{k},geometry:{type,coordinates}});
     if(A&&c.length>2){put('a','Polygon',[[...c,c[0]]]);put('l','LineString',[...c,c[0]])}else if(c.length>1)put('l','LineString',c);
     if(!A&&measure.seg)put('s','LineString',measure.seg);src('measure',f)},
@@ -70,4 +70,4 @@ const measure={mode:'line',pts:[],m:[],turn:0,seg:null,
     const k=Geo.climb(r.e),s=Geo.steep(r.e,r.step,Math.max(100,3.5*r.px)),deg=s&&Math.round(s.deg);
     $('#mu').textContent=measure.hgt(k.up);$('#mg').textContent=s?deg+'°':'–';if(s&&deg)measure.seg=r.p.slice(s.at,s.at+s.k+1);
     x.innerHTML=`<p>Descent ${measure.hgt(k.dn)}. ${!s?'This line is too short to work out a steepest part.':deg?`The steepest part goes ${s.g>0?'up':'down'} at ${deg}° (${Math.round(Math.abs(s.g)*100)}%), shown in red.`:'Flat all the way.'}</p><canvas class="prof"></canvas><p class="dim">${r.z<12?'The hills saved here are less detailed, so the real climb is likely higher. ':''}${s?`Steepness is averaged over about ${measure.imp()?Math.round(s.win/.3048/50)*50+' ft':Math.round(s.win/10)*10+' m'}, so short ledges and drops don't show.`:''}</p>`;
-    const cv=x.querySelector('canvas');elev.draw(cv,r.e);if(measure.seg){const g=cv.getContext('2d'),w=cv.width/(r.e.length-1);if(look.now.solid)g.globalCompositeOperation='source-atop';g.fillStyle=look.now.solid?'#e23d3d':'#e23d3d66';g.fillRect(s.at*w,0,Math.max(3,s.k*w),cv.height)}measure.draw()}};
+    const cv=x.querySelector('canvas');const red=!!measure.seg;elev.draw(cv,r.e,g=>{if(!red)return;const w=cv.width/(r.e.length-1);if(look.now.solid)g.globalCompositeOperation='source-atop';g.fillStyle=look.now.solid?'#e23d3d':'#e23d3d66';g.fillRect(s.at*w,0,Math.max(3,s.k*w),cv.height)});measure.draw()}};
