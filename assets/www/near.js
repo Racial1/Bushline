@@ -32,7 +32,7 @@ const finder={o:{from:'me',w:'trail',any:false,k:'',d:'',r:50,rd:0,u:'',s:'near'
 
   /* ---- reading ---- */
   /* Keeps what was already read when the place and the saved trails are still the same. Returns true if so. */
-  begin(c,all=!!finder.o.u,w=finder.o.w){const key=[reps.n,cells.gen,cells.have.size,...cells.regs.map(r=>r.id+r.date)].join(),X=finder.X;if(X&&X.key===key&&(X.all||!all)&&(X.i===0||X.read<=finder.BASE||w==='dark'||X.tr===(w==='trail'))&&(w!=='camp'||X.land)&&C.hav(X.c,c)<=100&&Date.now()-X.t<9e5){finder.c=X.c;return true}
+  begin(c,all=!!finder.o.u,w=finder.o.w){const key=[reps.n,roadcamp.gen,cells.gen,cells.have.size,...cells.regs.map(r=>r.id+r.date)].join(),X=finder.X;if(X&&X.key===key&&(X.all||!all)&&(X.i===0||X.read<=finder.BASE||w==='dark'||X.tr===(w==='trail'))&&(w!=='camp'||X.land)&&C.hav(X.c,c)<=100&&Date.now()-X.t<9e5){finder.c=X.c;return true}
     const q=[];for(const id of cells.have)q.push({id,d:C.boxDist(c,C.cellBox(id))});q.sort((a,b)=>a.d-b.d);
     finder.c=c;finder.X={key,c,all,read:0,tr:w==='trail',t:Date.now(),q,i:0,R:q.length?0:1/0,L:[],P:[],seen:new Set,seenP:new Set,pre:new Map,ready:0,land:w==='camp',bare:[],sk:0};return false},
   /* X.R is how far out everything has been read. */
