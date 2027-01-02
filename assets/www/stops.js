@@ -4,9 +4,12 @@
 const stops={
   /* What the Stops list holds, in the order of its menu. Crossings and gates are on the map only: nobody stops there by choice. */
   LIST:['fuel','e0','trailer','rest','repair','air','propane','water','shower','wc','dump','info'],
+  BAD:'The list of ethanol-free stations couldn\'t be opened. Try again in a moment.',
+  /* Regions made before these kinds of places were added have none of them, so an empty list may only mean that. */
+  OLD:/^(trailer|rest|repair|air|propane|shower)$/,old:X=>cells.regs.filter(r=>!r.stops&&r.bbox&&C.boxDist(X.c,r.bbox)<=Math.min(finder.lim(),finder.BASE)),
   WHO:'Pure-Gas.org',S:null,at:0,sq:new Map,busy:null,
   /* Six values for each station: name, address, phone, octane ratings, lon and lat. They are kept as they come and only made into places when shown. */
-  load(){return stops.busy=stops.busy||fetch('/e0.json').then(r=>r.json()).then(j=>{for(let i=0;i<j.s.length;i+=6){const k=Math.floor(j.s[i+4]/Q*4)+'_'+Math.floor(j.s[i+5]/Q*4);let l=stops.sq.get(k);if(!l)stops.sq.set(k,l=[]);l.push(i)}stops.at=Date.parse(j.date);stops.S=j.s}).catch(()=>{stops.busy=null})},
+  load(){return stops.busy=stops.busy||fetch('/e0.json').then(r=>r.json()).then(j=>{for(let i=0;i<j.s.length;i+=6){const k=Math.floor(j.s[i+4]/Q*4)+'_'+Math.floor(j.s[i+5]/Q*4);let l=stops.sq.get(k);if(!l)stops.sq.set(k,l=[]);l.push(i)}stops.at=Date.parse(j.date+'T12:00');stops.S=j.s}).catch(()=>{stops.busy=null})},
   tel:n=>n?n.replace(/^(\d{3})(\d{3})(\d{4})$/,'$1-$2-$3'):'',
   item(i){const s=stops.S;return{i:'e0_'+i,k:'e0',x:s[i+4],y:s[i+5],at:stops.at,t:{name:s[i],source:stops.WHO,address:s[i+1],phone:stops.tel(s[i+2]),octane:s[i+3].replace(/\//g,', ')}}},
   /* Those in these squares, as [number, lon, lat, name]. Nothing until the list is read, and then the map is drawn again. */

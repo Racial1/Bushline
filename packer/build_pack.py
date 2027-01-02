@@ -74,7 +74,6 @@ def poi_kind(t):
     if a!='fuel' and (t.get('shop')=='gas' or t.get('vending')=='gas'): return 'propane'
     if a!='fuel' and t.get('shop') in('car_repair','tyres'): return 'repair'
     if a=='compressed_air': return '' if t.get('bicycle') in('yes','designated') or t.get('motor_vehicle')=='no' else 'air'
-    if a=='parking': return 'trailer' if towable(t) else ''
     if a=='water_point' or t.get('man_made')=='water_tap' and t.get('drinking_water')=='yes': return 'water'
     if u=='viewpoint': return 'view'
     if u=='picnic_site': return 'picnic'
@@ -84,6 +83,7 @@ def poi_kind(t):
     if t.get('ford') and t.get('ford')!='no' and 'highway' not in t: return 'ford'
     if t.get('barrier') in('gate','lift_gate','swing_gate','bollard','block') and t.get('access') in('no','private'): return 'gate'
     if t.get('natural')=='peak': return 'peak'
+    if a=='parking' and towable(t): return 'trailer'
     if t.get('place') in('city','town','village','hamlet','locality'): return 'place'
     if 'name' in t:
         if t.get('natural')=='water': return 'lake'
@@ -242,7 +242,7 @@ def build(rid):
             t=json.loads(tags[w]); m=(o[w]+o[w+1])//2; add(t['name'],name_kind(t),int(x[m]),int(y[m])) if 'name' in t else None
     for g in gn+gp: add(*g)
     nz=gzip.compress(''.join(f'{norm(nm)}\t{nm}\t{k}\t{a}\t{b}\n' for (nm,k,_,_),(a,b) in names.items()).encode(),9)
-    info={'id':rid,'name':name,'country':country,'date':time.strftime('%Y-%m-%d'),'who':sorted(who),'ways':n,'bbox':box,'missing':bad}
+    info={'id':rid,'name':name,'country':country,'date':time.strftime('%Y-%m-%d'),'who':sorted(who),'ways':n,'bbox':box,'missing':bad,'stops':1}   # stops: has trailer parking, repair shops and the like, so the app needn't say they are missing
     h=gzip.compress(json.dumps({**info,'cells':index,'names':[pos,len(nz)]},ensure_ascii=False,separators=(',',':')).encode(),9)
     os.makedirs(OUT,exist_ok=True); out=f'{OUT}/{rid}.blp'
     with open(out+'.part','wb') as fo:
