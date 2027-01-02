@@ -8,7 +8,7 @@ Free, open source, offline trail maps for Android. No account, no ads, no subscr
 
 ![Light pollution, trails near you, steepness, the trail list and the theme picker, in five more themes](docs/themes.jpg)
 
-18 themes to pick from, most with a light and a dark version.
+18 themes to pick from, most with a light and a dark version. Simple mode cuts the screen down to three big buttons: Trails, Camping and My Places.
 
 ## Features
 - 4x4, ATV, dirt bike, hiking, cycling and snowmobile trails

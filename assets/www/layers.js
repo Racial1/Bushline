@@ -36,7 +36,7 @@ const sets={KEYS:['show','pg','vis','mode','only','land','contours','slope','slo
   kept:k=>Object.entries(sets.auto(k)).every(([x,v])=>x==='mode'||x==='slopeBy'||!!sets.at(x)===!!v),
   put(o){for(const[x,v]of Object.entries(o)){const[a,b]=x.split('.');if(b)S[a][b]=v;else S[x]=v}},
   /* start: the map isn't there yet. Returns true if the layers changed. */
-  follow(start){if(S.auto===undefined)S.auto=sets.kept('all')?'all':'';if(!S.auto)return false;if(!sets.kept(S.auto)){S.auto='';if(!start)saveS();return false}
+  follow(start){if(simple.on())return false;if(S.auto===undefined)S.auto=sets.kept('all')?'all':'';if(!S.auto)return false;if(!sets.kept(S.auto)){S.auto='';if(!start)saveS();return false}
     const k=S.mode==='car'?'day':'all';if(k===S.auto)return false;const{mode,...o}=sets.auto(k);sets.put(o);S.auto=k;if(!start)sets.done();return true},
   done(){const a=S.avy;saveS();restyle();if(a){avy.draw();avy.sync()}steep.sync();if(S.fire||S.smoke)haz.refresh(36e5);if(sheet.id==='layers')fold.again()},
   pick(k){if(sets.now()===k)return;daily.at=k==='day'?'sets':'';if(!sets.now())S.had=JSON.parse(JSON.stringify(Object.fromEntries(sets.KEYS.map(x=>[x,S[x]]))));
