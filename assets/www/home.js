@@ -34,7 +34,7 @@ const home={key:'',rows:[],turn:0,t:0,got:new Map,sort:'near',up:1,d:'',len:'',M
       e.querySelector('.ask').innerHTML=h;if(was)e.querySelector(`[data-w="${was}"]`).focus();e.onchange=v=>home.said(v.target);e.onclick=v=>{const r=v.target.closest('[data-i]');if(r)home.pick(home.rows[+r.dataset.i]);else if(v.target.closest('.btn'))home.full()}}
     if(W&&!sheet.id)home.seek(e)},
   said(t){const k=t.dataset.w,v=t.value,o=finder.o;if(k==='p'&&v==='new'){t.value=home.from();return search.show(x=>{o.at={n:x.k==='camps'&&x.go.at?x.go.at.n:x.k==='Coordinates'?pos(x.p):x.n,p:x.p};o.from='at';close();map.jumpTo({center:x.p,zoom:Math.max(10,Math.min(13,map.getZoom()))});home.soon()},'Trails near','<p>Type a place or coordinates.</p>','')}
-    if(k==='d')o.d=v;if(k==='r')o.r=+v;if(k==='p')o.from=v;if(sheet.id)close();if(k==='m'){S.mode=v;saveS();cells.key='';cells.view()}if(k==='p'&&v!=='map')map.easeTo({center:v==='at'?o.at.p:here.at()});home.draw()},
+    if(k==='d')o.d=v;if(k==='r')o.r=+v;if(k==='p')o.from=v;if(sheet.id)close();if(k==='m'){S.mode=v;saveS();if(!sets.follow()){cells.key='';cells.view()}}if(k==='p'&&v!=='map')map.easeTo({center:v==='at'?o.at.p:here.at()});home.draw()},
   plain:()=>Object.assign(finder.o,{w:'trail',any:false,k:'',u:'',s:'near'}),
   /* The finder's own panel, with the choices in the sentence. */
   full(){const o=home.plain();o.from=home.from();if(o.from==='map'){o.at=home.spot={n:home.where()||'the middle of the map',p:look.mid()};o.from='at'}finder.f='';finder.show()},
