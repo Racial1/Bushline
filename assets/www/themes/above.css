@@ -79,3 +79,5 @@ html:not(.wide):not(.site) #tip.layers{transform:translateY(calc(-100% + 48px));
 .wide.site #sheet,.wide.site #sheet[class]{left:0;top:auto;bottom:0;width:474px;max-height:calc(100vh - 92px);border-radius:1px;background:none;box-shadow:none}.wide.site #sheet:before{display:block;content:"";position:absolute;z-index:-1;left:0;bottom:0;width:640px;height:100vh;background:linear-gradient(90deg,rgba(10,17,20,.95),rgba(10,17,20,.91) 440px,var(--d0));pointer-events:none}
 .wide #sheet #sh{padding:16px 10px 6px 32px}.wide #sheet #sb{padding:4px 26px 28px 32px}.wide #sheet h2{font-size:36px}.wide #sheet.detail h2{font-size:56px;letter-spacing:-.03em}
 @media(max-width:1399px){.wide.site #at,.wide.site.left #at{top:78px;right:32px;height:auto;max-width:360px}.wide.site #at:not([hidden])~#nd,.wide.site #at:not([hidden])~#ph{top:calc(90px + var(--ah,20px))}.topbar.wide.site header{width:min(380px,26vw)}}
+html.wide.site[data-look=above]:not([data-look=classic]) .driving.more #sheet{max-height:calc(100vh - 184px)}
+html.wide.site[data-look=above]:not([data-look=classic]) .driving.more #side{top:auto;bottom:96px}

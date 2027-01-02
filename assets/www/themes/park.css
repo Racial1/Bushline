@@ -36,3 +36,4 @@ html:not(.wide) #sheet{border-radius:1px;border-top:6px solid var(--rule);box-sh
 input[type=date],label.t input[type=date]{color-scheme:light}html.dim input[type=date]{color-scheme:dark}@media(hover:hover){.site .btn:hover:not(:disabled),.site .li:hover,.site #side button:hover,.site #q:hover{filter:brightness(.95)}}
 #compass path+path{fill:var(--dim)}
 @media(min-width:900px) and (max-width:1019px){html.topbar.wide.site #tabs{left:auto;right:230px}.wide.site #at,.wide.site.left #at{left:98px;max-width:130px;font-size:18px}}@media(min-width:1020px) and (max-width:1119px){html.topbar.wide.site #tabs{left:auto}.wide.site #at,.wide.site.left #at{left:112px;font-size:22px}}
+@media(max-width:1699px){.topbar.site #app{display:none}}
