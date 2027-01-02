@@ -6,4 +6,4 @@ ok('space is told',/^\d+,\d{8,}$/.test(N.space()),N.space());ok('it is online',N
 /* The best of ten goes: a busy Mac can slow any one of them, but not all. */
 let each=99;for(let k=0;k<10;k++){const t=performance.now();for(let i=0;i<20;i++)N.keys('nope/');each=Math.min(each,(performance.now()-t)/20);await zz(50)}ok('a question takes little time',each<4,each);N.test('log',`a question takes ${each.toFixed(2)} ms`);
 ok('the key of a canvas in a worker',typeof OffscreenCanvas!=='undefined');ok('a server that is not listed is refused',await new Promise(r=>{const g=nat.got;nat.got=(i,c)=>{if(i===99991){nat.got=g;r(c!==200)}else g(i,c)};N.fetch(99991,'https://example.com/')}));
-tap('#sk');await zz(500);ok('setup follows',sheet.id==='setup',sheet.id);await shot('02-setup');ok('nothing went wrong',!errs.length,errs);return R;
+tap('#sk');await zz(500);ok('how much to show is asked first',sheet.id==='much',sheet.id);await shot('02-much');tap('#sb [data-v=""]');await zz(500);ok('setup follows',sheet.id==='setup',sheet.id);await shot('02-setup');ok('nothing went wrong',!errs.length,errs);return R;
