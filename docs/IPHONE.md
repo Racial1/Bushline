@@ -19,7 +19,7 @@ New versions appear in AltStore under **My Apps**. Tap **Update** there.
 
 ## With Sideloadly (one file, by cable)
 1. Install [Sideloadly](https://sideloadly.io) on the computer.
-2. Download [Bushline.ipa](https://github.com/Racial1/Bushline/releases/latest/download/Bushline.ipa).
+2. Download [Bushline.ipa](https://github.com/Racial1/Bushline/releases/download/iphone/Bushline.ipa).
 3. Connect the phone, drag the file into Sideloadly, enter your Apple ID and press **Start**.
 4. On the phone, open **Settings > General > VPN & Device Management**, tap your Apple ID and trust it. Turn on **Settings > Privacy & Security > Developer Mode** too.
 
