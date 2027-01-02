@@ -14,7 +14,7 @@ const ok=(n,v,x='')=>console.log((v?'PASS ':'FAIL ')+n+(v?'':' '+x)),wait=ms=>ne
   const at=()=>E(()=>{const c=map.getCenter();return{id:sheet.id,i:steps.at,same:sheet.id===steps.id,h:sheet.id?$('#sh h2').textContent:'',c:[c.lng,c.lat],z:map.getZoom(),len:history.length}}),near=(a,b)=>Math.hypot(a.c[0]-b.c[0],a.c[1]-b.c[1])<1e-4&&Math.abs(a.z-b.z)<.01;
   const go=async(d,ms=700)=>{await E(d=>history.go(d),d);await wait(ms);return at()},tap=async(s,ms=700)=>{await(await pp.$(s)).evaluate(e=>e.scrollIntoView({block:'center'}));await pp.click(s);await wait(ms);return at()},is=(n,a,...w)=>ok(n,w.includes(a.id)&&a.same,JSON.stringify(a));
 
-  let b,m0;const begin=async()=>{await pp.goto(`http://127.0.0.1:${PORT}/before`);await pp.goto(url);await ready();await E((x,y)=>{const s=$('#sk');if(s){s.click();close();tips.done('hold','cross','layers')}map.jumpTo({center:[x,y+.06],zoom:12})},R.ox,R.oy);await wait(1200);m0=await at()};
+  let b,m0;const begin=async()=>{await pp.goto(`http://127.0.0.1:${PORT}/before`);await pp.goto(url);await ready();await E((x,y)=>{S.mode='truck';const s=$('#sk');if(s){s.click();close();tips.done('hold','cross','layers')}map.jumpTo({center:[x,y+.06],zoom:12})},R.ox,R.oy);await wait(1200);m0=await at()};
   const part=async(n,f)=>{if(!ONLY||ONLY===n){await begin();await f()}};
   await part('1',async()=>{
   /* Search, pick a trail, open its facts, and go all the way back and forward again. */

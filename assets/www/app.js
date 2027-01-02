@@ -12,7 +12,7 @@ const FCol=f=>({type:'FeatureCollection',features:f}),line=c=>({type:'Feature',p
 const date=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5),hms=s=>Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0');
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3500)}window.toast=toast;
 const kv=async k=>{const r=await fetch('/kv?k='+encodeURIComponent(k));return r.ok?r.json():null},put=(k,v)=>N.put(k,JSON.stringify(v)),keys=p=>JSON.parse(N.keys(p));
-const S={theme:'topo',contours:true,d3:false,land:true,poi:true,mode:'truck',only:false,slopeBy:'deg',avy:false,show:{track:1,gravel:1,atv:1,hike:1,bike:1,snow:1,gov:1},pref:'trail',slope:false,pg:{camp:1,act:1,sup:1},vis:{roads:1,rname:1,paths:1,tname:1,rail:1,place:1,wname:1,pins:1,sym:1,water:1,cover:1,hills:1,park:1,houses:0,bnd:1},lidar:false,crisp:true,recent:false,dusk:false,day:'',was:'',duskK:'',had:null,nasa:'',fire:true,smoke:false,pinfo:true,pq:'high',snap:true,at:[-79.2,45.1,7]};
+const S={theme:'topo',contours:true,d3:false,land:true,poi:true,mode:'car',only:false,slopeBy:'deg',avy:false,show:{track:1,gravel:1,atv:1,hike:1,bike:1,snow:1,gov:1},pref:'trail',slope:false,pg:{camp:1,act:1,sup:1},vis:{roads:1,rname:1,paths:1,tname:1,rail:1,place:1,wname:1,pins:1,sym:1,water:1,cover:1,hills:1,park:1,houses:0,bnd:1},lidar:false,crisp:true,recent:false,dusk:false,day:'',was:'',duskK:'',had:null,nasa:'',fire:true,smoke:false,pinfo:true,pq:'high',snap:true,at:[-79.2,45.1,7]};
 /* What the Settings screen starts with, and goes back to on Reset. */
 const SET={units:'met',uD:'met',uH:'met',uT:'met',coord:'dec',text:'1',size:'1',left:false,start:'last',dir:'north',voice:true,rr:true,buzz:true,awake:false,upd:'day',look:'classic',web:true,haz:true,saver:'auto',link:''};Object.assign(S,SET);
 /* The interface size from Settings. Sizes read from the page leave it out, so lengths of the parts over the map go through grow(). The website leaves it to the browser's own zoom. */
@@ -189,7 +189,9 @@ const aim=()=>{const r=$('#cross').getBoundingClientRect(),m=map.getContainer().
 const seg=(k,o,v)=>`<div class="seg" data-k="${k}">${o.map(([a,b])=>`<button data-v="${a}" class="${a===v?'on':''}">${b}</button>`).join('')}</div>`;
 const segs=(b,f)=>b.querySelectorAll('.seg').forEach(s=>s.onclick=e=>{const v=e.target.dataset.v;if(!v)return;s.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===e.target));if(s.dataset.k==='mode')daily.pick(v,sheet.id,s);f(s.dataset.k,v)});
 const tog=(k,n,v,d='')=>`<label class="t"><span>${n}${d?`<small>${d}</small>`:''}</span><input type="checkbox" data-k="${k}" ${v?'checked':''}></label>`;
-const MODES=[['truck','4x4'],['car','Daily driver'],['atv','ATV'],['moto','Dirt bike'],['hike','Hike']];
+const MODES=[['car','Daily driver'],['truck','4x4'],['atv','ATV'],['moto','Dirt bike'],['hike','Hike']];
+/* The order to try when the chosen vehicle can't use a trail. The car comes last, because nearly everything it can use is open to a 4x4 too. */
+const TRY=[...MODES.slice(1),MODES[0]].map(m=>m[0]);
 /* The row of vehicles, and the reminder under it for someone in an ordinary road car. It always shows in the guided setup, and elsewhere on the screen where the car was picked. */
 const daily={at:'',TEXT:'<b>Glad to have you along!</b> A friendly reminder: when you take your daily driver off-road, you assume all the risk. Routes look for roads mapped as fit for an ordinary car, but maps can be wrong. If it looks rough, turn back.',
   on:id=>S.mode==='car'&&(id==='setup'||daily.at===id),
@@ -865,7 +867,7 @@ const search={ix:null,dark:null,parks:null,states:[],areas:[],at:{},
     if(early)$('#sq').onkeydown({key:'Enter',preventDefault(){}});else $('#sq').oninput()}};
 
 /* ---- start ---- */
-(async()=>{const u=await kv('set/ui');if(u)Object.assign(S,u,{show:{...S.show,...u.show},pg:{...S.pg,...u.pg},vis:{...S.vis,...u.vis}});tune();await here.load();dusk.tick(true);dusk.start();await reps.load();await cells.sync();await regions.init();maps.cat=await kv('sys/maps');await maps.sync();
+(async()=>{const u=await kv('set/ui');if(u)Object.assign(S,u,{show:{...S.show,...u.show},pg:{...S.pg,...u.pg},vis:{...S.vis,...u.vis}});/* The 4x4 was the start until 3.46. Someone who already had Bushline keeps it. */if(!(u&&u.mode)&&keys('set/safe').length)S.mode='truck';tune();await here.load();dusk.tick(true);dusk.start();await reps.load();await cells.sync();await regions.init();maps.cat=await kv('sys/maps');await maps.sync();
   document.body.className=S.theme;look.tone();map=window.map=new maplibregl.Map({container:'map',style:dress(),center:S.at.slice(0,2),zoom:S.at[2],attributionControl:false,maxPitch:75,maxZoom:18.5,minZoom:3,fadeDuration:100,pixelRatio:Math.min(devicePixelRatio||1,2.5)});
   map.touchZoomRotate.enableRotation();map.once('style.load',()=>{ready();wps.draw();here.draw();avy.sync()});credit();
   map.on('moveend',()=>{cells.view();home.soon();if(sheet.id==='layers'){sky.here();steep.here()}avy.sync(1);steep.moved();if(sheet.id==='offline')offline.box();const c=map.getCenter();S.at=[+c.lng.toFixed(5),+c.lat.toFixed(5),+map.getZoom().toFixed(2)];clearTimeout(S_t);S_t=setTimeout(saveS,1500)});
