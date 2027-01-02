@@ -34,8 +34,8 @@ def www(out):
         write(f'{out}/{f}',t.replace(a,b))
     for f in sorted(os.listdir(out)):
         if not f.endswith('.js') or f in ('native.js','iphone.js') or f.startswith('maplibre'): continue
-        t=re.sub(r'/\*.*?\*/','',read(f'{out}/{f}'),flags=re.S)
-        for x in re.finditer(r'[^\n]{0,60}(Android|Google Drive|battery use)[^\n]{0,60}',re.sub(r'(?m)(^|\s)//.*$','',t)):
+        t=re.sub(r'(?m)(^|\s)//.*$','',re.sub(r'/\*.*?\*/','',read(f'{out}/{f}'),flags=re.S))
+        for x in re.finditer(r'[^\n]{0,60}(Android|Google Drive|battery use)[^\n]{0,60}',t):
             if not any(k in t[max(0,x.start()-80):x.end()+80] for k in FINE): warn(f'{f} says something about Android: {x[0]}')
     h=read(f'{out}/index.html')
     for a,b in [(r'content="width=device-width,initial-scale=1"','content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"'),(r'</head>','<link rel="stylesheet" href="/iphone.css"></head>'),(r'(<script src="/maplibre-gl\.js">)',r'<script src="/native.js"></script>\1'),(r'</body>','<script src="/iphone.js"></script></body>')]:
