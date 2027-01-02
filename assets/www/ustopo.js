@@ -1,11 +1,13 @@
 /* Topo is two maps under one name: Bushline's own, and the US government's (USGS) up close in the US. This picks between them as the map moves, so nobody has to.
    Up close the US map stops at the border, so it is only drawn while nothing but the US is on screen. Where it has no pictures, or none are saved and there is no signal, Bushline's own map takes its place.
-   S.usgs is the switch in Map layers. S.us is the last answer, kept so that the app opens with the right map. Shares S, N, C, map, where, stand and the small helpers with app.js. */
+   S.usgs is the switch in Map layers, missing until someone uses it. S.us is the last answer, kept so that the app opens with the right map. Shares S, N, C, map, where, stand and the small helpers with app.js. */
 const ustopo={run:0,t:0,bad:null,
   /* It comes on from zoom IN and stays until OUT, so that a small pinch doesn't swap it back and forth. */
   IN:9,OUT:8.5,
+  /* Until someone uses the switch, a theme that brings its own Topo colours keeps its own map. */
+  on:()=>S.usgs??!look.now.map,
   /* The style that is meant to be drawn: S.theme, with Topo told apart. */
-  style:()=>S.theme==='topo'&&S.usgs&&S.us?'ustopo':S.theme,
+  style:()=>S.theme==='topo'&&S.us&&ustopo.on()?'ustopo':S.theme,
   /* What a spot is: 1 in the US, 0 on US water or at sea nearby, -1 anywhere else. */
   spot(p){const q=[((p[0]+180)%360+360)%360-180,p[1]],a=where.at(where.w.areas,q)[0];if(a)return where.w.land[a.c]==='United States'?1:-1;return!where.at(where.w.world,q)[0]&&C.photoHere('ustopo',[...q,...q])?0:-1},
   /* Whether only the US is in this box. Coming on, a little more around it has to be too, for the same reason as above. */
