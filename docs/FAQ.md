@@ -137,11 +137,11 @@ You can also ask for a dark or very dark sky. Being on the list doesn't make a s
 
 **How do folders work?** **My Places > New folder** groups places, trails, routes and tracks, for example by trip. Each thing is in one folder at most, and a folder is there as long as something is in it. Removing a folder keeps what was in it. **Edit folder** changes its name and contents, and **Export folder** makes one GPX file of it.
 
-**How do I move a saved place?** Open it, tap **Move pin**, then drag the pin or tap the map. The pin of a saved trail stays on its trail.
+**How do I move a saved spot?** Open it, tap **Move pin**, then drag the pin or tap the map. The pin of a saved trail stays on its trail.
 
 **Can I get back something I deleted?** For 8 seconds, with **Undo** at the bottom of the screen. After that only from a backup.
 
-**How are saved places, routes and tracks backed up?** **Settings > Automatic backup** saves them every day or week to a folder of your choice, with photos and trail reports. Each file is encrypted with your password, and the last 5 are kept. They are on the phone, so send a copy somewhere else now and then in case it is lost. Saved maps are not included, and a track is included once it is stopped and saved.
+**How are saved spots, routes and tracks backed up?** **Settings > Automatic backup** saves them every day or week to a folder of your choice, with photos and trail reports. Each file is encrypted with your password, and the last 5 are kept. They are on the phone, so send a copy somewhere else now and then in case it is lost. Saved maps are not included, and a track is included once it is stopped and saved.
 
 **How do I move to a new phone?** Copy the newest backup file to it, then use **Settings > Automatic backup > Choose a backup file**. Without the password the file can't be opened by anyone.
 
@@ -164,6 +164,8 @@ You can also ask for a dark or very dark sky. Being on the list doesn't make a s
 **What do the shapes on the trails mean?** They show the estimated difficulty for people who can't tell the line colours apart: a circle is easy, a square moderate, a diamond hard and two diamonds extreme. They appear as you zoom in. **Key** on the map lists them with the line colours. Trails that are not rated, closed or private have none. **Map layers > Trails** can turn them off.
 
 **How does the Night map know when the sun sets?** With **Night map after sunset** on, Bushline works it out on the phone from the date and your position, or from the middle of the map if there is no position. A style you pick by hand stays until the next sunset.
+
+**The screen is hard to read in the sun. What can I do?** Open **Settings > Themes and sizes** and set the original theme to **Light by day**. The panels are light from sunrise to sunset and dark after that, and always dark on the Night map.
 
 **Can parts of the map be hidden?** Yes. The layers button has six main switches. **All layers** under them has one for each other part, including roads and road names (buildings start off), plus **Show all** and **Hide all**. **Trail driving**, **Camping**, **Winter** and **Hiking** set most of them with one tap, and **Undo** puts your own choice back. Closed and private markings disappear with the trails they belong to, so an orange dot on the button shows when trails, roads, water, saved spots or hazards are hidden. If the map is left completely blank, a button on it says so and brings everything back.
 
