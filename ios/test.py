@@ -31,7 +31,7 @@ def scene(f,pre):
         sim('io',D,'screenshot',f'{OUT}/{n}-stuck.png',ok=True); say(False,n+' finishes','it closed by itself' if subprocess.run(['kill','-0',pid],capture_output=True).returncode else 'no answer in 4 minutes')
     else:
         time.sleep(.2); o=json.load(open(t+'.out'))
-        for q in o if isinstance(o,list) else [[n+' runs',False,json.dumps(o)[:900]]]: say(*q)
+        for q in o if isinstance(o,list) else [[n+' runs',False,json.dumps(o)[:900]]]: say(q[1],q[0],q[2])
     [os.remove(x) for x in glob.glob(t+'*')]
 # What a scene can have done to the phone while it runs.
 DO={k:json.dumps(['xcrun','simctl',*v]) for k,v in {

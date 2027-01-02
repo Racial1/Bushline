@@ -19,7 +19,12 @@ final class Phone: NSObject, CLLocationManagerDelegate, UNUserNotificationCenter
   // ---- the connection ----
   private let pathLock = Lock(); private var path: NWPath?
   private var now: NWPath { pathLock { path } ?? paths.currentPath }
-  var online: Bool { now.status == .satisfied || pathLock { path } == nil }
+  #if TEST
+  var cut = false // ios/scenes: as if there were no signal
+  #else
+  let cut = false
+  #endif
+  var online: Bool { !cut && (now.status == .satisfied || pathLock { path } == nil) }
   /// Mobile data, a hotspot, or Low Data Mode.
   var metered: Bool { now.isExpensive || now.isConstrained }
   var saver: Bool { now.isConstrained }

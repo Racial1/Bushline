@@ -17,7 +17,8 @@ final class Scene: UIResponder, UIWindowSceneDelegate { var window: UIWindow?
   func sceneDidEnterBackground(_ s: UIScene) { Phone.me.back() }
   func windowScene(_ s: UIWindowScene, performActionFor i: UIApplicationShortcutItem, completionHandler done: @escaping (Bool) -> Void) { Screen.give(i.type, ""); done(true) }
   func scene(_ s: UIScene, openURLContexts c: Set<UIOpenURLContext>) { open(c) }
-  private func open(_ c: Set<UIOpenURLContext>) { guard let u = c.first?.url else { return }; if !u.isFileURL { return Screen.give("LINK", String(u.absoluteString.prefix(20000))) }
+  private func open(_ c: Set<UIOpenURLContext>) { if let u = c.first?.url { Scene.take(u) } }
+  static func take(_ u: URL) { if !u.isFileURL { return Screen.give("LINK", String(u.absoluteString.prefix(20000))) }
     DispatchQueue.global().async { let ok = u.startAccessingSecurityScopedResource(); defer { if ok { u.stopAccessingSecurityScopedResource() } }
       if Place.size(u) > 30 << 20 { return Screen.give("BAD", "big") }; guard let d = try? Data(contentsOf: u) else { return Screen.give("BAD", "") }
       if u.path.contains("/Inbox/") { Place.drop(u) } // iOS made this copy for us
@@ -76,6 +77,9 @@ final class Screen: UIViewController, WKNavigationDelegate, WKUIDelegate, UIScro
   private let env = ProcessInfo.processInfo.environment
   func webView(_ w: WKWebView, didFinish n: WKNavigation!) { guard let f = env["BL_TEST"], let t = try? String(contentsOfFile: f, encoding: .utf8) else { return }
     Task { @MainActor in var o: String; do { o = json(try await w.callAsyncJavaScript(t, contentWorld: .page) ?? "nothing") } catch { o = json(["crash": "\((error as NSError).userInfo)"]) }; try? o.write(toFile: f + ".out", atomically: true, encoding: .utf8) } }
-  func test(_ k: String, _ v: String) -> Any? { guard let f = env["BL_TEST"] else { return nil }; if k == "ask" { try? "".write(toFile: f + "." + v + ".ask", atomically: true, encoding: .utf8); return nil }; if k == "log" { print("LOG " + v); return nil }; return FileManager.default.fileExists(atPath: f + "." + v + ".done") }
+  func test(_ k: String, _ v: String) -> Any? { guard let f = env["BL_TEST"] else { return nil }; if k == "ask" { try? "".write(toFile: f + "." + v + ".ask", atomically: true, encoding: .utf8); return nil }; if k == "net" { Phone.me.cut = v == "off"; return nil }
+    if k == "keyboard" { if v == "on" { let f = UITextField(frame: CGRect(x: 0, y: -50, width: 9, height: 9)); f.tag = 77; view.addSubview(f); f.becomeFirstResponder() } else { view.viewWithTag(77)?.resignFirstResponder(); view.viewWithTag(77)?.removeFromSuperview() }; return nil }
+    if k == "link" { UIApplication.shared.open(URL(string: v)!); return nil }; if k == "file" { let u = Place.cache.appendingPathComponent("From mail.gpx"); try? Data(v.utf8).write(to: u); Scene.take(u); return nil }
+    if k == "log" { print("LOG " + v); return nil }; return FileManager.default.fileExists(atPath: f + "." + v + ".done") }
   #endif
 }

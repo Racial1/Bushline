@@ -40,7 +40,11 @@ enum Net {
 
   private static func allowed(_ u: URL?) -> Bool { u?.scheme == "https" && hosts.contains(u?.host ?? "") }
   private static func run(_ q: URLRequest, _ j: Job, _ s: URLSession, _ e: Ear) throws -> Data { let t = s.dataTask(with: q); e.lock { e.jobs[t.taskIdentifier] = j }; t.resume(); j.done.wait(); if let x = j.err { throw x }; return j.data }
-  private static func ask(_ u: String, _ timeout: Double) throws -> URLRequest { guard let a = URL(string: u) ?? u.addingPercentEncoding(withAllowedCharacters: CharacterSet.urlQueryAllowed.union(CharacterSet(charactersIn: "%#"))).flatMap(URL.init(string:)), allowed(a) else { throw Http(code: 403) }
+  private static func ask(_ u: String, _ timeout: Double) throws -> URLRequest {
+    #if TEST
+    if Phone.me.cut { throw URLError(.notConnectedToInternet) }
+    #endif
+    guard let a = URL(string: u) ?? u.addingPercentEncoding(withAllowedCharacters: CharacterSet.urlQueryAllowed.union(CharacterSet(charactersIn: "%#"))).flatMap(URL.init(string:)), allowed(a) else { throw Http(code: 403) }
     var q = URLRequest(url: a, timeoutInterval: timeout); q.setValue(agent, forHTTPHeaderField: "User-Agent"); return q }
 
   static func get(_ u: String, _ timeout: Double, _ most: Int, range: String? = nil) throws -> Data {
