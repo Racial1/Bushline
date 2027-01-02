@@ -16,7 +16,10 @@ const later=ms=>new Promise(ok=>setTimeout(ok,ms));
 const fresh=async(r,kept,put)=>{const net=fetch(r.url,{cache:'no-cache'}).then(async x=>{if(x.ok&&put)await put(x.clone()).catch(()=>{});return x}),soon=self.navigator.onLine===false?null:await Promise.race([net.catch(()=>null),later(WAIT)]);net.catch(()=>{});
   return soon&&soon.ok?soon:await kept()||soon||net};
 const file=async(r,f,exact)=>{const c=await caches.open(CACHE);if(exact){const k=await c.match(r.url);if(k)return k}try{return await fetch(r)}catch(e){const k=await c.match(HOME+f,{ignoreSearch:true});if(k)return k;throw e}};
-self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==self.location.origin)return;const path=u.origin+u.pathname,f=path.startsWith(HOME)?path.slice(HOME.length):null;
+/* Another app shared something with the installed site. It never leaves the browser: text goes on behind the # of the address, files are put aside for the page (open.js). */
+const shared=async r=>{let to='#share';try{const d=await r.formData(),l=d.getAll('files').filter(f=>f&&f.size).slice(0,10);if(l.length){await caches.delete('bushline-share');const c=await caches.open('bushline-share');await Promise.all(l.map((f,i)=>c.put(HOME+'share/'+i,new Response(f,{headers:{'X-Name':encodeURIComponent(f.name)}}))))}
+    else{const t=['title','text','url'].map(k=>String(d.get(k)||'').trim()).filter((x,i,a)=>x&&a.indexOf(x)===i).join('\n').slice(0,4000);if(t)to='#open='+encodeURIComponent(t);else to=''}}catch(e){}return Response.redirect(HOME+to,303)};
+self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method==='POST'&&u.origin+u.pathname===HOME+'share')return e.respondWith(shared(r));if(r.method!=='GET'||u.origin!==self.location.origin)return;const path=u.origin+u.pathname,f=path.startsWith(HOME)?path.slice(HOME.length):null;
   if(r.mode==='navigate'){if(f===''||f==='index.html')e.respondWith(fresh(r,async()=>(await caches.open(CACHE)).match(PAGE)))}
   /* The lists of regions change without the rest of the site. The second site's list comes through here too. */
   else if(/\/(packs|catalog|maps)\.json$/.test(u.pathname))e.respondWith(caches.open(LISTS).then(c=>fresh(r,()=>c.match(path),x=>c.put(path,x))));
