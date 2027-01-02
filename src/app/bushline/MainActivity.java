@@ -12,9 +12,13 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
   final ConcurrentHashMap<Integer,byte[]> results=new ConcurrentHashMap<>(); final Set<Integer> cancelled=Collections.newSetFromMap(new ConcurrentHashMap<Integer,Boolean>());
   ValueCallback<Uri[]> picker; String exportText; long lastHead; float decl; boolean wantRec, wantInstall;
 
+  /** From Android 15 on, an app made for it is drawn under the clock, the navigation bar and the keyboard, unless it keeps clear of them itself. */
+  private android.view.View framed(android.view.View v){ if(Build.VERSION.SDK_INT<35||getApplicationInfo().targetSdkVersion<35) return v; android.widget.FrameLayout f=new android.widget.FrameLayout(this); f.setBackgroundColor(0xFF16231C); f.addView(v);
+    f.setOnApplyWindowInsetsListener(new android.view.View.OnApplyWindowInsetsListener(){ public android.view.WindowInsets onApplyWindowInsets(android.view.View x,android.view.WindowInsets i){ android.graphics.Insets e=i.getInsets(android.view.WindowInsets.Type.systemBars()|android.view.WindowInsets.Type.displayCutout()|android.view.WindowInsets.Type.ime()); x.setPadding(e.left,e.top,e.right,e.bottom); return android.view.WindowInsets.CONSUMED; } }); return f; }
+
   public void onCreate(Bundle b){
     super.onCreate(b); live=this; db=Store.get(this); lm=(LocationManager)getSystemService(LOCATION_SERVICE); sm=(SensorManager)getSystemService(SENSOR_SERVICE);
-    serve=new Serve(this,db,net,results); w=new WebView(this); w.setBackgroundColor(0xFF16231C); setContentView(w);
+    serve=new Serve(this,db,net,results); w=new WebView(this); w.setBackgroundColor(0xFF16231C); setContentView(framed(w));
     WebSettings s=w.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setTextZoom(100);
     w.addJavascriptInterface(new Bridge(),"Native");
     w.setWebChromeClient(new WebChromeClient(){
