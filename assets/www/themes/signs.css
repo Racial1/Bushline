@@ -38,3 +38,4 @@ input[type=date],label.t input[type=date]{color-scheme:light}html.dim input[type
 @media(min-width:900px) and (max-width:1019px){.wide.site header{width:296px}}
 .wide.site #tabs{bottom:auto}
 html.wide.site[data-look=signs]:not([data-look=classic]) .driving.more #side{top:auto;bottom:96px}
+@media(max-height:519px){html:not(.wide) body:not(.driving) #side{grid-auto-flow:column;grid-template-rows:repeat(3,auto);direction:rtl}html.left:not(.wide) body:not(.driving) #side{direction:ltr}}

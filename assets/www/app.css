@@ -214,3 +214,11 @@ body.driving:not(.more):has(#dre:not([hidden])) #hud small{display:none}
 :is(html:not([data-look]),[data-look=classic]) body.night{--sh:0 0 0 1px #a9b8a8a6,0 2px 8px #0006}:is(html:not([data-look]),[data-look=classic]) body.night :is(#sheet,#tabs,#dbar){border-top:1px solid #a9b8a8a6}
 html.day{--bg:#fbf8ef;--bg2:#ece6d6;--line:#b5b09c;--fg:#16231c;--dim:#4a574d;--acc:#b34100;--ink:#fff;--bad:#a8201a;--good:#1b6a34;--link:#0b4f8a;--warn:#fbe3bf;--warnt:#6b3a00;--stop:#8f1f17;--unk:#f3e6c0;--open:#d9ecd9;--shut:#f6d9d4;--prof:#b3410033;--profl:#b34100;--proft:#16231c;--sh:0 0 0 1px #16231c40,0 2px 8px #0004;--maybe:#8a5a00;--yes:#1b6a34;--no:#a8201a;--lampT:#fff;--sure:#8f1f17;--sureT:#fff}
 html.day :is(input[type=date],label.t input[type=date]){color-scheme:light}html.day label.t input[type=checkbox]:before{background:#fff}html.day label.t input[type=checkbox]:not(:checked){background:#77806f}/* White icons on a light panel. */html.lite .types img{filter:brightness(0) opacity(.85)}
+
+/* Low phones and large buttons: map buttons with no room above the home part go in a second column, with SOS still first. --row is a theme's button with its gap. */
+html:not(.wide):is([data-look=park],[data-look=seventies],[data-look=board],[data-look=rally]) body:not(.driving) #side{grid-auto-flow:column;grid-template-rows:repeat(auto-fill,var(--row,52px));align-items:center;justify-items:center;direction:rtl;max-height:max(calc(2*var(--row,52px) + 8px),calc((100*var(--vh) - var(--tab) - var(--home) - 46px) - 74px - var(--dy)))}
+html.left:not(.wide):is([data-look=park],[data-look=seventies],[data-look=board],[data-look=rally]) body:not(.driving) #side{direction:ltr}
+html[data-look=park]{--row:50px}html[data-look=rally]{--row:50px}html[data-look=seventies]{--row:56px}
+@media(max-height:720px){html:not(.wide):is([data-look=park],[data-look=seventies],[data-look=board],[data-look=rally]) #at[id]{max-width:calc(100*var(--vw) - 156px)}}
+/* A phone on its side has no room for the home part. */
+@media(max-height:519px){html:not(.wide) #home{display:none}html:not(.wide)[data-look=signs] header{bottom:var(--tab)}}
