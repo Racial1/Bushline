@@ -153,6 +153,8 @@ You can also ask for a dark or very dark sky. Being on the list doesn't make a s
 
 **How do folders work?** **My Places > New folder** groups places, trails, routes and tracks, for example by trip. Each thing is in one folder at most, and a folder is there as long as something is in it. Removing a folder keeps what was in it. **Edit folder** changes its name and contents, and **Export folder** makes one GPX file of it.
 
+**How do I pick an icon and a colour for a spot?** In **Save spot** or **Edit**, eight common icons are at the top. **All 167 icons** has the rest in groups, with a box to find one by typing, such as "restroom" or "boat ramp". Icons you used lately come first there. **Colour** gives the pin one of 11 colours, and **Usual** goes back to the colour of the theme. Both are kept in backups and GPX files. In files from other apps, Bushline turns the symbols it knows into its own icons. An older version of Bushline shows icons it doesn't know as a star.
+
 **How do I move a saved spot?** Open it, tap **Move pin**, then drag the pin or tap the map. The pin of a saved trail stays on its trail.
 
 **Can I get back something I deleted?** For 8 seconds, with **Undo** at the bottom of the screen. After that only from a backup.

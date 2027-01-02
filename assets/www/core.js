@@ -180,8 +180,8 @@ const parts=pts=>{const o=[];for(const p of pts){if(p[4]||!o.length)o.push([]);o
 
 /* ---- GPX ---- */
 const esc=s=>String(s==null?'':s).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]));
-/* What only Bushline reads back: the line of a saved trail, a measurement, and the folder something is in. */
-const ext=x=>{const t=(n,v)=>v?`<${n} xmlns="https://github.com/Racial1/Bushline">${esc(v)}</${n}>`:'',s=t('trail',x.tr&&JSON.stringify(x.tr))+t('measure',x.ms&&JSON.stringify(x.ms))+t('folder',typeof x.f==='string'?x.f:'');return s&&`<extensions>${s}</extensions>`};
+/* The line of a saved trail, a measurement, the folder something is in and the colour of a spot. OsmAnd reads the colour too. */
+const ext=x=>{const t=(n,v)=>v?`<${n} xmlns="https://github.com/Racial1/Bushline">${esc(v)}</${n}>`:'',s=t('trail',x.tr&&JSON.stringify(x.tr))+t('measure',x.ms&&JSON.stringify(x.ms))+t('folder',typeof x.f==='string'?x.f:'')+t('color',/^#[0-9a-f]{6}$/.test(x.col)?x.col:'');return s&&`<extensions>${s}</extensions>`};
 function gpx({wps=[],routes=[],tracks=[]}){const P=(n,p)=>`<${n} lat="${p[1].toFixed(6)}" lon="${p[0].toFixed(6)}">`;
   return`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Bushline" xmlns="http://www.topografix.com/GPX/1/1">\n`+
   wps.map(w=>`${P('wpt',[w.x,w.y])}<name>${esc(w.name)}</name><desc>${esc(w.note)}</desc><sym>${esc(w.type)}</sym>${ext(w)}</wpt>\n`).join('')+
