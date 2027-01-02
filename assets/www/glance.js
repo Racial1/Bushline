@@ -53,7 +53,7 @@ const glance={BY:{car:'by ordinary car',truck:'by 4x4',atv:'by ATV',moto:'by dir
   /* A line saved earlier, or from a file: it is matched with the trails it runs along. */
   async line(at,cs,mode,flip){const ids=[...new Set(cs.flat().map(p=>Math.floor(p[0]*4)+'_'+Math.floor(p[1]*4)))].filter(i=>cells.have.has(i)).slice(0,60),W=new Map;for(const i of ids){const x=await cells.load(i);if(x)for(const w of[...x.w,...x.g])W.set(w.i,w)}
     if(!$(at))return;await sleep(10);const kx=Math.cos(cs[0][0][1]*Math.PI/180);
-    for(const m of new Set([mode,...MODES.map(m=>m[0])])){const grid=new Rules.Grid(kx),l=[];for(const w of W.values())if(w.who?Rules.usable(w,m):C.can(w.t,m))grid.add(w.g,w);let miss=0;
+    for(const m of new Set([mode,...TRY])){const grid=new Rules.Grid(kx),l=[];for(const w of W.values())if(w.who?Rules.usable(w,m):C.can(w.t,m))grid.add(w.g,w);let miss=0;
       for(const c of cs)for(const p of Rules.stretches(c.flatMap(q=>[Math.round(q[0]*Q),Math.round(q[1]*Q)]),kx,grid,o=>o.find(w=>!w.who)||o[0])){const len=C.length(C.lineCoords(p.g));if(p.o)l.push(Pace.of(p.o,reps.grade(p.o),len,m));else miss+=len}
       const t=Pace.sum(l,m);if(miss<=.5*(miss+t.len)||!flip)return glance.put(at,t,miss,cs,flip)} // a saved trail may be for another vehicle than the chosen one, a route is not
     const x=$(at);if(x)x.remove()}};
