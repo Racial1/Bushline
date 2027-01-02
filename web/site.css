@@ -5,7 +5,7 @@ html.site:not(.touch) #ad{display:none}#app,#ver,#setB span{display:none}#hint[d
 .site #sb,.site #pb{user-select:text;-webkit-user-select:text}.site button{cursor:pointer}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 label.t select{min-height:42px;max-width:58%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:4px 10px}label.t select option{background:var(--bg)}
 @media(max-width:899px){.touch #zin,.touch #zout{display:none}.site #tabs{grid-template-columns:repeat(6,1fr)}.site #tabs:before{width:16.667%}}
-#paper{display:none}
+#paper,#brand{display:none}.site:not(.topbar) #tabs #tmap{display:none}
 /* The dark screen while recording: black, above everything. */
 #drk{position:fixed;inset:0;z-index:30;background:#000;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#drk[hidden]{display:none}
 #drk button{display:grid;gap:8px;min-width:260px;min-height:160px;place-content:center;border-radius:20px;color:#6f7a72;background:#000;font-size:16px;text-align:center}#drk b{font-size:20px}#drk .held{background:#16231c;color:#fff}#drk :focus-visible{outline-color:#333}
@@ -14,31 +14,56 @@ label.t select{min-height:42px;max-width:58%;background:var(--bg2);border:1px so
 @media(hover:hover){.site .btn:hover:not(:disabled),.site .li:hover,.site #side button:hover,.site #q:hover{filter:brightness(1.18)}.site #tabs button:hover,#app:hover{color:var(--fg)}}
 
 @media(min-width:900px){
-  .site #map{inset:0}
+  /* --fl, --ft, --fr and --fb: how much bars and panels take on the left, top, right and bottom. --bl and so on: how much of that the map gives up for good. --cx: how far the middle of the rest is from the middle of the window. look.place() in themes.js sets them. */
+  .site #map{inset:var(--bt,0px) var(--br,0px) var(--bb,0px) var(--bl,0px)}
   .site #tabs{top:0;right:auto;width:84px;height:auto;grid-template-columns:1fr;grid-auto-rows:72px;align-content:start;padding-top:8px;border-top:0;border-right:1px solid var(--line)}
-  .site #tabs:before{display:none}.site #tabs button.on{background:var(--bg2)}
+  .site #tabs button{box-shadow:none}.site #tabs:before{display:none}.site #tabs button.on{background:var(--bg2)}
   #app{display:grid;place-items:center;align-content:center;gap:2px;position:absolute;bottom:24px;left:0;right:0;height:72px;font-size:12.5px;color:var(--dim);text-decoration:none;text-align:center}
-  .site #tabs #setB{position:absolute;bottom:96px;left:0;right:0;width:auto;height:72px;align-content:center;gap:2px;border-radius:0;box-shadow:none}.site #tabs #setB:not(.on){background:none}.site #tabs #setB:active{transform:none}#setB span{display:block}
-  #ver{display:block;position:absolute;bottom:10px;left:0;right:0;font-size:12px;line-height:16px;color:var(--dim);text-align:center}
+  :is(.site:not([data-look]),.site[data-look=classic]) #tabs #setB{position:absolute;bottom:96px;left:0;right:0;width:auto;height:72px;align-content:center;gap:2px;border-radius:0;box-shadow:none}:is(.site:not([data-look]),.site[data-look=classic]) #tabs #setB:not(.on){background:none}:is(.site:not([data-look]),.site[data-look=classic]) #tabs #setB:active{transform:none}#tabs #setB span{display:block}
+  :is(.site:not([data-look]),.site[data-look=classic]) #ver{display:block;position:absolute;bottom:10px;left:0;right:0;font-size:12px;line-height:16px;color:var(--dim);text-align:center}
   .site header{left:96px;right:auto;width:380px}
   .site #sheet,.site #sheet.find,.site #sheet.route,.site #sheet.measure,.site #sheet.mark,.site #sheet.detail{left:96px;right:auto;top:70px;bottom:auto;width:380px;height:auto;max-height:calc(100vh - 100px);border-radius:14px;box-shadow:0 2px 14px #0008}
   .site #sheet:after,.site #sheet:before,.site #grab{display:none}
-  .site #side,.site.left #side{left:auto;right:10px;top:10px}.site label.t:has([data-k=left]){display:none}
-  .site #cross{left:calc(50% + 42px)}.site.panel #cross{left:calc(50% + 238px)}
-  .site #attr{left:96px;bottom:6px;right:10px}.site.panel #attr{left:488px}.site #hint{bottom:30px;left:calc(50% + 42px)}.site.panel #hint{left:calc(50% + 238px)}
-  .site #alt,.site.left #alt{top:14px;left:calc(50% + 42px);right:auto;transform:translateX(-50%);width:max-content;max-width:min(560px,40vw)}.site.panel #alt{left:calc(50% + 238px)}.site #nd:not([hidden])~#alt,.site #ph:not([hidden])~#alt{top:66px}
+  .site #side,.site.left #side{left:auto;right:calc(var(--fr,0px) + 10px);top:calc(var(--ft,0px) + 10px)}.site label.t:has([data-k=left]){display:none}
+  .site #cross{left:calc(50% + var(--cx,42px))}
+  .site #attr{left:calc(var(--fl,84px) + 12px);bottom:calc(var(--fb,0px) + 6px);right:calc(var(--fr,0px) + 10px)}.site #hint{bottom:calc(var(--fb,0px) + 30px);left:calc(50% + var(--cx,42px))}
+  .site #alt,.site.left #alt{top:calc(var(--ft,0px) + 14px);left:calc(50% + var(--cx,42px));right:auto;transform:translateX(-50%);width:max-content;max-width:min(560px,40vw)}.site #nd:not([hidden])~#alt,.site #ph:not([hidden])~#alt{top:calc(var(--ft,0px) + 66px)}
   /* Right of the search box, so neither the side bar nor an open panel covers it. */
-  .site #at,.site #nd,.site #ph,.site.left #at,.site.left #nd,.site.left #ph{left:488px;right:auto;top:12px;max-width:calc(100vw - 556px)}.site #at:not([hidden])~#nd,.site #at:not([hidden])~#ph{top:calc(18px + var(--ah,26px))}
-  .site #at:not([hidden])~#alt{top:calc(18px + var(--ah,26px))}.site #at:not([hidden])~#nd:not([hidden])~#alt,.site #at:not([hidden])~#ph:not([hidden])~#alt{top:calc(24px + var(--ah,26px) + max(44px,var(--ph,44px)))}
-  .site #hud,.site.left #hud{left:auto;right:10px;bottom:30px}.site #toast{top:20px;left:calc(50% + 238px);max-width:44vw}
-  .site #safe,.site.left #safe{left:96px;right:auto;width:380px;bottom:30px}
+  .site #at,.site #nd,.site #ph,.site.left #at,.site.left #nd,.site.left #ph{left:var(--nl,488px);right:auto;top:calc(var(--ft,0px) + 12px);max-width:calc(100vw - var(--nl,488px) - var(--fr,0px) - 68px)}.site #at:not([hidden])~#nd,.site #at:not([hidden])~#ph{top:calc(var(--ft,0px) + 18px + var(--ah,26px))}
+  .site #at:not([hidden])~#alt{top:calc(var(--ft,0px) + 18px + var(--ah,26px))}.site #at:not([hidden])~#nd:not([hidden])~#alt,.site #at:not([hidden])~#ph:not([hidden])~#alt{top:calc(var(--ft,0px) + 24px + var(--ah,26px) + max(44px,var(--ph,44px)))}
+  .site #hud,.site.left #hud{left:auto;right:calc(var(--fr,0px) + 10px);bottom:calc(var(--fb,0px) + 30px)}.site #toast{top:calc(var(--ft,0px) + 20px);left:calc(50% + var(--cx,42px));max-width:44vw}
+  .site #safe,.site.left #safe{left:calc(var(--fl,84px) + 12px);right:auto;width:380px;bottom:calc(var(--fb,0px) + 30px)}
   /* Following a route: the turn in the corner instead of across the whole screen, the speed under it, and the bar beside the side bar when More shows that. */
   .site .driving #nav.drive{left:10px;right:auto;width:min(480px,50vw)}.site .driving.more #nav.drive{left:488px;top:12px;width:min(420px,calc(100vw - 570px))}
   .site .driving #hud{left:10px;right:auto;bottom:88px}.site .driving.more #hud{left:96px}.site .driving.more #dbar{left:84px;bottom:0}.site .driving.more #dre{bottom:108px}.site .driving:not(.more) #side{bottom:100px}.site .driving #dre{right:90px}
   .site .driving.more:has(#sheet:not([hidden])) #dbar{display:flex}.site .driving.more #sheet{max-height:calc(100vh - 166px)}.site .driving #attr{bottom:80px;left:auto}.site .driving.more #map{bottom:76px}
 }
+
+/* Themes with their buttons along a bar at the top. */
+@media(min-width:900px){
+  .topbar #brand{display:flex;align-items:center;gap:10px;position:fixed;top:0;left:0;right:0;height:var(--bt);padding:0 24px;box-sizing:border-box;z-index:5;background:var(--bar,var(--bg));color:var(--bart,var(--fg));font-size:22px;font-weight:800}#brand svg{width:50px;height:31px;stroke:none;flex:none}#brand path:first-child{fill:currentColor}#brand path:last-child{fill:none;stroke:var(--mark,var(--acc));stroke-width:5}
+  .topbar.site #tabs{z-index:6;left:190px;right:auto;top:0;width:auto;height:var(--bt);display:flex;align-items:center;gap:4px;padding:0;border:0;background:none}
+  .topbar.site #tabs button,.topbar.site #app{display:flex;align-items:center;position:static;width:auto;height:48px;padding:0 14px;font-size:16px;font-weight:600;white-space:nowrap;color:var(--bart,var(--fg));background:none}.topbar.site #tabs svg{display:none}
+  .topbar.site header{z-index:6;left:auto;right:20px;top:calc((var(--bt) - 48px)/2);width:min(360px,24vw)}.topbar #setB{box-shadow:none}
+  @media(max-width:1519px){.topbar.site #app{display:none}html.topbar.wide.site #tabs button{padding:0 11px}}@media(max-width:1119px){.topbar #brand b{display:none}html.topbar.wide.site #tabs{left:90px;gap:0}html.topbar.wide.site #tabs button{padding:0 8px}}@media(max-width:1019px){html.topbar.wide.site #tabs button{padding:0 5px;font-size:15px}html.topbar.wide.site header{width:200px}}
+}
+/* Following a route in a theme. First the map alone, as on a phone. With More the theme's own buttons come back, and the turn stands beside the panel. */
+@media(min-width:900px){
+  html.wide.site[data-look]:not([data-look=classic]) body.driving:not(.more){--bl:0px;--br:0px;--bt:0px;--bb:0px;--fl:0px;--fr:0px;--ft:0px;--fb:0px;--cx:0px}
+  html.wide.site[data-look]:not([data-look=classic]) body.driving:not(.more) :is(#brand,#tabs,header,#home),html.wide.site[data-look]:not([data-look=classic]) body.driving :is(#at,#home,#hero){display:none!important}
+  html.wide.site[data-look]:not([data-look=classic]) .driving #map{inset:var(--bt,0px) 0 76px 0;border-radius:0}
+  html.wide.site[data-look]:not([data-look=classic]) .driving #nav.drive{inset:12px auto auto 12px;width:min(460px,46vw);border-radius:max(1px,var(--r,14px))}
+  html.wide.site[data-look]:not([data-look=classic]) .driving.more #nav.drive{inset:calc(max(var(--bt,0px),84px) + 12px) auto auto 12px;width:min(400px,38vw)}
+  html.wide.pl.site[data-look]:not([data-look=classic]) .driving.more #nav.drive{left:auto;right:92px}
+  html.wide.site[data-look]:not([data-look=classic]) .driving #hud{inset:auto auto 92px 12px;width:max-content;max-width:min(420px,40vw);text-align:left}
+  html.wide.pl.site[data-look]:not([data-look=classic]) .driving.more #hud{left:auto;right:92px}
+  html.wide.site[data-look]:not([data-look=classic]) .driving #dbar{inset:auto 0 0 0}
+  html.wide.site[data-look]:not([data-look=classic]) .driving.more #sheet{bottom:88px;max-height:none}html.wide.site[data-look]:not([data-look=classic]) .driving #nav.drive .dt b{font-size:min(1.9em,32px);line-height:1.15;white-space:normal}
+  html.wide.site[data-look]:not([data-look=classic]) .driving #attr{inset:auto 92px 80px auto;text-align:right}
+  html.wide.site[data-look]:not([data-look=classic]):not([data-look=sky]) .driving:not(.more) #side{inset:12px 12px auto auto}
+}
 /* A low window: shorter buttons, so the ones at the foot of the side bar stay clear of those at the top. */
-@media(min-width:900px) and (max-height:619px){.site #tabs{grid-auto-rows:46px;padding-top:0}#app,.site #tabs #setB{height:52px;bottom:20px}.site #tabs #setB{bottom:72px}#ver{bottom:4px}}
+@media(min-width:900px) and (max-height:619px){.site #tabs{grid-auto-rows:46px;padding-top:0}#app,:is(.site:not([data-look]),.site[data-look=classic]) #tabs #setB{height:52px;bottom:20px}:is(.site:not([data-look]),.site[data-look=classic]) #tabs #setB{bottom:72px}#ver{bottom:4px}}
 
 /* ---- paper ---- */
 @media print{
