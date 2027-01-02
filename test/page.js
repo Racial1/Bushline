@@ -7,4 +7,4 @@ const got=ask(files).map(l=>l.split(' ')),T={js:'application/javascript',css:'te
 let bad=files.filter((f,i)=>got[i][0]!==f);ok('the app finds every file of the page',!bad.length&&files.some(f=>f.startsWith('looks/'))&&files.some(f=>f.startsWith('bounds/')),bad.slice(0,5).join());
 bad=files.filter((f,i)=>got[i][1]!==T[f.split('.').pop()]);ok('and knows its type',!bad.length,bad.slice(0,5).join());
 const o=ask(['','../x','looks/../../x']);ok('no address is the first page, and none leads out of the folder',o[0]==='index.html text/html'&&o[1].startsWith('null')&&o[2].startsWith('null'),o.join());
-ok('the app uses it',/Page\.file\(p\)/.test(fs.readFileSync(S+'MainActivity.java','utf8')));
+ok('the app uses it',/Page\.file\(p\)/.test(fs.readFileSync(S+'Serve.java','utf8')));

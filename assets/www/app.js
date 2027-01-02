@@ -23,7 +23,9 @@ const saveS=()=>put('set/ui',S),awake=()=>{N.keepOn(!!(S.awake||nav.on));dl.tell
 const wait={},jobs={};let jid=1;
 const nat=window.nat={got(id,c){const w=wait[id];delete wait[id];if(w)w(c)},prog(j,...a){jobs[j]&&jobs[j](...a)},recOn(){rec.sync()},dlStop(){dl.stop()},given(){return opened.take()},resume(){rec.sync();avy.sync();if(update.on)update.quiet();haz.auto();if(sheet.id==='backup'){if(backup.st().on)backup.show()}else if(update.on)backup.start()},bk(e,x){backup.got(e,x)},
   back(){if(!share.box.hidden)share.hide();else if(!$('#pop').hidden)update.hide();else if(sheet.id)steps.back();else N.exit()},head(h){me.head=h;me.draw()},
-  loc(x,y,ele,spd,brg,acc,t,old){me.p=[x,y];me.ele=ele;me.spd=spd;me.brg=brg;me.acc=acc;me.t=t;me.old=old;if(!old&&nav.on&&nav.o.drive)nav.at();me.draw();me.begin();if(!old&&!(nav.on&&nav.o.drive))nav.at()}};
+  loc(x,y,ele,spd,brg,acc,t,old){me.p=[x,y];me.ele=ele;me.spd=spd;me.brg=brg;me.acc=acc;me.t=t;me.old=old;if(!old&&nav.on&&nav.o.drive)nav.at();me.draw();me.begin();if(!old&&!(nav.on&&nav.o.drive))nav.at();if(window.dash)dash.tell()},
+  /* The car's screen and the phone's show one route: what one of them starts, changes or ends, the other takes over. on: the car is connected, and then it does the talking and finds new ways. */
+  async nav(on){nav.peer=!!on&&!window.dash;const n=await kv('set/nav');if(n)nav.start(n.c,n.tn,n.n,n.o,true);else if(nav.on)nav.stop(true)}};
 const text=u=>new Promise((ok,no)=>{const id=jid++;wait[id]=async c=>{if(c!==200)return no(Object.assign(Error('HTTP '+c),{code:c}));try{ok(await(await fetch('/result/'+id)).text())}catch(e){no(e)}};N.fetch(id,u)}),get=async u=>JSON.parse(await text(u));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -630,11 +632,11 @@ function name(t,f,v=''){const b=open('name',t,`<input class="f" id="nm" maxlengt
 
 /* ---- following a route ---- */
 /* o: mode and pref the route was made for, via the points it was made through (none for a track, which is followed as it is), quiet to skip the check for closures. */
-const nav={on:false,shuts:[],keep(){put('set/nav',{c:nav.c,tn:nav.tn,n:nav.n,o:nav.o})},start(c,turns,n,o){nav.on=true;nav.c=c;nav.cum=C.cumul(c);nav.tn=turns||[];nav.n=n;nav.o=o||{};nav.last=null;nav.bad=0;nav.off=false;nav.buzzed=0;nav.said={};nav.msg=nav.warn='';nav.tried=null;nav.busy=false;nav.keep();acc.check();haz.check(true);N.keepOn(true);route.draw();close();$('#nav').hidden=false;drive.begin();nav.at()},
-  stop(){nav.on=false;N.del('set/nav');awake();$('#nav').hidden=true;$('#nav').className='';drive.end();route.draw();cells.view();home.soon()},
-  say(t){if(S.voice)N.say(t)},
+const nav={on:false,shuts:[],keep(){put('set/nav',{c:nav.c,tn:nav.tn,n:nav.n,o:nav.o})},start(c,turns,n,o,told){nav.on=true;nav.c=c;nav.cum=C.cumul(c);nav.tn=turns||[];nav.n=n;nav.o=o||{};nav.last=null;nav.bad=0;nav.off=false;nav.buzzed=0;nav.said={};nav.msg=nav.warn='';nav.tried=null;nav.busy=false;if(!told)nav.keep();acc.check();haz.check(true);N.keepOn(true);route.draw();close();$('#nav').hidden=false;drive.begin();nav.at();if(window.dash)dash.tell()},
+  stop(told){nav.on=false;if(!told)N.del('set/nav');awake();$('#nav').hidden=true;$('#nav').className='';drive.end();route.draw();cells.view();home.soon();if(window.dash)dash.tell()},
+  say(t){if(S.voice&&!nav.peer)N.say(t)},
   /* Off the route. A new route can be left again right away, as in a car park, so this buzzes at most once a minute. */
-  buzz(){const t=Date.now();if(!S.buzz||t-nav.buzzed<6e4)return;nav.buzzed=t;N.buzz()},
+  buzz(){const t=Date.now();if(!S.buzz||nav.peer||t-nav.buzzed<6e4)return;nav.buzzed=t;N.buzz()},
   at(){if(nav.on&&nav.o.drive)return drive.at();if(!nav.on||!me.p||me.old)return;const a=C.along(nav.c,nav.cum,me.p,nav.off?null:nav.last),tot=nav.cum[nav.cum.length-1],lim=60+Math.min(me.acc||0,40);let h;
     /* Walking or parking near the end after arriving is not being off the route. */
     const done=nav.said.end&&tot-(nav.last||0)<40&&C.hav(me.p,nav.c[nav.c.length-1])<300;
@@ -922,8 +924,8 @@ const search={ix:null,dark:null,parks:null,states:[],areas:[],at:{},
   $('#layersB').onclick=()=>sheet.id==='layers'?sheet.again():layers();$('#keyB').onclick=()=>sheet.id==='key'?sheet.again():legend();$('#q').onclick=()=>search.show();$('#setB').onclick=()=>sheet.id==='settings'?sheet.again():settings();
   $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset.s;if(sheet.id===s)return sheet.again();$('#hud').hidden=true;({offline:offline.show,route:route.show,rec:rec.show,mark:()=>mark(),saved:()=>saved()})[s]()};
   const lift=()=>{const s=$('#splash');if(s&&!s.className){s.className='go';setTimeout(()=>s.remove(),650)}};map.once('load',()=>setTimeout(lift,calm?0:700));setTimeout(lift,2600);
-  if(!keys('set/safe').length){const s=$('#safe');s.innerHTML=`<b>Before you go</b><p>${SAFE} Difficulty is only an estimate.</p><button class="lk" id="src" type="button">Data sources</button><button class="btn a" id="sk">Got it</button>`;s.hidden=false;$('#sk').onclick=()=>{s.hidden=true;put('set/safe',1);setup.start()};$('#src').onclick=about}
-  tips.load();backup.take();setTimeout(backup.start,9000);setTimeout(()=>{update.on=true;update.quiet(true);addEventListener('online',()=>update.quiet());haz.start()},6000);haz.load().then(()=>haz.draw());rec.sync();const n=await kv('set/nav');if(S.start==='me'&&!n&&!sheet.id){if(here.v)map.jumpTo({center:here.v.p,zoom:Math.max(12,map.getZoom())});else{me.start=1;me.begin()}}if(n)map.once('load',()=>nav.start(n.c,n.tn,n.n,n.o));opened.start();
+  if(!keys('set/safe').length&&!window.dash){const s=$('#safe');s.innerHTML=`<b>Before you go</b><p>${SAFE} Difficulty is only an estimate.</p><button class="lk" id="src" type="button">Data sources</button><button class="btn a" id="sk">Got it</button>`;s.hidden=false;$('#sk').onclick=()=>{s.hidden=true;put('set/safe',1);setup.start()};$('#src').onclick=about}
+  tips.load();if(!window.dash){backup.take();setTimeout(backup.start,9000)}setTimeout(()=>{if(!window.dash){update.on=true;update.quiet(true);addEventListener('online',()=>update.quiet())}haz.start()},6000);haz.load().then(()=>haz.draw());rec.sync();const n=await kv('set/nav');if(S.start==='me'&&!n&&!sheet.id){if(here.v)map.jumpTo({center:here.v.p,zoom:Math.max(12,map.getZoom())});else{me.start=1;me.begin()}}if(n)map.once('load',()=>nav.start(n.c,n.tn,n.n,n.o,true));if(window.dash)return dash.start();opened.start();
   if(!keys('area/').length){const h=$('#hint');h.hidden=false;h.textContent=maps.have.length?'Tap Offline to save hills and satellite too.':cells.pack.size?'Tap Offline to save the map, lakes and hills too.':'Start here: tap Offline to get trails'}
 })().catch(e=>{$('#splash')&&$('#splash').remove();document.body.append(el(`<p style="position:fixed;inset:40% 20px auto">Bushline couldn't start: ${E(e.message)}</p>`))});
 let S_t;

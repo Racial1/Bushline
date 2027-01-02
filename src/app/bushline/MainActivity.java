@@ -5,7 +5,7 @@ import java.io.*; import java.util.*; import java.util.concurrent.*; import java
 
 public class MainActivity extends Activity implements LocationListener, SensorEventListener {
   static final String ORIGIN="https://bushline.local";
-  WebView w; Store db; LocationManager lm; SensorManager sm; TextToSpeech tts;
+  WebView w; Store db; Serve serve; LocationManager lm; SensorManager sm; TextToSpeech tts;
   final ExecutorService net=Executors.newFixedThreadPool(2), dl=Executors.newFixedThreadPool(4), find=Executors.newFixedThreadPool(2), pk=Executors.newSingleThreadExecutor();
   static final ExecutorService mk=Executors.newSingleThreadExecutor(); // one for the whole app, so two screens never write the same map file
   volatile boolean gone, seen; static volatile MainActivity live; private boolean asked;
@@ -14,7 +14,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
 
   public void onCreate(Bundle b){
     super.onCreate(b); live=this; db=Store.get(this); lm=(LocationManager)getSystemService(LOCATION_SERVICE); sm=(SensorManager)getSystemService(SENSOR_SERVICE);
-    w=new WebView(this); w.setBackgroundColor(0xFF16231C); setContentView(w);
+    serve=new Serve(this,db,net,results); w=new WebView(this); w.setBackgroundColor(0xFF16231C); setContentView(w);
     WebSettings s=w.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setTextZoom(100);
     w.addJavascriptInterface(new Bridge(),"Native");
     w.setWebChromeClient(new WebChromeClient(){
@@ -28,7 +28,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
         if(u.startsWith("https://")) try{ startActivity(new Intent(Intent.ACTION_VIEW,r.getUrl())); }catch(Exception e){} return true; }
       public boolean onRenderProcessGone(WebView v,RenderProcessGoneDetail d){ recreate(); return true; }
       public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
-        try{ return serve(r.getUrl()); }catch(Exception e){ return resp(504,"text/plain",new byte[0]); } }});
+        try{ return serve.serve(r.getUrl()); }catch(Exception e){ return Serve.resp(504,"text/plain",new byte[0]); } }});
     if(!quick()&&b==null) take(getIntent()); // otherwise it was answered already, and this is the same screen coming back
     w.loadUrl(ORIGIN+"/index.html");
     net.execute(new Runnable(){ public void run(){ try{ db.trim(getFilesDir().getUsableSpace()<2L<<30); }catch(Exception e){} }});
@@ -50,47 +50,6 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     try{ android.database.Cursor c=getContentResolver().query(u,new String[]{android.provider.OpenableColumns.DISPLAY_NAME},null,null,null); if(c!=null) try{ if(c.moveToFirst()&&c.getString(0)!=null) n=c.getString(0); }finally{ c.close(); } }catch(Exception e){}
     try{ ByteArrayOutputStream o=new ByteArrayOutputStream(); InputStream i=getContentResolver().openInputStream(u); try{ byte[] b=new byte[65536]; int k; while((k=i.read(b))>0){ o.write(b,0,k); if(o.size()>30<<20) throw new IOException("big"); } }finally{ i.close(); } results.put(-1,o.toByteArray()); give("GPX",n);
     }catch(Exception e){ give("BAD","big".equals(e.getMessage())?"big":""); } }}); }
-  static WebResourceResponse resp(int code,String mime,InputStream in){
-    Map<String,String> h=new HashMap<>(); h.put("Cache-Control","no-store");
-    return new WebResourceResponse(mime,mime.startsWith("text")||mime.contains("json")||mime.contains("javascript")?"utf-8":null,code,code==200?"OK":"Unavailable",h,in); }
-  static WebResourceResponse resp(int code,String mime,byte[] b){ return resp(code,mime,new ByteArrayInputStream(b)); }
-
-  /** The background map, and what stands in for a map that isn't loading, have threads of their own, so that one server that hangs can't hold up the others. */
-  static final ExecutorService tiles=Executors.newFixedThreadPool(8), vector=Executors.newFixedThreadPool(4), pics=Executors.newFixedThreadPool(4), slow=Executors.newFixedThreadPool(2), sharp=Executors.newFixedThreadPool(4), drawn=Executors.newFixedThreadPool(4);
-  /** A tile still on its way from the internet. The page's requests share a few threads, so waiting inside serve() would also hold up trails and maps that are already on the phone. */
-  static class Coming extends InputStream { final Future<byte[]> f; final byte[] spare; InputStream i;
-    /** The spare is what a downloaded map has of a tile on its edge. It is shown if the internet can't deliver within a few seconds. */
-    Coming(Future<byte[]> f,byte[] spare){ this.f=f; this.spare=spare; }
-    InputStream in() throws IOException { if(i==null) try{ i=new ByteArrayInputStream(f.get(spare==null?45:4,TimeUnit.SECONDS)); }catch(Exception e){ if(spare!=null) return i=new ByteArrayInputStream(spare); f.cancel(false); throw new IOException("Tile not loaded"); } return i; }
-    public int read() throws IOException { return in().read(); }
-    public int read(byte[] b,int o,int n) throws IOException { return in().read(b,o,n); }
-    public int available(){ return 0; }
-    public void close(){ f.cancel(false); } }
-
-  WebResourceResponse serve(Uri u) throws Exception {
-    if("blob".equals(u.getScheme())||"data".equals(u.getScheme())) return null;
-    if(!"bushline.local".equals(u.getHost())) return resp(403,"text/plain",new byte[0]);
-    List<String> p=u.getPathSegments(); String a=p.isEmpty()?"index.html":p.get(0);
-    if(a.equals("tile")){
-      final String s=p.get(1); final int z=Integer.parseInt(p.get(2)),x=Integer.parseInt(p.get(3)),y=Integer.parseInt(p.get(4)); final boolean base=s.equals("base"),fresh=u.getQueryParameterNames().contains("fresh"); // fresh: is the server back? (standby.js)
-      if(s.equals("osm")) return resp(200,"image/png",new Coming(pics.submit(new Callable<byte[]>(){ public byte[] call() throws Exception { try{ return fresh?Net.osmNow(MainActivity.this,z,x,y):Net.osm(MainActivity.this,z,x,y); }catch(IOException e){ return Net.refused(e); } }}),null)); // kept out of the map database, so it can't be saved for offline
-      String type=base?"application/x-protobuf":s.equals("dem")?"image/png":"image/jpeg"; final Maps.Hit m=base&&!fresh?Maps.get(this).tile(z,x,y):null; if(m!=null&&m.whole) return resp(200,type,m.b); byte[] b=fresh?null:db.tile(s,z,x,y);
-      if(b==null){ if(!Net.online(this)) return m!=null?resp(200,type,m.b):resp(404,"text/plain",new byte[0]);
-        return resp(200,type,new Coming((s.equals("lidar")?slow:s.startsWith("h")?sharp:s.startsWith("yk")||s.equals("naip")||s.equals("cz")||s.matches("wa|sa|nt")||s.equals("pt")||s.matches("us_(ct|in|md|nc|ny|oh|pa|wv)")?drawn:base?vector:s.equals("weld")?pics:tiles).submit(new Callable<byte[]>(){ public byte[] call() throws Exception {
-          byte[] n; try{ n=Net.tile(MainActivity.this,s,z,x,y); }catch(IOException e){ if(m!=null) throw e; return Net.refused(e); } if(!Net.blank(s,n)) db.putTile(s,z,x,y,n,false); return n; }}),m==null?null:m.b)); }
-      if(!fresh) net.execute(new Runnable(){ public void run(){ try{ db.touch(s,z,x,y); }catch(Exception e){} }});
-      if(b.length==0&&!base) return resp(404,"text/plain",b);
-      return resp(200,type,b); }
-    if(a.equals("kv")){ InputStream i=db.kv(u.getQueryParameter("k")); return i==null?resp(404,"text/plain",new byte[0]):resp(200,"application/json",Pack.all(i)); }
-    if(a.equals("cell")){ byte[] b=Pack.get(this).cell(p.get(1),db.kv("cell/"+p.get(1))); return b==null?resp(404,"text/plain",new byte[0]):resp(200,"application/json",b); }
-    if(a.equals("packs")) return resp(200,"application/json",Pack.get(this).headers());
-    if(a.equals("maps")) return resp(200,"application/json",Maps.get(this).list().getBytes("UTF-8"));
-    if(a.equals("result")){ byte[] b=results.remove(Integer.parseInt(p.get(1))); return b==null?resp(404,"text/plain",new byte[0]):resp(200,"text/plain",b); }
-    if(a.equals("pts")) return resp(200,"application/json",db.pts(Long.parseLong(p.get(1)),Long.parseLong(p.get(2))).getBytes("UTF-8"));
-    String f=Page.file(p); if(f==null) return resp(404,"text/plain",new byte[0]);
-    try{ return resp(200,Page.type(f),getAssets().open("www/"+f)); }
-    catch(FileNotFoundException e){ return resp(404,"text/plain",new byte[0]); }
-  }
   static final Backup.Halt never=new Backup.Halt(){ public boolean now(){ return false; }};
   static final ExecutorService bk=Executors.newSingleThreadExecutor(); static byte[] bkKey; static long tried=-3600000;
   /** The app can stay open in the background for days, so this is looked at each time it comes back, at most once an hour. */
@@ -100,8 +59,8 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
   void js(final String s){ runOnUiThread(new Runnable(){ public void run(){ if(w!=null) w.evaluateJavascript(s,null); }}); }
 
   class Bridge {
-    @JavascriptInterface public void put(String k,String v) throws IOException { db.put(k,v); }
-    @JavascriptInterface public void del(String k){ db.del(k); }
+    @JavascriptInterface public void put(String k,String v) throws IOException { db.put(k,v); if(k.equals("set/nav")) Car.told(); }
+    @JavascriptInterface public void del(String k){ db.del(k); if(k.equals("set/nav")) Car.told(); }
     @JavascriptInterface public String keys(String p){ return db.keys(p); }
     @JavascriptInterface public boolean online(){ return Net.online(MainActivity.this); }
     /** For the data saver: the speed Android expects, whether the connection is paid by use, and whether Android's own Data Saver is on. */
@@ -164,6 +123,8 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
         m.install(part,id); js("nat.mp("+job+",'ok')");
       }catch(Exception e){ js("nat.mp("+job+",'err',"+org.json.JSONObject.quote(e.getMessage()==null?"Download failed":e.getMessage())+")"); } }}); }
     @JavascriptInterface public void mapDel(String id){ try{ Maps.get(MainActivity.this).remove(id); }catch(IOException e){} }
+    /** Whether Bushline is on the car's screen now. */
+    @JavascriptInterface public boolean inCar(){ return Car.here(); }
     @JavascriptInterface public String version(){ try{ return getPackageManager().getPackageInfo(getPackageName(),0).versionName; }catch(Exception e){ return "?"; } }
     /** Fetches a new version of the app. It is checked here, and Android itself refuses anything not signed with the same key. */
     @JavascriptInterface public void appGet(final int job,final String url,final double size,final String sha){ net.execute(new Runnable(){ public void run(){ final long[] last={0};
@@ -245,6 +206,8 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
   void listen(){ if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)!=PackageManager.PERMISSION_GRANTED) return;
     lm.removeUpdates(this);
     try{ lm.requestLocationUpdates(LocationManager.GPS_PROVIDER,1000,0,this); Location l=lm.getLastKnownLocation(LocationManager.GPS_PROVIDER); if(l!=null) loc(l,true); }catch(Exception e){} }
+  /** The car started, changed or ended a route, or has come or gone (nat.nav in app.js). */
+  static void car(){ MainActivity a=live; if(a!=null) a.js("window.nat&&nat.nav&&nat.nav("+Car.here()+")"); }
   protected void onResume(){ super.onResume(); seen=true; w.onResume(); listen(); Sensor s=sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR); if(s!=null) sm.registerListener(this,s,SensorManager.SENSOR_DELAY_UI);
     if(RecService.prefs(this).getLong("rec",0)!=0) try{ startForegroundService(new Intent(this,RecService.class)); }catch(Exception e){}
     catchUp(); js("window.nat&&nat.resume()");

@@ -223,3 +223,5 @@ html[data-look=park]{--row:50px}html[data-look=rally]{--row:50px}html[data-look=
 @media(max-height:720px){html:not(.wide):is([data-look=park],[data-look=seventies],[data-look=board],[data-look=rally]) #at[id]{max-width:calc(100*var(--vw) - 156px)}}
 /* A phone on its side has no room for the home part. */
 @media(max-height:519px){html:not(.wide) #home{display:none}html:not(.wide)[data-look=signs] header{bottom:var(--tab)}}
+/* The car's screen (dash.js): only the map, its credits and the speed. --dl, --dt, --dr and --db are what the car's own parts cover at each edge. */
+.dash body>*:not(#map):not(#attr):not(#hud):not(#wipe):not(#splash){display:none!important}html.dash #map,html.dash body.driving #map{bottom:0!important;top:0!important;left:0!important;right:0!important}html.dash #attr{left:calc(var(--dl,0px) + 8px)!important;right:calc(var(--dr,0px) + 8px)!important;bottom:calc(var(--db,0px) + 4px)!important}html.dash #hud{left:calc(var(--dl,0px) + 8px)!important;right:auto!important;top:auto!important;bottom:calc(var(--db,0px) + 32px)!important}
