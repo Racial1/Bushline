@@ -21,7 +21,12 @@ const ok=(n,v,x='')=>console.log((v?'PASS ':'FAIL ')+n+(v?'':' '+x)),wait=ms=>ne
     const b=await(await fetch(own+(m[4]==='pbf'?'base':'dem')+'/'+m.slice(1,4).join('/'))).arrayBuffer();say(200,Buffer.from(b),m[4]==='pbf'?'application/x-protobuf':'image/png')});
   await pp.evaluateOnNewDocument(()=>{window.__printed=0;window.print=()=>window.__printed++});
   const open=async()=>{await pp.goto(`http://127.0.0.1:${PORT}/Bushline/`);await pp.waitForFunction(()=>window.map&&map.isStyleLoaded(),{timeout:15000});await wait(800)},E=(f,...a)=>pp.evaluate(f,...a);
-  await open();await E((x,y)=>{const s=$('#sk');if(s){s.click();close();tips.done('hold','cross','layers')}map.jumpTo({center:[x,y+.06],zoom:12})},R.ox,R.oy);await wait(1500);
+  /* The world on a first visit, whatever the size of the screen. Somebody who was here before comes back to where they were. */
+  const sees=(...l)=>E(l=>{const b=map.getBounds();return l.every(p=>b.contains(p))},l),[NY,LA,DELHI]=[[-74,40.7],[-118.2,34],[77.2,28.6]];await open();
+  ok('a first visit opens on the world',await sees(NY,LA,DELHI)&&await E(()=>map.getZoom()<3&&$('#hint').hidden),await E(()=>map.getBounds().toString()+$('#hint').textContent));
+  await pp.setViewport({width:390,height:760});await open();ok('on a phone screen it shows North America',await sees(NY,LA),await E(()=>map.getBounds().toString()));
+  await pp.setViewport({width:1360,height:820});await E(()=>map.jumpTo({center:[-109.5,38.6],zoom:9}));await wait(2200);await open();ok('the next visit opens where the last one ended',await E(()=>Math.abs(map.getCenter().lng+109.5)<.01&&map.getZoom()===9),await E(()=>S.at.join()));
+  await E((x,y)=>{const s=$('#sk');if(s){s.click();close();tips.done('hold','cross','layers')}map.jumpTo({center:[x,y+.06],zoom:12})},R.ox,R.oy);await wait(1500);
   const drawn=()=>E(()=>{/* Nothing while a new style is being put on. */const s=map.getStyle();return s&&s.sources.trails?s.sources.trails.data.features.length:0});ok('visitors start with the daily driver and its map',await E(()=>S.mode==='car'&&sets.now()==='day'));await E(()=>{S.mode='truck';saveS();sets.follow()});for(let i=0;i<20&&await drawn()<3;i++)await wait(400);ok('trails come from the region files',await drawn()>2,await drawn());await wait(300);ok('what is drawn is remembered, so that a move doesn\'t draw it all again',await E(()=>!!cells.key&&!Native.missed));
   ok('SOS, Record and Offline are offered',await E(()=>['#sos','#tabs [data-s=rec]','#tabs [data-s=offline]'].every(q=>document.querySelector(q).offsetParent)));
   /* Settings: in the side bar right above the app link, and back by the search box on a narrow window. */
