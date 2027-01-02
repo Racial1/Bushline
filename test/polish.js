@@ -1,7 +1,7 @@
 /* The second part of the design review: SOS, trail colours, sizes, light panels by day, names and small wording. Words can change, what is checked here should stay true. */
 const R=require('./rig'),fs=require('fs'),path=require('path'),www=path.join(__dirname,'../assets/www/'),zz=ms=>new Promise(r=>setTimeout(r,ms)),ok=(n,v,x='')=>console.log(v?'PASS':'FAIL',n,v?'':x);
 (async()=>{R.ctl.inst=['testland'];const{b,p,srv}=await R.start(),ev=(f,...a)=>p.evaluate(f,...a),clk=s=>p.$eval(s,e=>e.click()),txt=(s='#sb')=>p.$eval(s,e=>e.innerText);try{await p.setViewport({width:360,height:740,deviceScaleFactor:1,hasTouch:true,isMobile:true});await zz(4000);
-ok('first card: one button, and a small link to the sources',await ev(()=>safe.querySelectorAll('.btn').length===1&&getComputedStyle(sw).textDecorationLine==='underline'&&sw.offsetWidth<sk.offsetWidth/2));
+ok('first card: one button, and a small link to the sources',await ev(()=>safe.querySelectorAll('.btn').length===1&&getComputedStyle($('#src')).textDecorationLine==='underline'&&$('#src').offsetWidth<sk.offsetWidth/2));
 await ev(()=>T.begin());await ev(q=>{nat.loc(q[0],q[1],300,0,null,6,Date.now(),false);map.jumpTo({center:q,zoom:12})},R.mid);await zz(1500);
 const css=(s,k)=>ev((s,k)=>getComputedStyle(document.querySelector(s))[k],s,k);
 ok('SOS is round and red, 3D is neither',await css('#sos','backgroundColor')==='rgb(200, 16, 46)'&&await css('#sos','borderRadius')==='50%'&&await css('#b3d','backgroundColor')!=='rgb(200, 16, 46)'&&await css('#b3d','borderRadius')!=='50%');
