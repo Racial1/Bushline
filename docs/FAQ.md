@@ -8,6 +8,10 @@
 
 **Does it show wildfires?** Yes, for the US and Canada: fires listed by the US National Interagency Fire Center, BC, Alberta and Ontario, with outlines where they exist, and heat seen by NASA satellites everywhere. In the rest of Canada only the satellite heat shows, because the national fire service was offline when this was built. Smoke is a layer of its own, and air quality is in **Weather**.
 
+**Is there a rain radar?** Yes, for Canada and the US, under **Map layers > All layers > Rain and snow**, or from **Weather**. It tells rain, snow, hail and freezing rain apart. The map always says how old the picture is: usually 5 to 15 minutes. Tap that note to play the last hour. Grey is where no radar reaches, which is common in the mountain West and the North. It needs a connection. A picture over two hours old is taken off the map.
+
+**Where do the moon phases come from?** Bushline works them out itself, so they need no signal. They are in **Weather**, with today's moonrise and moonset. In tests against the US Naval Observatory, phases were right to 15 minutes and rise and set to 3 minutes. Close to the poles, where the moon skims the horizon, rise and set can be further off. Hills are not counted.
+
 The website shows the same.
 
 **Will it warn about a fire on a route?** Yes, when a route is planned, opened or started, and again out loud as the fire gets close. A big fire counts within 20 km, others within 10 km, and small ones or those under control within 2 km. It is not an emergency alert: new fires can take hours to appear, outlines can be days old, and evacuation orders are not included. Follow officials first. **Settings > Warn about wildfires** turns it off.
@@ -29,6 +33,10 @@ The website shows the same.
 **How do I get back to a trail route I left?** The red banner says how far away the route is and in which direction. Its arrow points there on the map and turns with it. **Show the way back** fits you and the route on the screen.
 
 **What if there is no GPS when I tap Route here?** Bushline asks where you start. Tap that spot on the map. If GPS finds you first, the route starts from there by itself.
+
+**What is called out on a route besides the turns?** Listed closures, mapped water crossings and steep parts ahead, in time for your speed. Several close together share one sentence, such as "5 water crossings in the next 1.4 kilometres". The next one also shows under the turn. On ordinary paved drives only the steepest hills count. Turn off **Settings > Warn about water and steep parts** to hear only turns, closures and wildfires.
+
+**Does silence mean the trail is clear?** No. Many water crossings and closures are missing from the map. Steepness comes from terrain averaged over about 100 m, so short ledges and drops are left out. When a trail route starts, Bushline says so, and it tells you when the trails or hills for a stretch aren't on your phone. To hear steep parts with no signal, save **Hills and contours** for the area first.
 
 **Can I turn off vibration?** Yes, with **Settings > Vibration on routes**. The phone vibrates when you leave a route, and when a listed closure or a wildfire is ahead on it. Spoken and written warnings stay on. Android's own settings decide whether notifications vibrate.
 
@@ -100,13 +108,17 @@ The website shows the same.
 
 **How exact is the measuring tool?** It is under **Route > Measure distance or area**, or **Measure from here** after holding a finger on the map. Lines are straight and measured flat. Climb comes from terrain data with one height about every 20 to 35 m on the ground, and steepness is averaged over 100 m or more, so ledges and washouts don't show. Without saved hills for the whole line, it gives the distance and says the climb isn't available.
 
+**Can I keep or send a measurement?** Yes. Tap **Save** and it goes into My Places, where you can rename it, put it in a folder or change the line later. **Share** sends the figures with a link that opens the same line or outline in Bushline. The line is written in the link itself, in the part that browsers keep to themselves, so Bushline's website never receives it.
+
 **How good is the steepness shading?** Zoomed in, it uses lidar where Canada has it and USGS heights in the US, so it shows slopes about 10 m long in Canada and 10 to 30 m in the US. Elsewhere it uses coarser hills, about 60 m, and misses anything short. Zoomed out, slopes read gentler than they are, so zoom in to judge one. It can also colour slopes by the way they face. To have the sharp heights without a signal, add **Sharp steepness** when you save an offline area.
 
 **Can I go by the avalanche forecasts?** Read them in full on the service's own page, which every zone links to. Bushline shows the official rating as published and takes its colour away when it runs out. A rating covers a whole region and can't say whether one slope is safe. New Zealand, Scotland, Sweden, France and other countries are missing for now, because it isn't clear that their services allow it. [DATA.md](../DATA.md) lists the terms of each source.
 
 ## Recording a track
 
-**What happens when I park?** Moving time stops and starts again by itself. GPS keeps logging the whole time, so nothing needs to be tapped. A stop is over a minute at under 0.1 metres a second (0.36 km/h), which is slower than a hard crawl, so slow sections still count.
+**What happens when I park?** Moving time stops and starts again by itself. After 5 minutes within 25 m the recording also pauses by itself, from the moment you stopped, so the stop isn't in the total time either. It goes on when you drive off. GPS keeps logging the whole time, so nothing needs to be tapped and nothing of the way on is missed. To count stops in the total time, turn off **Pause while parked** on the Record screen. A stop is over a minute at under 0.1 metres a second (0.36 km/h), which is slower than a hard crawl, so slow sections still count.
+
+**How do I add photos to a track?** While recording, **Take photo** opens the camera and **Add photos** picks ones you already have. You can also use your phone's own camera all day, then open the saved track in My Places and tap **Add photos**: each one goes where you were when it was taken, going by the time in the photo. Photos from another time are left out. Tap a photo on the map to see it. Bushline keeps its own smaller copy, 1280 pixels on the longer side. A photo made with **Take photo** isn't added to your gallery, so for full-size pictures use the phone's own camera. Photos are in backups, but not in GPX files, which only say where each was taken.
 
 **Why does stopping take two taps?** So that a bump or a sleeve can't end a recording. **Stop and save** asks for a second tap within four seconds.
 
@@ -151,6 +163,8 @@ You can also ask for a dark or very dark sky. Being on the list doesn't make a s
 
 **How do folders work?** **My Places > New folder** groups places, trails, routes and tracks, for example by trip. Each thing is in one folder at most, and a folder is there as long as something is in it. Removing a folder keeps what was in it. **Edit folder** changes its name and contents, and **Export folder** makes one GPX file of it.
 
+**How do I pick an icon and a colour for a spot?** In **Save spot** or **Edit**, eight common icons are at the top. **All 167 icons** has the rest in groups, with a box to find one by typing, such as "restroom" or "boat ramp". Icons you used lately come first there. **Colour** gives the pin one of 11 colours, and **Usual** goes back to the colour of the theme. Both are kept in backups and GPX files. In files from other apps, Bushline turns the symbols it knows into its own icons. An older version of Bushline shows icons it doesn't know as a star.
+
 **How do I move a saved spot?** Open it, tap **Move pin**, then drag the pin or tap the map. The pin of a saved trail stays on its trail.
 
 **Can I get back something I deleted?** For 8 seconds, with **Undo** at the bottom of the screen. After that only from a backup.
@@ -183,7 +197,9 @@ You can also ask for a dark or very dark sky. Being on the list doesn't make a s
 
 **Can parts of the map be hidden?** Yes. The layers button has six main switches. **All layers** under them has one for each other part, including roads and road names (buildings start off), plus **Show all** and **Hide all**. **Daily driving**, **Trail driving**, **Camping**, **Winter** and **Hiking** set most of them with one tap. Until you change the layers yourself, they follow your vehicle: **Daily driving** for a daily driver, every trail for the others. **Show all** brings every trail back, and **Clear** puts your own choice back. Closed and private markings disappear with the trails they belong to, so an orange dot on the button shows when trails, roads, saved spots or hazards are hidden. On Topo and Night a basic map always stays on: water, forest, main roads and place names. **Hide all** keeps it too.
 
-**Can it use miles?** Yes. **Settings > Units** switches distances, heights, contour lines, speeds, weather and spoken directions to miles, feet, mph and °F. **Custom** sets distance, height and temperature separately. Settings also has the coordinate format, interface size, text size, left-handed buttons, keeping the screen on, where the map opens and which way it points on a route.
+**Can it show UTM or MGRS?** Yes. Pick it under **Settings > Coordinates**, next to decimal degrees, degrees and minutes, and degrees, minutes and seconds. MGRS is the military grid, which land rescue teams in the US use as the US National Grid (USNG). Search reads all five, whichever you picked. A shorter MGRS reference names a whole square, and Search goes to its middle and says how big it is. All of them are on WGS 84, like GPS, so a paper map on an older datum such as NAD 27 can be off by 200 m or more. Near the poles, where the two grids stop, decimal degrees show instead.
+
+**Can it use miles?** Yes. **Settings > Units** switches distances, heights, contour lines, speeds, weather and spoken directions to miles, feet, mph and °F. **Custom** sets distance, height and temperature separately. Settings also has interface size, text size, left-handed buttons, keeping the screen on, where the map opens and which way it points on a route.
 
 **Why can't the OpenStreetMap style be saved or changed?** Its pictures come from OpenStreetMap's own servers, which are paid for by donations and don't allow saving areas for offline use. Each one is a flat picture with its roads and names already drawn in, so the switches for those parts are greyed out. Trails and overlays still work on top. With no signal, a message offers a switch to Topo.
 

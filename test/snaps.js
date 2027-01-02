@@ -1,0 +1,52 @@
+/* Recording: the pause while parked as the Record screen shows it, and photos pinned along the track, from the camera and from the phone, through saving, trimming, deleting and Undo. */
+const R=require('./rig'),fs=require('fs'),zz=ms=>new Promise(r=>setTimeout(r,ms)),ok=(n,v,x='')=>console.log(v?'PASS':'FAIL',n,v?'':x);
+(async()=>{const{b,p,srv}=await R.start(),ev=(f,...a)=>p.evaluate(f,...a),clk=s=>p.$eval(s,e=>e.click()),txt=s=>p.$eval(s,e=>e.innerText),shot=n=>p.screenshot({path:`${__dirname}/tmp/s_${n}.png`}),until=async(f,...a)=>{for(let i=0;i<60;i++){if(await ev(f,...a))return true;await zz(100)}return false};
+const gps=(q,spd=8)=>ev((q,spd)=>nat.loc(q[0],q[1],300,spd,null,5,Date.now(),false),q,spd);
+/* A picture with the time it was taken in it, as a phone writes it. */
+const pic=async(n,w,h,col,t)=>{const j=Buffer.from((await ev((w,h,col)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle=col;g.fillRect(0,0,w,h);g.fillStyle='#fff';g.fillRect(w*.3,h*.5,w*.4,h*.3);return c.toDataURL('image/jpeg')},w,h,col)).split(',')[1],'base64');let out=j;
+  if(t){const d=new Date(t).toISOString().replace(/-/g,':').replace('T',' ').slice(0,19),x=Buffer.alloc(150),T=10;x.writeUInt16BE(0xFFE1,0);x.writeUInt16BE(148,2);x.write('Exif',4);x.write('II',T);x.writeUInt16LE(42,T+2);x.writeUInt32LE(8,T+4);x.writeUInt16LE(1,T+8);const e=(o,k,ty,n,v)=>{x.writeUInt16LE(k,T+o);x.writeUInt16LE(ty,T+o+2);x.writeUInt32LE(n,T+o+4);x.writeUInt32LE(v,T+o+8)};e(10,0x8769,4,1,26);x.writeUInt16LE(2,T+26);e(28,0x9003,2,20,60);e(40,0x9011,2,7,90);x.write(d,T+60);x.write('+00:00',T+90);out=Buffer.concat([j.subarray(0,2),x,j.subarray(2)])}
+  const f=`${__dirname}/tmp/${n}.jpg`;fs.writeFileSync(f,out);return f};
+const give=async(which,sel,...f)=>{await ev(w=>{snaps[w].click=()=>{}},which);await clk(sel);await(await p.evaluateHandle(w=>snaps[w],which)).uploadFile(...f);await ev(()=>snaps.line)};
+try{await zz(3000);await ev(()=>T.begin());
+/* Ten minutes along a trail, a point every 15 seconds. */
+const begin=async min=>{await ev((t,min)=>{const t0=Date.now()-min*6e4;T.pts=[];t.forEach((q,i)=>T.pts.push([i+1,t0+i*15e3,q[0],q[1],300,9,5]));Native.recStart();T.rec=t0;rec.sync()},R.t1,min);await until(()=>rec.t.pts.length>20)};
+await clk('[data-s=rec]');ok('pausing while parked can be chosen before the start, and is on',await ev(()=>document.querySelector('#sb [data-k=park]').checked));await ev(()=>close());
+await begin(13.5);await gps(R.t1[30]);await clk('[data-s=rec]');await zz(400);ok('Recording while driving',await txt('#recB')==='Recording'&&/Recording\. /.test(await txt('#rw')),await txt('#rw'));
+/* From the camera: where the phone is now. */
+await give('cam','#rc',await pic('now',1600,1200,'#2a7'));let l=await ev(()=>snaps.l.map(({s,...x})=>x));ok('a photo just taken goes where the phone is',l.length===1&&Math.abs(l[0].x-R.t1[30][0])<1e-5&&Math.abs(l[0].y-R.t1[30][1])<1e-5,JSON.stringify(l));
+ok('it is kept small',await ev(async id=>{const i=new Image;i.src=await kv('ph/'+id);await i.decode();return i.naturalWidth===1280&&i.naturalHeight===960},l[0].id));
+/* Taken with the phone's own camera 5 minutes before the end: on the line, where it was then. */
+const t0=await ev(()=>rec.id);await give('pick','#ra',await pic('then',900,1200,'#a52',Math.floor((t0+10*15e3)/1e3)*1e3),await pic('later',800,600,'#25a',Math.floor((t0+20*15e3)/1e3)*1e3));l=await ev(()=>snaps.l.map(({s,...x})=>x));
+ok('older photos go where they were taken, in order',l.length===3&&[10,20].every((k,i)=>C0(R.t1[k],l[i])<25),JSON.stringify(l));function C0(a,b){return require('../assets/www/core.js').hav(a,[b.x,b.y])}
+ok('pins on the map and pictures in the panel',await ev(()=>document.querySelectorAll('.snapp').length===3&&document.querySelectorAll('#sb .snaps button').length===3));await ev(q=>map.jumpTo({center:q,zoom:12.5}),[R.t1[15][0],R.t1[15][1]-.05]);await zz(900);await shot('rec_photos');
+/* A crash in the middle: the page starts over while the phone goes on recording. */
+await ev(()=>{rec.id=0;snaps.l=[];snaps.clear();rec.sync()});ok('photos survive a restart while recording',await until(()=>snaps.l.length===3&&document.querySelectorAll('.snapp').length===3));
+/* Parked: six minutes in one spot, with a row a minute. */
+const before=await ev(()=>rec.time());await ev(q=>{const n=Date.now();const k=T.pts.length;for(let i=0;i<6;i++)T.pts.push([k+i+1,n-36e4+i*6e4+5e4,q[0],q[1],300,0,5]);rec.id=0;rec.sync()},R.t1[30]);await gps(R.t1[30],0);await until(()=>rec.t.auto);if(!await ev(()=>!$('#sheet').hidden))await clk('[data-s=rec]');await zz(300);
+ok('parked, the recording pauses by itself',/Paused while parked/.test(await txt('#rw'))&&await txt('#recB')==='Parked',await txt('#rw')+await txt('#recB'));ok('and the stop is not in the total',Math.abs(await ev(()=>rec.time())-450)<20,before+' '+await ev(()=>rec.time()));await ev(()=>{const t=document.querySelector('#sheet');t.scrollTop=9e9;$('#sb').scrollTop=0});await shot('rec_parked');
+await ev(()=>document.querySelector('#sb [data-k=park]').click());await until(()=>rec.t.pts.length&&!rec.t.auto);ok('switched off, the stop counts again',await ev(()=>rec.time())>780&&await txt('#recB')==='Recording',await ev(()=>rec.time()));await ev(()=>document.querySelector('#sb [data-k=park]').click());await until(()=>rec.t.auto);
+/* Driving off. */
+await ev(c=>{const n=Date.now(),k=T.pts.length;c.forEach((q,i)=>T.pts.push([k+i+1,n-4e3+i*1e3,q[0],q[1],300,9,5]))},[1,2,3,4].map(i=>[R.t1[30][0]+i*.0004,R.t1[30][1]]));ok('driving off, it goes on by itself',await until(()=>!rec.t.auto&&$('#recB').innerText==='Recording'));
+/* Saving. */
+await clk('#re');await zz(450);await clk('#re');await until(()=>sheet.id==='name');await ev(()=>{nm.value='Photo trip'});await clk('#ok');await zz(300);const id=await ev(()=>JSON.parse(Native.keys('trk/'))[0].slice(4));
+ok('saved with its photos, and nothing left waiting',await ev(async id=>(await kv('trk/'+id)).ph.length===3&&!T.kv.has('set/recph')&&!document.querySelector('.snapp'),id));
+await clk('[data-s=saved]');await zz(400);ok('My Places says how many',/3 photos/.test(await txt('#sb')),await txt('#sb'));await clk('[data-l^=t]');await until(()=>sheet.id==='trk');await zz(1200);ok('the saved track shows them',await ev(()=>document.querySelectorAll('.snapp').length===3&&document.querySelectorAll('#sb .snaps button').length===3));await shot('trk_photos');
+/* The stop is a piece of its own in the track, so it counts nowhere. */
+ok('the stop is left out of the saved times',await ev(async id=>{const m=await kv('trk/'+id),s=C.sum(await kv('trkd/'+id));return m.s<470&&s.s<470&&Math.abs(m.d-s.d)<1},id));
+await p.evaluate(()=>document.querySelectorAll('.snapp')[1].click());await until(()=>sheet.id==='snap');await zz(700);ok('a pin opens its photo',await txt('#sh h2')==='Photo 2 of 3'&&await ev(()=>$('.snapb').naturalWidth===800&&$('#sheet').offsetWidth>380&&$('.snapb').offsetWidth>340));await shot('snap');
+await clk('#sn1');await until(()=>$('#sh h2').innerText==='Photo 3 of 3');ok('Next goes on',await ev(()=>$('#sn1').disabled));
+await clk('#snx');await until(()=>sheet.id==='trk'&&document.querySelectorAll('.snapp').length===2);ok('removed, picture and all',await ev(()=>JSON.parse(Native.keys('ph/')).length===2&&document.querySelectorAll('#sb .snaps button').length===2));await clk('#undo button');ok('Undo brings it back',await until(()=>JSON.parse(Native.keys('ph/')).length===3&&document.querySelectorAll('.snapp').length===3&&document.querySelectorAll('#sb .snaps button').length===3));
+/* Adding to a saved track. */
+await give('pick','#ta',await pic('stray',300,200,'#555',Date.now()-9e8),await pic('fits',300,200,'#a2a',await ev(async id=>Math.floor((await kv('trkd/'+id))[5][3]/1e3)*1e3,id)));await zz(500);ok('a photo from another day is left out, and it says so',/pinned to the track\. One photo wasn't taken on this track/.test(await txt('#toast'))&&await ev(async id=>(await kv('trk/'+id)).ph.length===4,id),await txt('#toast'));
+ok('a file that is no picture is refused',await(async()=>{fs.writeFileSync(__dirname+'/tmp/no.jpg','hello');await give('pick','#ta',__dirname+'/tmp/no.jpg');return/can't be opened/.test(await txt('#toast'))})());
+await ev(()=>{N.save=(n,t)=>{T.gpx=t}});await clk('#tx');ok('the GPX file says where they were taken',await ev(()=>(T.gpx.match(/<wpt /g)||[]).length===4&&/<sym>photo<\/sym>/.test(T.gpx)));
+/* Trimming copies, deleting takes them along. */
+await clk('#tr');await ev(()=>{t1.value=12;$('#sb').oninput()});await clk('#tk');await until(()=>sheet.id==='trk'&&/trimmed/.test($('#sh h2').innerText));const cut=await ev(()=>JSON.parse(Native.keys('trk/')).length);ok('a trimmed track has copies of the photos on it',cut===2&&await ev(()=>document.querySelectorAll('.snapp').length===2&&JSON.parse(Native.keys('ph/')).length===6),await ev(()=>document.querySelectorAll('.snapp').length+' '+Native.keys('ph/')));
+await clk('#td');await until(()=>sheet.id==='saved');ok('deleting it deletes only its own',await ev(()=>JSON.parse(Native.keys('ph/')).length===4&&!document.querySelector('.snapp')));await clk('#undo button');await zz(500);ok('and Undo brings them back',await ev(()=>JSON.parse(Native.keys('ph/')).length===6));
+/* What a tampered file could hold. */
+await ev(async id=>{const m=await kv('trk/'+id);m.ph.push({id:'x',x:1,y:2,t:3,s:'x" onerror="T.bad=1'},{id:'../y',x:1,y:2,t:3,s:m.ph[0].s},7,null);put('trk/'+id,m);await showTrack(m)},id);ok('what isn\'t a photo is not shown',await ev(()=>document.querySelectorAll('.snapp').length===4&&!T.bad));
+/* Too short for a track. */
+await ev(()=>{close();T.pts=[];Native.recStart()});await until(()=>rec.id);await gps(R.t1[3]);await clk('[data-s=rec]');await give('cam','#rc',await pic('one',400,300,'#333'));await clk('#re');await zz(450);await clk('#re');await until(()=>!sheet.id);ok('a recording too short to save leaves its photos as places',await ev(()=>wps.L.some(w=>w.type==='photo'&&w.ph))&&/Your photos are in My Places/.test(await txt('#toast')),await txt('#toast'));
+/* No position yet. */
+await ev(()=>{T.pts=[];me.p=null;Native.recStart()});await until(()=>rec.id);await ev(()=>{if(sheet.id!=='rec')rec.show()});await clk('#rc');ok('without a position it says so before the camera opens',/No GPS position yet/.test(await txt('#toast')));
+ok('no errors',!(await ev(()=>T.errs)).length,JSON.stringify(await ev(()=>T.errs)))}catch(e){ok('ran',false,e.stack);await shot('snaps_err')}await b.close();srv.close()})();

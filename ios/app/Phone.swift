@@ -59,7 +59,7 @@ final class Phone: NSObject, CLLocationManagerDelegate, UNUserNotificationCenter
   func stop() { rec = 0; paused = false; last = nil; listen() }
   func pause(_ on: Bool) { if rec == 0 || paused == on { return }; paused = on; last = nil; Store.me.pt(rec, ms, 0, 0, 0, 0, on ? -1 : -2); listen() }
   /// At most one position a second, and only after 4 metres, as on Android.
-  private func keep(_ l: CLLocation) { if rec == 0 || paused || l.horizontalAccuracy > 35 || Int64(l.timestamp.timeIntervalSince1970 * 1000) < rec - 1000 { return }; if let z = last, l.timestamp.timeIntervalSince(z.timestamp) < 0.9 || l.distance(from: z) < 4 { return }
+  private func keep(_ l: CLLocation) { if rec == 0 || paused || l.horizontalAccuracy > 35 || Int64(l.timestamp.timeIntervalSince1970 * 1000) < rec - 1000 { return }; if let z = last, l.timestamp.timeIntervalSince(z.timestamp) < 0.9 || l.distance(from: z) < 4 && l.timestamp.timeIntervalSince(z.timestamp) < 60 { return } // once a minute while standing still, so that the log tells a stop from lost GPS
     last = l; Store.me.pt(rec, Int64(l.timestamp.timeIntervalSince1970 * 1000), l.coordinate.longitude, l.coordinate.latitude, l.verticalAccuracy > 0 ? l.altitude : 0, max(0, l.speed), l.horizontalAccuracy) }
 
   // ---- coming and going ----

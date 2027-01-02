@@ -1,0 +1,13 @@
+/* The moon against the US Naval Observatory's published times (aa.usno.navy.mil, looked up 2027-01-02). */
+global.window={};const M=require('../assets/www/moon.js'),ok=(n,v,x='')=>console.log(v?'PASS':'FAIL',n,v?'':x),min=(a,b)=>Math.abs(a-b)/6e4;
+/* Universal time of every new moon, first quarter, full moon and last quarter from January to early July 2027. */
+const Y=[[1,7,20,24],[1,15,20,34],[1,22,12,17],[1,29,10,55],[2,6,15,56],[2,14,7,58],[2,20,23,23],[2,28,5,16],[3,8,9,29],[3,15,16,25],[3,22,10,44],[3,30,0,54],[4,6,23,51],[4,13,22,56],[4,20,22,27],[4,28,20,18],[5,6,10,58],[5,13,4,44],[5,20,10,59],[5,28,13,58],[6,4,19,40],[6,11,10,56],[6,19,0,44],[6,27,4,54],[7,4,3,2],[7,10,18,39],[7,18,15,45]];
+let t=Date.UTC(2027,0,1),worst=0;Y.forEach(([m,d,h,n],i)=>{const x=M.next(t,i%4*90);worst=Math.max(worst,min(x,Date.UTC(2027,m-1,d,h,n)));t=x+6e4});ok('27 phases in a row are right to 15 minutes',worst<15,worst);
+/* place, time zone, day, lit %, rise, set */
+for(const[n,p,tz,d,l,r,s]of[['Ontario',[-79.2,45.1],'America/Toronto','2027-01-02',22,'03:26','12:43'],['Brisbane',[153,-27.5],'Australia/Brisbane','2027-07-15',89,'14:05','03:43'],['Utah',[-110,39.5],'America/Denver','2027-03-20',96,'17:56','06:19'],['Inuvik',[-133.7,68.4],'Etc/GMT+7','2027-01-02',22,'09:33','09:58']]){
+  const a=M.midnight(d,tz),b=a+864e5,o=M.times(a,b,p),at=c=>a+(+c.slice(0,2)*60+ +c.slice(3))*6e4,w=n==='Inuvik'?12:3;ok(n+': rise and set',o.rise!=null&&o.set!=null&&min(o.rise,at(r))<=w&&min(o.set,at(s))<=w,[new Date(o.rise).toISOString(),new Date(o.set).toISOString(),a]);ok(n+': how much is lit',Math.abs(M.lit((a+b)/2)*100-l)<1.5,M.lit((a+b)/2))}
+ok('midnight where clocks change that day',M.midnight('2027-03-14','America/Toronto')===Date.UTC(2027,2,14,5)&&M.midnight('2027-03-15','America/Toronto')===Date.UTC(2027,2,15,4));
+const day=(d,tz='UTC')=>M.NAME[M.phase(M.midnight(d,tz),M.midnight(d,tz)+864e5)];ok('a day is named after the phase on it',day('2027-01-22')==='Full moon'&&day('2027-01-21')==='Waxing gibbous'&&day('2027-01-23')==='Waning gibbous'&&day('2027-01-07')==='New moon'&&day('2027-01-08')==='Waxing crescent'&&day('2027-01-29')==='Last quarter'&&day('2027-01-02')==='Waning crescent');
+ok('in the place\'s own time zone',day('2027-02-20','America/Toronto')==='Full moon'&&day('2027-02-21','Australia/Sydney')==='Full moon');
+ok('far north the moon can stay up or down all day',(()=>{let u=0,d=0;for(let i=0;i<28;i++){const a=Date.UTC(2027,0,1+i),o=M.times(a,a+864e5,[-95,74.7]);if(o.rise==null&&o.set==null)o.up?u++:d++}return u>3&&d>3})());
+ok('the other side is lit south of the equator',M.icon(90,false)!==M.icon(90,true)&&M.icon(90,true).includes('0 0 0 0 10'));
