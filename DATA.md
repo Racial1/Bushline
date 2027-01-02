@@ -115,7 +115,7 @@ From the [terrain tiles' own source list](https://github.com/tilezen/joerd/blob/
 The outlines used for cropping photos come from Natural Earth (public domain). `packer/outlines.py` makes them, except the older one for Quebec.
 
 ## Dates
-The app shows the day each piece was copied from its source. That is not the day it was surveyed, which can be much earlier. If a government server is down during a rebuild, that source is left out and the region's page in the app says so.
+The app shows the day each piece was copied from its source. That is not the day it was surveyed, which can be much earlier. If a government server is down during a rebuild, that source is left out and the region's page in the app says so. Crown and US public land are the exception: without them the region isn't rebuilt, and the last good file stays up.
 
 ## Open and closed
 - US Forest Service: opening dates per vehicle from the motor vehicle use maps. A route the map does not list for a vehicle counts as not open to it.
