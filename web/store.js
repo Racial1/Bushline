@@ -42,7 +42,7 @@ const fromPics=async(z,x,y,part)=>{let h=null;for(const p of pics.values())try{c
 const kept=async(s,z,x,y,part)=>{if(s==='base'&&pics.size){const b=await fromPics(z,x,y,part);if(b)return answer(s,b)}if(!db||!here(s,z,x,y))return null;try{const b=await ask(on('t').get(`${s}/${z}/${x}/${y}`));return b?answer(s,b):null}catch(e){return null}};
 act.store={
   /* Null at once when it isn't here, so that a piece from the internet loses no time. What is here is used first, also with signal. */
-  tile(s,z,x,y){if(!loaded)return act.online()?null:ready.then(()=>kept(s,z,x,y,true));return s==='base'&&pics.size||here(s,z,x,y)?kept(s,z,x,y,!act.online()):null},
+  tile(s,z,x,y){if(!loaded)return ready.then(()=>kept(s,z,x,y,!act.online()));return s==='base'&&pics.size||here(s,z,x,y)?kept(s,z,x,y,!act.online()):null},
   /* The server didn't answer. On the edge of a map picture the file only has its own side, which is better than nothing. */
   last:(s,z,x,y)=>ready.then(()=>kept(s,z,x,y,true)),
   maps:async()=>{await ready;return{maps:[...pics.values()].map(p=>p.head),parts:{}}},
